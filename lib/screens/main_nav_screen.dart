@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../core/di/app_scope.dart';
+import '../repositories/cart_repository.dart';
 import '../services/mock_data_service.dart';
 import '../widgets/glass_nav_bar.dart';
 import 'bag/shopping_bag_screen.dart';
@@ -66,12 +67,19 @@ class _MainNavScreenState extends State<MainNavScreen> {
             mockService,
             deps.authController,
             deps.wishlistController,
+            deps.cartController,
           ]),
           builder: (context, _) {
+            final useBackendCart =
+                deps.authController.isLoggedIn &&
+                (deps.cartRepository is! RemoteCartRepository ||
+                    deps.config.hasSupabaseConfig);
             return GlassFloatingNavBar(
               currentIndex: _currentIndex,
               onTap: _onTabTapped,
-              bagBadgeCount: mockService.cartItems.length,
+              bagBadgeCount: useBackendCart
+                  ? deps.cartController.totalQuantity
+                  : mockService.cartItems.length,
               wishlistBadgeCount: deps.authController.isLoggedIn
                   ? deps.wishlistController.count
                   : 0,

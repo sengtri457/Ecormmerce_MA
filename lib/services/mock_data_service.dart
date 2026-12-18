@@ -30,9 +30,9 @@ class MockDataService extends ChangeNotifier {
   UserProfile? userProfile;
   bool isLoggedIn = false;
   ShippingAddress? shippingAddress;
-  String promoCode = 'FIRST20';
-  double discountAmount = 50.00;
-  double shippingFee = 15.00;
+  String promoCode = '';
+  double discountAmount = 0.0;
+  double shippingFee = 2.50;
 
   final Map<int, double> _userRatings = {};
   final Map<int, double> _averageRatings = {};
@@ -57,23 +57,6 @@ class MockDataService extends ChangeNotifier {
       categories = await homeService.getCategories();
       products = await homeService.getProducts();
       featureProducts = await homeService.getFeatureProducts();
-
-      final cartString = await HomeService.loadString('assets/json/cart.json');
-      final cartJson = json.decode(cartString) as Map<String, dynamic>;
-      final rawCart = cartJson['items'] as List? ?? const [];
-      cartItems = rawCart
-          .whereType<Map<String, dynamic>>()
-          .map((x) => CartItem.fromJson(x))
-          .toList();
-      if (cartJson['shippingAddress'] != null &&
-          cartJson['shippingAddress'] is Map<String, dynamic>) {
-        shippingAddress = ShippingAddress.fromJson(
-          cartJson['shippingAddress'] as Map<String, dynamic>,
-        );
-      }
-      promoCode = cartJson['promoCode'] as String? ?? 'FIRST20';
-      discountAmount = (cartJson['discountAmount'] as num?)?.toDouble() ?? 50.0;
-      shippingFee = (cartJson['shippingFee'] as num?)?.toDouble() ?? 15.0;
 
       final profileString = await HomeService.loadString(
         'assets/json/user_profile.json',
