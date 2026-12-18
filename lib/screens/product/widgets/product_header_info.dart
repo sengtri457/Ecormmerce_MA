@@ -7,29 +7,41 @@ import '../../../models/product.dart';
 import '../../../services/mock_data_service.dart';
 import '../../../widgets/app_rating_stars.dart';
 
-/// Product title, brand, rating, price, and description.
+/// Product title, brand, rating, price, variant stock badge, and description.
 class ProductHeaderInfo extends StatelessWidget {
   final Product product;
   final VoidCallback? onRateTap;
+  final double? displayPriceOverride;
+  final double? ratingOverride;
+  final int? reviewCountOverride;
+  final ProductVariant? selectedVariant;
 
   const ProductHeaderInfo({
     super.key,
     required this.product,
     this.onRateTap,
+    this.displayPriceOverride,
+    this.ratingOverride,
+    this.reviewCountOverride,
+    this.selectedVariant,
   });
 
   @override
   Widget build(BuildContext context) {
     final mockService = MockDataService();
-    // Directly reads updated user rating or average rating
-    final displayRating = mockService.getDisplayRating(
-      product.id,
-      product.userRating ?? product.rating,
-    );
-    final reviewCount = mockService.getDisplayReviewCount(
-      product.id,
-      product.reviewCount,
-    );
+    final displayRating =
+        ratingOverride ??
+        mockService.getDisplayRating(
+          product.id,
+          product.userRating ?? product.rating,
+        );
+    final reviewCount =
+        reviewCountOverride ??
+        mockService.getDisplayReviewCount(
+          product.id,
+          product.reviewCount,
+        );
+    final effectivePrice = displayPriceOverride ?? product.price;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -58,7 +70,10 @@ class ProductHeaderInfo extends StatelessWidget {
                 onTap: onRateTap,
                 borderRadius: BorderRadius.circular(AppRadius.xs),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 4,
+                    vertical: 2,
+                  ),
                   child: AppRatingStars(
                     rating: displayRating,
                     reviewCount: reviewCount,
@@ -83,14 +98,14 @@ class ProductHeaderInfo extends StatelessWidget {
           Row(
             children: [
               Text(
-                product.price.toCurrency(),
+                effectivePrice.toCurrency(),
                 style: AppTypography.headingLarge.copyWith(
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
                   color: AppColors.textPrimary,
                 ),
               ),
-              if (product.originalPrice > product.price) ...[
+              if (product.originalPrice > effectivePrice) ...[
                 const SizedBox(width: 10),
                 Text(
                   product.originalPrice.toCurrency(),
@@ -120,6 +135,10 @@ class ProductHeaderInfo extends StatelessWidget {
               ],
             ],
           ),
+          if (selectedVariant != null) ...[
+            const SizedBox(height: AppSpacing.sm),
+            _buildStockBadge(selectedVariant!),
+          ],
           const SizedBox(height: AppSpacing.lg),
           Text(
             'DETAILS & COMPOSITION',
@@ -141,6 +160,56 @@ class ProductHeaderInfo extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildStockBadge(ProductVariant variant) {
+    final stock = variant.stockQuantity;
+    final Color bg;
+    final Color fg;
+    final String label;
+
+    if (stock <= 0) {
+      bg = AppColors.tagBg;
+      fg = AppColors.alertRed;
+      label = 'OUT OF STOCK';
+    } else if (stock <= 5) {
+      bg = AppColors.tagBg;
+      fg = AppColors.terracotta;
+      label = 'ONLY $stock LEFT';
+    } else {
+      bg = AppColors.surfaceSubtle;
+      fg = AppColors.textSecondary;
+      label = 'IN STOCK';
+    }
+
+    return Row(
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+          decoration: BoxDecoration(
+            color: bg,
+            borderRadius: BorderRadius.circular(AppRadius.sm),
+          ),
+          child: Text(
+            label,
+            style: AppTypography.badge.copyWith(
+              color: fg,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+        if (variant.sku.isNotEmpty) ...[
+          const SizedBox(width: 8),
+          Text(
+            'SKU: ${variant.sku}',
+            style: AppTypography.bodySmall.copyWith(
+              fontSize: 11,
+              color: AppColors.textMuted,
+            ),
+          ),
+        ],
+      ],
     );
   }
 }

@@ -1,9 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import '../../core/di/app_scope.dart';
+import '../../core/network/api_envelope.dart';
 import '../../helpers/app_colors.dart';
 import '../../helpers/app_dimensions.dart';
 import '../../helpers/app_typography.dart';
+import '../../helpers/currency_helper.dart';
 import '../../models/product.dart';
+import '../../models/review_models.dart';
+import '../../repositories/catalog_repository.dart';
+import '../../repositories/review_repository.dart';
 import '../../services/mock_data_service.dart';
+import '../auth/sign_in_screen.dart';
 import '../bag/shopping_bag_screen.dart';
 import '../wishlist/widgets/size_picker_bottom_sheet.dart';
 import 'size_guide_sheet.dart';
@@ -13,6 +21,7 @@ import 'widgets/product_color_selector.dart';
 import 'widgets/product_gallery_carousel.dart';
 import 'widgets/product_header_info.dart';
 import 'widgets/product_recommendations.dart';
+import 'widgets/product_reviews_section.dart';
 import 'widgets/product_size_selector.dart';
 import 'widgets/rate_product_bottom_sheet.dart';
 
@@ -26,19 +35,158 @@ class ProductDetailScreen extends StatefulWidget {
 }
 
 class _ProductDetailScreenState extends State<ProductDetailScreen> {
+  late Product _product;
   late String _selectedColor;
   late String _selectedSize;
   int _quantity = 1;
 
+  bool _didInitRemote = false;
+  bool _isLoadingReviews = false;
+  List<Product> _relatedProducts = const [];
+  List<ProductReview> _reviews = const [];
+  ProductRatingSummary? _ratingSummary;
+  CustomerProductReviewStatus? _myReviewStatus;
+  bool _reviewsHasNext = false;
+  int _reviewsNextPage = 0;
+
   @override
   void initState() {
     super.initState();
-    _selectedColor = widget.product.colors.isNotEmpty
-        ? widget.product.colors.first.name
+    _product = widget.product;
+    _selectedColor = _product.colors.isNotEmpty
+        ? _product.colors.first.name
         : 'Default';
-    _selectedSize = widget.product.sizes.isNotEmpty
-        ? widget.product.sizes.first
-        : 'M';
+    _selectedSize = _product.sizes.isNotEmpty ? _product.sizes.first : 'M';
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_didInitRemote) return;
+    _didInitRemote = true;
+
+    final deps = AppScope.of(context);
+    final shouldFetchRemote =
+        deps.catalogRepository is! RemoteCatalogRepository ||
+        deps.reviewRepository is! RemoteReviewRepository ||
+        deps.storefrontController.hasLoaded ||
+        widget.product.uuidId != null ||
+        deps.config.hasSupabaseConfig;
+
+    if (shouldFetchRemote) {
+      _loadProductDetailAndReviews();
+    }
+  }
+
+  Future<void> _loadProductDetailAndReviews() async {
+    final deps = AppScope.of(context);
+    if (!mounted) return;
+    setState(() => _isLoadingReviews = true);
+
+    try {
+      final detailFuture = deps.catalogRepository
+          .getProductById(_product.id)
+          .catchError((_) => _product);
+      final reviewsFuture = deps.reviewRepository
+          .getProductReviews(_product.id, page: 0, size: 10)
+          .then<PaginationResponse<ProductReview>?>((v) => v)
+          .catchError((_) => null);
+      final summaryFuture = deps.reviewRepository
+          .getRatingSummary(_product.id)
+          .then<ProductRatingSummary?>((v) => v)
+          .catchError((_) => null);
+      final relatedFuture = deps.catalogRepository
+          .getProducts(const CatalogProductQuery(page: 0, size: 6))
+          .then<PaginationResponse<Product>?>((v) => v)
+          .catchError((_) => null);
+      final myStatusFuture = deps.authController.isLoggedIn
+          ? deps.reviewRepository
+                .getMyReviewStatus(_product.id)
+                .then<CustomerProductReviewStatus?>((v) => v)
+                .catchError((_) => null)
+          : Future<CustomerProductReviewStatus?>.value(null);
+
+      final detail = await detailFuture;
+      final reviewsPage = await reviewsFuture;
+      final summary = await summaryFuture;
+      final related = await relatedFuture;
+      final myStatus = await myStatusFuture;
+
+      if (!mounted) return;
+      setState(() {
+        _product = detail;
+        if (_product.colors.isNotEmpty &&
+            !_product.colors.any(
+              (c) => c.name.toLowerCase() == _selectedColor.toLowerCase(),
+            )) {
+          _selectedColor = _product.colors.first.name;
+        }
+        if (_product.sizes.isNotEmpty &&
+            !_product.sizes.contains(_selectedSize)) {
+          _selectedSize = _product.sizes.first;
+        }
+        if (reviewsPage != null) {
+          _reviews = reviewsPage.payload;
+          _reviewsHasNext = reviewsPage.hasNext;
+          _reviewsNextPage = 1;
+        }
+        if (summary != null) {
+          _ratingSummary = summary;
+        }
+        if (related != null) {
+          _relatedProducts = related.payload
+              .where((p) => p.id != _product.id)
+              .take(2)
+              .toList();
+        }
+        _myReviewStatus = myStatus;
+      });
+    } finally {
+      if (mounted) {
+        setState(() => _isLoadingReviews = false);
+      }
+    }
+  }
+
+  Future<void> _refreshReviews() async {
+    final deps = AppScope.of(context);
+    try {
+      final reviewsPage = await deps.reviewRepository.getProductReviews(
+        _product.id,
+        page: 0,
+        size: 10,
+      );
+      final summary = await deps.reviewRepository.getRatingSummary(_product.id);
+      final myStatus = deps.authController.isLoggedIn
+          ? await deps.reviewRepository.getMyReviewStatus(_product.id)
+          : null;
+      if (!mounted) return;
+      setState(() {
+        _reviews = reviewsPage.payload;
+        _reviewsHasNext = reviewsPage.hasNext;
+        _reviewsNextPage = 1;
+        _ratingSummary = summary;
+        _myReviewStatus = myStatus;
+      });
+    } catch (_) {}
+  }
+
+  Future<void> _loadMoreReviews() async {
+    final deps = AppScope.of(context);
+    if (!_reviewsHasNext) return;
+    try {
+      final nextPage = await deps.reviewRepository.getProductReviews(
+        _product.id,
+        page: _reviewsNextPage,
+        size: 10,
+      );
+      if (!mounted) return;
+      setState(() {
+        _reviews = [..._reviews, ...nextPage.payload];
+        _reviewsHasNext = nextPage.hasNext;
+        _reviewsNextPage += 1;
+      });
+    } catch (_) {}
   }
 
   void _openSizeGuide() {
@@ -53,25 +201,96 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   void _openSizePicker() async {
     final result = await SizePickerBottomSheet.show(
       context,
-      product: widget.product,
+      product: _product,
       initialSize: _selectedSize,
       addToBagOnConfirm: false,
       confirmButtonText: 'SELECT SIZE',
     );
     if (result != null) {
-      setState(() => _selectedSize = result);
+      setState(() {
+        _selectedSize = result;
+        _clampQuantityToVariantStock();
+      });
     }
   }
 
-  void _openRateBottomSheet(Product currentProduct) async {
+  void _clampQuantityToVariantStock() {
+    final variant = _product.findVariant(
+      colorName: _selectedColor,
+      size: _selectedSize,
+    );
+    if (variant != null && variant.stockQuantity > 0 && _quantity > variant.stockQuantity) {
+      _quantity = variant.stockQuantity;
+    }
+  }
+
+  Future<void> _openRateBottomSheet(Product currentProduct) async {
+    final deps = AppScope.of(context);
+    final useBackendReviews =
+        deps.authController.isLoggedIn &&
+        (deps.reviewRepository is! RemoteReviewRepository ||
+            deps.config.hasSupabaseConfig);
+
+    final existingReview = _myReviewStatus?.review;
+    if (useBackendReviews &&
+        _myReviewStatus != null &&
+        !_myReviewStatus!.eligibleToReview &&
+        !_myReviewStatus!.hasReviewed) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Only verified purchasers with a paid or delivered order can submit a review.',
+          ),
+          backgroundColor: AppColors.black,
+        ),
+      );
+      return;
+    }
+
     final result = await RateProductBottomSheet.show(
       context,
       product: currentProduct,
+      existingReview: existingReview,
+      onSubmitReview: useBackendReviews
+          ? (rating, title, comment) async {
+              if (existingReview != null) {
+                await deps.reviewRepository.updateReview(
+                  currentProduct.id,
+                  existingReview.id,
+                  rating: rating,
+                  title: title,
+                  comment: comment,
+                );
+              } else {
+                await deps.reviewRepository.createReview(
+                  currentProduct.id,
+                  rating: rating,
+                  title: title,
+                  comment: comment,
+                );
+              }
+              await _refreshReviews();
+            }
+          : null,
+      onDeleteReview: (useBackendReviews && existingReview != null)
+          ? () async {
+              await deps.reviewRepository.deleteReview(
+                currentProduct.id,
+                existingReview.id,
+              );
+              await _refreshReviews();
+            }
+          : null,
     );
+
     if (result == true && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Thank you for rating ${currentProduct.title}!'),
+          content: Text(
+            existingReview != null
+                ? 'Your review for ${currentProduct.title} has been updated.'
+                : 'Thank you for rating ${currentProduct.title}!',
+          ),
           backgroundColor: AppColors.black,
           behavior: SnackBarBehavior.floating,
         ),
@@ -79,10 +298,29 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     }
   }
 
-  void _shareProduct() {
+  Future<void> _signInToReview() async {
+    final signedIn = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const SignInScreen(returnOnSuccess: true),
+      ),
+    );
+    if (signedIn == true && mounted) {
+      await _refreshReviews();
+    }
+  }
+
+  Future<void> _shareProduct(double effectivePrice) async {
+    await Clipboard.setData(
+      ClipboardData(
+        text:
+            '${_product.title} — ${_product.brand} (${effectivePrice.toCurrency()})',
+      ),
+    );
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text('Product link copied to clipboard.'),
+        content: Text('Product details copied to clipboard.'),
         backgroundColor: AppColors.black,
         behavior: SnackBarBehavior.floating,
       ),
@@ -90,6 +328,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   }
 
   void _contactSupport() {
+    final settings = AppScope.of(context).storefrontController.settings;
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -99,8 +338,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             fontWeight: FontWeight.w800,
           ),
         ),
-        content: const Text(
-          'Our client advisors are available Monday to Saturday, 9am - 8pm EST.\n\nEmail: concierge@mastudio.com\nTel: +1 (800) 555-0199',
+        content: Text(
+          'Our client advisors are available Monday to Saturday, 9am - 8pm.\n\n'
+          'Email: ${settings.supportEmail}\n'
+          'Tel: ${settings.supportPhone}',
         ),
         actions: [
           TextButton(
@@ -115,7 +356,17 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     );
   }
 
-  void _handleAddToCart(Product currentProduct) {
+  void _handleAddToCart(Product currentProduct, ProductVariant? variant) {
+    if (variant != null && !variant.inStock) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Selected color and size is currently out of stock.'),
+          backgroundColor: AppColors.alertRed,
+        ),
+      );
+      return;
+    }
+
     MockDataService().addToCart(
       currentProduct,
       color: _selectedColor,
@@ -147,23 +398,33 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final mockService = MockDataService();
-    final allProducts = mockService.products;
-    final recommendedProducts = allProducts
-        .where((p) => p.id != widget.product.id)
-        .take(2)
-        .toList();
+    final deps = AppScope.of(context);
 
-    final List<String> images = widget.product.images.isNotEmpty
-        ? widget.product.images
+    final recommendedProducts = _relatedProducts.isNotEmpty
+        ? _relatedProducts
+        : mockService.products
+              .where((p) => p.id != _product.id)
+              .take(2)
+              .toList();
+
+    final List<String> images = _product.images.isNotEmpty
+        ? _product.images
         : ['assets/images/bannerMen.gif'];
 
     final bool isOneSize =
-        widget.product.sizes.length == 1 &&
-        widget.product.sizes.first.toLowerCase() == 'one size';
+        _product.sizes.length == 1 &&
+        _product.sizes.first.toLowerCase() == 'one size';
 
-    final List<String> availableSizes = widget.product.sizes.isNotEmpty
-        ? widget.product.sizes
+    final List<String> availableSizes = _product.sizes.isNotEmpty
+        ? _product.sizes
         : ['XS', 'S', 'M', 'L', 'XL'];
+
+    final selectedVariant = _product.findVariant(
+      colorName: _selectedColor,
+      size: _selectedSize,
+    );
+    final effectivePrice = _product.effectivePriceFor(selectedVariant);
+    final isOutOfStock = selectedVariant != null && !selectedVariant.inStock;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -180,7 +441,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          widget.product.title.toUpperCase(),
+          _product.title.toUpperCase(),
           style: AppTypography.headingSmall.copyWith(
             fontSize: 13,
             fontWeight: FontWeight.w800,
@@ -193,7 +454,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.ios_share, size: 20, color: AppColors.black),
-            onPressed: _shareProduct,
+            onPressed: () => _shareProduct(effectivePrice),
           ),
           const SizedBox(width: 6),
         ],
@@ -208,69 +469,96 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                 children: [
                   const SizedBox(height: AppSpacing.sm),
                   ProductGalleryCarousel(
-                    product: widget.product,
+                    product: _product,
                     images: images,
                   ),
-
                   ListenableBuilder(
                     listenable: mockService,
                     builder: (context, _) {
-                      final liveProduct =
-                          mockService.getProductById(widget.product.id) ??
-                          widget.product;
+                      final liveProduct = _product.uuidId == null && !_product.hasVariants
+                          ? (mockService.getProductById(_product.id) ?? _product)
+                          : _product;
                       return ProductHeaderInfo(
                         product: liveProduct,
+                        displayPriceOverride: effectivePrice,
+                        ratingOverride: _ratingSummary?.averageRating,
+                        reviewCountOverride: _ratingSummary?.reviewCount,
+                        selectedVariant: selectedVariant,
                         onRateTap: () => _openRateBottomSheet(liveProduct),
                       );
                     },
                   ),
-
                   ProductColorSelector(
-                    colors: widget.product.colors,
+                    colors: _product.colors,
                     selectedColor: _selectedColor,
-                    onColorSelected: (col) =>
-                        setState(() => _selectedColor = col),
+                    onColorSelected: (col) => setState(() {
+                      _selectedColor = col;
+                      _clampQuantityToVariantStock();
+                    }),
                   ),
-
                   ProductSizeSelector(
                     sizes: availableSizes,
                     selectedSize: _selectedSize,
                     isOneSize: isOneSize,
-                    onSizeSelected: (size) =>
-                        setState(() => _selectedSize = size),
+                    onSizeSelected: (size) => setState(() {
+                      _selectedSize = size;
+                      _clampQuantityToVariantStock();
+                    }),
                     onOpenSizeGuide: _openSizeGuide,
                     onOpenSizeSheet: _openSizePicker,
                   ),
-
                   ProductAccordionSection(
-                    product: widget.product,
+                    product: _product,
                     onOpenSizeGuide: _openSizeGuide,
                     onContactSupport: _contactSupport,
                   ),
-
+                  ListenableBuilder(
+                    listenable: deps.authController,
+                    builder: (context, _) {
+                      return ProductReviewsSection(
+                        summary: _ratingSummary,
+                        reviews: _reviews,
+                        myReviewStatus: _myReviewStatus,
+                        isLoggedIn: deps.authController.isLoggedIn,
+                        isLoading: _isLoadingReviews,
+                        hasNext: _reviewsHasNext,
+                        onWriteOrEditReview: () =>
+                            _openRateBottomSheet(_product),
+                        onSignInToReview: _signInToReview,
+                        onLoadMore: _loadMoreReviews,
+                      );
+                    },
+                  ),
                   ProductRecommendations(
-                    currentProduct: widget.product,
+                    currentProduct: _product,
                     recommendedProducts: recommendedProducts,
                   ),
                 ],
               ),
             ),
           ),
-
           ProductBottomBar(
             quantity: _quantity,
             selectedSize: _selectedSize,
             isOneSize: isOneSize,
+            isOutOfStock: isOutOfStock,
+            maxQuantity: selectedVariant != null && selectedVariant.stockQuantity > 0
+                ? selectedVariant.stockQuantity
+                : null,
             onOpenSizePicker: _openSizePicker,
-            onIncrement: () => setState(() => _quantity++),
+            onIncrement: () {
+              final maxStock = selectedVariant?.stockQuantity;
+              if (maxStock != null && _quantity >= maxStock) return;
+              setState(() => _quantity++);
+            },
             onDecrement: () {
               if (_quantity > 1) setState(() => _quantity--);
             },
             onAddToBag: () {
-              final liveProduct =
-                  mockService.getProductById(widget.product.id) ??
-                  widget.product;
-              _handleAddToCart(liveProduct);
+              final liveProduct = _product.uuidId == null && !_product.hasVariants
+                  ? (mockService.getProductById(_product.id) ?? _product)
+                  : _product;
+              _handleAddToCart(liveProduct, selectedVariant);
             },
           ),
         ],
