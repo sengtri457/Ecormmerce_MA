@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/di/app_scope.dart';
 import '../services/mock_data_service.dart';
 import '../widgets/glass_nav_bar.dart';
 import 'bag/shopping_bag_screen.dart';
@@ -48,6 +49,7 @@ class _MainNavScreenState extends State<MainNavScreen> {
   @override
   Widget build(BuildContext context) {
     final mockService = MockDataService();
+    final deps = AppScope.of(context);
 
     return PopScope(
       canPop: _currentIndex == 0,
@@ -60,13 +62,19 @@ class _MainNavScreenState extends State<MainNavScreen> {
         extendBody: true,
         body: IndexedStack(index: _currentIndex, children: _screens),
         bottomNavigationBar: ListenableBuilder(
-          listenable: mockService,
+          listenable: Listenable.merge([
+            mockService,
+            deps.authController,
+            deps.wishlistController,
+          ]),
           builder: (context, _) {
             return GlassFloatingNavBar(
               currentIndex: _currentIndex,
               onTap: _onTabTapped,
               bagBadgeCount: mockService.cartItems.length,
-              wishlistBadgeCount: mockService.wishlistCount,
+              wishlistBadgeCount: deps.authController.isLoggedIn
+                  ? deps.wishlistController.count
+                  : 0,
             );
           },
         ),

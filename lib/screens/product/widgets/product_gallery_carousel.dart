@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import '../../../core/di/app_scope.dart';
 import '../../../helpers/app_colors.dart';
 import '../../../helpers/app_dimensions.dart';
 import '../../../helpers/app_typography.dart';
+import '../../../helpers/wishlist_action_helper.dart';
 import '../../../models/product.dart';
-import '../../../services/mock_data_service.dart';
 import '../../../widgets/app_image.dart';
 
 class ProductGalleryCarousel extends StatelessWidget {
@@ -18,7 +19,7 @@ class ProductGalleryCarousel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final mockService = MockDataService();
+    final deps = AppScope.of(context);
 
     return SizedBox(
       height: 360,
@@ -103,11 +104,19 @@ class ProductGalleryCarousel extends StatelessWidget {
                   top: 14,
                   right: 14,
                   child: ListenableBuilder(
-                    listenable: mockService,
+                    listenable: Listenable.merge([
+                      deps.authController,
+                      deps.wishlistController,
+                    ]),
                     builder: (context, _) {
-                      final isFav = mockService.isFavorite(product.id);
+                      final isFav = deps.wishlistController.isFavorite(
+                        product.id,
+                      );
                       return GestureDetector(
-                        onTap: () => mockService.toggleFavorite(product.id),
+                        onTap: () => WishlistActionHelper.toggleFavorite(
+                          context,
+                          product,
+                        ),
                         child: Container(
                           padding: const EdgeInsets.all(AppSpacing.sm),
                           decoration: BoxDecoration(

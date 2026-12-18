@@ -2,25 +2,46 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import '../../../helpers/app_colors.dart';
 import '../../../helpers/app_typography.dart';
+import '../../../helpers/currency_helper.dart';
 import '../../../models/product.dart';
 import '../../../services/mock_data_service.dart';
 import '../../../widgets/app_button.dart';
 
+class SelectedVariantResult {
+  final String size;
+  final String color;
+  final ProductVariant? variant;
+
+  const SelectedVariantResult({
+    required this.size,
+    required this.color,
+    this.variant,
+  });
+}
+
 class SizePickerBottomSheet extends StatefulWidget {
   final Product product;
   final String? initialSize;
+  final String? initialColor;
   final ValueChanged<String>? onSizeSelected;
+  final ValueChanged<SelectedVariantResult>? onVariantConfirmed;
   final VoidCallback? onGoToBag;
   final bool addToBagOnConfirm;
+  final bool requireInStock;
+  final bool returnVariantResult;
   final String? confirmButtonText;
 
   const SizePickerBottomSheet({
     super.key,
     required this.product,
     this.initialSize,
+    this.initialColor,
     this.onSizeSelected,
+    this.onVariantConfirmed,
     this.onGoToBag,
     this.addToBagOnConfirm = true,
+    this.requireInStock = false,
+    this.returnVariantResult = false,
     this.confirmButtonText,
   });
 
@@ -28,8 +49,10 @@ class SizePickerBottomSheet extends StatefulWidget {
     BuildContext context, {
     required Product product,
     String? initialSize,
+    String? initialColor,
     VoidCallback? onGoToBag,
     bool addToBagOnConfirm = true,
+    bool requireInStock = false,
     String? confirmButtonText,
   }) {
     return showModalBottomSheet<String>(
@@ -39,9 +62,41 @@ class SizePickerBottomSheet extends StatefulWidget {
       builder: (_) => SizePickerBottomSheet(
         product: product,
         initialSize: initialSize,
+        initialColor: initialColor,
         onGoToBag: onGoToBag,
         addToBagOnConfirm: addToBagOnConfirm,
+        requireInStock: requireInStock,
+        returnVariantResult: false,
         confirmButtonText: confirmButtonText,
+      ),
+    );
+  }
+
+  static Future<SelectedVariantResult?> showForVariant(
+    BuildContext context, {
+    required Product product,
+    String? initialSize,
+    String? initialColor,
+    VoidCallback? onGoToBag,
+    bool addToBagOnConfirm = false,
+    bool requireInStock = false,
+    String? confirmButtonText,
+    ValueChanged<SelectedVariantResult>? onVariantConfirmed,
+  }) {
+    return showModalBottomSheet<SelectedVariantResult>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => SizePickerBottomSheet(
+        product: product,
+        initialSize: initialSize,
+        initialColor: initialColor,
+        onGoToBag: onGoToBag,
+        addToBagOnConfirm: addToBagOnConfirm,
+        requireInStock: requireInStock,
+        returnVariantResult: true,
+        confirmButtonText: confirmButtonText,
+        onVariantConfirmed: onVariantConfirmed,
       ),
     );
   }
@@ -51,6 +106,8 @@ class SizePickerBottomSheet extends StatefulWidget {
 }
 
 class _SizePickerBottomSheetState extends State<SizePickerBottomSheet> {
+  late List<ProductColor> _colors;
+  late String _selectedColor;
   late List<String> _sizes;
   late int _selectedIndex;
   late final FixedExtentScrollController _scrollController;
@@ -58,9 +115,9 @@ class _SizePickerBottomSheetState extends State<SizePickerBottomSheet> {
   @override
   void initState() {
     super.initState();
-    _sizes = widget.product.sizes.isNotEmpty
-        ? widget.product.sizes
-        : ['XS', 'S', 'M', 'L', 'XL'];
+    _colors = _extractColors();
+    _selectedColor = _resolveInitialColor();
+    _sizes = _computeSizesForColor(_selectedColor);
 
     final initial = widget.initialSize;
     if (initial != null && _sizes.contains(initial)) {
@@ -73,6 +130,108 @@ class _SizePickerBottomSheetState extends State<SizePickerBottomSheet> {
     );
   }
 
+  List<ProductColor> _extractColors() {
+    final variants = widget.product.variants;
+    if (variants.isNotEmpty) {
+      final seen = <String>{};
+      final list = <ProductColor>[];
+      for (final v in variants) {
+        if (v.colorName.isNotEmpty && seen.add(v.colorName.toLowerCase())) {
+          list.add(
+            ProductColor(
+              name: v.colorName,
+              hex: v.colorHex.isNotEmpty ? v.colorHex : '#000000',
+            ),
+          );
+        }
+      }
+      if (list.isNotEmpty) return list;
+    }
+    return widget.product.colors;
+  }
+
+  String _resolveInitialColor() {
+    final initial = widget.initialColor?.trim();
+    if (initial != null &&
+        initial.isNotEmpty &&
+        _colors.any((c) => c.name.toLowerCase() == initial.toLowerCase())) {
+      return _colors
+          .firstWhere((c) => c.name.toLowerCase() == initial.toLowerCase())
+          .name;
+    }
+
+    for (final v in widget.product.variants) {
+      if (v.inStock && v.colorName.isNotEmpty) {
+        return v.colorName;
+      }
+    }
+
+    if (_colors.isNotEmpty) {
+      return _colors.first.name;
+    }
+    return 'Standard';
+  }
+
+  List<String> _computeSizesForColor(String colorName) {
+    final variants = widget.product.variants;
+    if (variants.isNotEmpty) {
+      final seen = <String>{};
+      for (final v in variants) {
+        if (v.size.isNotEmpty &&
+            (colorName.isEmpty ||
+                v.colorName.toLowerCase() == colorName.toLowerCase())) {
+          seen.add(v.size);
+        }
+      }
+      if (seen.isNotEmpty) {
+        return seen.toList();
+      }
+      final allSizes = <String>{};
+      for (final v in variants) {
+        if (v.size.isNotEmpty) allSizes.add(v.size);
+      }
+      if (allSizes.isNotEmpty) {
+        return allSizes.toList();
+      }
+    }
+    return widget.product.sizes.isNotEmpty
+        ? widget.product.sizes
+        : ['XS', 'S', 'M', 'L', 'XL'];
+  }
+
+  ProductVariant? get _activeVariant {
+    final variants = widget.product.variants;
+    if (variants.isEmpty || _sizes.isEmpty) return null;
+    final currentSize = _sizes[_selectedIndex.clamp(0, _sizes.length - 1)];
+    for (final v in variants) {
+      if (v.size.toLowerCase() == currentSize.toLowerCase() &&
+          (_selectedColor == 'Standard' ||
+              v.colorName.toLowerCase() == _selectedColor.toLowerCase())) {
+        return v;
+      }
+    }
+    return variants.where((v) => v.size.toLowerCase() == currentSize.toLowerCase()).firstOrNull;
+  }
+
+  void _onColorSelected(String colorName) {
+    if (colorName.toLowerCase() == _selectedColor.toLowerCase()) return;
+    final previousSize =
+        _sizes.isNotEmpty ? _sizes[_selectedIndex.clamp(0, _sizes.length - 1)] : null;
+    final nextSizes = _computeSizesForColor(colorName);
+    var nextIndex = 0;
+    if (previousSize != null && nextSizes.contains(previousSize)) {
+      nextIndex = nextSizes.indexOf(previousSize);
+    }
+    setState(() {
+      _selectedColor = colorName;
+      _sizes = nextSizes;
+      _selectedIndex = nextIndex.clamp(0, nextSizes.length - 1);
+    });
+    if (_scrollController.hasClients) {
+      _scrollController.jumpToItem(_selectedIndex);
+    }
+  }
+
   @override
   void dispose() {
     _scrollController.dispose();
@@ -80,47 +239,63 @@ class _SizePickerBottomSheetState extends State<SizePickerBottomSheet> {
   }
 
   void _handleConfirm() {
-    final selectedSize = _sizes[_selectedIndex];
+    final selectedSize = _sizes[_selectedIndex.clamp(0, _sizes.length - 1)];
+    final variant = _activeVariant;
+    final result = SelectedVariantResult(
+      size: selectedSize,
+      color: _selectedColor,
+      variant: variant,
+    );
+
     if (widget.addToBagOnConfirm) {
-      final selectedColor = widget.product.colors.isNotEmpty
-          ? widget.product.colors.first.name
-          : 'Standard';
+      if (widget.onVariantConfirmed != null) {
+        widget.onVariantConfirmed!(result);
+      } else {
+        MockDataService().addToCart(
+          widget.product,
+          color: _selectedColor,
+          size: selectedSize,
+          quantity: 1,
+          variantId: variant?.id,
+          sku: variant?.sku,
+          unitPrice: widget.product.effectivePriceFor(variant),
+        );
 
-      MockDataService().addToCart(
-        widget.product,
-        color: selectedColor,
-        size: selectedSize,
-        quantity: 1,
-      );
-
-      widget.onSizeSelected?.call(selectedSize);
-      Navigator.pop(context, selectedSize);
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Added "${widget.product.title}" ($selectedSize) to bag',
-            style: AppTypography.bodySmall.copyWith(color: AppColors.white),
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Added "${widget.product.title}" ($selectedSize) to bag',
+              style: AppTypography.bodySmall.copyWith(color: AppColors.white),
+            ),
+            backgroundColor: AppColors.black,
+            duration: const Duration(seconds: 2),
+            action: widget.onGoToBag != null
+                ? SnackBarAction(
+                    label: 'GO TO BAG',
+                    textColor: AppColors.white,
+                    onPressed: widget.onGoToBag!,
+                  )
+                : null,
           ),
-          backgroundColor: AppColors.black,
-          duration: const Duration(seconds: 2),
-          action: widget.onGoToBag != null
-              ? SnackBarAction(
-                  label: 'GO TO BAG',
-                  textColor: AppColors.white,
-                  onPressed: widget.onGoToBag!,
-                )
-              : null,
-        ),
-      );
-    } else {
-      widget.onSizeSelected?.call(selectedSize);
-      Navigator.pop(context, selectedSize);
+        );
+      }
     }
+
+    widget.onSizeSelected?.call(selectedSize);
+    Navigator.pop(
+      context,
+      widget.returnVariantResult ? result : selectedSize,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final activeVariant = _activeVariant;
+    final isOutOfStockDisabled =
+        (widget.addToBagOnConfirm || widget.requireInStock) &&
+        activeVariant != null &&
+        !activeVariant.inStock;
+
     return Container(
       decoration: const BoxDecoration(
         color: AppColors.white,
@@ -138,7 +313,7 @@ class _SizePickerBottomSheetState extends State<SizePickerBottomSheet> {
                 Align(
                   alignment: Alignment.center,
                   child: Text(
-                    'Size',
+                    _colors.length > 1 ? 'Color & Size' : 'Size',
                     style: AppTypography.headingMedium.copyWith(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
@@ -151,12 +326,46 @@ class _SizePickerBottomSheetState extends State<SizePickerBottomSheet> {
                   child: IconButton(
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(),
-                    icon: const Icon(Icons.close, size: 22, color: AppColors.black),
+                    icon: const Icon(
+                      Icons.close,
+                      size: 22,
+                      color: AppColors.black,
+                    ),
                     onPressed: () => Navigator.pop(context),
                   ),
                 ),
               ],
             ),
+            if (_colors.length > 1) ...[
+              const SizedBox(height: 14),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                alignment: WrapAlignment.center,
+                children: _colors.map((color) {
+                  final isSel =
+                      color.name.toLowerCase() == _selectedColor.toLowerCase();
+                  return ChoiceChip(
+                    label: Text(
+                      color.name,
+                      style: AppTypography.badge.copyWith(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: isSel ? AppColors.white : AppColors.textPrimary,
+                      ),
+                    ),
+                    selected: isSel,
+                    selectedColor: AppColors.black,
+                    backgroundColor: AppColors.surfaceLight,
+                    side: BorderSide(
+                      color: isSel ? AppColors.black : AppColors.border,
+                    ),
+                    showCheckmark: false,
+                    onSelected: (_) => _onColorSelected(color.name),
+                  );
+                }).toList(),
+              ),
+            ],
             const SizedBox(height: 20),
 
             SizedBox(
@@ -177,33 +386,86 @@ class _SizePickerBottomSheetState extends State<SizePickerBottomSheet> {
                     _selectedIndex = index;
                   });
                 },
-                children: _sizes.map((size) {
-                  final isSelected = _sizes.indexOf(size) == _selectedIndex;
+                children: List<Widget>.generate(_sizes.length, (idx) {
+                  final size = _sizes[idx];
+                  final isSelected = idx == _selectedIndex;
                   return Center(
                     child: Text(
                       size,
                       style: AppTypography.headingMedium.copyWith(
                         fontSize: 18,
-                        fontWeight: isSelected ? FontWeight.w700 : FontWeight.w400,
+                        fontWeight: isSelected
+                            ? FontWeight.w700
+                            : FontWeight.w400,
                         color: isSelected
                             ? AppColors.textPrimary
                             : AppColors.placeholder,
                       ),
                     ),
                   );
-                }).toList(),
+                }),
               ),
             ),
-            const SizedBox(height: 24),
+
+            if (activeVariant != null) ...[
+              const SizedBox(height: 12),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  _buildStockLabel(activeVariant),
+                  if (activeVariant.priceOverride != null) ...[
+                    const SizedBox(width: 10),
+                    Text(
+                      activeVariant.priceOverride!.toCurrency(),
+                      style: AppTypography.headingSmall.copyWith(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ],
+            const SizedBox(height: 20),
 
             AppButton(
-              text: widget.confirmButtonText ??
-                  (widget.addToBagOnConfirm ? 'ADD TO BAG' : 'SELECT SIZE'),
+              text: isOutOfStockDisabled
+                  ? 'OUT OF STOCK'
+                  : (widget.confirmButtonText ??
+                        (widget.addToBagOnConfirm
+                            ? 'ADD TO BAG'
+                            : 'SELECT SIZE')),
               variant: AppButtonVariant.primary,
-              onPressed: _handleConfirm,
+              onPressed: isOutOfStockDisabled ? null : _handleConfirm,
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildStockLabel(ProductVariant variant) {
+    final String label;
+    final Color color;
+    if (!variant.inStock) {
+      label = 'OUT OF STOCK';
+      color = AppColors.alertRed;
+    } else if (variant.stockQuantity <= 5) {
+      label = 'ONLY ${variant.stockQuantity} LEFT';
+      color = AppColors.terracotta;
+    } else {
+      label = 'IN STOCK';
+      color = const Color(0xFF2E7D32);
+    }
+
+    return Text(
+      label,
+      style: AppTypography.badge.copyWith(
+        fontSize: 10,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.8,
+        color: color,
       ),
     );
   }

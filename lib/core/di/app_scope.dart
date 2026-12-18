@@ -3,11 +3,13 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../controllers/auth_controller.dart';
 import '../../controllers/catalog_controller.dart';
 import '../../controllers/storefront_controller.dart';
+import '../../controllers/wishlist_controller.dart';
 import '../../repositories/auth_repository.dart';
 import '../../repositories/catalog_repository.dart';
 import '../../repositories/review_repository.dart';
 import '../../repositories/storefront_repository.dart';
 import '../../repositories/user_repository.dart';
+import '../../repositories/wishlist_repository.dart';
 import '../config/app_config.dart';
 import '../network/api_client.dart';
 import '../network/idempotency.dart';
@@ -25,6 +27,8 @@ class AppDependencies {
   final StorefrontController storefrontController;
   final CatalogRepository catalogRepository;
   final ReviewRepository reviewRepository;
+  final WishlistRepository wishlistRepository;
+  final WishlistController wishlistController;
 
   AppDependencies({
     required this.config,
@@ -36,6 +40,8 @@ class AppDependencies {
     required this.storefrontController,
     required this.catalogRepository,
     required this.reviewRepository,
+    required this.wishlistRepository,
+    required this.wishlistController,
     this.idempotency = const IdempotencyKeyGenerator(),
   });
 
@@ -65,6 +71,7 @@ class AppDependencies {
     StorefrontRepository? storefrontRepository,
     CatalogRepository? catalogRepository,
     ReviewRepository? reviewRepository,
+    WishlistRepository? wishlistRepository,
   }) {
     final resolved = config ?? AppConfig.fromEnvironment();
     final apiClient = ApiClient(config: resolved);
@@ -77,6 +84,8 @@ class AppDependencies {
         catalogRepository ?? RemoteCatalogRepository(apiClient);
     final resolvedReviewRepo =
         reviewRepository ?? RemoteReviewRepository(apiClient);
+    final resolvedWishlistRepo =
+        wishlistRepository ?? RemoteWishlistRepository(apiClient);
 
     apiClient.updateAuthCallbacks(
       accessTokenProvider: () => resolvedAuthRepo.currentAccessToken,
@@ -88,6 +97,11 @@ class AppDependencies {
       userRepository: resolvedUserRepo,
     );
     final storefrontController = StorefrontController(resolvedStorefrontRepo);
+    final wishlistController = WishlistController(
+      wishlistRepository: resolvedWishlistRepo,
+      authController: authController,
+      autoLoadOnAuth: wishlistRepository != null || resolved.hasSupabaseConfig,
+    );
 
     return AppDependencies(
       config: resolved,
@@ -99,6 +113,8 @@ class AppDependencies {
       storefrontController: storefrontController,
       catalogRepository: resolvedCatalogRepo,
       reviewRepository: resolvedReviewRepo,
+      wishlistRepository: resolvedWishlistRepo,
+      wishlistController: wishlistController,
     );
   }
 

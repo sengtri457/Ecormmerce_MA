@@ -1,6 +1,8 @@
 class CartItem {
   final String id;
   final int productId;
+  final String? variantId;
+  final String? sku;
   final String title;
   final String brand;
   final double price;
@@ -14,6 +16,8 @@ class CartItem {
   CartItem({
     required this.id,
     required this.productId,
+    this.variantId,
+    this.sku,
     required this.title,
     required this.brand,
     required this.price,
@@ -31,6 +35,8 @@ class CartItem {
       productId: json['productId'] is num
           ? (json['productId'] as num).toInt()
           : int.tryParse(json['productId']?.toString() ?? '0') ?? 0,
+      variantId: json['variantId']?.toString(),
+      sku: json['sku']?.toString(),
       title: json['title'] as String? ?? '',
       brand: json['brand'] as String? ?? '',
       price: (json['price'] as num?)?.toDouble() ?? 0.0,

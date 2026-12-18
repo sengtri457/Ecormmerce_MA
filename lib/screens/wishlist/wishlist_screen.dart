@@ -1,26 +1,82 @@
 import 'package:flutter/material.dart';
+import '../../core/di/app_scope.dart';
 import '../../helpers/app_colors.dart';
 import '../../helpers/app_typography.dart';
 import '../../models/product.dart';
+import '../../models/wishlist_item.dart';
+import '../../repositories/wishlist_repository.dart';
 import '../../services/mock_data_service.dart';
 import '../../widgets/app_button.dart';
+import '../auth/sign_in_screen.dart';
 import '../bag/shopping_bag_screen.dart';
 import '../product/product_detail_screen.dart';
+import 'widgets/size_picker_bottom_sheet.dart';
 import 'widgets/wishlist_item_card.dart';
 
 class WishlistScreen extends StatefulWidget {
   final VoidCallback? onNavigateToBag;
   final VoidCallback? onBack;
+  final Future<void> Function(
+    WishlistItem item,
+    ProductVariant? variant,
+    String color,
+    String size,
+  )?
+  onAddVariantToBag;
 
-  const WishlistScreen({super.key, this.onNavigateToBag, this.onBack});
+  const WishlistScreen({
+    super.key,
+    this.onNavigateToBag,
+    this.onBack,
+    this.onAddVariantToBag,
+  });
 
   @override
   State<WishlistScreen> createState() => _WishlistScreenState();
 }
 
 class _WishlistScreenState extends State<WishlistScreen> {
-  final Map<int, String> _selectedSizes = {};
+  final ScrollController _scrollController = ScrollController();
+  final Map<int, SelectedVariantResult> _selectedVariants = {};
   final Set<int> _selectedItemIds = {};
+  bool _didInit = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_onScroll);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_didInit) return;
+    _didInit = true;
+
+    final deps = AppScope.of(context);
+    if (deps.authController.isLoggedIn &&
+        !deps.wishlistController.hasLoaded &&
+        !deps.wishlistController.isLoading &&
+        (deps.wishlistRepository is! RemoteWishlistRepository ||
+            deps.config.hasSupabaseConfig)) {
+      deps.wishlistController.ensureLoaded();
+    }
+  }
+
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+    if (_scrollController.position.pixels >=
+        _scrollController.position.maxScrollExtent - 240) {
+      AppScope.of(context).wishlistController.loadMore();
+    }
+  }
+
+  @override
+  void dispose() {
+    _scrollController.removeListener(_onScroll);
+    _scrollController.dispose();
+    super.dispose();
+  }
 
   void _navigateToBag() {
     if (widget.onNavigateToBag != null) {
@@ -41,74 +97,89 @@ class _WishlistScreenState extends State<WishlistScreen> {
     }
   }
 
-  void _moveToBag(Product product) {
-    final size =
-        _selectedSizes[product.id] ??
-        (product.sizes.isNotEmpty ? product.sizes.first : 'M');
-    final color = product.colors.isNotEmpty
-        ? product.colors.first.name
-        : 'Standard';
-    MockDataService().addToCart(product, color: color, size: size);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Added "${product.title}" ($size) to bag',
-          style: AppTypography.bodySmall.copyWith(color: AppColors.white),
-        ),
-        backgroundColor: AppColors.black,
-        action: SnackBarAction(
-          label: 'GO TO BAG',
-          textColor: AppColors.white,
-          onPressed: _navigateToBag,
-        ),
+  Future<void> _signInToWishlist() async {
+    final deps = AppScope.of(context);
+    final signedIn = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const SignInScreen(returnOnSuccess: true),
       ),
     );
+    if (signedIn == true && mounted) {
+      await deps.wishlistController.loadWishlist(refresh: true);
+    }
   }
 
-  void _addSelectedToBag() {
-    final mockService = MockDataService();
-    final itemsToAdd = mockService.wishlistProducts
-        .where((p) => _selectedItemIds.contains(p.id))
-        .toList();
+  ProductVariant? _resolveVariantForItem(WishlistItem item) {
+    final selection = _selectedVariants[item.productId];
+    return selection?.variant ??
+        item.resolveVariant(size: selection?.size, colorName: selection?.color);
+  }
 
-    if (itemsToAdd.isEmpty) {
-      for (final product in mockService.wishlistProducts) {
-        final size =
-            _selectedSizes[product.id] ??
-            (product.sizes.isNotEmpty ? product.sizes.first : 'M');
-        final color = product.colors.isNotEmpty
-            ? product.colors.first.name
-            : 'Standard';
-        mockService.addToCart(product, color: color, size: size);
-      }
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Added all wishlist items to your bag',
-            style: AppTypography.bodySmall.copyWith(color: AppColors.white),
-          ),
-          backgroundColor: AppColors.black,
-          action: SnackBarAction(
-            label: 'GO TO BAG',
-            textColor: AppColors.white,
-            onPressed: _navigateToBag,
-          ),
-        ),
-      );
+  Future<bool> _dispatchAddToBag(WishlistItem item) async {
+    final selection = _selectedVariants[item.productId];
+    final variant = _resolveVariantForItem(item);
+
+    if (item.variants.isNotEmpty && (variant == null || !variant.inStock)) {
+      return false;
+    }
+
+    final size =
+        variant?.size ??
+        selection?.size ??
+        (item.availableSizes.isNotEmpty ? item.availableSizes.first : 'M');
+    final color =
+        variant?.colorName ??
+        selection?.color ??
+        (item.availableColors.isNotEmpty
+            ? item.availableColors.first.name
+            : 'Standard');
+
+    if (widget.onAddVariantToBag != null) {
+      await widget.onAddVariantToBag!(item, variant, color, size);
     } else {
-      for (final product in itemsToAdd) {
-        final size =
-            _selectedSizes[product.id] ??
-            (product.sizes.isNotEmpty ? product.sizes.first : 'M');
-        final color = product.colors.isNotEmpty
-            ? product.colors.first.name
-            : 'Standard';
-        mockService.addToCart(product, color: color, size: size);
-      }
-      ScaffoldMessenger.of(context).showSnackBar(
+      MockDataService().addToCart(
+        item.toProduct(),
+        color: color,
+        size: size,
+        variantId: variant?.id,
+        sku: variant?.sku,
+        unitPrice: item.effectivePriceFor(variant),
+      );
+    }
+    return true;
+  }
+
+  Future<void> _moveToBag(WishlistItem item) async {
+    final added = await _dispatchAddToBag(item);
+    if (!mounted) return;
+    if (!added) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              'Selected size/color is currently out of stock.',
+              style: AppTypography.bodySmall.copyWith(color: AppColors.white),
+            ),
+            backgroundColor: AppColors.alertRed,
+          ),
+        );
+      return;
+    }
+
+    final variant = _resolveVariantForItem(item);
+    final size =
+        variant?.size ??
+        _selectedVariants[item.productId]?.size ??
+        (item.availableSizes.isNotEmpty ? item.availableSizes.first : 'M');
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
         SnackBar(
           content: Text(
-            'Added ${itemsToAdd.length} item(s) to your bag',
+            'Added "${item.title}" ($size) to bag',
             style: AppTypography.bodySmall.copyWith(color: AppColors.white),
           ),
           backgroundColor: AppColors.black,
@@ -119,25 +190,81 @@ class _WishlistScreenState extends State<WishlistScreen> {
           ),
         ),
       );
+  }
+
+  Future<void> _addSelectedToBag(List<WishlistItem> items) async {
+    final selected = items
+        .where((item) => _selectedItemIds.contains(item.productId))
+        .toList();
+    final targets = selected.isEmpty ? items : selected;
+
+    int addedCount = 0;
+    int skippedCount = 0;
+    for (final item in targets) {
+      final ok = await _dispatchAddToBag(item);
+      if (ok) {
+        addedCount++;
+      } else {
+        skippedCount++;
+      }
+    }
+
+    if (!mounted) return;
+    final String message;
+    if (addedCount == 0 && skippedCount > 0) {
+      message = 'Selected items are currently out of stock.';
+    } else if (skippedCount > 0) {
+      message =
+          'Added $addedCount item(s) to bag ($skippedCount out of stock skipped)';
+    } else {
+      message = 'Added $addedCount item(s) to your bag';
+    }
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            message,
+            style: AppTypography.bodySmall.copyWith(color: AppColors.white),
+          ),
+          backgroundColor: addedCount == 0
+              ? AppColors.alertRed
+              : AppColors.black,
+          action: addedCount > 0
+              ? SnackBarAction(
+                  label: 'GO TO BAG',
+                  textColor: AppColors.white,
+                  onPressed: _navigateToBag,
+                )
+              : null,
+        ),
+      );
+
+    if (selected.isNotEmpty) {
       setState(() {
         _selectedItemIds.clear();
       });
     }
   }
 
-  void _toggleSelectAll(List<Product> items) {
+  void _toggleSelectAll(List<WishlistItem> items) {
     setState(() {
-      if (_selectedItemIds.length == items.length) {
+      final currentIds = items.map((p) => p.productId).toSet();
+      final selectedCount = _selectedItemIds.intersection(currentIds).length;
+      if (selectedCount == items.length && items.isNotEmpty) {
         _selectedItemIds.clear();
       } else {
-        _selectedItemIds.clear();
-        _selectedItemIds.addAll(items.map((p) => p.id));
+        _selectedItemIds
+          ..clear()
+          ..addAll(currentIds);
       }
     });
   }
 
   @override
   Widget build(BuildContext context) {
+    final deps = AppScope.of(context);
     final mockService = MockDataService();
 
     return Scaffold(
@@ -214,56 +341,42 @@ class _WishlistScreenState extends State<WishlistScreen> {
         ],
       ),
       body: ListenableBuilder(
-        listenable: mockService,
+        listenable: Listenable.merge([
+          deps.authController,
+          deps.wishlistController,
+          mockService,
+        ]),
         builder: (context, _) {
-          final items = mockService.wishlistProducts;
+          if (!deps.authController.isLoggedIn) {
+            return _buildGuestPrompt();
+          }
 
-          if (items.isEmpty) {
-            return Center(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 32),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Container(
-                      width: 80,
-                      height: 80,
-                      decoration: const BoxDecoration(
-                        color: AppColors.surfaceSubtle,
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.favorite_border,
-                        size: 36,
-                        color: AppColors.placeholder,
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    Text(
-                      'YOUR WISHLIST IS EMPTY',
-                      style: AppTypography.headingMedium.copyWith(
-                        letterSpacing: 1.0,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Save your favorite pieces here to view or purchase them later.',
-                      textAlign: TextAlign.center,
-                      style: AppTypography.bodySmall,
-                    ),
-                    const SizedBox(height: 28),
-                    AppButton(
-                      text: 'EXPLORE COLLECTIONS',
-                      variant: AppButtonVariant.primary,
-                      onPressed: _handleBack,
-                    ),
-                  ],
-                ),
+          final wishlist = deps.wishlistController;
+          final items = wishlist.items;
+
+          if (wishlist.isLoading && items.isEmpty) {
+            return const Center(
+              child: CircularProgressIndicator(
+                color: AppColors.black,
+                strokeWidth: 2,
               ),
             );
           }
 
-          final isAllSelected = _selectedItemIds.length == items.length;
+          if (wishlist.errorMessage != null && items.isEmpty) {
+            return _buildErrorState(
+              wishlist.errorMessage!,
+              () => wishlist.loadWishlist(refresh: true),
+            );
+          }
+
+          if (items.isEmpty) {
+            return _buildEmptyState();
+          }
+
+          final itemIds = items.map((e) => e.productId).toSet();
+          final selectedIds = _selectedItemIds.intersection(itemIds);
+          final isAllSelected = selectedIds.length == items.length;
 
           return Column(
             children: [
@@ -321,7 +434,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
                     ),
                     const Spacer(),
                     Text(
-                      '${_selectedItemIds.length} OF ${items.length} SELECTED',
+                      '${selectedIds.length} OF ${items.length} SELECTED',
                       style: AppTypography.bodySmall.copyWith(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
@@ -334,57 +447,89 @@ class _WishlistScreenState extends State<WishlistScreen> {
               ),
               const Divider(color: AppColors.border, height: 1),
               Expanded(
-                child: ListView.separated(
-                  padding: const EdgeInsets.only(top: 8, bottom: 20),
-                  itemCount: items.length,
-                  separatorBuilder: (_, _) => const Divider(
-                    color: AppColors.border,
-                    height: 1,
-                    indent: 16,
-                    endIndent: 16,
-                  ),
-                  itemBuilder: (context, index) {
-                    final product = items[index];
-                    final isSelected = _selectedItemIds.contains(product.id);
-
-                    return WishlistItemCard(
-                      product: product,
-                      selectedSize: _selectedSizes[product.id],
-                      isSelected: isSelected,
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) =>
-                                ProductDetailScreen(product: product),
+                child: RefreshIndicator(
+                  color: AppColors.black,
+                  onRefresh: () => wishlist.loadWishlist(refresh: true),
+                  child: ListView.separated(
+                    controller: _scrollController,
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.only(top: 8, bottom: 20),
+                    itemCount: items.length + (wishlist.isLoadingMore ? 1 : 0),
+                    separatorBuilder: (_, _) => const Divider(
+                      color: AppColors.border,
+                      height: 1,
+                      indent: 16,
+                      endIndent: 16,
+                    ),
+                    itemBuilder: (context, index) {
+                      if (index >= items.length) {
+                        return const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 16),
+                          child: Center(
+                            child: CircularProgressIndicator(
+                              color: AppColors.black,
+                              strokeWidth: 2,
+                            ),
                           ),
                         );
-                      },
-                      onSelectedChanged: (val) {
-                        setState(() {
-                          if (val) {
-                            _selectedItemIds.add(product.id);
-                          } else {
-                            _selectedItemIds.remove(product.id);
+                      }
+
+                      final item = items[index];
+                      final isSelected = selectedIds.contains(item.productId);
+                      final resolvedVariant = _resolveVariantForItem(item);
+
+                      return WishlistItemCard(
+                        item: item,
+                        selectedVariant: resolvedVariant,
+                        isSelected: isSelected,
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) =>
+                                  ProductDetailScreen(product: item.toProduct()),
+                            ),
+                          );
+                        },
+                        onSelectedChanged: (val) {
+                          setState(() {
+                            if (val) {
+                              _selectedItemIds.add(item.productId);
+                            } else {
+                              _selectedItemIds.remove(item.productId);
+                            }
+                          });
+                        },
+                        onVariantSelected: (selection) {
+                          setState(() {
+                            _selectedVariants[item.productId] = selection;
+                          });
+                        },
+                        onGoToBag: _navigateToBag,
+                        onRemove: () async {
+                          setState(() {
+                            _selectedItemIds.remove(item.productId);
+                            _selectedVariants.remove(item.productId);
+                          });
+                          final ok = await wishlist.removeProduct(
+                            item.productId,
+                          );
+                          if (!ok && context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  wishlist.errorMessage ??
+                                      'Unable to remove item from wishlist.',
+                                ),
+                                backgroundColor: AppColors.alertRed,
+                              ),
+                            );
                           }
-                        });
-                      },
-                      onSizeChanged: (newSize) {
-                        setState(() {
-                          _selectedSizes[product.id] = newSize;
-                        });
-                      },
-                      onGoToBag: _navigateToBag,
-                      onRemove: () {
-                        setState(() {
-                          _selectedItemIds.remove(product.id);
-                          _selectedSizes.remove(product.id);
-                        });
-                        mockService.toggleFavorite(product.id);
-                      },
-                      onMoveToBag: () => _moveToBag(product),
-                    );
-                  },
+                        },
+                        onMoveToBag: () => _moveToBag(item),
+                      );
+                    },
+                  ),
                 ),
               ),
               Container(
@@ -406,12 +551,12 @@ class _WishlistScreenState extends State<WishlistScreen> {
                   top: false,
                   child: Row(
                     children: [
-                      if (_selectedItemIds.isNotEmpty) ...[
+                      if (selectedIds.isNotEmpty) ...[
                         Expanded(
                           child: AppButton(
-                            text: 'ADD (${_selectedItemIds.length}) TO BAG',
+                            text: 'ADD (${selectedIds.length}) TO BAG',
                             variant: AppButtonVariant.primary,
-                            onPressed: _addSelectedToBag,
+                            onPressed: () => _addSelectedToBag(items),
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -442,6 +587,133 @@ class _WishlistScreenState extends State<WishlistScreen> {
             ],
           );
         },
+      ),
+    );
+  }
+
+  Widget _buildGuestPrompt() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 32),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 80,
+              height: 80,
+              decoration: const BoxDecoration(
+                color: AppColors.surfaceSubtle,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.favorite_border,
+                size: 36,
+                color: AppColors.placeholder,
+              ),
+            ),
+            const SizedBox(height: 20),
+            Text(
+              'SIGN IN TO VIEW YOUR WISHLIST',
+              textAlign: TextAlign.center,
+              style: AppTypography.headingMedium.copyWith(letterSpacing: 1.0),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Save your favorite pieces across sessions and devices.',
+              textAlign: TextAlign.center,
+              style: AppTypography.bodySmall,
+            ),
+            const SizedBox(height: 28),
+            AppButton(
+              text: 'SIGN IN',
+              variant: AppButtonVariant.primary,
+              onPressed: _signInToWishlist,
+            ),
+            const SizedBox(height: 12),
+            AppButton.outlined(
+              text: 'EXPLORE COLLECTIONS',
+              onPressed: _handleBack,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildErrorState(String message, VoidCallback onRetry) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 32),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(
+              Icons.cloud_off_outlined,
+              size: 48,
+              color: AppColors.placeholder,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'UNABLE TO LOAD WISHLIST',
+              style: AppTypography.headingMedium.copyWith(letterSpacing: 1.0),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: AppTypography.bodySmall,
+            ),
+            const SizedBox(height: 24),
+            AppButton(
+              text: 'RETRY',
+              variant: AppButtonVariant.primary,
+              onPressed: onRetry,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmptyState() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 32),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 80,
+              height: 80,
+              decoration: const BoxDecoration(
+                color: AppColors.surfaceSubtle,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.favorite_border,
+                size: 36,
+                color: AppColors.placeholder,
+              ),
+            ),
+            const SizedBox(height: 20),
+            Text(
+              'YOUR WISHLIST IS EMPTY',
+              style: AppTypography.headingMedium.copyWith(letterSpacing: 1.0),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Save your favorite pieces here to view or purchase them later.',
+              textAlign: TextAlign.center,
+              style: AppTypography.bodySmall,
+            ),
+            const SizedBox(height: 28),
+            AppButton(
+              text: 'EXPLORE COLLECTIONS',
+              variant: AppButtonVariant.primary,
+              onPressed: _handleBack,
+            ),
+          ],
+        ),
       ),
     );
   }

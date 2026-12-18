@@ -1,0 +1,417 @@
+import 'dart:async';
+import 'package:ecormmerce_ma/core/config/app_config.dart';
+import 'package:ecormmerce_ma/core/di/app_scope.dart';
+import 'package:ecormmerce_ma/core/network/api_envelope.dart';
+import 'package:ecormmerce_ma/models/category_item.dart';
+import 'package:ecormmerce_ma/models/department_taxonomy.dart';
+import 'package:ecormmerce_ma/models/product.dart';
+import 'package:ecormmerce_ma/models/storefront_models.dart';
+import 'package:ecormmerce_ma/models/user_profile.dart';
+import 'package:ecormmerce_ma/models/wishlist_item.dart';
+import 'package:ecormmerce_ma/repositories/auth_repository.dart';
+import 'package:ecormmerce_ma/repositories/catalog_repository.dart';
+import 'package:ecormmerce_ma/repositories/storefront_repository.dart';
+import 'package:ecormmerce_ma/repositories/user_repository.dart';
+import 'package:ecormmerce_ma/repositories/wishlist_repository.dart';
+import 'package:ecormmerce_ma/screens/auth/sign_in_screen.dart';
+import 'package:ecormmerce_ma/screens/main_nav_screen.dart';
+import 'package:ecormmerce_ma/screens/wishlist/wishlist_screen.dart';
+import 'package:ecormmerce_ma/services/mock_data_service.dart';
+import 'package:ecormmerce_ma/widgets/glass_nav_bar.dart';
+import 'package:ecormmerce_ma/widgets/product_card.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+class _TestAuthRepo implements AuthRepository {
+  AuthSessionUser? _user;
+  final _ctrl = StreamController<AuthSessionUser?>.broadcast();
+
+  _TestAuthRepo({bool signedIn = false})
+    : _user = signedIn
+          ? const AuthSessionUser(id: 'uid-1', email: 'dara@example.com')
+          : null;
+
+  @override
+  String? get currentAccessToken => _user == null ? null : 'jwt-token';
+
+  @override
+  AuthSessionUser? get currentUser => _user;
+
+  @override
+  Stream<AuthSessionUser?> get authStateChanges => _ctrl.stream;
+
+  @override
+  Future<bool> refreshSession() async => _user != null;
+
+  @override
+  Future<AuthSessionUser> signInWithPassword({
+    required String email,
+    required String password,
+  }) async {
+    _user = AuthSessionUser(id: 'uid-1', email: email);
+    _ctrl.add(_user);
+    return _user!;
+  }
+
+  @override
+  Future<AuthSignUpResult> signUp({
+    required String fullName,
+    required String email,
+    required String password,
+  }) async => AuthSignUpResult(user: _user, requiresEmailConfirmation: false);
+
+  @override
+  Future<void> resetPasswordForEmail(String email) async {}
+
+  @override
+  Future<void> signOut() async {
+    _user = null;
+    _ctrl.add(null);
+  }
+}
+
+class _FakeUserRepo implements UserRepository {
+  @override
+  Future<UserProfile> getCurrentUserProfile() async => UserProfile(
+    id: 'uid-1',
+    fullName: 'Dara',
+    email: 'dara@example.com',
+    avatarUrl: '',
+    tier: 'Member',
+    ordersCount: 0,
+    wishlistCount: 1,
+  );
+
+  @override
+  Future<UserProfile> updateCurrentUserProfile({
+    String? fullName,
+    String? phoneNumber,
+    String? avatarUrl,
+  }) => getCurrentUserProfile();
+}
+
+class _FakeStorefrontRepo implements StorefrontRepository {
+  @override
+  Future<List<StoreBanner>> getBanners() async => const [];
+
+  @override
+  Future<PublicStoreSettings> getSettings() async =>
+      const PublicStoreSettings();
+
+  @override
+  Future<List<DepartmentTaxonomy>> getDepartments() async => const [];
+
+  @override
+  Future<List<CategoryItem>> getCategoriesByDepartment(
+    String departmentId, {
+    String departmentSlug = '',
+  }) async => const [];
+
+  @override
+  Future<HomePageProducts> getHomePageProducts({int size = 4}) async =>
+      const HomePageProducts();
+
+  @override
+  Future<DepartmentProducts> getDepartmentProducts(
+    String departmentId, {
+    int size = 4,
+  }) async => const DepartmentProducts();
+}
+
+class _FakeCatalogRepo implements CatalogRepository {
+  @override
+  Future<List<String>> getAvailableSizes() async => const ['S', 'M', 'L'];
+
+  @override
+  Future<Product> getProductById(int id) async => throw UnimplementedError();
+
+  @override
+  Future<PaginationResponse<Product>> getProducts(
+    CatalogProductQuery query,
+  ) async => PaginationResponse<Product>(
+    statusCode: 200,
+    message: 'OK',
+    page: 1,
+    size: 20,
+    totalElements: 0,
+    totalPages: 1,
+    first: true,
+    last: true,
+    empty: true,
+    hasNext: false,
+    hasPrevious: false,
+    payload: const [],
+  );
+}
+
+class _FakeWishlistRepo implements WishlistRepository {
+  final List<WishlistItem> items;
+
+  _FakeWishlistRepo(this.items);
+
+  @override
+  Future<PaginationResponse<WishlistItem>> getWishlist({
+    int page = 0,
+    int size = 20,
+  }) async {
+    return PaginationResponse<WishlistItem>(
+      statusCode: 200,
+      message: 'OK',
+      page: 1,
+      size: 20,
+      totalElements: items.length,
+      totalPages: 1,
+      first: true,
+      last: true,
+      empty: items.isEmpty,
+      hasNext: false,
+      hasPrevious: false,
+      payload: List<WishlistItem>.from(items),
+    );
+  }
+
+  @override
+  Future<WishlistItem> addToWishlist(int productId) async => items.firstWhere(
+    (e) => e.productId == productId,
+    orElse: () => WishlistItem(
+      productId: productId,
+      title: 'Added Item',
+      brand: 'MA',
+      basePrice: 100.0,
+      originalPrice: 100.0,
+      inStock: true,
+    ),
+  );
+
+  @override
+  Future<void> removeFromWishlist(int productId) async {
+    items.removeWhere((e) => e.productId == productId);
+  }
+
+  @override
+  Future<WishlistCheckResult> checkWishlist(int productId) async =>
+      WishlistCheckResult(
+        productId: productId,
+        inWishlist: items.any((e) => e.productId == productId),
+      );
+}
+
+void main() {
+  final variantItem = WishlistItem.fromJson({
+    'productId': 101,
+    'productUuid': 'uuid-101',
+    'title': 'Atelier Cashmere Overcoat',
+    'brand': 'MA Atelier',
+    'basePrice': 296.0,
+    'originalPrice': 370.0,
+    'discountPercent': 20,
+    'rating': 4.9,
+    'reviewCount': 12,
+    'inStock': true,
+    'variants': [
+      {
+        'id': 'var-s-uuid',
+        'sku': 'COAT-BLK-S',
+        'colorName': 'Black',
+        'colorHex': '#000000',
+        'size': 'S',
+        'stockQuantity': 2,
+        'priceOverride': null,
+      },
+      {
+        'id': 'var-m-uuid',
+        'sku': 'COAT-BLK-M',
+        'colorName': 'Black',
+        'colorHex': '#000000',
+        'size': 'M',
+        'stockQuantity': 4,
+        'priceOverride': 310.0,
+      },
+      {
+        'id': 'var-l-oos',
+        'sku': 'COAT-BLK-L',
+        'colorName': 'Black',
+        'colorHex': '#000000',
+        'size': 'L',
+        'stockQuantity': 0,
+        'priceOverride': null,
+      },
+    ],
+  });
+
+  setUp(() {
+    MockDataService().cartItems.clear();
+  });
+
+  testWidgets('WishlistScreen shows sign-in prompt for guests and opens SignInScreen', (
+    tester,
+  ) async {
+    final deps = AppDependencies.createDefault(
+      config: AppConfig.resolve(isAndroid: false),
+      authRepository: _TestAuthRepo(signedIn: false),
+      userRepository: _FakeUserRepo(),
+      storefrontRepository: _FakeStorefrontRepo(),
+      catalogRepository: _FakeCatalogRepo(),
+      wishlistRepository: _FakeWishlistRepo([variantItem]),
+    );
+
+    await tester.pumpWidget(
+      AppScope(
+        dependencies: deps,
+        child: const MaterialApp(home: WishlistScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('SIGN IN TO VIEW YOUR WISHLIST'), findsOneWidget);
+    await tester.tap(find.text('SIGN IN'));
+    await tester.pumpAndSettle();
+    expect(find.byType(SignInScreen), findsOneWidget);
+  });
+
+  testWidgets('WishlistScreen resolves variantId UUID on Move to Bag and rejects OOS variant', (
+    tester,
+  ) async {
+    final deps = AppDependencies.createDefault(
+      config: AppConfig.resolve(isAndroid: false),
+      authRepository: _TestAuthRepo(signedIn: true),
+      userRepository: _FakeUserRepo(),
+      storefrontRepository: _FakeStorefrontRepo(),
+      catalogRepository: _FakeCatalogRepo(),
+      wishlistRepository: _FakeWishlistRepo([variantItem]),
+    );
+
+    await tester.pumpWidget(
+      AppScope(
+        dependencies: deps,
+        child: const MaterialApp(home: WishlistScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Atelier Cashmere Overcoat'), findsOneWidget);
+    expect(find.text('ONLY 2 LEFT'), findsOneWidget);
+    expect(find.text('SIZE: S'), findsOneWidget);
+
+    // Open SizePickerBottomSheet and scroll to 'M' (index 1, priceOverride 310)
+    await tester.tap(find.text('SIZE: S'));
+    await tester.pumpAndSettle();
+
+    await tester.drag(find.byType(CupertinoPicker), const Offset(0, -44));
+    await tester.pumpAndSettle();
+    expect(find.text('ONLY 4 LEFT'), findsOneWidget);
+    await tester.tap(find.text('SELECT SIZE'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('SIZE: M'), findsOneWidget);
+    expect(find.text('\$310'), findsOneWidget);
+
+    // Move to bag with real variant UUID
+    await tester.tap(find.text('MOVE TO BAG'));
+    await tester.pumpAndSettle();
+
+    expect(MockDataService().cartItems, hasLength(1));
+    final cartItem = MockDataService().cartItems.single;
+    expect(cartItem.variantId, 'var-m-uuid');
+    expect(cartItem.sku, 'COAT-BLK-M');
+    expect(cartItem.size, 'M');
+    expect(cartItem.price, 310.0);
+
+    // Switch to out-of-stock 'L' variant and verify move-to-bag blocks addition
+    await tester.tap(find.text('SIZE: M'));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(CupertinoPicker), const Offset(0, -44));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('SELECT SIZE'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('OUT OF STOCK'), findsOneWidget);
+    await tester.tap(find.text('MOVE TO BAG'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Selected size/color is currently out of stock.'),
+      findsOneWidget,
+    );
+    expect(MockDataService().cartItems, hasLength(1));
+
+    // Remove item and verify empty state
+    await tester.tap(find.byIcon(Icons.close));
+    await tester.pumpAndSettle();
+    expect(find.text('YOUR WISHLIST IS EMPTY'), findsOneWidget);
+  });
+
+  testWidgets('MainNavScreen binds GlassFloatingNavBar badge to live WishlistController count', (
+    tester,
+  ) async {
+    final mockService = MockDataService();
+    final previousProducts = List<Product>.from(mockService.products);
+    mockService.products = [variantItem.toProduct()];
+    addTearDown(() {
+      mockService.products = previousProducts;
+    });
+
+    final deps = AppDependencies.createDefault(
+      config: AppConfig.resolve(isAndroid: false),
+      authRepository: _TestAuthRepo(signedIn: true),
+      userRepository: _FakeUserRepo(),
+      storefrontRepository: _FakeStorefrontRepo(),
+      catalogRepository: _FakeCatalogRepo(),
+      wishlistRepository: _FakeWishlistRepo([variantItem]),
+    );
+    await deps.wishlistController.loadWishlist(refresh: true);
+
+    await tester.pumpWidget(
+      AppScope(
+        dependencies: deps,
+        child: const MaterialApp(home: MainNavScreen()),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    final badgeInNav = find.descendant(
+      of: find.byType(GlassFloatingNavBar),
+      matching: find.text('1'),
+    );
+    expect(badgeInNav, findsOneWidget);
+
+    await deps.authController.signOut();
+    await tester.pump();
+    expect(badgeInNav, findsNothing);
+  });
+
+  testWidgets('Guest tapping favorite on ProductCard opens SignInScreen', (
+    tester,
+  ) async {
+    final deps = AppDependencies.createDefault(
+      config: AppConfig.resolve(isAndroid: false),
+      authRepository: _TestAuthRepo(signedIn: false),
+      userRepository: _FakeUserRepo(),
+      storefrontRepository: _FakeStorefrontRepo(),
+      catalogRepository: _FakeCatalogRepo(),
+      wishlistRepository: _FakeWishlistRepo(const []),
+    );
+
+    await tester.pumpWidget(
+      AppScope(
+        dependencies: deps,
+        child: MaterialApp(
+          home: Scaffold(
+            body: SizedBox(
+              width: 200,
+              height: 340,
+              child: ProductCard(product: variantItem.toProduct()),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.favorite_border));
+    await tester.pumpAndSettle();
+    expect(find.byType(SignInScreen), findsOneWidget);
+  });
+}

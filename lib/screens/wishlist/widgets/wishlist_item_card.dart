@@ -3,55 +3,73 @@ import '../../../helpers/app_colors.dart';
 import '../../../helpers/app_typography.dart';
 import '../../../helpers/currency_helper.dart';
 import '../../../models/product.dart';
+import '../../../models/wishlist_item.dart';
 import '../../../widgets/app_image.dart';
 import 'size_picker_bottom_sheet.dart';
 
 class WishlistItemCard extends StatelessWidget {
-  final Product product;
-  final String? selectedSize;
+  final WishlistItem item;
+  final ProductVariant? selectedVariant;
   final bool isSelected;
   final VoidCallback? onTap;
   final ValueChanged<bool>? onSelectedChanged;
-  final ValueChanged<String>? onSizeChanged;
+  final ValueChanged<SelectedVariantResult>? onVariantSelected;
   final VoidCallback? onGoToBag;
   final VoidCallback? onRemove;
   final VoidCallback? onMoveToBag;
 
   const WishlistItemCard({
     super.key,
-    required this.product,
-    this.selectedSize,
+    required this.item,
+    this.selectedVariant,
     this.isSelected = false,
     this.onTap,
     this.onSelectedChanged,
-    this.onSizeChanged,
+    this.onVariantSelected,
     this.onGoToBag,
     this.onRemove,
     this.onMoveToBag,
   });
 
-  void _openSizePicker(BuildContext context) async {
-    final result = await SizePickerBottomSheet.show(
+  Future<void> _openSizePicker(
+    BuildContext context,
+    ProductVariant? effectiveVariant,
+  ) async {
+    final result = await SizePickerBottomSheet.showForVariant(
       context,
-      product: product,
-      initialSize: selectedSize,
+      product: item.toProduct(),
+      initialSize: effectiveVariant?.size,
+      initialColor: effectiveVariant?.colorName,
       onGoToBag: onGoToBag,
+      addToBagOnConfirm: false,
+      confirmButtonText: 'SELECT SIZE',
     );
     if (result != null) {
-      onSizeChanged?.call(result);
+      onVariantSelected?.call(result);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final effectiveVariant = selectedVariant ?? item.resolveVariant();
+    final effectivePrice = item.effectivePriceFor(effectiveVariant);
+    final isVariantOutOfStock =
+        !item.inStock || (effectiveVariant != null && !effectiveVariant.inStock);
+    final hasMultipleColors = item.availableColors.length > 1;
+    final pickerLabel = _buildVariantLabel(effectiveVariant, hasMultipleColors);
+
     return Dismissible(
-      key: ValueKey(product.id),
+      key: ValueKey('wishlist_${item.productId}'),
       direction: DismissDirection.endToStart,
       background: Container(
         color: AppColors.alertRed,
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.symmetric(horizontal: 24),
-        child: const Icon(Icons.delete_outline, color: AppColors.white, size: 28),
+        child: const Icon(
+          Icons.delete_outline,
+          color: AppColors.white,
+          size: 28,
+        ),
       ),
       confirmDismiss: (direction) async {
         if (onRemove != null) {
@@ -79,12 +97,18 @@ class WishlistItemCard extends StatelessWidget {
                       color: isSelected ? AppColors.black : Colors.transparent,
                       borderRadius: BorderRadius.circular(4),
                       border: Border.all(
-                        color: isSelected ? AppColors.black : AppColors.borderDark,
+                        color: isSelected
+                            ? AppColors.black
+                            : AppColors.borderDark,
                         width: 1.4,
                       ),
                     ),
                     child: isSelected
-                        ? const Icon(Icons.check, size: 14, color: AppColors.white)
+                        ? const Icon(
+                            Icons.check,
+                            size: 14,
+                            color: AppColors.white,
+                          )
                         : null,
                   ),
                 ),
@@ -96,7 +120,7 @@ class WishlistItemCard extends StatelessWidget {
                   width: 95,
                   height: 130,
                   child: AppImage(
-                    imagePath: product.images.isNotEmpty ? product.images.first : '',
+                    imagePath: item.primaryImageUrl ?? '',
                     fallbackUrl:
                         'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=800&auto=format&fit=crop&q=80',
                     fit: BoxFit.cover,
@@ -114,7 +138,7 @@ class WishlistItemCard extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            product.brand.toUpperCase(),
+                            item.brand.toUpperCase(),
                             style: AppTypography.badge.copyWith(
                               fontSize: 11,
                               fontWeight: FontWeight.w700,
@@ -143,7 +167,7 @@ class WishlistItemCard extends StatelessWidget {
                     const SizedBox(height: 3),
 
                     Text(
-                      product.title,
+                      item.title,
                       style: AppTypography.headingSmall.copyWith(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
@@ -157,51 +181,91 @@ class WishlistItemCard extends StatelessWidget {
                     Row(
                       children: [
                         Text(
-                          product.price.toCurrency(),
+                          effectivePrice.toCurrency(),
                           style: AppTypography.headingSmall.copyWith(
                             fontSize: 15,
                             fontWeight: FontWeight.w800,
                             color: AppColors.textPrimary,
                           ),
                         ),
-                        if (product.originalPrice > product.price) ...[
+                        if (item.originalPrice > effectivePrice) ...[
                           const SizedBox(width: 6),
                           Text(
-                            product.originalPrice.toCurrency(),
+                            item.originalPrice.toCurrency(),
                             style: AppTypography.bodySmall.copyWith(
                               fontSize: 12,
                               decoration: TextDecoration.lineThrough,
                               color: AppColors.placeholder,
                             ),
                           ),
-                          const SizedBox(width: 6),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: AppColors.tagBg,
-                              borderRadius: BorderRadius.circular(2),
-                            ),
-                            child: Text(
-                              '-${product.discountPercent}%',
-                              style: AppTypography.badge.copyWith(
-                                fontSize: 9,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.saleRed,
+                          if (item.discountPercent > 0) ...[
+                            const SizedBox(width: 6),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 5,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.tagBg,
+                                borderRadius: BorderRadius.circular(2),
+                              ),
+                              child: Text(
+                                '-${item.discountPercent}%',
+                                style: AppTypography.badge.copyWith(
+                                  fontSize: 9,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.saleRed,
+                                ),
                               ),
                             ),
-                          ),
+                          ],
                         ],
                       ],
                     ),
+
+                    if (isVariantOutOfStock ||
+                        (effectiveVariant != null &&
+                            effectiveVariant.stockQuantity > 0 &&
+                            effectiveVariant.stockQuantity <= 5)) ...[
+                      const SizedBox(height: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isVariantOutOfStock
+                              ? AppColors.alertRed.withValues(alpha: 0.1)
+                              : AppColors.terracotta.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(3),
+                        ),
+                        child: Text(
+                          isVariantOutOfStock
+                              ? 'OUT OF STOCK'
+                              : 'ONLY ${effectiveVariant!.stockQuantity} LEFT',
+                          style: AppTypography.badge.copyWith(
+                            fontSize: 9,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.6,
+                            color: isVariantOutOfStock
+                                ? AppColors.alertRed
+                                : AppColors.terracotta,
+                          ),
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 12),
 
                     Row(
                       children: [
                         InkWell(
-                          onTap: () => _openSizePicker(context),
+                          onTap: () => _openSizePicker(context, effectiveVariant),
                           borderRadius: BorderRadius.circular(4),
                           child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 6,
+                            ),
                             decoration: BoxDecoration(
                               color: AppColors.surfaceLight,
                               borderRadius: BorderRadius.circular(4),
@@ -211,7 +275,7 @@ class WishlistItemCard extends StatelessWidget {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Text(
-                                  selectedSize != null ? 'SIZE: ${selectedSize!}' : 'SIZE',
+                                  pickerLabel,
                                   style: AppTypography.badge.copyWith(
                                     fontSize: 11,
                                     fontWeight: FontWeight.w700,
@@ -236,23 +300,30 @@ class WishlistItemCard extends StatelessWidget {
                             if (onMoveToBag != null) {
                               onMoveToBag!();
                             } else {
-                              _openSizePicker(context);
+                              _openSizePicker(context, effectiveVariant);
                             }
                           },
                           borderRadius: BorderRadius.circular(4),
                           child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 6,
+                            ),
                             decoration: BoxDecoration(
-                              color: AppColors.black,
+                              color: isVariantOutOfStock
+                                  ? AppColors.surfaceSubtle
+                                  : AppColors.black,
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(
+                                Icon(
                                   Icons.shopping_bag_outlined,
                                   size: 13,
-                                  color: AppColors.white,
+                                  color: isVariantOutOfStock
+                                      ? AppColors.placeholder
+                                      : AppColors.white,
                                 ),
                                 const SizedBox(width: 5),
                                 Text(
@@ -260,7 +331,9 @@ class WishlistItemCard extends StatelessWidget {
                                   style: AppTypography.badge.copyWith(
                                     fontSize: 10,
                                     fontWeight: FontWeight.w700,
-                                    color: AppColors.white,
+                                    color: isVariantOutOfStock
+                                        ? AppColors.placeholder
+                                        : AppColors.white,
                                     letterSpacing: 0.8,
                                   ),
                                 ),
@@ -278,5 +351,23 @@ class WishlistItemCard extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  String _buildVariantLabel(
+    ProductVariant? effectiveVariant,
+    bool hasMultipleColors,
+  ) {
+    if (effectiveVariant != null) {
+      if (hasMultipleColors && effectiveVariant.colorName.isNotEmpty) {
+        return '${effectiveVariant.colorName.toUpperCase()} · ${effectiveVariant.size}';
+      }
+      if (effectiveVariant.size.isNotEmpty) {
+        return 'SIZE: ${effectiveVariant.size}';
+      }
+    }
+    if (item.availableSizes.isNotEmpty) {
+      return 'SIZE: ${item.availableSizes.first}';
+    }
+    return 'SIZE';
   }
 }
