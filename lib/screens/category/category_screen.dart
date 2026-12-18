@@ -3,6 +3,7 @@ import '../../core/di/app_scope.dart';
 import '../../helpers/app_colors.dart';
 import '../../helpers/app_dimensions.dart';
 import '../../helpers/app_typography.dart';
+import '../../models/subcategory.dart';
 import '../../services/mock_data_service.dart';
 import '../../widgets/app_wireframe.dart';
 import '../catalog/filter_bottom_sheet.dart';
@@ -63,7 +64,13 @@ class _CategoryScreenState extends State<CategoryScreen> {
     String? pillar,
     RangeValues? priceRange,
     String? size,
+    String? sort,
+    String? categoryId,
+    String? subcategoryId,
+    List<Subcategory>? subcategories,
   }) {
+    final storefront = AppScope.of(context).storefrontController;
+    final dept = storefront.findDepartmentBySlug(slug);
     Navigator.push(
       context,
       MaterialPageRoute(
@@ -74,6 +81,11 @@ class _CategoryScreenState extends State<CategoryScreen> {
           initialPillar: pillar,
           initialPriceRange: priceRange,
           initialSize: size,
+          initialSort: sort,
+          departmentId: dept?.id,
+          categoryId: categoryId,
+          subcategoryId: subcategoryId,
+          subcategories: subcategories,
         ),
       ),
     );
@@ -96,10 +108,16 @@ class _CategoryScreenState extends State<CategoryScreen> {
       backgroundColor: Colors.transparent,
       builder: (_) => FilterBottomSheet(
         initialPrice: const RangeValues(0, 600),
-        initialCategory: _selectedDepartment.toUpperCase(),
+        initialCategory: 'All',
         initialSize: null,
         availableCategories: categoryNames,
-        onApply: (priceRange, category, size) {
+        onApplyWithSort: (priceRange, category, size, sort) {
+          final matchedCat =
+              (category == null || category.toLowerCase() == 'all')
+              ? null
+              : currentDeptCategories
+                    .where((c) => c.title.toLowerCase() == category.toLowerCase())
+                    .firstOrNull;
           final normalizedPillar =
               (category == null || category.toLowerCase() == 'all')
               ? null
@@ -110,6 +128,8 @@ class _CategoryScreenState extends State<CategoryScreen> {
             pillar: normalizedPillar,
             priceRange: priceRange,
             size: size,
+            sort: sort,
+            categoryId: matchedCat?.id,
           );
         },
       ),
@@ -334,14 +354,25 @@ class _CategoryScreenState extends State<CategoryScreen> {
                             slug: _selectedDepartment,
                             title: '${_selectedDepartment.toUpperCase()} ${cat.title}',
                             pillar: cat.id,
+                            categoryId: cat.id,
+                            subcategories: cat.subcategories.isNotEmpty
+                                ? cat.subcategories
+                                : null,
                           ),
                           onSubcategoryTap: (subName) {
                             final isAll = subName.startsWith('All');
+                            final matchedSub = isAll
+                                ? null
+                                : cat.subcategories
+                                      .where((s) => s.name == subName)
+                                      .firstOrNull;
                             _navigateToCatalog(
                               slug: _selectedDepartment,
                               title: subName,
                               subcategory: isAll ? null : subName,
                               pillar: cat.id,
+                              categoryId: cat.id,
+                              subcategoryId: matchedSub?.id,
                             );
                           },
                         );
@@ -354,6 +385,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
                         slug: _selectedDepartment,
                         title: '${_selectedDepartment.toUpperCase()} ${cat.title}',
                         pillar: cat.id,
+                        categoryId: cat.id,
                       ),
                       onNewInTap: () => _navigateToCatalog(
                         slug: _selectedDepartment,

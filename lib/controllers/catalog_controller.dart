@@ -1,0 +1,197 @@
+import 'dart:async';
+import 'package:flutter/foundation.dart';
+import '../core/network/api_envelope.dart';
+import '../models/product.dart';
+import '../repositories/catalog_repository.dart';
+
+class CatalogSortOption {
+  final String value;
+  final String label;
+
+  const CatalogSortOption(this.value, this.label);
+
+  static const String newest = 'createdAt,desc';
+  static const String priceLowToHigh = 'basePrice,asc';
+  static const String priceHighToLow = 'basePrice,desc';
+  static const String topRated = 'rating,desc';
+
+  static const List<CatalogSortOption> values = [
+    CatalogSortOption(newest, 'Newest'),
+    CatalogSortOption(priceLowToHigh, 'Price: Low to High'),
+    CatalogSortOption(priceHighToLow, 'Price: High to Low'),
+    CatalogSortOption(topRated, 'Top Rated'),
+  ];
+}
+
+class CatalogController extends ChangeNotifier {
+  final CatalogRepository _repository;
+  final Duration searchDebounce;
+
+  Timer? _debounceTimer;
+  List<Product> _products = const [];
+  List<String> _availableSizes = const ['XS', 'S', 'M', 'L', 'XL'];
+  bool _isLoading = false;
+  bool _isLoadingMore = false;
+  bool _hasNext = false;
+  int _nextPage = 0;
+  int _totalElements = 0;
+  String? _errorMessage;
+  CatalogProductQuery _query = const CatalogProductQuery();
+
+  CatalogController(
+    this._repository, {
+    this.searchDebounce = const Duration(milliseconds: 350),
+  });
+
+  List<Product> get products => _products;
+  List<String> get availableSizes => _availableSizes;
+  bool get isLoading => _isLoading;
+  bool get isLoadingMore => _isLoadingMore;
+  bool get hasNext => _hasNext;
+  int get nextPage => _nextPage;
+  int get totalElements => _totalElements;
+  String? get errorMessage => _errorMessage;
+  CatalogProductQuery get query => _query;
+
+  Future<void> initialize({CatalogProductQuery? initialQuery}) async {
+    if (initialQuery != null) {
+      _query = initialQuery.copyWith(page: 0);
+    }
+    await Future.wait([
+      loadInitial(),
+      _loadSizesSafely(),
+    ]);
+  }
+
+  Future<void> _loadSizesSafely() async {
+    try {
+      final sizes = await _repository.getAvailableSizes();
+      if (sizes.isNotEmpty) {
+        _availableSizes = sizes;
+        notifyListeners();
+      }
+    } catch (_) {
+      // Keep default size chips if size endpoint fails.
+    }
+  }
+
+  Future<void> loadInitial() async {
+    _isLoading = true;
+    _errorMessage = null;
+    _nextPage = 0;
+    notifyListeners();
+
+    try {
+      final pageQuery = _query.copyWith(page: 0);
+      final response = await _repository.getProducts(pageQuery);
+      _products = List<Product>.from(response.payload);
+      _hasNext = response.hasNext;
+      _nextPage = 1;
+      _totalElements = response.totalElements;
+    } catch (e) {
+      _errorMessage = _formatError(e);
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> loadMore() async {
+    if (!_hasNext || _isLoading || _isLoadingMore) return;
+    _isLoadingMore = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      final pageQuery = _query.copyWith(page: _nextPage);
+      final response = await _repository.getProducts(pageQuery);
+      final existingIds = _products.map((p) => p.id).toSet();
+      final nextItems = response.payload
+          .where((p) => !existingIds.contains(p.id))
+          .toList();
+      _products = [..._products, ...nextItems];
+      _hasNext = response.hasNext;
+      _nextPage += 1;
+      _totalElements = response.totalElements;
+    } catch (e) {
+      _errorMessage = _formatError(e);
+    } finally {
+      _isLoadingMore = false;
+      notifyListeners();
+    }
+  }
+
+  void onSearchChanged(String term) {
+    _debounceTimer?.cancel();
+    final normalized = term.trim();
+    if (searchDebounce == Duration.zero) {
+      _query = _query.copyWith(
+        searchTerm: normalized.isEmpty ? null : normalized,
+        clearSearchTerm: normalized.isEmpty,
+        page: 0,
+      );
+      loadInitial();
+      return;
+    }
+    _debounceTimer = Timer(searchDebounce, () {
+      _query = _query.copyWith(
+        searchTerm: normalized.isEmpty ? null : normalized,
+        clearSearchTerm: normalized.isEmpty,
+        page: 0,
+      );
+      loadInitial();
+    });
+  }
+
+  Future<void> applyFilters({
+    String? categoryId,
+    bool clearCategory = false,
+    String? subcategoryId,
+    bool clearSubcategory = false,
+    double? minPrice,
+    bool clearMinPrice = false,
+    double? maxPrice,
+    bool clearMaxPrice = false,
+    List<String>? sizes,
+    String? sort,
+  }) async {
+    _debounceTimer?.cancel();
+    _query = _query.copyWith(
+      categoryId: categoryId,
+      clearCategoryId: clearCategory,
+      subcategoryId: subcategoryId,
+      clearSubcategoryId: clearSubcategory,
+      minPrice: minPrice,
+      clearMinPrice: clearMinPrice,
+      maxPrice: maxPrice,
+      clearMaxPrice: clearMaxPrice,
+      sizes: sizes,
+      sort: sort,
+      page: 0,
+    );
+    await loadInitial();
+  }
+
+  Future<void> resetFilters() async {
+    _debounceTimer?.cancel();
+    _query = CatalogProductQuery(
+      departmentId: _query.departmentId,
+      isNew: _query.isNew,
+      isFeatured: _query.isFeatured,
+    );
+    await loadInitial();
+  }
+
+  Future<void> retry() => loadInitial();
+
+  String _formatError(Object error) {
+    if (error is ApiException) return error.displayMessage;
+    return error.toString();
+  }
+
+  @override
+  void dispose() {
+    _debounceTimer?.cancel();
+    super.dispose();
+  }
+}

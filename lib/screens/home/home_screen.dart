@@ -79,7 +79,14 @@ class _HomeScreenState extends State<HomeScreen> {
     required String title,
     required String slug,
     String? subcategory,
+    bool? isNew,
+    bool? isFeatured,
   }) {
+    final storefront = AppScope.of(context).storefrontController;
+    final dept = slug == 'all' ? null : storefront.findDepartmentBySlug(slug);
+    final deptCats = storefront.categoriesForDepartmentSlug(slug);
+    final subs = deptCats.expand((c) => c.subcategories).toList();
+
     Navigator.push(
       context,
       MaterialPageRoute(
@@ -87,6 +94,10 @@ class _HomeScreenState extends State<HomeScreen> {
           categorySlug: slug,
           categoryTitle: title,
           initialSubcategory: subcategory,
+          departmentId: dept?.id,
+          isNew: isNew,
+          isFeatured: isFeatured,
+          subcategories: subs.isNotEmpty ? subs : null,
         ),
       ),
     );
