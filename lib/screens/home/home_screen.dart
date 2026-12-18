@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import '../../controllers/storefront_controller.dart';
+import '../../core/di/app_scope.dart';
 import '../../helpers/app_colors.dart';
 import '../../helpers/app_dimensions.dart';
 import '../../helpers/app_typography.dart';
 import '../../models/category_item.dart';
+import '../../models/department_content.dart';
 import '../../models/product.dart';
 import '../../services/department_repository.dart';
 import '../../services/mock_data_service.dart';
@@ -36,6 +39,19 @@ class _HomeScreenState extends State<HomeScreen> {
 
   final DepartmentRepository _deptRepo = DepartmentRepository();
   final MockDataService _mockService = MockDataService();
+  bool _didBootstrapStorefront = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_didBootstrapStorefront) {
+      _didBootstrapStorefront = true;
+      final storefront = AppScope.of(context).storefrontController;
+      if (storefront.hasLoaded && _selectedGender != 'home') {
+        storefront.ensureDepartmentLoaded(_selectedGender);
+      }
+    }
+  }
 
   @override
   void dispose() {
@@ -50,6 +66,12 @@ class _HomeScreenState extends State<HomeScreen> {
     });
     if (_carouselController.hasClients) {
       _carouselController.jumpToPage(0);
+    }
+    if (deptId != 'home') {
+      final storefront = AppScope.of(context).storefrontController;
+      if (storefront.departments.isNotEmpty) {
+        storefront.ensureDepartmentLoaded(deptId);
+      }
     }
   }
 
@@ -79,48 +101,96 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final storefront = AppScope.of(context).storefrontController;
+
     return ListenableBuilder(
-      listenable: _mockService,
+      listenable: Listenable.merge([_mockService, storefront]),
       builder: (context, _) {
         final department = _deptRepo.getContent(_selectedGender);
         final allProducts = _mockService.products;
-        final allCategories = _mockService.categories;
+        final liveDeptCategories = storefront.categoriesForDepartmentSlug(
+          _selectedGender,
+        );
+        final allCategories = liveDeptCategories.isNotEmpty
+            ? liveDeptCategories
+            : _mockService.categories;
         final fp = _mockService.featureProducts;
 
         final bool isHomeTab = _selectedGender == 'home';
-        final bool isAccessoryTab = _selectedGender == 'accessory';
+        final bool isAccessoryTab =
+            StorefrontController.normalizeDepartmentSlug(_selectedGender) ==
+            'accessories';
+
+        final List<HeroBannerSlide> heroSlides =
+            (isHomeTab && storefront.banners.isNotEmpty)
+            ? storefront.banners
+                  .map(
+                    (b) => HeroBannerSlide(
+                      isRedSplit: false,
+                      tag: 'FEATURED',
+                      title: b.title,
+                      subtitle: b.subtitle,
+                      image: b.imageUrl,
+                      isAsset: b.imageUrl.startsWith('assets/'),
+                      fallback: department.slides.isNotEmpty
+                          ? department.slides.first.fallback
+                          : '',
+                      cta: 'EXPLORE',
+                      category: b.title,
+                    ),
+                  )
+                  .toList()
+            : department.slides;
 
         final List<Product> displayProducts;
         final List<Product> trendingProducts;
 
         if (isHomeTab) {
-          displayProducts = (fp != null && fp.exclusiveOffers.isNotEmpty)
-              ? fp.exclusiveOffers
-              : allProducts;
-          trendingProducts = (fp != null && fp.bestSellings.isNotEmpty)
-              ? fp.bestSellings
-              : allProducts.reversed.toList();
-        } else if (isAccessoryTab) {
-          final accProds = allProducts
-              .where(
-                (p) =>
-                    p.category.toLowerCase() == 'accessory' ||
-                    p.subcategory.toLowerCase().contains('bag'),
-              )
-              .toList();
-          displayProducts = accProds.isNotEmpty ? accProds : allProducts;
-          trendingProducts = displayProducts.reversed.toList();
+          final liveHome = storefront.homeProducts;
+          displayProducts = liveHome.exclusiveProducts.isNotEmpty
+              ? liveHome.exclusiveProducts
+              : ((fp != null && fp.exclusiveOffers.isNotEmpty)
+                    ? fp.exclusiveOffers
+                    : allProducts);
+          trendingProducts = liveHome.bestSellingProducts.isNotEmpty
+              ? liveHome.bestSellingProducts
+              : ((fp != null && fp.bestSellings.isNotEmpty)
+                    ? fp.bestSellings
+                    : allProducts.reversed.toList());
         } else {
-          final deptProducts = allProducts
-              .where(
-                (p) =>
-                    p.category.toLowerCase() == _selectedGender.toLowerCase(),
-              )
-              .toList();
-          displayProducts = deptProducts.isNotEmpty
-              ? deptProducts
-              : allProducts;
-          trendingProducts = displayProducts.reversed.toList();
+          final liveDept = storefront.productsForDepartmentSlug(
+            _selectedGender,
+          );
+          if (liveDept != null &&
+              (liveDept.newProducts.isNotEmpty ||
+                  liveDept.trendingProducts.isNotEmpty)) {
+            displayProducts = liveDept.newProducts;
+            trendingProducts = liveDept.trendingProducts.isNotEmpty
+                ? liveDept.trendingProducts
+                : liveDept.newProducts;
+          } else if (isAccessoryTab) {
+            final accProds = allProducts
+                .where(
+                  (p) =>
+                      p.category.toLowerCase() == 'accessory' ||
+                      p.category.toLowerCase() == 'accessories' ||
+                      p.subcategory.toLowerCase().contains('bag'),
+                )
+                .toList();
+            displayProducts = accProds.isNotEmpty ? accProds : allProducts;
+            trendingProducts = displayProducts.reversed.toList();
+          } else {
+            final deptProducts = allProducts
+                .where(
+                  (p) =>
+                      p.category.toLowerCase() == _selectedGender.toLowerCase(),
+                )
+                .toList();
+            displayProducts = deptProducts.isNotEmpty
+                ? deptProducts
+                : allProducts;
+            trendingProducts = displayProducts.reversed.toList();
+          }
         }
 
         final List<Subcategory> subcategories;
@@ -230,7 +300,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(height: AppSpacing.md),
                 HomeHeroCarousel(
                   controller: _carouselController,
-                  slides: department.slides,
+                  slides: heroSlides,
                   currentIndex: _currentCarouselIndex,
                   promoColor: department.promoBox.color,
                   onPageChanged: (idx) =>

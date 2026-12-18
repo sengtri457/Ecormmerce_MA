@@ -73,6 +73,7 @@ class _SplashScreenState extends State<SplashScreen>
     try {
       await Future.wait([
         deps.authController.restoreSession(),
+        deps.storefrontController.bootstrap(),
         MockDataService().initialize(),
         MockDataService().loadCategoryProducts(),
       ]);

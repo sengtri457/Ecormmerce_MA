@@ -1,7 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../controllers/auth_controller.dart';
+import '../../controllers/storefront_controller.dart';
 import '../../repositories/auth_repository.dart';
+import '../../repositories/storefront_repository.dart';
 import '../../repositories/user_repository.dart';
 import '../config/app_config.dart';
 import '../network/api_client.dart';
@@ -16,6 +18,8 @@ class AppDependencies {
   final AuthRepository authRepository;
   final UserRepository userRepository;
   final AuthController authController;
+  final StorefrontRepository storefrontRepository;
+  final StorefrontController storefrontController;
 
   AppDependencies({
     required this.config,
@@ -23,6 +27,8 @@ class AppDependencies {
     required this.authRepository,
     required this.userRepository,
     required this.authController,
+    required this.storefrontRepository,
+    required this.storefrontController,
     this.idempotency = const IdempotencyKeyGenerator(),
   });
 
@@ -42,12 +48,15 @@ class AppDependencies {
     AppConfig? config,
     AuthRepository? authRepository,
     UserRepository? userRepository,
+    StorefrontRepository? storefrontRepository,
   }) {
     final resolved = config ?? AppConfig.fromEnvironment();
     final apiClient = ApiClient(config: resolved);
 
     final resolvedAuthRepo = authRepository ?? _resolveSupabaseAuthRepo(resolved);
     final resolvedUserRepo = userRepository ?? RemoteUserRepository(apiClient);
+    final resolvedStorefrontRepo =
+        storefrontRepository ?? RemoteStorefrontRepository(apiClient);
 
     apiClient.updateAuthCallbacks(
       accessTokenProvider: () => resolvedAuthRepo.currentAccessToken,
@@ -58,6 +67,7 @@ class AppDependencies {
       authRepository: resolvedAuthRepo,
       userRepository: resolvedUserRepo,
     );
+    final storefrontController = StorefrontController(resolvedStorefrontRepo);
 
     return AppDependencies(
       config: resolved,
@@ -65,6 +75,8 @@ class AppDependencies {
       authRepository: resolvedAuthRepo,
       userRepository: resolvedUserRepo,
       authController: authController,
+      storefrontRepository: resolvedStorefrontRepo,
+      storefrontController: storefrontController,
     );
   }
 
