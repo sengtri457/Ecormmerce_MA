@@ -5,6 +5,7 @@ import '../../controllers/catalog_controller.dart';
 import '../../controllers/storefront_controller.dart';
 import '../../repositories/auth_repository.dart';
 import '../../repositories/catalog_repository.dart';
+import '../../repositories/review_repository.dart';
 import '../../repositories/storefront_repository.dart';
 import '../../repositories/user_repository.dart';
 import '../config/app_config.dart';
@@ -23,6 +24,7 @@ class AppDependencies {
   final StorefrontRepository storefrontRepository;
   final StorefrontController storefrontController;
   final CatalogRepository catalogRepository;
+  final ReviewRepository reviewRepository;
 
   AppDependencies({
     required this.config,
@@ -33,6 +35,7 @@ class AppDependencies {
     required this.storefrontRepository,
     required this.storefrontController,
     required this.catalogRepository,
+    required this.reviewRepository,
     this.idempotency = const IdempotencyKeyGenerator(),
   });
 
@@ -61,6 +64,7 @@ class AppDependencies {
     UserRepository? userRepository,
     StorefrontRepository? storefrontRepository,
     CatalogRepository? catalogRepository,
+    ReviewRepository? reviewRepository,
   }) {
     final resolved = config ?? AppConfig.fromEnvironment();
     final apiClient = ApiClient(config: resolved);
@@ -71,6 +75,8 @@ class AppDependencies {
         storefrontRepository ?? RemoteStorefrontRepository(apiClient);
     final resolvedCatalogRepo =
         catalogRepository ?? RemoteCatalogRepository(apiClient);
+    final resolvedReviewRepo =
+        reviewRepository ?? RemoteReviewRepository(apiClient);
 
     apiClient.updateAuthCallbacks(
       accessTokenProvider: () => resolvedAuthRepo.currentAccessToken,
@@ -92,6 +98,7 @@ class AppDependencies {
       storefrontRepository: resolvedStorefrontRepo,
       storefrontController: storefrontController,
       catalogRepository: resolvedCatalogRepo,
+      reviewRepository: resolvedReviewRepo,
     );
   }
 

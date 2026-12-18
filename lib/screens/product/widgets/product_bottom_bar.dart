@@ -9,6 +9,8 @@ class ProductBottomBar extends StatelessWidget {
   final int quantity;
   final String selectedSize;
   final bool isOneSize;
+  final bool isOutOfStock;
+  final int? maxQuantity;
   final VoidCallback onIncrement;
   final VoidCallback onDecrement;
   final VoidCallback onAddToBag;
@@ -19,6 +21,8 @@ class ProductBottomBar extends StatelessWidget {
     required this.quantity,
     required this.selectedSize,
     this.isOneSize = false,
+    this.isOutOfStock = false,
+    this.maxQuantity,
     required this.onIncrement,
     required this.onDecrement,
     required this.onAddToBag,
@@ -27,8 +31,14 @@ class ProductBottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final canIncrement =
+        !isOutOfStock && (maxQuantity == null || quantity < maxQuantity!);
+
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.md,
+      ),
       decoration: BoxDecoration(
         color: AppColors.white,
         border: const Border(top: BorderSide(color: AppColors.border)),
@@ -77,7 +87,6 @@ class ProductBottomBar extends StatelessWidget {
               ),
             ),
             const SizedBox(width: AppSpacing.sm),
-
             Container(
               height: 48,
               decoration: BoxDecoration(
@@ -93,12 +102,18 @@ class ProductBottomBar extends StatelessWidget {
                       borderRadius: const BorderRadius.horizontal(
                         left: Radius.circular(AppRadius.sm),
                       ),
-                      onTap: onDecrement,
+                      onTap: isOutOfStock || quantity <= 1 ? null : onDecrement,
                       child: Container(
                         width: 34,
                         height: 48,
                         alignment: Alignment.center,
-                        child: const Icon(Icons.remove, size: 16, color: AppColors.black),
+                        child: Icon(
+                          Icons.remove,
+                          size: 16,
+                          color: isOutOfStock || quantity <= 1
+                              ? AppColors.placeholder
+                              : AppColors.black,
+                        ),
                       ),
                     ),
                   ),
@@ -119,12 +134,18 @@ class ProductBottomBar extends StatelessWidget {
                       borderRadius: const BorderRadius.horizontal(
                         right: Radius.circular(AppRadius.sm),
                       ),
-                      onTap: onIncrement,
+                      onTap: canIncrement ? onIncrement : null,
                       child: Container(
                         width: 34,
                         height: 48,
                         alignment: Alignment.center,
-                        child: const Icon(Icons.add, size: 16, color: AppColors.black),
+                        child: Icon(
+                          Icons.add,
+                          size: 16,
+                          color: canIncrement
+                              ? AppColors.black
+                              : AppColors.placeholder,
+                        ),
                       ),
                     ),
                   ),
@@ -132,17 +153,18 @@ class ProductBottomBar extends StatelessWidget {
               ),
             ),
             const SizedBox(width: AppSpacing.sm),
-
             Expanded(
               child: AppButton(
-                text: 'ADD TO BAG',
-                icon: const Icon(
-                  Icons.shopping_bag_outlined,
-                  color: AppColors.white,
-                  size: 18,
-                ),
+                text: isOutOfStock ? 'OUT OF STOCK' : 'ADD TO BAG',
+                icon: isOutOfStock
+                    ? null
+                    : const Icon(
+                        Icons.shopping_bag_outlined,
+                        color: AppColors.white,
+                        size: 18,
+                      ),
                 height: 48,
-                onPressed: onAddToBag,
+                onPressed: isOutOfStock ? null : onAddToBag,
               ),
             ),
           ],
