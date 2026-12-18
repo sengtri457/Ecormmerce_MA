@@ -1,8 +1,10 @@
 import 'package:flutter/widgets.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../controllers/auth_controller.dart';
+import '../../controllers/catalog_controller.dart';
 import '../../controllers/storefront_controller.dart';
 import '../../repositories/auth_repository.dart';
+import '../../repositories/catalog_repository.dart';
 import '../../repositories/storefront_repository.dart';
 import '../../repositories/user_repository.dart';
 import '../config/app_config.dart';
@@ -20,6 +22,7 @@ class AppDependencies {
   final AuthController authController;
   final StorefrontRepository storefrontRepository;
   final StorefrontController storefrontController;
+  final CatalogRepository catalogRepository;
 
   AppDependencies({
     required this.config,
@@ -29,6 +32,7 @@ class AppDependencies {
     required this.authController,
     required this.storefrontRepository,
     required this.storefrontController,
+    required this.catalogRepository,
     this.idempotency = const IdempotencyKeyGenerator(),
   });
 
@@ -44,11 +48,19 @@ class AppDependencies {
     _instance = null;
   }
 
+  CatalogController createCatalogController({Duration? searchDebounce}) {
+    return CatalogController(
+      catalogRepository,
+      searchDebounce: searchDebounce ?? const Duration(milliseconds: 350),
+    );
+  }
+
   factory AppDependencies.createDefault({
     AppConfig? config,
     AuthRepository? authRepository,
     UserRepository? userRepository,
     StorefrontRepository? storefrontRepository,
+    CatalogRepository? catalogRepository,
   }) {
     final resolved = config ?? AppConfig.fromEnvironment();
     final apiClient = ApiClient(config: resolved);
@@ -57,6 +69,8 @@ class AppDependencies {
     final resolvedUserRepo = userRepository ?? RemoteUserRepository(apiClient);
     final resolvedStorefrontRepo =
         storefrontRepository ?? RemoteStorefrontRepository(apiClient);
+    final resolvedCatalogRepo =
+        catalogRepository ?? RemoteCatalogRepository(apiClient);
 
     apiClient.updateAuthCallbacks(
       accessTokenProvider: () => resolvedAuthRepo.currentAccessToken,
@@ -77,6 +91,7 @@ class AppDependencies {
       authController: authController,
       storefrontRepository: resolvedStorefrontRepo,
       storefrontController: storefrontController,
+      catalogRepository: resolvedCatalogRepo,
     );
   }
 
