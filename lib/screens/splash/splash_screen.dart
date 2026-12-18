@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../../core/di/app_scope.dart';
 import '../../helpers/app_colors.dart';
 import '../../helpers/app_typography.dart';
 import '../../services/mock_data_service.dart';
@@ -21,6 +22,7 @@ class _SplashScreenState extends State<SplashScreen>
 
   bool _isDataReady = false;
   bool _hasNavigated = false;
+  bool _didInitServices = false;
 
   @override
   void initState() {
@@ -55,12 +57,22 @@ class _SplashScreenState extends State<SplashScreen>
     });
 
     _controller.forward();
-    _initServices();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_didInitServices) {
+      _didInitServices = true;
+      _initServices();
+    }
   }
 
   Future<void> _initServices() async {
+    final deps = AppScope.of(context);
     try {
       await Future.wait([
+        deps.authController.restoreSession(),
         MockDataService().initialize(),
         MockDataService().loadCategoryProducts(),
       ]);
