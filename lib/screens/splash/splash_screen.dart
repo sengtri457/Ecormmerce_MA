@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/di/app_scope.dart';
 import '../../helpers/app_colors.dart';
 import '../../helpers/app_typography.dart';
+import '../../repositories/wishlist_repository.dart';
 import '../../services/mock_data_service.dart';
 import '../main_nav_screen.dart';
 
@@ -72,7 +73,16 @@ class _SplashScreenState extends State<SplashScreen>
     final deps = AppScope.of(context);
     try {
       await Future.wait([
-        deps.authController.restoreSession(),
+        () async {
+          await deps.authController.restoreSession();
+          if (deps.authController.isLoggedIn &&
+              (deps.wishlistRepository is! RemoteWishlistRepository ||
+                  deps.config.hasSupabaseConfig)) {
+            try {
+              await deps.wishlistController.loadWishlist(refresh: true);
+            } catch (_) {}
+          }
+        }(),
         deps.storefrontController.bootstrap(),
         MockDataService().initialize(),
         MockDataService().loadCategoryProducts(),

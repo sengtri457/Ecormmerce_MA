@@ -26,7 +26,7 @@ class MockDataService extends ChangeNotifier {
   List<Product> products = [];
   FeatureProduct? featureProducts;
   List<CartItem> cartItems = [];
-  Set<int> wishlistProductIds = {1, 5};
+  Set<int> wishlistProductIds = {};
   UserProfile? userProfile;
   bool isLoggedIn = false;
   ShippingAddress? shippingAddress;
@@ -157,12 +157,17 @@ class MockDataService extends ChangeNotifier {
     required String color,
     required String size,
     int quantity = 1,
+    String? variantId,
+    String? sku,
+    double? unitPrice,
   }) {
+    final hasVariantId = variantId != null && variantId.isNotEmpty;
     final existingIndex = cartItems.indexWhere(
-      (item) =>
-          item.productId == product.id &&
-          item.color == color &&
-          item.size == size,
+      (item) => hasVariantId
+          ? item.variantId == variantId
+          : (item.productId == product.id &&
+                item.color == color &&
+                item.size == size),
     );
 
     if (existingIndex != -1) {
@@ -172,9 +177,11 @@ class MockDataService extends ChangeNotifier {
         CartItem(
           id: 'cart_${DateTime.now().millisecondsSinceEpoch}',
           productId: product.id,
+          variantId: variantId,
+          sku: sku,
           title: product.title,
           brand: product.brand,
-          price: product.price,
+          price: unitPrice ?? product.price,
           originalPrice: product.originalPrice,
           color: color,
           size: size,

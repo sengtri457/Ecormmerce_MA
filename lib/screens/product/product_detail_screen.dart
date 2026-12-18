@@ -6,10 +6,12 @@ import '../../helpers/app_colors.dart';
 import '../../helpers/app_dimensions.dart';
 import '../../helpers/app_typography.dart';
 import '../../helpers/currency_helper.dart';
+import '../../helpers/wishlist_action_helper.dart';
 import '../../models/product.dart';
 import '../../models/review_models.dart';
 import '../../repositories/catalog_repository.dart';
 import '../../repositories/review_repository.dart';
+import '../../repositories/wishlist_repository.dart';
 import '../../services/mock_data_service.dart';
 import '../auth/sign_in_screen.dart';
 import '../bag/shopping_bag_screen.dart';
@@ -105,12 +107,21 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                 .then<CustomerProductReviewStatus?>((v) => v)
                 .catchError((_) => null)
           : Future<CustomerProductReviewStatus?>.value(null);
+      final wishlistCheckFuture =
+          deps.authController.isLoggedIn &&
+              (deps.wishlistRepository is! RemoteWishlistRepository ||
+                  deps.config.hasSupabaseConfig)
+          ? deps.wishlistController
+                .checkProductStatus(_product.id)
+                .catchError((_) => false)
+          : Future<bool>.value(false);
 
       final detail = await detailFuture;
       final reviewsPage = await reviewsFuture;
       final summary = await summaryFuture;
       final related = await relatedFuture;
       final myStatus = await myStatusFuture;
+      await wishlistCheckFuture;
 
       if (!mounted) return;
       setState(() {
@@ -529,9 +540,20 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                       );
                     },
                   ),
-                  ProductRecommendations(
-                    currentProduct: _product,
-                    recommendedProducts: recommendedProducts,
+                  ListenableBuilder(
+                    listenable: Listenable.merge([
+                      deps.authController,
+                      deps.wishlistController,
+                    ]),
+                    builder: (context, _) {
+                      return ProductRecommendations(
+                        currentProduct: _product,
+                        recommendedProducts: recommendedProducts,
+                        favoriteIds: deps.wishlistController.productIds,
+                        onToggleFavorite: (rec) =>
+                            WishlistActionHelper.toggleFavorite(context, rec),
+                      );
+                    },
                   ),
                 ],
               ),

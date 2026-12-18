@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import '../core/di/app_scope.dart';
 import '../helpers/app_colors.dart';
 import '../helpers/app_dimensions.dart';
 import '../helpers/app_typography.dart';
 import '../helpers/currency_helper.dart';
+import '../helpers/wishlist_action_helper.dart';
 import '../models/product.dart';
 import '../services/mock_data_service.dart';
 import 'app_image.dart';
@@ -28,11 +30,16 @@ class ProductCard extends StatelessWidget {
     }
 
     final mockService = MockDataService();
+    final deps = AppScope.of(context);
     final firstImage = product.images.isNotEmpty ? product.images.first : '';
     final fallbackUrl = product.images.length > 1 ? product.images[1] : null;
 
     return ListenableBuilder(
-      listenable: mockService,
+      listenable: Listenable.merge([
+        mockService,
+        deps.authController,
+        deps.wishlistController,
+      ]),
       builder: (context, _) {
         final displayRating = mockService.getDisplayRating(
           product.id,
@@ -42,7 +49,7 @@ class ProductCard extends StatelessWidget {
           product.id,
           product.reviewCount,
         );
-        final activeFav = mockService.isFavorite(product.id);
+        final activeFav = deps.wishlistController.isFavorite(product.id);
 
         return Material(
           color: Colors.transparent,
@@ -117,7 +124,10 @@ class ProductCard extends StatelessWidget {
                         child: Material(
                           color: Colors.transparent,
                           child: InkWell(
-                            onTap: () => mockService.toggleFavorite(product.id),
+                            onTap: () => WishlistActionHelper.toggleFavorite(
+                              context,
+                              product,
+                            ),
                             customBorder: const CircleBorder(),
                             child: Container(
                               width: 44,
