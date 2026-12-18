@@ -5,71 +5,155 @@ import '../../../helpers/app_typography.dart';
 class BagPromoCodeInput extends StatelessWidget {
   final TextEditingController controller;
   final VoidCallback onApply;
+  final bool isLoading;
+  final String? appliedCode;
+  final String? feedbackMessage;
+  final bool isError;
+  final VoidCallback? onClear;
 
   const BagPromoCodeInput({
     super.key,
     required this.controller,
     required this.onApply,
+    this.isLoading = false,
+    this.appliedCode,
+    this.feedbackMessage,
+    this.isError = false,
+    this.onClear,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 48,
-      decoration: BoxDecoration(
-        color: AppColors.surfaceSubtle,
-        borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              child: TextField(
-                controller: controller,
-                style: AppTypography.bodyMedium.copyWith(
-                  color: AppColors.textPrimary,
-                ),
-                decoration: InputDecoration(
-                  hintText: 'PROMO CODE',
-                  hintStyle: AppTypography.formLabel.copyWith(
-                    color: AppColors.placeholder,
-                    fontSize: 12,
-                    letterSpacing: 1.0,
-                  ),
-                  border: InputBorder.none,
-                  isDense: true,
-                  contentPadding: EdgeInsets.zero,
-                ),
-              ),
+    final hasApplied = appliedCode != null && appliedCode!.isNotEmpty;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          height: 48,
+          decoration: BoxDecoration(
+            color: AppColors.surfaceSubtle,
+            borderRadius: BorderRadius.circular(4),
+            border: Border.all(
+              color: isError ? AppColors.saleRed : AppColors.border,
             ),
           ),
-          InkWell(
-            onTap: onApply,
-            child: Container(
-              height: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 22),
-              decoration: const BoxDecoration(
-                color: AppColors.black,
-                borderRadius: BorderRadius.horizontal(
-                  right: Radius.circular(3),
+          child: Row(
+            children: [
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  child: TextField(
+                    controller: controller,
+                    textCapitalization: TextCapitalization.characters,
+                    style: AppTypography.bodyMedium.copyWith(
+                      color: AppColors.textPrimary,
+                    ),
+                    decoration: InputDecoration(
+                      hintText: 'PROMO CODE',
+                      hintStyle: AppTypography.formLabel.copyWith(
+                        color: AppColors.placeholder,
+                        fontSize: 12,
+                        letterSpacing: 1.0,
+                      ),
+                      border: InputBorder.none,
+                      isDense: true,
+                      contentPadding: EdgeInsets.zero,
+                    ),
+                  ),
                 ),
               ),
-              alignment: Alignment.center,
-              child: Text(
-                'APPLY',
-                style: AppTypography.badge.copyWith(
-                  color: AppColors.white,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1.2,
-                  fontSize: 11,
+              InkWell(
+                onTap: isLoading ? null : onApply,
+                child: Container(
+                  height: double.infinity,
+                  padding: const EdgeInsets.symmetric(horizontal: 22),
+                  decoration: const BoxDecoration(
+                    color: AppColors.black,
+                    borderRadius: BorderRadius.horizontal(
+                      right: Radius.circular(3),
+                    ),
+                  ),
+                  alignment: Alignment.center,
+                  child: isLoading
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: AppColors.white,
+                          ),
+                        )
+                      : Text(
+                          'APPLY',
+                          style: AppTypography.badge.copyWith(
+                            color: AppColors.white,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 1.2,
+                            fontSize: 11,
+                          ),
+                        ),
                 ),
               ),
+            ],
+          ),
+        ),
+        if (hasApplied) ...[
+          const SizedBox(height: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              color: AppColors.surfaceLight,
+              borderRadius: BorderRadius.circular(4),
+              border: Border.all(color: AppColors.border),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.local_offer_outlined,
+                  size: 13,
+                  color: AppColors.textPrimary,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  appliedCode!,
+                  style: AppTypography.badge.copyWith(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                if (onClear != null) ...[
+                  const SizedBox(width: 10),
+                  InkWell(
+                    onTap: onClear,
+                    child: Text(
+                      'REMOVE',
+                      style: AppTypography.badge.copyWith(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.saleRed,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
         ],
-      ),
+        if (feedbackMessage != null && feedbackMessage!.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          Text(
+            feedbackMessage!,
+            style: AppTypography.bodySmall.copyWith(
+              fontSize: 12,
+              color: isError ? AppColors.saleRed : const Color(0xFF2E7D32),
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
+      ],
     );
   }
 }

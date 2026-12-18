@@ -10,6 +10,8 @@ class BagOrderSummary extends StatelessWidget {
   final double discountAmount;
   final double total;
   final int selectedCount;
+  final double? freeShippingThreshold;
+  final String? pricingNote;
   final VoidCallback onCheckout;
 
   const BagOrderSummary({
@@ -19,16 +21,69 @@ class BagOrderSummary extends StatelessWidget {
     required this.discountAmount,
     required this.total,
     required this.selectedCount,
+    this.freeShippingThreshold,
+    this.pricingNote,
     required this.onCheckout,
   });
 
   @override
   Widget build(BuildContext context) {
+    final threshold = freeShippingThreshold;
+    final showThreshold = threshold != null && threshold > 0 && subtotal > 0;
+    final isFreeShipping = subtotal > 0 && shippingFee == 0;
+
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (showThreshold) ...[
+          Container(
+            margin: const EdgeInsets.only(bottom: 16),
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: AppColors.surfaceLight,
+              borderRadius: BorderRadius.circular(4),
+              border: Border.all(color: AppColors.border),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  subtotal >= threshold
+                      ? 'You unlocked FREE standard shipping!'
+                      : 'Add ${(threshold - subtotal).toCurrency()} more for FREE shipping',
+                  style: AppTypography.bodySmall.copyWith(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: subtotal >= threshold
+                        ? const Color(0xFF2E7D32)
+                        : AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(2),
+                  child: LinearProgressIndicator(
+                    value: (subtotal / threshold).clamp(0.0, 1.0),
+                    minHeight: 4,
+                    backgroundColor: AppColors.border,
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      subtotal >= threshold
+                          ? const Color(0xFF2E7D32)
+                          : AppColors.black,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
         _priceRow('Sub-Total', subtotal.toCurrency()),
         const SizedBox(height: 10),
-        _priceRow('Delivery Fee', shippingFee.toCurrency()),
+        _priceRow(
+          'Delivery Fee',
+          isFreeShipping ? 'FREE' : shippingFee.toCurrency(),
+          valueColor: isFreeShipping ? const Color(0xFF2E7D32) : null,
+        ),
         const SizedBox(height: 10),
         _priceRow(
           'Discount',
@@ -53,12 +108,25 @@ class BagOrderSummary extends StatelessWidget {
               : () {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
-                      content: Text('Please select at least one item to proceed.'),
+                      content: Text(
+                        'Please select at least one item to proceed.',
+                      ),
                       backgroundColor: AppColors.black,
                     ),
                   );
                 },
         ),
+        if (pricingNote != null && pricingNote!.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          Text(
+            pricingNote!,
+            textAlign: TextAlign.center,
+            style: AppTypography.bodySmall.copyWith(
+              fontSize: 11,
+              color: AppColors.textMuted,
+            ),
+          ),
+        ],
       ],
     );
   }
@@ -68,6 +136,7 @@ class BagOrderSummary extends StatelessWidget {
     String value, {
     bool isDiscount = false,
     bool isTotal = false,
+    Color? valueColor,
   }) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -96,7 +165,9 @@ class BagOrderSummary extends StatelessWidget {
               : AppTypography.bodySmall.copyWith(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: isDiscount ? AppColors.alertRed : AppColors.textPrimary,
+                  color:
+                      valueColor ??
+                      (isDiscount ? AppColors.alertRed : AppColors.textPrimary),
                 ),
         ),
       ],

@@ -4,6 +4,7 @@ import '../../helpers/app_colors.dart';
 import '../../helpers/app_typography.dart';
 import '../../models/product.dart';
 import '../../models/wishlist_item.dart';
+import '../../repositories/cart_repository.dart';
 import '../../repositories/wishlist_repository.dart';
 import '../../services/mock_data_service.dart';
 import '../../widgets/app_button.dart';
@@ -137,29 +138,48 @@ class _WishlistScreenState extends State<WishlistScreen> {
 
     if (widget.onAddVariantToBag != null) {
       await widget.onAddVariantToBag!(item, variant, color, size);
-    } else {
-      MockDataService().addToCart(
-        item.toProduct(),
-        color: color,
-        size: size,
-        variantId: variant?.id,
-        sku: variant?.sku,
-        unitPrice: item.effectivePriceFor(variant),
-      );
+      return true;
     }
+
+    final deps = AppScope.of(context);
+    final useBackendCart =
+        deps.authController.isLoggedIn &&
+        (deps.cartRepository is! RemoteCartRepository ||
+            deps.config.hasSupabaseConfig) &&
+        variant != null &&
+        variant.id.isNotEmpty;
+
+    if (useBackendCart) {
+      return deps.cartController.addItem(variantId: variant.id, quantity: 1);
+    }
+
+    MockDataService().addToCart(
+      item.toProduct(),
+      color: color,
+      size: size,
+      variantId: variant?.id,
+      sku: variant?.sku,
+      unitPrice: item.effectivePriceFor(variant),
+    );
     return true;
   }
 
   Future<void> _moveToBag(WishlistItem item) async {
+    final deps = AppScope.of(context);
     final added = await _dispatchAddToBag(item);
     if (!mounted) return;
     if (!added) {
+      final variant = _resolveVariantForItem(item);
+      final isOos = item.variants.isNotEmpty && (variant == null || !variant.inStock);
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(
             content: Text(
-              'Selected size/color is currently out of stock.',
+              isOos
+                  ? 'Selected size/color is currently out of stock.'
+                  : (deps.cartController.errorMessage ??
+                        'Unable to add item to bag.'),
               style: AppTypography.bodySmall.copyWith(color: AppColors.white),
             ),
             backgroundColor: AppColors.alertRed,
@@ -292,9 +312,19 @@ class _WishlistScreenState extends State<WishlistScreen> {
         ),
         actions: [
           ListenableBuilder(
-            listenable: mockService,
+            listenable: Listenable.merge([
+              mockService,
+              deps.authController,
+              deps.cartController,
+            ]),
             builder: (context, _) {
-              final bagCount = mockService.cartItems.length;
+              final useBackendCart =
+                  deps.authController.isLoggedIn &&
+                  (deps.cartRepository is! RemoteCartRepository ||
+                      deps.config.hasSupabaseConfig);
+              final bagCount = useBackendCart
+                  ? deps.cartController.totalQuantity
+                  : mockService.cartItems.length;
               return Stack(
                 alignment: Alignment.center,
                 children: [
@@ -344,9 +374,17 @@ class _WishlistScreenState extends State<WishlistScreen> {
         listenable: Listenable.merge([
           deps.authController,
           deps.wishlistController,
+          deps.cartController,
           mockService,
         ]),
         builder: (context, _) {
+          final useBackendCart =
+              deps.authController.isLoggedIn &&
+              (deps.cartRepository is! RemoteCartRepository ||
+                  deps.config.hasSupabaseConfig);
+          final bagCount = useBackendCart
+              ? deps.cartController.totalQuantity
+              : mockService.cartItems.length;
           if (!deps.authController.isLoggedIn) {
             return _buildGuestPrompt();
           }
@@ -562,8 +600,8 @@ class _WishlistScreenState extends State<WishlistScreen> {
                         const SizedBox(width: 12),
                         Expanded(
                           child: AppButton(
-                            text: mockService.cartItems.isNotEmpty
-                                ? 'GO TO BAG (${mockService.cartItems.length})'
+                            text: bagCount > 0
+                                ? 'GO TO BAG ($bagCount)'
                                 : 'GO TO BAG',
                             variant: AppButtonVariant.outlined,
                             onPressed: _navigateToBag,
@@ -572,8 +610,8 @@ class _WishlistScreenState extends State<WishlistScreen> {
                       ] else ...[
                         Expanded(
                           child: AppButton(
-                            text: mockService.cartItems.isNotEmpty
-                                ? 'GO TO BAG (${mockService.cartItems.length})'
+                            text: bagCount > 0
+                                ? 'GO TO BAG ($bagCount)'
                                 : 'GO TO BAG',
                             variant: AppButtonVariant.primary,
                             onPressed: _navigateToBag,

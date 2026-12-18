@@ -28,10 +28,12 @@ class BagItemCard extends StatelessWidget {
   });
 
   void _openQuantityPicker(BuildContext context) async {
+    final maxQuantity =
+        item.availableStock > 0 ? item.availableStock.clamp(1, 99) : 1;
     final result = await QuantityPickerBottomSheet.show(
       context,
       initialQuantity: item.quantity,
-      maxQuantity: 10,
+      maxQuantity: maxQuantity,
     );
     if (result != null) {
       onQuantityChanged?.call(result);
@@ -40,8 +42,12 @@ class BagItemCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final itemTotal = item.price * item.quantity;
+    final itemTotal = item.lineTotal;
     final displayPrice = itemTotal.toCurrency();
+    final originalTotal = item.originalPrice * item.quantity;
+    final variantMeta = item.colorName.isNotEmpty
+        ? '${item.colorName.toUpperCase()} · SIZE: ${item.size.toUpperCase()}'
+        : 'SIZE: ${item.size.toUpperCase()}';
 
     return Dismissible(
       key: ValueKey(item.id),
@@ -78,35 +84,40 @@ class BagItemCard extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              InkWell(
-                onTap: () => onSelectedChanged?.call(!isSelected),
-                borderRadius: BorderRadius.circular(4),
-                child: Container(
-                  width: 36,
-                  height: 36,
-                  alignment: Alignment.center,
+              Padding(
+                padding: const EdgeInsets.only(top: 42),
+                child: InkWell(
+                  onTap: () => onSelectedChanged?.call(!isSelected),
+                  borderRadius: BorderRadius.circular(4),
                   child: Container(
-                    width: 22,
-                    height: 22,
-                    decoration: BoxDecoration(
-                      color: isSelected ? AppColors.black : Colors.transparent,
-                      borderRadius: BorderRadius.circular(4),
-                      border: Border.all(
+                    width: 36,
+                    height: 36,
+                    alignment: Alignment.center,
+                    child: Container(
+                      width: 22,
+                      height: 22,
+                      decoration: BoxDecoration(
                         color: isSelected
                             ? AppColors.black
-                            : AppColors.borderDark,
-                        width: 1.4,
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(4),
+                        border: Border.all(
+                          color: isSelected
+                              ? AppColors.black
+                              : AppColors.borderDark,
+                          width: 1.4,
+                        ),
                       ),
+                      child: isSelected
+                          ? const Icon(
+                              Icons.check,
+                              size: 15,
+                              color: AppColors.white,
+                            )
+                          : null,
                     ),
-                    child: isSelected
-                        ? const Icon(
-                            Icons.check,
-                            size: 15,
-                            color: AppColors.white,
-                          )
-                        : null,
                   ),
                 ),
               ),
@@ -156,18 +167,33 @@ class BagItemCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
 
-                    Text(
-                      displayPrice,
-                      style: AppTypography.headingSmall.copyWith(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.textPrimary,
-                      ),
+                    Row(
+                      children: [
+                        Text(
+                          displayPrice,
+                          style: AppTypography.headingSmall.copyWith(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                        if (originalTotal > itemTotal) ...[
+                          const SizedBox(width: 8),
+                          Text(
+                            originalTotal.toCurrency(),
+                            style: AppTypography.bodySmall.copyWith(
+                              fontSize: 12,
+                              decoration: TextDecoration.lineThrough,
+                              color: AppColors.placeholder,
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
                     const SizedBox(height: 6),
 
                     Text(
-                      'DESCRIPTIONS',
+                      variantMeta,
                       style: AppTypography.badge.copyWith(
                         fontSize: 10,
                         fontWeight: FontWeight.w600,
@@ -175,19 +201,37 @@ class BagItemCard extends StatelessWidget {
                         color: AppColors.textSecondary,
                       ),
                     ),
-                    const SizedBox(height: 8),
+
+                    if (!item.available) ...[
+                      const SizedBox(height: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.alertRed.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(3),
+                        ),
+                        child: Text(
+                          item.availableStock <= 0
+                              ? 'OUT OF STOCK'
+                              : (item.quantity > item.availableStock
+                                    ? 'ONLY ${item.availableStock} IN STOCK'
+                                    : 'UNAVAILABLE'),
+                          style: AppTypography.badge.copyWith(
+                            fontSize: 9,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.6,
+                            color: AppColors.alertRed,
+                          ),
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 10),
 
                     Row(
                       children: [
-                        Text(
-                          'SIZE: ${item.size.toUpperCase()}',
-                          style: AppTypography.bodySmall.copyWith(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                        const SizedBox(width: 16),
                         InkWell(
                           onTap: () => _openQuantityPicker(context),
                           borderRadius: BorderRadius.circular(4),
@@ -224,6 +268,72 @@ class BagItemCard extends StatelessWidget {
                         ),
                       ],
                     ),
+
+                    if (onMoveToWishlist != null || onRemove != null) ...[
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 16,
+                        runSpacing: 6,
+                        children: [
+                          if (onMoveToWishlist != null)
+                            InkWell(
+                              onTap: onMoveToWishlist,
+                              borderRadius: BorderRadius.circular(4),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 2),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(
+                                      Icons.bookmark_border,
+                                      size: 14,
+                                      color: AppColors.textPrimary,
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      'MOVE TO WISHLIST',
+                                      style: AppTypography.badge.copyWith(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w700,
+                                        letterSpacing: 0.6,
+                                        color: AppColors.textPrimary,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          if (onRemove != null)
+                            InkWell(
+                              onTap: onRemove,
+                              borderRadius: BorderRadius.circular(4),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 2),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(
+                                      Icons.delete_outline,
+                                      size: 14,
+                                      color: AppColors.textSecondary,
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      'REMOVE',
+                                      style: AppTypography.badge.copyWith(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w700,
+                                        letterSpacing: 0.6,
+                                        color: AppColors.textSecondary,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ],
                   ],
                 ),
               ),

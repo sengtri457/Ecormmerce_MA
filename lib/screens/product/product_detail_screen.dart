@@ -9,6 +9,7 @@ import '../../helpers/currency_helper.dart';
 import '../../helpers/wishlist_action_helper.dart';
 import '../../models/product.dart';
 import '../../models/review_models.dart';
+import '../../repositories/cart_repository.dart';
 import '../../repositories/catalog_repository.dart';
 import '../../repositories/review_repository.dart';
 import '../../repositories/wishlist_repository.dart';
@@ -367,7 +368,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     );
   }
 
-  void _handleAddToCart(Product currentProduct, ProductVariant? variant) {
+  Future<void> _handleAddToCart(
+    Product currentProduct,
+    ProductVariant? variant,
+  ) async {
     if (variant != null && !variant.inStock) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -378,13 +382,51 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       return;
     }
 
-    MockDataService().addToCart(
-      currentProduct,
-      color: _selectedColor,
-      size: _selectedSize,
-      quantity: _quantity,
-    );
+    final deps = AppScope.of(context);
+    final useBackendCart =
+        deps.cartRepository is! RemoteCartRepository ||
+        deps.config.hasSupabaseConfig;
 
+    if (useBackendCart && variant != null && variant.id.isNotEmpty) {
+      if (!deps.authController.isLoggedIn) {
+        final signedIn = await Navigator.push<bool>(
+          context,
+          MaterialPageRoute(
+            builder: (_) => const SignInScreen(returnOnSuccess: true),
+          ),
+        );
+        if (signedIn != true || !mounted) return;
+      }
+
+      final ok = await deps.cartController.addItem(
+        variantId: variant.id,
+        quantity: _quantity,
+      );
+      if (!mounted) return;
+      if (!ok) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              deps.cartController.errorMessage ?? 'Unable to add item to bag.',
+            ),
+            backgroundColor: AppColors.alertRed,
+          ),
+        );
+        return;
+      }
+    } else {
+      MockDataService().addToCart(
+        currentProduct,
+        color: _selectedColor,
+        size: _selectedSize,
+        quantity: _quantity,
+        variantId: variant?.id,
+        sku: variant?.sku,
+        unitPrice: currentProduct.effectivePriceFor(variant),
+      );
+    }
+
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(

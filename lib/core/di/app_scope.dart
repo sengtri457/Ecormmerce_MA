@@ -1,11 +1,14 @@
 import 'package:flutter/widgets.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../controllers/auth_controller.dart';
+import '../../controllers/cart_controller.dart';
 import '../../controllers/catalog_controller.dart';
 import '../../controllers/storefront_controller.dart';
 import '../../controllers/wishlist_controller.dart';
 import '../../repositories/auth_repository.dart';
+import '../../repositories/cart_repository.dart';
 import '../../repositories/catalog_repository.dart';
+import '../../repositories/promotion_repository.dart';
 import '../../repositories/review_repository.dart';
 import '../../repositories/storefront_repository.dart';
 import '../../repositories/user_repository.dart';
@@ -29,6 +32,9 @@ class AppDependencies {
   final ReviewRepository reviewRepository;
   final WishlistRepository wishlistRepository;
   final WishlistController wishlistController;
+  final CartRepository cartRepository;
+  final PromotionRepository promotionRepository;
+  final CartController cartController;
 
   AppDependencies({
     required this.config,
@@ -42,6 +48,9 @@ class AppDependencies {
     required this.reviewRepository,
     required this.wishlistRepository,
     required this.wishlistController,
+    required this.cartRepository,
+    required this.promotionRepository,
+    required this.cartController,
     this.idempotency = const IdempotencyKeyGenerator(),
   });
 
@@ -72,6 +81,8 @@ class AppDependencies {
     CatalogRepository? catalogRepository,
     ReviewRepository? reviewRepository,
     WishlistRepository? wishlistRepository,
+    CartRepository? cartRepository,
+    PromotionRepository? promotionRepository,
   }) {
     final resolved = config ?? AppConfig.fromEnvironment();
     final apiClient = ApiClient(config: resolved);
@@ -86,6 +97,9 @@ class AppDependencies {
         reviewRepository ?? RemoteReviewRepository(apiClient);
     final resolvedWishlistRepo =
         wishlistRepository ?? RemoteWishlistRepository(apiClient);
+    final resolvedCartRepo = cartRepository ?? RemoteCartRepository(apiClient);
+    final resolvedPromotionRepo =
+        promotionRepository ?? RemotePromotionRepository(apiClient);
 
     apiClient.updateAuthCallbacks(
       accessTokenProvider: () => resolvedAuthRepo.currentAccessToken,
@@ -102,6 +116,13 @@ class AppDependencies {
       authController: authController,
       autoLoadOnAuth: wishlistRepository != null || resolved.hasSupabaseConfig,
     );
+    final cartController = CartController(
+      cartRepository: resolvedCartRepo,
+      promotionRepository: resolvedPromotionRepo,
+      authController: authController,
+      wishlistController: wishlistController,
+      autoLoadOnAuth: cartRepository != null || resolved.hasSupabaseConfig,
+    );
 
     return AppDependencies(
       config: resolved,
@@ -115,6 +136,9 @@ class AppDependencies {
       reviewRepository: resolvedReviewRepo,
       wishlistRepository: resolvedWishlistRepo,
       wishlistController: wishlistController,
+      cartRepository: resolvedCartRepo,
+      promotionRepository: resolvedPromotionRepo,
+      cartController: cartController,
     );
   }
 
