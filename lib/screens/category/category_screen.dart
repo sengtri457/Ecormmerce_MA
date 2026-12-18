@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/di/app_scope.dart';
 import '../../helpers/app_colors.dart';
 import '../../helpers/app_dimensions.dart';
 import '../../helpers/app_typography.dart';
@@ -24,13 +25,26 @@ class CategoryScreen extends StatefulWidget {
 class _CategoryScreenState extends State<CategoryScreen> {
   bool _isGridView = false;
   String _selectedDepartment = 'women';
-  final List<String> _departments = const ['WOMEN', 'MEN', 'KIDS'];
+  final List<String> _fallbackDepartments = const ['WOMEN', 'MEN', 'KIDS'];
+  bool _didInitStorefront = false;
 
   @override
   void initState() {
     super.initState();
     if (MockDataService().categories.isEmpty) {
       MockDataService().loadCategoryProducts();
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_didInitStorefront) {
+      _didInitStorefront = true;
+      final storefront = AppScope.of(context).storefrontController;
+      if (storefront.departments.isNotEmpty) {
+        storefront.ensureDepartmentLoaded(_selectedDepartment);
+      }
     }
   }
 
@@ -47,6 +61,8 @@ class _CategoryScreenState extends State<CategoryScreen> {
     required String title,
     String? subcategory,
     String? pillar,
+    RangeValues? priceRange,
+    String? size,
   }) {
     Navigator.push(
       context,
@@ -56,6 +72,8 @@ class _CategoryScreenState extends State<CategoryScreen> {
           categoryTitle: title,
           initialSubcategory: subcategory,
           initialPillar: pillar,
+          initialPriceRange: priceRange,
+          initialSize: size,
         ),
       ),
     );
@@ -63,9 +81,11 @@ class _CategoryScreenState extends State<CategoryScreen> {
 
   void _openFilter() {
     final mockService = MockDataService();
-    final currentDeptCategories = mockService.getCategoriesForDepartment(
-      _selectedDepartment,
-    );
+    final storefront = AppScope.of(context).storefrontController;
+    final liveCats = storefront.categoriesForDepartmentSlug(_selectedDepartment);
+    final currentDeptCategories = liveCats.isNotEmpty
+        ? liveCats
+        : mockService.getCategoriesForDepartment(_selectedDepartment);
     final categoryNames = currentDeptCategories.isNotEmpty
         ? currentDeptCategories.map((c) => c.title).toList()
         : const ['CLOTHES', 'SHOES', 'ACCESSORIES'];
@@ -80,9 +100,16 @@ class _CategoryScreenState extends State<CategoryScreen> {
         initialSize: null,
         availableCategories: categoryNames,
         onApply: (priceRange, category, size) {
+          final normalizedPillar =
+              (category == null || category.toLowerCase() == 'all')
+              ? null
+              : category.toLowerCase();
           _navigateToCatalog(
             slug: _selectedDepartment,
             title: '${_selectedDepartment.toUpperCase()} Filtered',
+            pillar: normalizedPillar,
+            priceRange: priceRange,
+            size: size,
           );
         },
       ),
@@ -188,11 +215,23 @@ class _CategoryScreenState extends State<CategoryScreen> {
           ],
         ),
         body: ListenableBuilder(
-          listenable: mockService,
+          listenable: Listenable.merge([
+            mockService,
+            AppScope.of(context).storefrontController,
+          ]),
           builder: (context, _) {
-            final categories = mockService.getCategoriesForDepartment(
+            final storefront = AppScope.of(context).storefrontController;
+            final departmentTabs = storefront.departments.isNotEmpty
+                ? storefront.departments
+                      .map((d) => d.name.toUpperCase())
+                      .toList()
+                : _fallbackDepartments;
+            final liveCats = storefront.categoriesForDepartmentSlug(
               _selectedDepartment,
             );
+            final categories = liveCats.isNotEmpty
+                ? liveCats
+                : mockService.getCategoriesForDepartment(_selectedDepartment);
 
             return SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
@@ -200,10 +239,13 @@ class _CategoryScreenState extends State<CategoryScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   CategoryDepartmentSwitcher(
-                    departments: _departments,
+                    departments: departmentTabs,
                     selectedDepartment: _selectedDepartment,
                     onDepartmentSelected: (dept) {
                       setState(() => _selectedDepartment = dept);
+                      if (storefront.departments.isNotEmpty) {
+                        storefront.ensureDepartmentLoaded(dept);
+                      }
                     },
                   ),
                   const SizedBox(height: 20),

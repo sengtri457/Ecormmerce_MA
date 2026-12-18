@@ -1,11 +1,13 @@
 class Subcategory {
   final String id;
+  final String slug;
   final String name;
   final int count;
   final String? icon;
 
   const Subcategory({
     required this.id,
+    this.slug = '',
     required this.name,
     this.count = 0,
     this.icon,
@@ -13,15 +15,17 @@ class Subcategory {
 
   factory Subcategory.fromJson(Map<String, dynamic> json) {
     return Subcategory(
-      id: json['id'] as String? ?? '',
+      id: json['id']?.toString() ?? '',
+      slug: json['slug'] as String? ?? '',
       name: json['name'] as String? ?? '',
       count: (json['count'] as num?)?.toInt() ?? 0,
-      icon: json['icon'] as String?,
+      icon: (json['icon'] ?? json['iconUrl']) as String?,
     );
   }
 
   Map<String, dynamic> toJson() => {
     'id': id,
+    if (slug.isNotEmpty) 'slug': slug,
     'name': name,
     'count': count,
     if (icon != null) 'icon': icon,
@@ -29,6 +33,4 @@ class Subcategory {
 
   @override
   String toString() => name;
-
-  void operator [](String other) {}
 }

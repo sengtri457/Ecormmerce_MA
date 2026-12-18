@@ -1,12 +1,16 @@
+import 'package:device_preview/device_preview.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:device_preview/device_preview.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'core/config/app_config.dart';
+import 'core/di/app_scope.dart';
 import 'helpers/app_colors.dart';
 import 'screens/splash/splash_screen.dart';
 import 'services/mock_data_service.dart';
 
-void main() async {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   SystemChrome.setSystemUIOverlayStyle(
@@ -16,51 +20,67 @@ void main() async {
     ),
   );
 
+  final config = AppConfig.fromEnvironment();
+  if (config.hasSupabaseConfig) {
+    await Supabase.initialize(
+      url: config.supabaseUrl,
+      publishableKey: config.supabaseAnonKey,
+    );
+  }
+
+  final dependencies = AppDependencies.createDefault(config: config);
+  AppDependencies.setInstance(dependencies);
+
   await MockDataService().initialize();
 
   runApp(
     DevicePreview(
-      enabled: true,
+      enabled: !kReleaseMode,
       defaultDevice: Devices.ios.iPhone16ProMax,
-      builder: (context) => const EcormmerceApp(),
+      builder: (context) => EcormmerceApp(dependencies: dependencies),
     ),
   );
-  // runApp(const EcormmerceApp());
 }
 
 class EcormmerceApp extends StatelessWidget {
-  const EcormmerceApp({super.key});
+  final AppDependencies? dependencies;
+
+  const EcormmerceApp({super.key, this.dependencies});
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'MA Studio E-Commerce',
-      debugShowCheckedModeBanner: false,
-      locale: DevicePreview.locale(context),
-      builder: DevicePreview.appBuilder,
-      theme: ThemeData(
-        scaffoldBackgroundColor: AppColors.background,
-        primaryColor: AppColors.black,
-        colorScheme: const ColorScheme.light(
-          primary: AppColors.black,
-          secondary: AppColors.darkGrey,
-          surface: AppColors.white,
-          error: AppColors.alertRed,
-        ),
-        appBarTheme: const AppBarTheme(
-          backgroundColor: AppColors.background,
-          elevation: 0,
-          iconTheme: IconThemeData(color: AppColors.black),
-          titleTextStyle: TextStyle(
-            color: AppColors.black,
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
+    final resolvedDeps = dependencies ?? AppDependencies.instance;
+    return AppScope(
+      dependencies: resolvedDeps,
+      child: MaterialApp(
+        title: 'MA Studio E-Commerce',
+        debugShowCheckedModeBanner: false,
+        locale: DevicePreview.locale(context),
+        builder: DevicePreview.appBuilder,
+        theme: ThemeData(
+          scaffoldBackgroundColor: AppColors.background,
+          primaryColor: AppColors.black,
+          colorScheme: const ColorScheme.light(
+            primary: AppColors.black,
+            secondary: AppColors.darkGrey,
+            surface: AppColors.white,
+            error: AppColors.alertRed,
           ),
+          appBarTheme: const AppBarTheme(
+            backgroundColor: AppColors.background,
+            elevation: 0,
+            iconTheme: IconThemeData(color: AppColors.black),
+            titleTextStyle: TextStyle(
+              color: AppColors.black,
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          chipTheme: const ChipThemeData(checkmarkColor: AppColors.white),
+          textTheme: GoogleFonts.interTextTheme(Theme.of(context).textTheme),
         ),
-        chipTheme: const ChipThemeData(checkmarkColor: AppColors.white),
-        textTheme: GoogleFonts.interTextTheme(Theme.of(context).textTheme),
+        home: const SplashScreen(),
       ),
-      home: const SplashScreen(),
     );
   }
 }

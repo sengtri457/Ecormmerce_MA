@@ -8,6 +8,7 @@ class CategoryItem {
   final String slug;
   final String icon;
   final String image;
+  final int displayOrder;
   final int itemCount;
   final List<Subcategory> subcategories;
 
@@ -18,6 +19,7 @@ class CategoryItem {
     this.slug = '',
     this.icon = '',
     this.image = '',
+    this.displayOrder = 0,
     this.itemCount = 0,
     required this.subcategories,
   });
@@ -36,16 +38,17 @@ class CategoryItem {
     final rawSub = json['subcategories'] as List? ?? const [];
 
     return CategoryItem(
-      id: json['id'] as String? ?? '',
+      id: json['id']?.toString() ?? '',
       department: json['department'] as String? ?? department,
       name: json['name'] as String? ?? json['title'] as String? ?? '',
-      slug: json['slug'] as String? ?? json['id'] as String? ?? '',
-      icon: json['icon'] as String? ?? '',
-      image: json['image'] as String? ?? json['imageUrl'] as String? ?? '',
-      itemCount: (json['itemCount'] ?? json['count'] as num?)?.toInt() ?? 0,
+      slug: json['slug'] as String? ?? json['id']?.toString() ?? '',
+      icon: (json['icon'] ?? json['iconUrl']) as String? ?? '',
+      image: (json['image'] ?? json['imageUrl']) as String? ?? '',
+      displayOrder: (json['displayOrder'] as num?)?.toInt() ?? 0,
+      itemCount: ((json['itemCount'] ?? json['count']) as num?)?.toInt() ?? 0,
       subcategories: rawSub
-          .whereType<Map<String, dynamic>>()
-          .map((s) => Subcategory.fromJson(s))
+          .whereType<Map>()
+          .map((s) => Subcategory.fromJson(Map<String, dynamic>.from(s)))
           .toList(),
     );
   }
@@ -57,6 +60,7 @@ class CategoryItem {
     'slug': slug,
     'icon': icon,
     'image': image,
+    'displayOrder': displayOrder,
     'itemCount': itemCount,
     'subcategories': subcategories.map((s) => s.toJson()).toList(),
   };

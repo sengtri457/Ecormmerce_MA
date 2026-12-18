@@ -15,6 +15,8 @@ class ProductListScreen extends StatefulWidget {
   final String categoryTitle;
   final String? initialSubcategory;
   final String? initialPillar;
+  final RangeValues? initialPriceRange;
+  final String? initialSize;
 
   const ProductListScreen({
     super.key,
@@ -22,6 +24,8 @@ class ProductListScreen extends StatefulWidget {
     this.categoryTitle = 'Women Collection',
     this.initialSubcategory,
     this.initialPillar,
+    this.initialPriceRange,
+    this.initialSize,
   });
 
   @override
@@ -32,13 +36,15 @@ class _ProductListScreenState extends State<ProductListScreen> {
   final TextEditingController _searchController = TextEditingController();
   bool _isGridView = true;
   late String _selectedSubcategory;
-  RangeValues _priceRange = const RangeValues(0, 600);
+  late RangeValues _priceRange;
   String? _sizeFilter;
 
   @override
   void initState() {
     super.initState();
     _selectedSubcategory = widget.initialSubcategory ?? 'all';
+    _priceRange = widget.initialPriceRange ?? const RangeValues(0, 600);
+    _sizeFilter = widget.initialSize;
   }
 
   @override

@@ -4,27 +4,40 @@ class DepartmentTaxonomy {
   final String id;
   final String name;
   final String slug;
+  final String? iconUrl;
+  final int displayOrder;
   final List<CategoryItem> categories;
 
   const DepartmentTaxonomy({
     required this.id,
     required this.name,
     required this.slug,
+    this.iconUrl,
+    this.displayOrder = 0,
     required this.categories,
   });
 
   factory DepartmentTaxonomy.fromJson(Map<String, dynamic> json) {
-    final deptId = json['department'] as String? ?? json['id'] as String? ?? '';
+    final deptId =
+        json['department']?.toString() ?? json['id']?.toString() ?? '';
+    final slug = json['slug'] as String? ?? deptId;
     final rawCats =
         (json['categories'] ?? json['subcategories']) as List? ?? const [];
 
     return DepartmentTaxonomy(
       id: deptId,
       name: json['name'] as String? ?? deptId.toUpperCase(),
-      slug: json['slug'] as String? ?? deptId,
+      slug: slug,
+      iconUrl: json['iconUrl'] as String?,
+      displayOrder: (json['displayOrder'] as num?)?.toInt() ?? 0,
       categories: rawCats
-          .whereType<Map<String, dynamic>>()
-          .map((c) => CategoryItem.fromJson(c, department: deptId))
+          .whereType<Map>()
+          .map(
+            (c) => CategoryItem.fromJson(
+              Map<String, dynamic>.from(c),
+              department: slug,
+            ),
+          )
           .toList(),
     );
   }
@@ -33,6 +46,8 @@ class DepartmentTaxonomy {
     'id': id,
     'name': name,
     'slug': slug,
+    if (iconUrl != null) 'iconUrl': iconUrl,
+    'displayOrder': displayOrder,
     'categories': categories.map((c) => c.toJson()).toList(),
   };
 }

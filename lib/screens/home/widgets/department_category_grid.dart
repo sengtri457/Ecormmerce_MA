@@ -3,6 +3,7 @@ import '../../../helpers/app_colors.dart';
 import '../../../helpers/app_typography.dart';
 import '../../../models/banner_item.dart';
 import '../../../services/mock_data_service.dart';
+import '../../../widgets/app_image.dart';
 
 export '../../../models/banner_item.dart' show CategoryBannerItem;
 
@@ -41,22 +42,10 @@ class DepartmentCategoryGrid extends StatelessWidget {
                   children: [
                     ClipRRect(
                       borderRadius: BorderRadius.circular(6),
-                      child: Image.asset(
-                        item.imagePath,
+                      child: AppImage(
+                        imagePath: item.imagePath,
+                        fallbackUrl: item.fallbackUrl,
                         fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) {
-                          return Container(
-                            color: AppColors.surfaceSubtle,
-                            alignment: Alignment.center,
-                            child: Icon(
-                              Icons.image_not_supported_outlined,
-                              color: AppColors.placeholder.withValues(
-                                alpha: 0.5,
-                              ),
-                              size: 32,
-                            ),
-                          );
-                        },
                       ),
                     ),
                     Container(

@@ -3,6 +3,7 @@ import '../../../helpers/app_colors.dart';
 import '../../../helpers/app_dimensions.dart';
 import '../../../helpers/app_typography.dart';
 import '../../../models/category_pill_item.dart';
+import '../../../widgets/app_image.dart';
 
 export '../../../models/category_pill_item.dart';
 
@@ -202,16 +203,11 @@ class CategoryHorizontalList extends StatelessWidget {
                         ],
                       ),
                       child: Center(
-                        child: Image.asset(
-                          item.icon,
+                        child: AppImage(
+                          imagePath: item.icon,
                           width: 26,
                           height: 26,
                           fit: BoxFit.contain,
-                          errorBuilder: (_, _, _) => const Icon(
-                            Icons.grid_view_outlined,
-                            size: 22,
-                            color: AppColors.black,
-                          ),
                         ),
                       ),
                     ),
