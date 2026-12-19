@@ -4,12 +4,14 @@ import '../../controllers/address_controller.dart';
 import '../../controllers/auth_controller.dart';
 import '../../controllers/cart_controller.dart';
 import '../../controllers/catalog_controller.dart';
+import '../../controllers/checkout_controller.dart';
 import '../../controllers/storefront_controller.dart';
 import '../../controllers/wishlist_controller.dart';
 import '../../repositories/address_repository.dart';
 import '../../repositories/auth_repository.dart';
 import '../../repositories/cart_repository.dart';
 import '../../repositories/catalog_repository.dart';
+import '../../repositories/checkout_repository.dart';
 import '../../repositories/promotion_repository.dart';
 import '../../repositories/review_repository.dart';
 import '../../repositories/storefront_repository.dart';
@@ -39,6 +41,7 @@ class AppDependencies {
   final CartController cartController;
   final AddressRepository addressRepository;
   final AddressController addressController;
+  final CheckoutRepository checkoutRepository;
 
   AppDependencies({
     required this.config,
@@ -57,6 +60,7 @@ class AppDependencies {
     required this.cartController,
     required this.addressRepository,
     required this.addressController,
+    required this.checkoutRepository,
     this.idempotency = const IdempotencyKeyGenerator(),
   });
 
@@ -79,6 +83,14 @@ class AppDependencies {
     );
   }
 
+  CheckoutController createCheckoutController() {
+    return CheckoutController(
+      checkoutRepository: checkoutRepository,
+      idempotency: idempotency,
+      cartController: cartController,
+    );
+  }
+
   factory AppDependencies.createDefault({
     AppConfig? config,
     AuthRepository? authRepository,
@@ -90,6 +102,7 @@ class AppDependencies {
     CartRepository? cartRepository,
     PromotionRepository? promotionRepository,
     AddressRepository? addressRepository,
+    CheckoutRepository? checkoutRepository,
   }) {
     final resolved = config ?? AppConfig.fromEnvironment();
     final apiClient = ApiClient(config: resolved);
@@ -109,6 +122,8 @@ class AppDependencies {
         promotionRepository ?? RemotePromotionRepository(apiClient);
     final resolvedAddressRepo =
         addressRepository ?? RemoteAddressRepository(apiClient);
+    final resolvedCheckoutRepo =
+        checkoutRepository ?? RemoteCheckoutRepository(apiClient);
 
     apiClient.updateAuthCallbacks(
       accessTokenProvider: () => resolvedAuthRepo.currentAccessToken,
@@ -155,6 +170,7 @@ class AppDependencies {
       cartController: cartController,
       addressRepository: resolvedAddressRepo,
       addressController: addressController,
+      checkoutRepository: resolvedCheckoutRepo,
     );
   }
 
