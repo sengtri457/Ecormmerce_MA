@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
+import '../../controllers/checkout_controller.dart';
 import '../../core/di/app_scope.dart';
 import '../../helpers/app_colors.dart';
 import '../../helpers/app_dimensions.dart';
 import '../../helpers/app_typography.dart';
 import '../../helpers/currency_helper.dart';
-import '../../models/cart_item.dart';
 import '../../models/user_profile.dart';
 import '../../repositories/address_repository.dart';
+import '../../repositories/checkout_repository.dart';
 import '../../services/mock_data_service.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_image.dart';
+import '../payment/khqr_payment_screen.dart';
 import '../profile/saved_addresses_screen.dart';
 
 class CheckoutScreen extends StatefulWidget {
@@ -22,8 +24,25 @@ class CheckoutScreen extends StatefulWidget {
 }
 
 class _CheckoutScreenState extends State<CheckoutScreen> {
+  CheckoutController? _checkoutController;
+  late final TextEditingController _promoController;
+  final TextEditingController _notesController = TextEditingController();
+
   UserAddress? _selectedAddress;
+  String? _appliedPromoCode;
+  String? _lastPreviewRequestKey;
   bool _didInit = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final initialPromo = widget.initialPromoCode?.trim();
+    _appliedPromoCode =
+        (initialPromo != null && initialPromo.isNotEmpty)
+            ? initialPromo.toUpperCase()
+            : null;
+    _promoController = TextEditingController(text: _appliedPromoCode ?? '');
+  }
 
   @override
   void didChangeDependencies() {
@@ -32,6 +51,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     _didInit = true;
 
     final deps = AppScope.of(context);
+    _checkoutController = deps.createCheckoutController();
+
     if (deps.authController.isLoggedIn &&
         !deps.addressController.hasLoaded &&
         !deps.addressController.isLoading &&
@@ -39,21 +60,28 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             deps.config.hasSupabaseConfig)) {
       deps.addressController.ensureLoaded();
     }
+
+    final initialAddress = _resolveActiveAddress(deps);
+    if (initialAddress != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _maybeRequestPreview(deps, initialAddress);
+      });
+    }
   }
 
-  Future<void> _pickAddress(UserAddress? activeAddress) async {
-    final chosen = await Navigator.push<UserAddress>(
-      context,
-      MaterialPageRoute(
-        builder: (_) => SavedAddressesScreen(
-          selectionMode: true,
-          selectedAddressId: activeAddress?.id,
-        ),
-      ),
-    );
-    if (chosen != null && mounted) {
-      setState(() => _selectedAddress = chosen);
-    }
+  @override
+  void dispose() {
+    _promoController.dispose();
+    _notesController.dispose();
+    _checkoutController?.dispose();
+    super.dispose();
+  }
+
+  bool _useBackendCheckout(AppDependencies deps) {
+    return deps.authController.isLoggedIn &&
+        (deps.checkoutRepository is! RemoteCheckoutRepository ||
+            deps.config.hasSupabaseConfig);
   }
 
   UserAddress? _resolveActiveAddress(AppDependencies deps) {
@@ -66,10 +94,108 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     return deps.addressController.defaultAddress;
   }
 
+  void _maybeRequestPreview(
+    AppDependencies deps,
+    UserAddress? activeAddress, {
+    bool force = false,
+  }) {
+    final controller = _checkoutController;
+    if (controller == null ||
+        !_useBackendCheckout(deps) ||
+        activeAddress == null ||
+        activeAddress.id.isEmpty) {
+      return;
+    }
+    final promo = _appliedPromoCode ?? '';
+    final requestKey = '${activeAddress.id}|$promo';
+    if (!force && _lastPreviewRequestKey == requestKey) return;
+    _lastPreviewRequestKey = requestKey;
+    controller.loadPreview(
+      shippingAddressId: activeAddress.id,
+      promoCode: _appliedPromoCode,
+      notes: _notesController.text,
+    );
+  }
+
+  Future<void> _pickAddress(UserAddress? activeAddress) async {
+    final deps = AppScope.of(context);
+    final chosen = await Navigator.push<UserAddress>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => SavedAddressesScreen(
+          selectionMode: true,
+          selectedAddressId: activeAddress?.id,
+        ),
+      ),
+    );
+    if (chosen != null && mounted) {
+      setState(() => _selectedAddress = chosen);
+      _maybeRequestPreview(deps, chosen, force: true);
+    }
+  }
+
+  void _applyPromo(AppDependencies deps, UserAddress? activeAddress) {
+    final cleaned = _promoController.text.trim().toUpperCase();
+    setState(() {
+      _appliedPromoCode = cleaned.isNotEmpty ? cleaned : null;
+      _promoController.text = _appliedPromoCode ?? '';
+    });
+    _checkoutController?.resetIdempotencyKey();
+    _maybeRequestPreview(deps, activeAddress, force: true);
+  }
+
+  void _clearPromo(AppDependencies deps, UserAddress? activeAddress) {
+    setState(() {
+      _appliedPromoCode = null;
+      _promoController.clear();
+    });
+    _checkoutController?.resetIdempotencyKey();
+    _maybeRequestPreview(deps, activeAddress, force: true);
+  }
+
+  Future<void> _handlePlaceOrder(
+    AppDependencies deps,
+    UserAddress? activeAddress,
+  ) async {
+    if (activeAddress == null) {
+      await _pickAddress(null);
+      return;
+    }
+
+    final controller = _checkoutController!;
+    final order = await controller.placeOrder(
+      shippingAddressId: activeAddress.id,
+      promoCode: _appliedPromoCode,
+      notes: _notesController.text,
+    );
+    if (!mounted) return;
+
+    if (order == null) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              controller.placeOrderError ?? 'Unable to place order.',
+              style: AppTypography.bodySmall.copyWith(color: AppColors.white),
+            ),
+            backgroundColor: AppColors.alertRed,
+          ),
+        );
+      return;
+    }
+
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (_) => KhqrPaymentScreen(order: order)),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final deps = AppScope.of(context);
     final cartController = deps.cartController;
+    final checkoutController = _checkoutController!;
     final mockService = MockDataService();
 
     return Scaffold(
@@ -101,61 +227,141 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           deps.authController,
           cartController,
           deps.addressController,
+          deps.storefrontController,
+          checkoutController,
           mockService,
         ]),
         builder: (context, _) {
-          final useBackend =
+          final activeAddress = _resolveActiveAddress(deps);
+          final useBackend = _useBackendCheckout(deps);
+          if (useBackend &&
+              activeAddress != null &&
+              _lastPreviewRequestKey !=
+                  '${activeAddress.id}|${_appliedPromoCode ?? ''}' &&
+              !checkoutController.isLoadingPreview) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted) {
+                _maybeRequestPreview(deps, activeAddress);
+              }
+            });
+          }
+
+          final preview = checkoutController.preview;
+          final useBackendCartFallback =
               deps.authController.isLoggedIn &&
               cartController.items.isNotEmpty;
-          final List<CartItem> selectedItems = useBackend
-              ? cartController.cart.selectedItems
-              : mockService.selectedCartItems;
-          final double subtotal = useBackend
-              ? cartController.estimatedSubtotal
-              : mockService.cartSubtotal;
-          final double shipping = useBackend
-              ? cartController.estimatedShippingFee
-              : mockService.effectiveShippingFee;
-          final double discount = useBackend
-              ? cartController.discountAmount
-              : mockService.effectiveDiscountAmount;
-          final double total = useBackend
-              ? cartController.estimatedTotal
-              : mockService.cartTotal;
-          final promoCode = useBackend
-              ? (cartController.appliedPromo?.code ?? widget.initialPromoCode)
-              : widget.initialPromoCode;
-          final pricingNote = useBackend ? cartController.cart.pricingNote : '';
-          final activeAddress = _resolveActiveAddress(deps);
+
+          final itemTiles = preview != null
+              ? preview.items
+                    .map(
+                      (i) => _CheckoutItemTileData(
+                        title: i.title,
+                        subtitle:
+                            '${i.colorName.isNotEmpty ? '${i.colorName} · ' : ''}Size ${i.size} · Qty ${i.quantity}',
+                        lineTotal: i.lineTotal,
+                        imageUrl: i.imageUrl ?? '',
+                      ),
+                    )
+                    .toList()
+              : (useBackendCartFallback
+                        ? cartController.cart.selectedItems
+                        : mockService.selectedCartItems)
+                    .map(
+                      (i) => _CheckoutItemTileData(
+                        title: i.title,
+                        subtitle:
+                            '${i.colorName.isNotEmpty ? '${i.colorName} · ' : ''}Size ${i.size} · Qty ${i.quantity}',
+                        lineTotal: i.lineTotal,
+                        imageUrl: i.imageUrl,
+                      ),
+                    )
+                    .toList();
+
+          final double subtotal = preview != null
+              ? preview.subtotal
+              : (useBackendCartFallback
+                    ? cartController.estimatedSubtotal
+                    : mockService.cartSubtotal);
+          final double shipping = preview != null
+              ? preview.shippingFee
+              : (useBackendCartFallback
+                    ? cartController.estimatedShippingFee
+                    : mockService.effectiveShippingFee);
+          final double discount = preview != null
+              ? preview.discountAmount
+              : (useBackendCartFallback
+                    ? cartController.discountAmount
+                    : mockService.effectiveDiscountAmount);
+          final double total = preview != null
+              ? preview.totalAmount
+              : (useBackendCartFallback
+                    ? cartController.estimatedTotal
+                    : mockService.cartTotal);
+          final promoCode = preview != null
+              ? (preview.appliedPromoCode ?? _appliedPromoCode)
+              : (useBackendCartFallback
+                    ? (cartController.appliedPromo?.code ?? _appliedPromoCode)
+                    : _appliedPromoCode);
+          final pricingNote = useBackendCartFallback
+              ? cartController.cart.pricingNote
+              : '';
+          final refundSummary =
+              deps.storefrontController.settings.refundPolicySummary;
+
+          final canPlaceOrder =
+              activeAddress != null &&
+              !checkoutController.isPlacingOrder &&
+              !checkoutController.isLoadingPreview &&
+              (!useBackend || preview != null);
 
           return SingleChildScrollView(
             padding: const EdgeInsets.all(AppSpacing.lg),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'SHIPPING ADDRESS',
-                  style: AppTypography.badge.copyWith(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.0,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
+                _sectionTitle('SHIPPING ADDRESS'),
                 const SizedBox(height: 10),
                 _buildShippingAddressCard(activeAddress),
                 const SizedBox(height: 20),
-                Text(
-                  'ORDER ITEMS (${selectedItems.length})',
-                  style: AppTypography.badge.copyWith(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.0,
-                    color: AppColors.textSecondary,
+                _sectionTitle('PROMO CODE'),
+                const SizedBox(height: 10),
+                _buildPromoRow(deps, activeAddress),
+                const SizedBox(height: 20),
+                _sectionTitle('ORDER NOTES (OPTIONAL)'),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: _notesController,
+                  maxLines: 2,
+                  maxLength: 500,
+                  style: AppTypography.bodySmall.copyWith(
+                    color: AppColors.textPrimary,
+                  ),
+                  decoration: InputDecoration(
+                    hintText: 'Delivery instructions or gift note...',
+                    hintStyle: AppTypography.bodySmall.copyWith(
+                      color: AppColors.placeholder,
+                    ),
+                    filled: true,
+                    fillColor: AppColors.white,
+                    contentPadding: const EdgeInsets.all(12),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
+                      borderSide: const BorderSide(color: AppColors.border),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
+                      borderSide: const BorderSide(color: AppColors.border),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
+                      borderSide: const BorderSide(color: AppColors.black),
+                    ),
                   ),
                 ),
+                const SizedBox(height: 16),
+                _sectionTitle('ORDER ITEMS (${itemTiles.length})'),
                 const SizedBox(height: 10),
-                if (selectedItems.isEmpty)
+                if (itemTiles.isEmpty)
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(16),
@@ -170,65 +376,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     ),
                   )
                 else
-                  ...selectedItems.map(
-                    (item) => Container(
-                      margin: const EdgeInsets.only(bottom: 10),
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: AppColors.white,
-                        borderRadius: BorderRadius.circular(AppRadius.card),
-                        border: Border.all(color: AppColors.border),
-                      ),
-                      child: Row(
-                        children: [
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(AppRadius.sm),
-                            child: SizedBox(
-                              width: 56,
-                              height: 72,
-                              child: AppImage(
-                                imagePath: item.imageUrl,
-                                fit: BoxFit.cover,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  item.title,
-                                  style: AppTypography.headingSmall.copyWith(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  '${item.colorName.isNotEmpty ? '${item.colorName} · ' : ''}Size ${item.size} · Qty ${item.quantity}',
-                                  style: AppTypography.bodySmall.copyWith(
-                                    fontSize: 11,
-                                    color: AppColors.textSecondary,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            item.lineTotal.toCurrency(),
-                            style: AppTypography.headingSmall.copyWith(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
+                  ...itemTiles.map(_buildOrderItemCard),
                 const SizedBox(height: 16),
                 Container(
                   width: double.infinity,
@@ -241,15 +389,43 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        'ESTIMATED SUMMARY',
-                        style: AppTypography.badge.copyWith(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 1.0,
-                          color: AppColors.textPrimary,
-                        ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            preview != null
+                                ? 'AUTHORITATIVE SUMMARY'
+                                : 'ESTIMATED SUMMARY',
+                            style: AppTypography.badge.copyWith(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 1.0,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          if (checkoutController.isLoadingPreview)
+                            const SizedBox(
+                              width: 14,
+                              height: 14,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: AppColors.black,
+                              ),
+                            ),
+                        ],
                       ),
+                      if (checkoutController.previewError != null) ...[
+                        const SizedBox(height: 10),
+                        _errorBanner(
+                          checkoutController.previewError!,
+                          actionLabel: 'RETRY PREVIEW',
+                          onAction: () => _maybeRequestPreview(
+                            deps,
+                            activeAddress,
+                            force: true,
+                          ),
+                        ),
+                      ],
                       const SizedBox(height: 12),
                       _summaryRow('Subtotal', subtotal.toCurrency()),
                       const SizedBox(height: 8),
@@ -274,11 +450,36 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         child: Divider(color: AppColors.border, height: 1),
                       ),
                       _summaryRow(
-                        'Estimated Total',
+                        preview != null ? 'Total Amount' : 'Estimated Total',
                         total.toCurrency(),
                         isTotal: true,
                       ),
-                      if (pricingNote.isNotEmpty) ...[
+                      if (preview != null) ...[
+                        const SizedBox(height: 12),
+                        const Divider(color: AppColors.border, height: 1),
+                        const SizedBox(height: 12),
+                        _summaryRow('Payment Method', 'Bakong KHQR'),
+                        if (preview.estimatedShipDate != null &&
+                            preview.estimatedShipDate!.isNotEmpty) ...[
+                          const SizedBox(height: 8),
+                          _summaryRow(
+                            'Estimated Ship Date',
+                            preview.estimatedShipDate!,
+                          ),
+                        ],
+                        if (preview.refundWindowDays != null) ...[
+                          const SizedBox(height: 8),
+                          Text(
+                            'Refund window: ${preview.refundWindowDays} days from payment.'
+                            '${refundSummary.isNotEmpty ? ' $refundSummary' : ''}',
+                            style: AppTypography.bodySmall.copyWith(
+                              fontSize: 11,
+                              color: AppColors.textSecondary,
+                              height: 1.35,
+                            ),
+                          ),
+                        ],
+                      ] else if (pricingNote.isNotEmpty) ...[
                         const SizedBox(height: 10),
                         Text(
                           pricingNote,
@@ -291,24 +492,34 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 16),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: AppColors.white,
-                    borderRadius: BorderRadius.circular(AppRadius.card),
-                    border: Border.all(color: AppColors.border),
+                if (checkoutController.placeOrderError != null) ...[
+                  const SizedBox(height: 14),
+                  _errorBanner(
+                    checkoutController.placeOrderError!,
+                    actionLabel: checkoutController.isConflictError
+                        ? 'REFRESH PREVIEW'
+                        : null,
+                    onAction: checkoutController.isConflictError
+                        ? () => _maybeRequestPreview(
+                            deps,
+                            activeAddress,
+                            force: true,
+                          )
+                        : null,
                   ),
-                  child: Text(
-                    'Authoritative checkout preview and Bakong KHQR payment will be completed in the upcoming checkout milestone.',
-                    style: AppTypography.bodySmall.copyWith(
-                      color: AppColors.textSecondary,
-                      height: 1.4,
-                    ),
+                ],
+                const SizedBox(height: 20),
+                if (useBackend || activeAddress != null)
+                  AppButton(
+                    text: activeAddress == null
+                        ? 'SELECT SHIPPING ADDRESS'
+                        : 'PLACE ORDER • ${total.toCurrency()}',
+                    isLoading: checkoutController.isPlacingOrder,
+                    onPressed: (activeAddress == null || canPlaceOrder)
+                        ? () => _handlePlaceOrder(deps, activeAddress)
+                        : null,
                   ),
-                ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 12),
                 AppButton.outlined(
                   text: 'BACK TO SHOPPING BAG',
                   onPressed: () => Navigator.pop(context),
@@ -317,6 +528,183 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             ),
           );
         },
+      ),
+    );
+  }
+
+  Widget _sectionTitle(String title) {
+    return Text(
+      title,
+      style: AppTypography.badge.copyWith(
+        fontSize: 11,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 1.0,
+        color: AppColors.textSecondary,
+      ),
+    );
+  }
+
+  Widget _buildPromoRow(AppDependencies deps, UserAddress? activeAddress) {
+    return Row(
+      children: [
+        Expanded(
+          child: Container(
+            height: 44,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            decoration: BoxDecoration(
+              color: AppColors.white,
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+              border: Border.all(color: AppColors.border),
+            ),
+            child: Center(
+              child: TextField(
+                controller: _promoController,
+                textCapitalization: TextCapitalization.characters,
+                style: AppTypography.bodySmall.copyWith(
+                  color: AppColors.textPrimary,
+                ),
+                decoration: InputDecoration(
+                  hintText: 'Enter promo code',
+                  hintStyle: AppTypography.bodySmall.copyWith(
+                    color: AppColors.placeholder,
+                  ),
+                  border: InputBorder.none,
+                  isDense: true,
+                  contentPadding: EdgeInsets.zero,
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        SizedBox(
+          height: 44,
+          child: ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.black,
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadius.sm),
+              ),
+            ),
+            onPressed: () => _applyPromo(deps, activeAddress),
+            child: Text(
+              'APPLY',
+              style: AppTypography.badge.copyWith(
+                color: AppColors.white,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ),
+        if (_appliedPromoCode != null) ...[
+          const SizedBox(width: 6),
+          IconButton(
+            icon: const Icon(Icons.close, size: 18, color: AppColors.alertRed),
+            tooltip: 'Remove Promo',
+            onPressed: () => _clearPromo(deps, activeAddress),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildOrderItemCard(_CheckoutItemTileData item) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Row(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AppRadius.sm),
+            child: SizedBox(
+              width: 56,
+              height: 72,
+              child: AppImage(imagePath: item.imageUrl, fit: BoxFit.cover),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  item.title,
+                  style: AppTypography.headingSmall.copyWith(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  item.subtitle,
+                  style: AppTypography.bodySmall.copyWith(
+                    fontSize: 11,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            item.lineTotal.toCurrency(),
+            style: AppTypography.headingSmall.copyWith(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _errorBanner(
+    String message, {
+    String? actionLabel,
+    VoidCallback? onAction,
+  }) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.alertRed.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+        border: Border.all(color: AppColors.alertRed.withValues(alpha: 0.35)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            message,
+            style: AppTypography.bodySmall.copyWith(
+              color: AppColors.alertRed,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          if (actionLabel != null && onAction != null) ...[
+            const SizedBox(height: 8),
+            InkWell(
+              onTap: onAction,
+              child: Text(
+                actionLabel,
+                style: AppTypography.badge.copyWith(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.alertRed,
+                  decoration: TextDecoration.underline,
+                ),
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -471,4 +859,18 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       ],
     );
   }
+}
+
+class _CheckoutItemTileData {
+  final String title;
+  final String subtitle;
+  final double lineTotal;
+  final String imageUrl;
+
+  const _CheckoutItemTileData({
+    required this.title,
+    required this.subtitle,
+    required this.lineTotal,
+    required this.imageUrl,
+  });
 }
