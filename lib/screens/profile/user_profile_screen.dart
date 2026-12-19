@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import '../../core/di/app_scope.dart';
 import '../../helpers/app_colors.dart';
 import '../../helpers/app_typography.dart';
 import '../../services/mock_data_service.dart';
+import 'saved_addresses_screen.dart';
 import 'widgets/profile_header.dart';
 import 'widgets/profile_login_prompt.dart';
 import 'widgets/profile_menu_item.dart';
@@ -44,8 +46,12 @@ class UserProfileScreen extends StatelessWidget {
               backgroundColor: AppColors.alertRed,
               elevation: 0,
             ),
-            onPressed: () {
+            onPressed: () async {
+              final deps = AppScope.of(context);
               Navigator.pop(ctx);
+              if (deps.authController.isLoggedIn) {
+                await deps.authController.signOut();
+              }
               mockService.logout();
             },
             child: Text(
@@ -61,6 +67,7 @@ class UserProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final mockService = MockDataService();
+    final deps = AppScope.of(context);
 
     return PopScope(
       canPop: false,
@@ -90,13 +97,23 @@ class UserProfileScreen extends StatelessWidget {
           ),
         ),
         body: ListenableBuilder(
-          listenable: mockService,
+          listenable: Listenable.merge([
+            mockService,
+            deps.authController,
+            deps.addressController,
+          ]),
           builder: (context, _) {
-            if (!mockService.isLoggedIn) {
+            final isLoggedIn =
+                deps.authController.isLoggedIn || mockService.isLoggedIn;
+            if (!isLoggedIn) {
               return const ProfileLoginPrompt();
             }
 
-            final profile = mockService.userProfile;
+            final profile =
+                deps.authController.userProfile ?? mockService.userProfile;
+            final addressesCount = deps.addressController.hasLoaded
+                ? deps.addressController.addresses.length
+                : (profile?.addressesCount ?? profile?.addresses.length ?? 0);
 
             return SingleChildScrollView(
               child: Column(
@@ -129,8 +146,15 @@ class UserProfileScreen extends StatelessWidget {
                   ProfileMenuItem(
                     icon: Icons.location_on_outlined,
                     title: 'Saved Addresses',
-                    subtitle: '${profile?.addresses.length ?? 0} saved locations',
-                    onTap: () {},
+                    subtitle: '$addressesCount saved locations',
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const SavedAddressesScreen(),
+                        ),
+                      );
+                    },
                   ),
                   _divider(),
                   ProfileMenuItem(

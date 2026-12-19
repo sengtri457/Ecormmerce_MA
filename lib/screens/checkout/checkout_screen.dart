@@ -5,14 +5,66 @@ import '../../helpers/app_dimensions.dart';
 import '../../helpers/app_typography.dart';
 import '../../helpers/currency_helper.dart';
 import '../../models/cart_item.dart';
+import '../../models/user_profile.dart';
+import '../../repositories/address_repository.dart';
 import '../../services/mock_data_service.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_image.dart';
+import '../profile/saved_addresses_screen.dart';
 
-class CheckoutScreen extends StatelessWidget {
+class CheckoutScreen extends StatefulWidget {
   final String? initialPromoCode;
 
   const CheckoutScreen({super.key, this.initialPromoCode});
+
+  @override
+  State<CheckoutScreen> createState() => _CheckoutScreenState();
+}
+
+class _CheckoutScreenState extends State<CheckoutScreen> {
+  UserAddress? _selectedAddress;
+  bool _didInit = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_didInit) return;
+    _didInit = true;
+
+    final deps = AppScope.of(context);
+    if (deps.authController.isLoggedIn &&
+        !deps.addressController.hasLoaded &&
+        !deps.addressController.isLoading &&
+        (deps.addressRepository is! RemoteAddressRepository ||
+            deps.config.hasSupabaseConfig)) {
+      deps.addressController.ensureLoaded();
+    }
+  }
+
+  Future<void> _pickAddress(UserAddress? activeAddress) async {
+    final chosen = await Navigator.push<UserAddress>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => SavedAddressesScreen(
+          selectionMode: true,
+          selectedAddressId: activeAddress?.id,
+        ),
+      ),
+    );
+    if (chosen != null && mounted) {
+      setState(() => _selectedAddress = chosen);
+    }
+  }
+
+  UserAddress? _resolveActiveAddress(AppDependencies deps) {
+    final selected = _selectedAddress;
+    if (selected != null) {
+      final matched = deps.addressController.findById(selected.id);
+      if (matched != null) return matched;
+      if (!deps.addressController.hasLoaded) return selected;
+    }
+    return deps.addressController.defaultAddress;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -48,10 +100,12 @@ class CheckoutScreen extends StatelessWidget {
         listenable: Listenable.merge([
           deps.authController,
           cartController,
+          deps.addressController,
           mockService,
         ]),
         builder: (context, _) {
-          final useBackend = deps.authController.isLoggedIn &&
+          final useBackend =
+              deps.authController.isLoggedIn &&
               cartController.items.isNotEmpty;
           final List<CartItem> selectedItems = useBackend
               ? cartController.cart.selectedItems
@@ -69,15 +123,28 @@ class CheckoutScreen extends StatelessWidget {
               ? cartController.estimatedTotal
               : mockService.cartTotal;
           final promoCode = useBackend
-              ? (cartController.appliedPromo?.code ?? initialPromoCode)
-              : initialPromoCode;
+              ? (cartController.appliedPromo?.code ?? widget.initialPromoCode)
+              : widget.initialPromoCode;
           final pricingNote = useBackend ? cartController.cart.pricingNote : '';
+          final activeAddress = _resolveActiveAddress(deps);
 
           return SingleChildScrollView(
             padding: const EdgeInsets.all(AppSpacing.lg),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Text(
+                  'SHIPPING ADDRESS',
+                  style: AppTypography.badge.copyWith(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.0,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                _buildShippingAddressCard(activeAddress),
+                const SizedBox(height: 20),
                 Text(
                   'ORDER ITEMS (${selectedItems.length})',
                   style: AppTypography.badge.copyWith(
@@ -234,7 +301,7 @@ class CheckoutScreen extends StatelessWidget {
                     border: Border.all(color: AppColors.border),
                   ),
                   child: Text(
-                    'Shipping address selection, authoritative checkout preview, and Bakong KHQR payment will be completed in the upcoming checkout milestone.',
+                    'Authoritative checkout preview and Bakong KHQR payment will be completed in the upcoming checkout milestone.',
                     style: AppTypography.bodySmall.copyWith(
                       color: AppColors.textSecondary,
                       height: 1.4,
@@ -250,6 +317,124 @@ class CheckoutScreen extends StatelessWidget {
             ),
           );
         },
+      ),
+    );
+  }
+
+  Widget _buildShippingAddressCard(UserAddress? address) {
+    if (address == null) {
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppColors.white,
+          borderRadius: BorderRadius.circular(AppRadius.card),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'No shipping address selected',
+              style: AppTypography.bodyMedium.copyWith(
+                color: AppColors.textSecondary,
+              ),
+            ),
+            const SizedBox(height: 12),
+            AppButton.outlined(
+              text: 'SELECT OR ADD ADDRESS',
+              onPressed: () => _pickAddress(null),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Padding(
+            padding: EdgeInsets.only(top: 2),
+            child: Icon(
+              Icons.location_on_outlined,
+              size: 20,
+              color: AppColors.black,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Wrap(
+                  spacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      address.label.toUpperCase(),
+                      style: AppTypography.headingSmall.copyWith(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    if (address.isDefault)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.black,
+                          borderRadius: BorderRadius.circular(3),
+                        ),
+                        child: Text(
+                          'DEFAULT',
+                          style: AppTypography.badge.copyWith(
+                            fontSize: 9,
+                            color: AppColors.white,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '${address.recipientName} · ${address.phone}',
+                  style: AppTypography.bodySmall.copyWith(
+                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  address.formattedAddress,
+                  style: AppTypography.bodySmall.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          TextButton(
+            onPressed: () => _pickAddress(address),
+            child: Text(
+              'CHANGE',
+              style: AppTypography.badge.copyWith(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                color: AppColors.black,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

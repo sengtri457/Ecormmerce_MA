@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/di/app_scope.dart';
 import '../../helpers/app_colors.dart';
 import '../../helpers/app_typography.dart';
+import '../../repositories/address_repository.dart';
 import '../../repositories/cart_repository.dart';
 import '../../repositories/wishlist_repository.dart';
 import '../../services/mock_data_service.dart';
@@ -88,6 +89,13 @@ class _SplashScreenState extends State<SplashScreen>
                   deps.config.hasSupabaseConfig)) {
             try {
               await deps.cartController.loadCart(refresh: true);
+            } catch (_) {}
+          }
+          if (deps.authController.isLoggedIn &&
+              (deps.addressRepository is! RemoteAddressRepository ||
+                  deps.config.hasSupabaseConfig)) {
+            try {
+              await deps.addressController.loadAddresses(refresh: true);
             } catch (_) {}
           }
         }(),

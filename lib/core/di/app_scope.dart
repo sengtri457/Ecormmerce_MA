@@ -1,10 +1,12 @@
 import 'package:flutter/widgets.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../controllers/address_controller.dart';
 import '../../controllers/auth_controller.dart';
 import '../../controllers/cart_controller.dart';
 import '../../controllers/catalog_controller.dart';
 import '../../controllers/storefront_controller.dart';
 import '../../controllers/wishlist_controller.dart';
+import '../../repositories/address_repository.dart';
 import '../../repositories/auth_repository.dart';
 import '../../repositories/cart_repository.dart';
 import '../../repositories/catalog_repository.dart';
@@ -35,6 +37,8 @@ class AppDependencies {
   final CartRepository cartRepository;
   final PromotionRepository promotionRepository;
   final CartController cartController;
+  final AddressRepository addressRepository;
+  final AddressController addressController;
 
   AppDependencies({
     required this.config,
@@ -51,6 +55,8 @@ class AppDependencies {
     required this.cartRepository,
     required this.promotionRepository,
     required this.cartController,
+    required this.addressRepository,
+    required this.addressController,
     this.idempotency = const IdempotencyKeyGenerator(),
   });
 
@@ -83,6 +89,7 @@ class AppDependencies {
     WishlistRepository? wishlistRepository,
     CartRepository? cartRepository,
     PromotionRepository? promotionRepository,
+    AddressRepository? addressRepository,
   }) {
     final resolved = config ?? AppConfig.fromEnvironment();
     final apiClient = ApiClient(config: resolved);
@@ -100,6 +107,8 @@ class AppDependencies {
     final resolvedCartRepo = cartRepository ?? RemoteCartRepository(apiClient);
     final resolvedPromotionRepo =
         promotionRepository ?? RemotePromotionRepository(apiClient);
+    final resolvedAddressRepo =
+        addressRepository ?? RemoteAddressRepository(apiClient);
 
     apiClient.updateAuthCallbacks(
       accessTokenProvider: () => resolvedAuthRepo.currentAccessToken,
@@ -123,6 +132,11 @@ class AppDependencies {
       wishlistController: wishlistController,
       autoLoadOnAuth: cartRepository != null || resolved.hasSupabaseConfig,
     );
+    final addressController = AddressController(
+      addressRepository: resolvedAddressRepo,
+      authController: authController,
+      autoLoadOnAuth: addressRepository != null || resolved.hasSupabaseConfig,
+    );
 
     return AppDependencies(
       config: resolved,
@@ -139,6 +153,8 @@ class AppDependencies {
       cartRepository: resolvedCartRepo,
       promotionRepository: resolvedPromotionRepo,
       cartController: cartController,
+      addressRepository: resolvedAddressRepo,
+      addressController: addressController,
     );
   }
 
