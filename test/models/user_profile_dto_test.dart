@@ -25,6 +25,31 @@ void main() {
       expect(req.containsKey('default'), isFalse);
       expect(req['recipientName'], 'Sok Dara');
       expect(req['phone'], '+85512345678');
+
+      final alias = fromBackend.toJson();
+      expect(alias, req);
+      expect(
+        fromBackend.formattedAddress,
+        'Street 271, Phnom Penh, 12000, Cambodia',
+      );
+
+      final nonDefault = UserAddress.fromJson({
+        'id': 'addr-2',
+        'label': 'Office',
+        'recipientName': 'Sok Dara',
+        'phone': '+85598765432',
+        'street': 'Monivong Blvd',
+        'city': 'Phnom Penh',
+        'country': 'Cambodia',
+        'default': false,
+        'latitude': 11.5564,
+        'longitude': 104.9282,
+      });
+      expect(nonDefault.isDefault, isFalse);
+      expect(nonDefault.latitude, 11.5564);
+      expect(nonDefault.longitude, 104.9282);
+      expect(nonDefault.formattedAddress, 'Monivong Blvd, Phnom Penh, Cambodia');
+      expect(nonDefault.toJson()['isDefault'], isFalse);
     });
 
     test('parses backend UserResponse with addressesCount and phoneNumber', () {

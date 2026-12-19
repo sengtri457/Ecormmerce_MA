@@ -92,6 +92,19 @@ class UserAddress {
       if (longitude != null) 'longitude': longitude,
     };
   }
+
+  Map<String, dynamic> toJson() => toRequestJson();
+
+  String get formattedAddress {
+    final parts = <String>[
+      street.trim(),
+      city.trim(),
+      if (postalCode != null && postalCode!.trim().isNotEmpty)
+        postalCode!.trim(),
+      country.trim(),
+    ].where((s) => s.isNotEmpty).toList();
+    return parts.join(', ');
+  }
 }
 
 class UserPaymentMethod {
