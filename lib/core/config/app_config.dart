@@ -10,7 +10,7 @@ class AppConfig {
     required this.apiBaseUrl,
     required this.supabaseUrl,
     required this.supabaseAnonKey,
-    this.enableDevicePreview = true,
+    this.enableDevicePreview = false,
   });
 
   bool get hasSupabaseConfig =>
@@ -40,7 +40,7 @@ class AppConfig {
     );
     const envEnableDevicePreview = String.fromEnvironment(
       'ENABLE_DEVICE_PREVIEW',
-      defaultValue: 'true',
+      defaultValue: 'false',
     );
 
     final fallbackBaseUrl = _defaultBaseUrl(isAndroid: isAndroid);
@@ -63,7 +63,7 @@ class AppConfig {
       supabaseAnonKey: resolvedSupabaseAnonKey,
       enableDevicePreview:
           enableDevicePreviewOverride ??
-          _parseBool(envEnableDevicePreview, defaultValue: true),
+          _parseBool(envEnableDevicePreview, defaultValue: false),
     );
   }
 
@@ -89,8 +89,8 @@ class AppConfig {
       supabaseUrl: resolvedSupabaseUrl,
       supabaseAnonKey: resolvedSupabaseAnonKey,
       enableDevicePreview: _parseBool(
-        env['ENABLE_DEVICE_PREVIEW'] ?? 'true',
-        defaultValue: true,
+        env['ENABLE_DEVICE_PREVIEW'] ?? 'false',
+        defaultValue: false,
       ),
     );
   }

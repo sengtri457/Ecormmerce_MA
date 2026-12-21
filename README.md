@@ -48,13 +48,15 @@ Normal offline tests (`flutter test`) skip live backend checks and make zero net
 ## Run the App with `.env`
 
 ```powershell
-# PowerShell helper (validates .env and forwards extra flutter args)
+# PowerShell helper (validates .env, auto-sets --web-port=3000 for Web CORS)
 .\scripts\run-dev.ps1
 .\scripts\run-dev.ps1 -d chrome
 .\scripts\run-dev.ps1 -d emulator-5554
 
-# Or directly with Flutter CLI
+# Or directly with Flutter CLI (include --web-port=3000 for Chrome/Edge Web
+# because ecommerce-MA-backend CORS whitelists http://localhost:3000 & :5173)
 flutter run --dart-define-from-file=.env
+flutter run -d chrome --web-port=3000 --dart-define-from-file=.env
 ```
 
-In VS Code, press **F5** using the **`ecormmerce_ma (.env)`** launch configuration.
+In VS Code, press **F5** using **`ecormmerce_ma (.env)`** (or **`ecormmerce_ma (.env Web :3000)`** when targeting Chrome/Edge Web).

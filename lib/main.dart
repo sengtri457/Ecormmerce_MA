@@ -36,19 +36,33 @@ Future<void> main() async {
   final dependencies = AppDependencies.createDefault(config: config);
   AppDependencies.setInstance(dependencies);
 
+  final enablePreview = !kReleaseMode && config.enableDevicePreview;
   runApp(
-    DevicePreview(
-      enabled: !kReleaseMode && config.enableDevicePreview,
-      defaultDevice: Devices.ios.iPhone16ProMax,
-      builder: (context) => EcormmerceApp(dependencies: dependencies),
-    ),
+    enablePreview
+        ? DevicePreview(
+            enabled: true,
+            defaultDevice: Devices.ios.iPhone16ProMax,
+            builder: (context) => EcormmerceApp(
+              dependencies: dependencies,
+              useDevicePreview: true,
+            ),
+          )
+        : EcormmerceApp(
+            dependencies: dependencies,
+            useDevicePreview: false,
+          ),
   );
 }
 
 class EcormmerceApp extends StatelessWidget {
   final AppDependencies? dependencies;
+  final bool useDevicePreview;
 
-  const EcormmerceApp({super.key, this.dependencies});
+  const EcormmerceApp({
+    super.key,
+    this.dependencies,
+    this.useDevicePreview = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -58,8 +72,8 @@ class EcormmerceApp extends StatelessWidget {
       child: MaterialApp(
         title: 'MA Studio E-Commerce',
         debugShowCheckedModeBanner: false,
-        locale: DevicePreview.locale(context),
-        builder: DevicePreview.appBuilder,
+        locale: useDevicePreview ? DevicePreview.locale(context) : null,
+        builder: useDevicePreview ? DevicePreview.appBuilder : null,
         theme: ThemeData(
           scaffoldBackgroundColor: AppColors.background,
           primaryColor: AppColors.black,

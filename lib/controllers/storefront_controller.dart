@@ -83,6 +83,9 @@ class StorefrontController extends ChangeNotifier {
       _hasLoaded = true;
     } catch (e) {
       _errorMessage = e.toString();
+      if (kDebugMode) {
+        debugPrint('[StorefrontController] bootstrap failed: $e');
+      }
     } finally {
       _isBootstrapping = false;
       notifyListeners();
@@ -114,6 +117,9 @@ class StorefrontController extends ChangeNotifier {
       notifyListeners();
     } catch (e) {
       _errorMessage = e.toString();
+      if (kDebugMode) {
+        debugPrint('[StorefrontController] ensureDepartmentLoaded($rawSlug) failed: $e');
+      }
       notifyListeners();
     }
   }

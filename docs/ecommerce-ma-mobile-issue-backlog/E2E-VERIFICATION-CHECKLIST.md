@@ -34,11 +34,11 @@ This checklist records both the **automated offline full-journey E2E verificatio
    ```
 5. Launch the Flutter app with `.env`:
    ```powershell
-   .\scripts\run-dev.ps1
+   .\scripts\run-dev.ps1 -d chrome   # auto-adds --web-port=3000 for backend CORS
    # or directly:
-   flutter run --dart-define-from-file=.env
+   flutter run -d chrome --web-port=3000 --dart-define-from-file=.env
    ```
-   *(Or select **`ecormmerce_ma (.env)`** in VS Code Run & Debug.)*
+   *(Spring Boot CORS whitelists `http://localhost:3000` and `http://localhost:5173`. Or select **`ecormmerce_ma (.env Web :3000)`** / **`ecormmerce_ma (.env)`** in VS Code Run & Debug.)*
 
 ## 3. Manual E2E Walkthrough Checklist
 
