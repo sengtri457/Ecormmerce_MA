@@ -13,6 +13,15 @@
       ]
     },
     {
+      "name": "ecormmerce_ma (.env Web :3000)",
+      "request": "launch",
+      "type": "dart",
+      "toolArgs": [
+        "--dart-define-from-file=.env",
+        "--web-port=3000"
+      ]
+    },
+    {
       "name": "ecormmerce_ma (default localhost)",
       "request": "launch",
       "type": "dart"

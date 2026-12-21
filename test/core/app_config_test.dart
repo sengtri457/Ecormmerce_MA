@@ -10,7 +10,7 @@ void main() {
       expect(androidConfig.apiBaseUrl, 'http://10.0.2.2:8080/api/v1');
       expect(iosOrDesktopConfig.apiBaseUrl, 'http://localhost:8080/api/v1');
       expect(androidConfig.hasSupabaseConfig, isFalse);
-      expect(androidConfig.enableDevicePreview, isTrue);
+      expect(androidConfig.enableDevicePreview, isFalse);
     });
 
     test('honors explicit overrides and detects Supabase config', () {
@@ -19,14 +19,14 @@ void main() {
         apiBaseUrlOverride: 'https://api.example.com/api/v1',
         supabaseUrlOverride: 'https://proj.supabase.co',
         supabaseAnonKeyOverride: 'anon-key',
-        enableDevicePreviewOverride: false,
+        enableDevicePreviewOverride: true,
       );
 
       expect(config.apiBaseUrl, 'https://api.example.com/api/v1');
       expect(config.supabaseUrl, 'https://proj.supabase.co');
       expect(config.supabaseAnonKey, 'anon-key');
       expect(config.hasSupabaseConfig, isTrue);
-      expect(config.enableDevicePreview, isFalse);
+      expect(config.enableDevicePreview, isTrue);
     });
 
     test('normalizes trailing slashes and strips surrounding quotes', () {
@@ -79,7 +79,7 @@ INVALID_LINE_WITHOUT_EQUALS
       final defaults = AppConfig.fromEnvMap(const {}, isAndroid: true);
       expect(defaults.apiBaseUrl, 'http://10.0.2.2:8080/api/v1');
       expect(defaults.hasSupabaseConfig, isFalse);
-      expect(defaults.enableDevicePreview, isTrue);
+      expect(defaults.enableDevicePreview, isFalse);
 
       final desktopDefaults = AppConfig.fromEnvMap(const {}, isAndroid: false);
       expect(desktopDefaults.apiBaseUrl, 'http://localhost:8080/api/v1');
@@ -88,14 +88,14 @@ INVALID_LINE_WITHOUT_EQUALS
         'API_BASE_URL': 'http://localhost:8080/api/v1/',
         'SUPABASE_URL': 'https://proj.supabase.co/',
         'SUPABASE_PUBLISHABLE_KEY': 'sb_publishable_xyz',
-        'ENABLE_DEVICE_PREVIEW': 'false',
+        'ENABLE_DEVICE_PREVIEW': 'true',
       }, isAndroid: false);
 
       expect(publishable.apiBaseUrl, 'http://localhost:8080/api/v1');
       expect(publishable.supabaseUrl, 'https://proj.supabase.co');
       expect(publishable.supabaseAnonKey, 'sb_publishable_xyz');
       expect(publishable.hasSupabaseConfig, isTrue);
-      expect(publishable.enableDevicePreview, isFalse);
+      expect(publishable.enableDevicePreview, isTrue);
     });
   });
 }

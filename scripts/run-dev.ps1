@@ -95,6 +95,30 @@ if ($FlutterArgs -and $FlutterArgs.Count -gt 0) {
     $runArgs += $FlutterArgs
 }
 
+$isWebTarget = $false
+$hasWebPort = $false
+if ($FlutterArgs) {
+    for ($i = 0; $i -lt $FlutterArgs.Count; $i++) {
+        $arg = $FlutterArgs[$i]
+        if ($arg -match "^--web-port(=|$)") {
+            $hasWebPort = $true
+        }
+        if ($arg -match "^--device-id=(chrome|edge|web-server)$") {
+            $isWebTarget = $true
+        } elseif (($arg -eq "-d" -or $arg -eq "--device-id") -and ($i + 1 -lt $FlutterArgs.Count)) {
+            $deviceVal = $FlutterArgs[$i + 1].ToLowerInvariant()
+            if ($deviceVal -eq "chrome" -or $deviceVal -eq "edge" -or $deviceVal -eq "web-server") {
+                $isWebTarget = $true
+            }
+        }
+    }
+}
+
+if ($isWebTarget -and (-not $hasWebPort)) {
+    $runArgs += "--web-port=3000"
+    Write-Host "  WEB_PORT     : 3000 (auto-set to match backend CORS whitelist http://localhost:3000)" -ForegroundColor Yellow
+}
+
 Push-Location $repoRoot
 try {
     & flutter @runArgs

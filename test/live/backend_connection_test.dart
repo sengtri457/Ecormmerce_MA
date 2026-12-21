@@ -96,6 +96,16 @@ void main() {
         },
         skip: _runLive ? false : skipReason,
       );
+
+      test(
+        'connects to GET /catalog/products/homepage and parses HomePageProducts',
+        () async {
+          final homepage = await storefrontRepo.getHomePageProducts(size: 4);
+          expect(homepage.exclusiveProducts, isA<List<dynamic>>());
+          expect(homepage.bestSellingProducts, isA<List<dynamic>>());
+        },
+        skip: _runLive ? false : skipReason,
+      );
     },
   );
 }
