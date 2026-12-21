@@ -6,7 +6,6 @@ import '../../helpers/app_dimensions.dart';
 import '../../helpers/app_typography.dart';
 import '../../models/cart_item.dart';
 import '../../repositories/cart_repository.dart';
-import '../../services/mock_data_service.dart';
 import '../../widgets/app_button.dart';
 import '../auth/sign_in_screen.dart';
 import '../checkout/checkout_screen.dart';
@@ -177,26 +176,6 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
       );
   }
 
-  void _moveToWishlistLegacy(String cartItemId, String title) {
-    MockDataService().moveToWishlist(cartItemId);
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            'Moved "$title" to your wishlist',
-            style: AppTypography.bodySmall.copyWith(color: AppColors.white),
-          ),
-          backgroundColor: AppColors.black,
-          action: SnackBarAction(
-            label: 'VIEW WISHLIST',
-            textColor: AppColors.white,
-            onPressed: _navigateToWishlist,
-          ),
-        ),
-      );
-  }
-
   Future<void> _handleCheckout({String? promoCode}) async {
     final deps = AppScope.of(context);
     if (!deps.authController.isLoggedIn) {
@@ -221,26 +200,9 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
     await cart.validatePromo(_promoController.text);
   }
 
-  void _applyPromoLegacy(MockDataService mockService) {
-    final success = mockService.applyPromoCode(_promoController.text);
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            success
-                ? 'Promo code "${_promoController.text.trim().toUpperCase()}" applied!'
-                : 'Invalid promo code.',
-          ),
-          backgroundColor: success ? AppColors.black : AppColors.saleRed,
-        ),
-      );
-  }
-
   @override
   Widget build(BuildContext context) {
     final deps = AppScope.of(context);
-    final mockService = MockDataService();
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -281,20 +243,10 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
         listenable: Listenable.merge([
           deps.authController,
           deps.cartController,
-          mockService,
         ]),
         builder: (context, _) {
-          final useBackendCart =
-              deps.authController.isLoggedIn ||
-              deps.cartRepository is! RemoteCartRepository ||
-              deps.config.hasSupabaseConfig;
-
-          if (useBackendCart && !deps.authController.isLoggedIn) {
+          if (!deps.authController.isLoggedIn) {
             return _buildGuestPrompt();
-          }
-
-          if (!useBackendCart) {
-            return _buildLegacyBody(mockService);
           }
 
           final cart = deps.cartController;
@@ -429,86 +381,6 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
             ),
           );
         },
-      ),
-    );
-  }
-
-  Widget _buildLegacyBody(MockDataService mockService) {
-    final items = mockService.cartItems;
-    if (items.isEmpty) {
-      return BagEmptyState(onStartShopping: _handleBack);
-    }
-
-    return SingleChildScrollView(
-      padding: const EdgeInsets.only(bottom: 120),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildSelectAllHeader(
-            isAllSelected: mockService.isAllCartSelected,
-            selectedCount: mockService.selectedCartCount,
-            totalCount: items.length,
-            onToggleSelectAll: () {
-              mockService.selectAllCartItems(!mockService.isAllCartSelected);
-            },
-          ),
-          const Divider(color: AppColors.border, height: 1),
-          ListView.separated(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            padding: const EdgeInsets.only(top: 8, bottom: 16),
-            itemCount: items.length,
-            separatorBuilder: (_, _) => const Divider(
-              color: AppColors.border,
-              height: 1,
-              indent: 16,
-              endIndent: 16,
-            ),
-            itemBuilder: (context, index) {
-              final item = items[index];
-              return BagItemCard(
-                item: item,
-                isSelected: item.isSelected,
-                onSelectedChanged: (val) {
-                  mockService.toggleCartItemSelection(item.id, val);
-                },
-                onQuantityChanged: (newQty) {
-                  mockService.setCartQuantity(item.id, newQty);
-                },
-                onRemove: () => _showRemoveDialog(
-                  item: item,
-                  onConfirmRemove: () async {
-                    mockService.removeFromCart(item.id);
-                    return true;
-                  },
-                ),
-                onMoveToWishlist: () =>
-                    _moveToWishlistLegacy(item.id, item.title),
-              );
-            },
-          ),
-          const Divider(color: AppColors.border, height: 1),
-          const SizedBox(height: 20),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: BagPromoCodeInput(
-              controller: _promoController,
-              onApply: () => _applyPromoLegacy(mockService),
-            ),
-          ),
-          const SizedBox(height: 24),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: BagOrderSummary(
-              subtotal: mockService.cartSubtotal,
-              shippingFee: mockService.effectiveShippingFee,
-              discountAmount: mockService.effectiveDiscountAmount,
-              total: mockService.cartTotal,
-              selectedCount: mockService.selectedCartCount,
-              onCheckout: () => _handleCheckout(),
-            ),
-          ),
-        ],
       ),
     );
   }

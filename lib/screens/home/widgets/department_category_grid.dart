@@ -2,12 +2,32 @@ import 'package:flutter/material.dart';
 import '../../../helpers/app_colors.dart';
 import '../../../helpers/app_typography.dart';
 import '../../../models/banner_item.dart';
-import '../../../services/mock_data_service.dart';
 import '../../../widgets/app_image.dart';
 
 export '../../../models/banner_item.dart' show CategoryBannerItem;
 
 class DepartmentCategoryGrid extends StatelessWidget {
+  static const List<CategoryBannerItem> defaultBanners = [
+    CategoryBannerItem(
+      id: 'accessories',
+      title: 'ACCESSORIES',
+      imagePath: 'assets/images/category/banner1.jpg',
+      slug: 'accessories',
+    ),
+    CategoryBannerItem(
+      id: 'clothing',
+      title: 'CLOTHING',
+      imagePath: 'assets/images/category/banner3.jpg',
+      slug: 'clothing',
+    ),
+    CategoryBannerItem(
+      id: 'shoes',
+      title: 'SHOES',
+      imagePath: 'assets/images/category/banner2.jpg',
+      slug: 'shoes',
+    ),
+  ];
+
   final List<CategoryBannerItem>? banners;
   final ValueChanged<CategoryBannerItem>? onBannerTap;
 
@@ -15,7 +35,7 @@ class DepartmentCategoryGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final list = banners ?? MockDataService().categoryBanners;
+    final list = banners ?? defaultBanners;
     if (list.isEmpty) return const SizedBox.shrink();
 
     return Padding(

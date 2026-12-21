@@ -4,7 +4,6 @@ import '../../../helpers/app_dimensions.dart';
 import '../../../helpers/app_typography.dart';
 import '../../../helpers/currency_helper.dart';
 import '../../../models/product.dart';
-import '../../../services/mock_data_service.dart';
 import '../../../widgets/app_rating_stars.dart';
 
 /// Product title, brand, rating, price, variant stock badge, and description.
@@ -28,19 +27,8 @@ class ProductHeaderInfo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final mockService = MockDataService();
-    final displayRating =
-        ratingOverride ??
-        mockService.getDisplayRating(
-          product.id,
-          product.userRating ?? product.rating,
-        );
-    final reviewCount =
-        reviewCountOverride ??
-        mockService.getDisplayReviewCount(
-          product.id,
-          product.reviewCount,
-        );
+    final displayRating = ratingOverride ?? product.userRating ?? product.rating;
+    final reviewCount = reviewCountOverride ?? product.reviewCount;
     final effectivePrice = displayPriceOverride ?? product.price;
 
     return Padding(

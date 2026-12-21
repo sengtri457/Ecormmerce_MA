@@ -7,7 +7,6 @@ import '../../helpers/app_dimensions.dart';
 import '../../helpers/app_typography.dart';
 import '../../models/order_models.dart';
 import '../../models/storefront_models.dart';
-import '../../services/mock_data_service.dart';
 import '../../widgets/app_button.dart';
 import '../orders/order_history_screen.dart';
 import 'edit_profile_screen.dart';
@@ -346,7 +345,7 @@ class UserProfileScreen extends StatelessWidget {
     );
   }
 
-  void _showLogoutDialog(BuildContext context, MockDataService mockService) {
+  void _showLogoutDialog(BuildContext context) {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -374,10 +373,7 @@ class UserProfileScreen extends StatelessWidget {
             onPressed: () async {
               final deps = AppScope.of(context);
               Navigator.pop(ctx);
-              if (deps.authController.isLoggedIn) {
-                await deps.authController.signOut();
-              }
-              mockService.logout();
+              await deps.authController.signOut();
             },
             child: Text(
               'LOG OUT',
@@ -391,7 +387,6 @@ class UserProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final mockService = MockDataService();
     final deps = AppScope.of(context);
 
     return PopScope(
@@ -423,21 +418,17 @@ class UserProfileScreen extends StatelessWidget {
         ),
         body: ListenableBuilder(
           listenable: Listenable.merge([
-            mockService,
             deps.authController,
             deps.wishlistController,
             deps.addressController,
             deps.storefrontController,
           ]),
           builder: (context, _) {
-            final isLoggedIn =
-                deps.authController.isLoggedIn || mockService.isLoggedIn;
-            if (!isLoggedIn) {
+            if (!deps.authController.isLoggedIn) {
               return const ProfileLoginPrompt();
             }
 
-            final profile =
-                deps.authController.userProfile ?? mockService.userProfile;
+            final profile = deps.authController.userProfile;
             final settings = deps.storefrontController.settings;
             final ordersCount = profile?.ordersCount ?? 0;
             final wishlistCount = deps.wishlistController.hasLoaded
@@ -519,7 +510,7 @@ class UserProfileScreen extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     child: OutlinedButton(
-                      onPressed: () => _showLogoutDialog(context, mockService),
+                      onPressed: () => _showLogoutDialog(context),
                       style: OutlinedButton.styleFrom(
                         minimumSize: const Size.fromHeight(50),
                         side: const BorderSide(

@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import '../core/di/app_scope.dart';
-import '../repositories/cart_repository.dart';
-import '../services/mock_data_service.dart';
 import '../widgets/glass_nav_bar.dart';
 import 'bag/shopping_bag_screen.dart';
 import 'category/category_screen.dart';
@@ -49,7 +47,6 @@ class _MainNavScreenState extends State<MainNavScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final mockService = MockDataService();
     final deps = AppScope.of(context);
 
     return PopScope(
@@ -64,22 +61,17 @@ class _MainNavScreenState extends State<MainNavScreen> {
         body: IndexedStack(index: _currentIndex, children: _screens),
         bottomNavigationBar: ListenableBuilder(
           listenable: Listenable.merge([
-            mockService,
             deps.authController,
             deps.wishlistController,
             deps.cartController,
           ]),
           builder: (context, _) {
-            final useBackendCart =
-                deps.authController.isLoggedIn &&
-                (deps.cartRepository is! RemoteCartRepository ||
-                    deps.config.hasSupabaseConfig);
             return GlassFloatingNavBar(
               currentIndex: _currentIndex,
               onTap: _onTabTapped,
-              bagBadgeCount: useBackendCart
+              bagBadgeCount: deps.authController.isLoggedIn
                   ? deps.cartController.totalQuantity
-                  : mockService.cartItems.length,
+                  : 0,
               wishlistBadgeCount: deps.authController.isLoggedIn
                   ? deps.wishlistController.count
                   : 0,

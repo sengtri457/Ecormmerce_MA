@@ -6,7 +6,6 @@ import '../helpers/app_typography.dart';
 import '../helpers/currency_helper.dart';
 import '../helpers/wishlist_action_helper.dart';
 import '../models/product.dart';
-import '../services/mock_data_service.dart';
 import 'app_image.dart';
 import 'app_rating_stars.dart';
 import 'horizontal_product_card.dart';
@@ -29,26 +28,18 @@ class ProductCard extends StatelessWidget {
       return HorizontalProductCard(product: product, onTap: onTap);
     }
 
-    final mockService = MockDataService();
     final deps = AppScope.of(context);
     final firstImage = product.images.isNotEmpty ? product.images.first : '';
     final fallbackUrl = product.images.length > 1 ? product.images[1] : null;
+    final displayRating = product.userRating ?? product.rating;
+    final reviewCount = product.reviewCount;
 
     return ListenableBuilder(
       listenable: Listenable.merge([
-        mockService,
         deps.authController,
         deps.wishlistController,
       ]),
       builder: (context, _) {
-        final displayRating = mockService.getDisplayRating(
-          product.id,
-          product.userRating ?? product.rating,
-        );
-        final reviewCount = mockService.getDisplayReviewCount(
-          product.id,
-          product.reviewCount,
-        );
         final activeFav = deps.wishlistController.isFavorite(product.id);
 
         return Material(

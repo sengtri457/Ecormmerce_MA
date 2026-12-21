@@ -8,7 +8,6 @@ import '../../models/category_item.dart';
 import '../../models/department_content.dart';
 import '../../models/product.dart';
 import '../../services/department_repository.dart';
-import '../../services/mock_data_service.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_wireframe.dart';
 import '../../widgets/trust_badges.dart';
@@ -38,7 +37,6 @@ class _HomeScreenState extends State<HomeScreen> {
   String _selectedGender = 'home';
 
   final DepartmentRepository _deptRepo = DepartmentRepository();
-  final MockDataService _mockService = MockDataService();
   bool _didBootstrapStorefront = false;
 
   @override
@@ -115,17 +113,12 @@ class _HomeScreenState extends State<HomeScreen> {
     final storefront = AppScope.of(context).storefrontController;
 
     return ListenableBuilder(
-      listenable: Listenable.merge([_mockService, storefront]),
+      listenable: storefront,
       builder: (context, _) {
         final department = _deptRepo.getContent(_selectedGender);
-        final allProducts = _mockService.products;
-        final liveDeptCategories = storefront.categoriesForDepartmentSlug(
+        final allCategories = storefront.categoriesForDepartmentSlug(
           _selectedGender,
         );
-        final allCategories = liveDeptCategories.isNotEmpty
-            ? liveDeptCategories
-            : _mockService.categories;
-        final fp = _mockService.featureProducts;
 
         final bool isHomeTab = _selectedGender == 'home';
         final bool isAccessoryTab =
@@ -158,16 +151,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
         if (isHomeTab) {
           final liveHome = storefront.homeProducts;
-          displayProducts = liveHome.exclusiveProducts.isNotEmpty
-              ? liveHome.exclusiveProducts
-              : ((fp != null && fp.exclusiveOffers.isNotEmpty)
-                    ? fp.exclusiveOffers
-                    : allProducts);
-          trendingProducts = liveHome.bestSellingProducts.isNotEmpty
-              ? liveHome.bestSellingProducts
-              : ((fp != null && fp.bestSellings.isNotEmpty)
-                    ? fp.bestSellings
-                    : allProducts.reversed.toList());
+          displayProducts = liveHome.exclusiveProducts;
+          trendingProducts = liveHome.bestSellingProducts;
         } else {
           final liveDept = storefront.productsForDepartmentSlug(
             _selectedGender,
@@ -179,28 +164,9 @@ class _HomeScreenState extends State<HomeScreen> {
             trendingProducts = liveDept.trendingProducts.isNotEmpty
                 ? liveDept.trendingProducts
                 : liveDept.newProducts;
-          } else if (isAccessoryTab) {
-            final accProds = allProducts
-                .where(
-                  (p) =>
-                      p.category.toLowerCase() == 'accessory' ||
-                      p.category.toLowerCase() == 'accessories' ||
-                      p.subcategory.toLowerCase().contains('bag'),
-                )
-                .toList();
-            displayProducts = accProds.isNotEmpty ? accProds : allProducts;
-            trendingProducts = displayProducts.reversed.toList();
           } else {
-            final deptProducts = allProducts
-                .where(
-                  (p) =>
-                      p.category.toLowerCase() == _selectedGender.toLowerCase(),
-                )
-                .toList();
-            displayProducts = deptProducts.isNotEmpty
-                ? deptProducts
-                : allProducts;
-            trendingProducts = displayProducts.reversed.toList();
+            displayProducts = const [];
+            trendingProducts = const [];
           }
         }
 
@@ -241,19 +207,19 @@ class _HomeScreenState extends State<HomeScreen> {
         }
 
         final String newArrivalsTitle = isHomeTab
-            ? (fp?.exclusiveOffersTitle ?? 'EXCLUSIVE OFFERS')
+            ? 'EXCLUSIVE OFFERS'
             : (isAccessoryTab
                   ? 'NEW IN ACCESSORIES'
                   : 'NEW IN ${_selectedGender.toUpperCase()}');
 
         final String trendingTitle = isHomeTab
-            ? (fp?.bestSellingsTitle ?? 'BEST SELLING')
+            ? 'BEST SELLING'
             : (isAccessoryTab
                   ? 'TRENDING ACCESSORIES'
                   : 'TRENDING IN ${_selectedGender.toUpperCase()}');
 
         final String categoriesTitle = isHomeTab
-            ? (fp?.featuresTitle ?? 'EXPLORE CATEGORIES')
+            ? 'EXPLORE CATEGORIES'
             : (isAccessoryTab
                   ? 'ACCESSORY CATEGORIES'
                   : '${_selectedGender.toUpperCase()} CATEGORIES');
@@ -335,6 +301,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
 
                 _buildProductSection(
+                  storefront: storefront,
                   title: newArrivalsTitle,
                   subtitle:
                       'Handpicked daily from the world\'s finest ateliers and boutiques',
@@ -356,6 +323,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
                 _buildProductSection(
+                  storefront: storefront,
                   title: trendingTitle,
                   actionText: 'VIEW ALL',
                   products: trendingProducts,
@@ -398,6 +366,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildProductSection({
+    required StorefrontController storefront,
     required String title,
     String? subtitle,
     required String actionText,
@@ -417,16 +386,51 @@ class _HomeScreenState extends State<HomeScreen> {
             onActionTap: onActionTap,
           ),
           const SizedBox(height: 12),
-          SizedBox(
-            height: 240,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
+          if (storefront.isBootstrapping)
+            SizedBox(
+              height: 240,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                itemCount: 3,
+                separatorBuilder: (_, _) => const SizedBox(width: 12),
+                itemBuilder: (_, _) => AppWireframe.productCard(width: 150),
+              ),
+            )
+          else
+            Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              itemCount: 3,
-              separatorBuilder: (_, _) => const SizedBox(width: 12),
-              itemBuilder: (_, _) => AppWireframe.productCard(width: 150),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceLight,
+                  borderRadius: BorderRadius.circular(AppRadius.card),
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: Column(
+                  children: [
+                    Text(
+                      storefront.errorMessage != null
+                          ? 'Unable to load products right now.'
+                          : 'No products available in this collection yet.',
+                      textAlign: TextAlign.center,
+                      style: AppTypography.bodySmall.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                    if (storefront.errorMessage != null) ...[
+                      const SizedBox(height: 12),
+                      AppButton.outlined(
+                        text: 'REFRESH',
+                        onPressed: () => storefront.bootstrap(force: true),
+                        height: 40,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
             ),
-          ),
         ],
       );
     }

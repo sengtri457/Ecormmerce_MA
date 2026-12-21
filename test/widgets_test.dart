@@ -1,25 +1,23 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:ecormmerce_ma/screens/category/category_screen.dart';
-import 'package:ecormmerce_ma/screens/home/widgets/department_tab_bar.dart';
-import 'package:ecormmerce_ma/screens/home/widgets/home_section_header.dart';
-import 'package:ecormmerce_ma/screens/bag/shopping_bag_screen.dart';
-import 'package:ecormmerce_ma/screens/wishlist/wishlist_screen.dart';
+import 'package:ecormmerce_ma/core/di/app_scope.dart';
 import 'package:ecormmerce_ma/models/product.dart';
-import 'package:ecormmerce_ma/screens/product/product_detail_screen.dart';
-import 'package:ecormmerce_ma/widgets/trust_badges.dart';
-import 'package:ecormmerce_ma/services/mock_data_service.dart';
+import 'package:ecormmerce_ma/screens/bag/shopping_bag_screen.dart';
+import 'package:ecormmerce_ma/screens/category/category_screen.dart';
 import 'package:ecormmerce_ma/screens/home/widgets/category_horizontal_list.dart';
 import 'package:ecormmerce_ma/screens/home/widgets/department_category_grid.dart';
+import 'package:ecormmerce_ma/screens/home/widgets/department_tab_bar.dart';
+import 'package:ecormmerce_ma/screens/home/widgets/home_section_header.dart';
+import 'package:ecormmerce_ma/screens/product/product_detail_screen.dart';
+import 'package:ecormmerce_ma/screens/wishlist/wishlist_screen.dart';
+import 'package:ecormmerce_ma/widgets/trust_badges.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'helpers/fake_app_dependencies.dart';
 
 void main() {
-  setUpAll(() async {
-    TestWidgetsFlutterBinding.ensureInitialized();
-    await MockDataService().initialize();
-  });
-
   group('Home Modular Widgets Tests', () {
-    testWidgets('DepartmentTabBar renders all 5 department tabs and handles taps', (tester) async {
+    testWidgets('DepartmentTabBar renders all 5 department tabs and handles taps', (
+      tester,
+    ) async {
       String selected = 'women';
 
       await tester.pumpWidget(
@@ -44,7 +42,9 @@ void main() {
       expect(selected, 'men');
     });
 
-    testWidgets('HomeSectionHeader renders title and triggers action tap', (tester) async {
+    testWidgets('HomeSectionHeader renders title and triggers action tap', (
+      tester,
+    ) async {
       bool actionTapped = false;
 
       await tester.pumpWidget(
@@ -67,11 +67,21 @@ void main() {
       expect(actionTapped, true);
     });
 
-    testWidgets('CategoryHorizontalList renders pill items and triggers tap callback', (tester) async {
+    testWidgets('CategoryHorizontalList renders pill items and triggers tap callback', (
+      tester,
+    ) async {
       CategoryPillItem? tappedItem;
       final items = [
-        const CategoryPillItem(id: 'dresses', label: 'Dresses', icon: 'assets/icons/category-horizental/dress.png'),
-        const CategoryPillItem(id: 'shoes', label: 'Shoes', icon: 'assets/icons/category-horizental/shoes.png'),
+        const CategoryPillItem(
+          id: 'dresses',
+          label: 'Dresses',
+          icon: 'assets/icons/category-horizental/dress.png',
+        ),
+        const CategoryPillItem(
+          id: 'shoes',
+          label: 'Shoes',
+          icon: 'assets/icons/category-horizental/shoes.png',
+        ),
       ];
 
       await tester.pumpWidget(
@@ -93,7 +103,9 @@ void main() {
       expect(tappedItem?.id, 'dresses');
     });
 
-    testWidgets('DepartmentCategoryGrid renders category banners and handles tap', (tester) async {
+    testWidgets('DepartmentCategoryGrid renders category banners and handles tap', (
+      tester,
+    ) async {
       CategoryBannerItem? tapped;
       await tester.pumpWidget(
         MaterialApp(
@@ -118,11 +130,7 @@ void main() {
 
     testWidgets('TrustBadges renders 3 guarantee columns', (tester) async {
       await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
-            body: TrustBadges(),
-          ),
-        ),
+        const MaterialApp(home: Scaffold(body: TrustBadges())),
       );
 
       expect(find.text('GLOBAL EXPRESS'), findsOneWidget);
@@ -130,60 +138,68 @@ void main() {
       expect(find.text('AUTHENTIC & SECURE'), findsOneWidget);
     });
 
-    testWidgets('CategoryScreen renders category cards, accordions and switches grid/list', (tester) async {
+    testWidgets('CategoryScreen renders category cards, accordions and switches grid/list', (
+      tester,
+    ) async {
+      final deps = buildFakeAppDependencies(signedIn: true);
+      await deps.storefrontController.bootstrap();
+
       await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
-            body: CategoryScreen(),
-          ),
+        AppScope(
+          dependencies: deps,
+          child: const MaterialApp(home: Scaffold(body: CategoryScreen())),
         ),
       );
+      await tester.pumpAndSettle();
 
-      // Verify category title, department tabs, and the 3 pillars
       expect(find.text('CATEGORY'), findsOneWidget);
       expect(find.text('WOMEN'), findsOneWidget);
       expect(find.text('MEN'), findsOneWidget);
       expect(find.text('KIDS'), findsOneWidget);
       expect(find.text('CLOTHES'), findsOneWidget);
       expect(find.text('SHOES'), findsOneWidget);
-      expect(find.text('ACCESSORIES'), findsOneWidget);
+      expect(find.text('ACCESSORIES'), findsWidgets);
       expect(find.text('THE MINIMAL WARDROBE EDIT'), findsOneWidget);
       expect(find.text('BROWSE PRODUCTS'), findsOneWidget);
 
-      // Verify toggle button interaction
       await tester.tap(find.byIcon(Icons.grid_view_sharp));
       await tester.pump();
-
       await tester.tap(find.byIcon(Icons.crop_16_9_outlined));
       await tester.pump();
 
-      // Switch to MEN department and verify pillars
       await tester.tap(find.text('MEN'));
-      await tester.pump();
+      await tester.pumpAndSettle();
       expect(find.text('CLOTHES'), findsOneWidget);
       expect(find.text('SHOES'), findsOneWidget);
-      expect(find.text('ACCESSORIES'), findsOneWidget);
+      expect(find.text('ACCESSORIES'), findsWidgets);
 
-      // Switch to KIDS department and verify pillars
       await tester.tap(find.text('KIDS'));
-      await tester.pump();
+      await tester.pumpAndSettle();
       expect(find.text('CLOTHES'), findsOneWidget);
       expect(find.text('SHOES'), findsOneWidget);
-      expect(find.text('ACCESSORIES'), findsOneWidget);
+      expect(find.text('ACCESSORIES'), findsWidgets);
     });
 
-    testWidgets('WishlistScreen renders Wishlist header, back button, and Go to Bag actions', (tester) async {
+    testWidgets('WishlistScreen renders Wishlist header, back button, and Go to Bag actions', (
+      tester,
+    ) async {
       bool bagTapped = false;
       bool backTapped = false;
+      final deps = buildFakeAppDependencies(signedIn: true);
+      await deps.authController.restoreSession();
 
       await tester.pumpWidget(
-        MaterialApp(
-          home: WishlistScreen(
-            onNavigateToBag: () => bagTapped = true,
-            onBack: () => backTapped = true,
+        AppScope(
+          dependencies: deps,
+          child: MaterialApp(
+            home: WishlistScreen(
+              onNavigateToBag: () => bagTapped = true,
+              onBack: () => backTapped = true,
+            ),
           ),
         ),
       );
+      await tester.pumpAndSettle();
 
       expect(find.text('WISH LIST'), findsOneWidget);
       expect(find.byIcon(Icons.arrow_back_ios_new), findsOneWidget);
@@ -200,18 +216,26 @@ void main() {
       expect(bagTapped, true);
     });
 
-    testWidgets('ShoppingBagScreen renders bag header, back button, and wishlist navigation', (tester) async {
+    testWidgets('ShoppingBagScreen renders bag header, back button, and wishlist navigation', (
+      tester,
+    ) async {
       bool wishlistTapped = false;
       bool backTapped = false;
+      final deps = buildFakeAppDependencies(signedIn: true);
+      await deps.authController.restoreSession();
 
       await tester.pumpWidget(
-        MaterialApp(
-          home: ShoppingBagScreen(
-            onNavigateToWishlist: () => wishlistTapped = true,
-            onBack: () => backTapped = true,
+        AppScope(
+          dependencies: deps,
+          child: MaterialApp(
+            home: ShoppingBagScreen(
+              onNavigateToWishlist: () => wishlistTapped = true,
+              onBack: () => backTapped = true,
+            ),
           ),
         ),
       );
+      await tester.pumpAndSettle();
 
       expect(find.text('SHOPPING BAG'), findsOneWidget);
       expect(find.byIcon(Icons.arrow_back_ios_new), findsOneWidget);
@@ -224,9 +248,12 @@ void main() {
       expect(wishlistTapped, true);
     });
 
-    testWidgets('ProductDetailScreen renders modular sections and handles Add to Bag', (tester) async {
+    testWidgets('ProductDetailScreen renders modular sections and handles Add to Bag', (
+      tester,
+    ) async {
       final sampleProduct = Product(
         id: 101,
+        uuidId: 'prod-uuid-101',
         title: 'Structured Oversized Wool Blazer',
         brand: 'MA STUDIO',
         category: 'women',
@@ -243,24 +270,40 @@ void main() {
         care: 'Specialist dry clean.',
         colors: [ProductColor(name: 'Noir', hex: '#1E1E1E')],
         sizes: ['S', 'M', 'L'],
-        images: ['assets/images/bannerMen.gif'],
+        images: const [],
+        variants: const [
+          ProductVariant(
+            id: 'var-101-s',
+            sku: 'BLZ-NOIR-S',
+            colorName: 'Noir',
+            colorHex: '#1E1E1E',
+            size: 'S',
+            stockQuantity: 5,
+          ),
+        ],
       );
+      final deps = buildFakeAppDependencies(
+        signedIn: true,
+        products: [sampleProduct],
+      );
+      await deps.authController.restoreSession();
 
       await tester.pumpWidget(
-        MaterialApp(
-          home: ProductDetailScreen(product: sampleProduct),
+        AppScope(
+          dependencies: deps,
+          child: MaterialApp(home: ProductDetailScreen(product: sampleProduct)),
         ),
       );
+      await tester.pumpAndSettle();
 
-      // Verify gallery, header info, size selector, and bottom bar
       expect(find.text('MA STUDIO'), findsWidgets);
       expect(find.text('ADD TO BAG'), findsOneWidget);
       expect(find.text('THE DETAIL'), findsOneWidget);
       expect(find.text('SIZE & FIT'), findsOneWidget);
 
-      // Tap Add to Bag
       await tester.tap(find.text('ADD TO BAG'));
-      await tester.pump();
+      await tester.pumpAndSettle();
+      expect(deps.cartController.totalQuantity, 1);
     });
   });
 }

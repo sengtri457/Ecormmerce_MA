@@ -6,7 +6,6 @@ import '../../helpers/app_typography.dart';
 import '../../repositories/address_repository.dart';
 import '../../repositories/cart_repository.dart';
 import '../../repositories/wishlist_repository.dart';
-import '../../services/mock_data_service.dart';
 import '../main_nav_screen.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -100,8 +99,6 @@ class _SplashScreenState extends State<SplashScreen>
           }
         }(),
         deps.storefrontController.bootstrap(),
-        MockDataService().initialize(),
-        MockDataService().loadCategoryProducts(),
       ]);
     } catch (_) {}
 

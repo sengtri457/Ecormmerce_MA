@@ -8,7 +8,6 @@ import '../../helpers/currency_helper.dart';
 import '../../models/user_profile.dart';
 import '../../repositories/address_repository.dart';
 import '../../repositories/checkout_repository.dart';
-import '../../services/mock_data_service.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_image.dart';
 import '../payment/khqr_payment_screen.dart';
@@ -196,7 +195,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     final deps = AppScope.of(context);
     final cartController = deps.cartController;
     final checkoutController = _checkoutController!;
-    final mockService = MockDataService();
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -229,7 +227,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           deps.addressController,
           deps.storefrontController,
           checkoutController,
-          mockService,
         ]),
         builder: (context, _) {
           final activeAddress = _resolveActiveAddress(deps);
@@ -247,9 +244,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           }
 
           final preview = checkoutController.preview;
-          final useBackendCartFallback =
-              deps.authController.isLoggedIn &&
-              cartController.items.isNotEmpty;
 
           final itemTiles = preview != null
               ? preview.items
@@ -263,9 +257,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       ),
                     )
                     .toList()
-              : (useBackendCartFallback
-                        ? cartController.cart.selectedItems
-                        : mockService.selectedCartItems)
+              : cartController.cart.selectedItems
                     .map(
                       (i) => _CheckoutItemTileData(
                         title: i.title,
@@ -279,32 +271,20 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
           final double subtotal = preview != null
               ? preview.subtotal
-              : (useBackendCartFallback
-                    ? cartController.estimatedSubtotal
-                    : mockService.cartSubtotal);
+              : cartController.estimatedSubtotal;
           final double shipping = preview != null
               ? preview.shippingFee
-              : (useBackendCartFallback
-                    ? cartController.estimatedShippingFee
-                    : mockService.effectiveShippingFee);
+              : cartController.estimatedShippingFee;
           final double discount = preview != null
               ? preview.discountAmount
-              : (useBackendCartFallback
-                    ? cartController.discountAmount
-                    : mockService.effectiveDiscountAmount);
+              : cartController.discountAmount;
           final double total = preview != null
               ? preview.totalAmount
-              : (useBackendCartFallback
-                    ? cartController.estimatedTotal
-                    : mockService.cartTotal);
+              : cartController.estimatedTotal;
           final promoCode = preview != null
               ? (preview.appliedPromoCode ?? _appliedPromoCode)
-              : (useBackendCartFallback
-                    ? (cartController.appliedPromo?.code ?? _appliedPromoCode)
-                    : _appliedPromoCode);
-          final pricingNote = useBackendCartFallback
-              ? cartController.cart.pricingNote
-              : '';
+              : (cartController.appliedPromo?.code ?? _appliedPromoCode);
+          final pricingNote = cartController.cart.pricingNote;
           final refundSummary =
               deps.storefrontController.settings.refundPolicySummary;
 

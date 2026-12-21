@@ -1,12 +1,20 @@
+import 'package:ecormmerce_ma/core/di/app_scope.dart';
+import 'package:ecormmerce_ma/screens/main_nav_screen.dart';
+import 'package:ecormmerce_ma/screens/splash/splash_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ecormmerce_ma/screens/splash/splash_screen.dart';
+import 'helpers/fake_app_dependencies.dart';
 
 void main() {
-  testWidgets('SplashScreen renders logo and progress bar', (WidgetTester tester) async {
+  testWidgets('SplashScreen renders logo, progress bar, and transitions to MainNavScreen offline', (
+    WidgetTester tester,
+  ) async {
+    final deps = buildFakeAppDependencies();
+
     await tester.pumpWidget(
-      const MaterialApp(
-        home: SplashScreen(),
+      AppScope(
+        dependencies: deps,
+        child: const MaterialApp(home: SplashScreen()),
       ),
     );
 
@@ -19,5 +27,6 @@ void main() {
 
     await tester.pump(const Duration(milliseconds: 2000));
     await tester.pumpAndSettle();
+    expect(find.byType(MainNavScreen), findsOneWidget);
   });
 }

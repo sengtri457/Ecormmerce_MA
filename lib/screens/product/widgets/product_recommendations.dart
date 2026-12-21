@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+import '../../../core/di/app_scope.dart';
 import '../../../helpers/app_colors.dart';
 import '../../../helpers/app_dimensions.dart';
 import '../../../helpers/app_typography.dart';
 import '../../../helpers/currency_helper.dart';
+import '../../../helpers/wishlist_action_helper.dart';
 import '../../../models/product.dart';
-import '../../../services/mock_data_service.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/app_image.dart';
 import '../../catalog/product_list_screen.dart';
@@ -27,7 +28,7 @@ class ProductRecommendations extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (recommendedProducts.isEmpty) return const SizedBox.shrink();
-    final mockService = MockDataService();
+    final wishlistController = AppScope.of(context).wishlistController;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -58,13 +59,13 @@ class ProductRecommendations extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.lg),
           ListenableBuilder(
-            listenable: mockService,
+            listenable: wishlistController,
             builder: (context, _) {
               return Row(
                 children: recommendedProducts.take(2).map((rec) {
                   final isFav =
                       favoriteIds?.contains(rec.id) ??
-                      mockService.isFavorite(rec.id);
+                      wishlistController.isFavorite(rec.id);
 
                   return Expanded(
                     child: Padding(
@@ -109,7 +110,10 @@ class ProductRecommendations extends StatelessWidget {
                                       if (onToggleFavorite != null) {
                                         onToggleFavorite!(rec);
                                       } else {
-                                        mockService.toggleFavorite(rec.id);
+                                        WishlistActionHelper.toggleFavorite(
+                                          context,
+                                          rec,
+                                        );
                                       }
                                     },
                                     child: Container(

@@ -22,7 +22,6 @@ import 'package:ecormmerce_ma/screens/bag/shopping_bag_screen.dart';
 import 'package:ecormmerce_ma/screens/checkout/checkout_screen.dart';
 import 'package:ecormmerce_ma/screens/main_nav_screen.dart';
 import 'package:ecormmerce_ma/screens/wishlist/wishlist_screen.dart';
-import 'package:ecormmerce_ma/services/mock_data_service.dart';
 import 'package:ecormmerce_ma/widgets/glass_nav_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -462,8 +461,6 @@ void main() {
   testWidgets('MainNavScreen binds bag badge to CartController and WishlistScreen dispatches variantId to CartController', (
     tester,
   ) async {
-    final mockService = MockDataService();
-    final previousProducts = List<Product>.from(mockService.products);
     final wishlistItem = WishlistItem.fromJson({
       'productId': 101,
       'title': 'Atelier Wool Coat',
@@ -481,10 +478,6 @@ void main() {
           'stockQuantity': 4,
         },
       ],
-    });
-    mockService.products = [wishlistItem.toProduct()];
-    addTearDown(() {
-      mockService.products = previousProducts;
     });
 
     final cartRepo = _FakeCartRepo(sampleServerCart());

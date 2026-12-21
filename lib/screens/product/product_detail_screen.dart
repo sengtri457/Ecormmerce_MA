@@ -13,7 +13,6 @@ import '../../repositories/cart_repository.dart';
 import '../../repositories/catalog_repository.dart';
 import '../../repositories/review_repository.dart';
 import '../../repositories/wishlist_repository.dart';
-import '../../services/mock_data_service.dart';
 import '../auth/sign_in_screen.dart';
 import '../bag/shopping_bag_screen.dart';
 import '../wishlist/widgets/size_picker_bottom_sheet.dart';
@@ -238,10 +237,13 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
   Future<void> _openRateBottomSheet(Product currentProduct) async {
     final deps = AppScope.of(context);
+    if (!deps.authController.isLoggedIn) {
+      await _signInToReview();
+      return;
+    }
     final useBackendReviews =
-        deps.authController.isLoggedIn &&
-        (deps.reviewRepository is! RemoteReviewRepository ||
-            deps.config.hasSupabaseConfig);
+        deps.reviewRepository is! RemoteReviewRepository ||
+        deps.config.hasSupabaseConfig;
 
     final existingReview = _myReviewStatus?.review;
     if (useBackendReviews &&
@@ -387,7 +389,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         deps.cartRepository is! RemoteCartRepository ||
         deps.config.hasSupabaseConfig;
 
-    if (useBackendCart && variant != null && variant.id.isNotEmpty) {
+    if (!useBackendCart) {
       if (!deps.authController.isLoggedIn) {
         final signedIn = await Navigator.push<bool>(
           context,
@@ -397,33 +399,50 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         );
         if (signedIn != true || !mounted) return;
       }
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Unable to add item to bag without a backend session.'),
+          backgroundColor: AppColors.alertRed,
+        ),
+      );
+      return;
+    }
 
-      final ok = await deps.cartController.addItem(
-        variantId: variant.id,
-        quantity: _quantity,
+    if (variant == null || variant.id.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Selected variant is unavailable.'),
+          backgroundColor: AppColors.alertRed,
+        ),
       );
-      if (!mounted) return;
-      if (!ok) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              deps.cartController.errorMessage ?? 'Unable to add item to bag.',
-            ),
-            backgroundColor: AppColors.alertRed,
+      return;
+    }
+
+    if (!deps.authController.isLoggedIn) {
+      final signedIn = await Navigator.push<bool>(
+        context,
+        MaterialPageRoute(
+          builder: (_) => const SignInScreen(returnOnSuccess: true),
+        ),
+      );
+      if (signedIn != true || !mounted) return;
+    }
+
+    final ok = await deps.cartController.addItem(
+      variantId: variant.id,
+      quantity: _quantity,
+    );
+    if (!mounted) return;
+    if (!ok) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            deps.cartController.errorMessage ?? 'Unable to add item to bag.',
           ),
-        );
-        return;
-      }
-    } else {
-      MockDataService().addToCart(
-        currentProduct,
-        color: _selectedColor,
-        size: _selectedSize,
-        quantity: _quantity,
-        variantId: variant?.id,
-        sku: variant?.sku,
-        unitPrice: currentProduct.effectivePriceFor(variant),
+          backgroundColor: AppColors.alertRed,
+        ),
       );
+      return;
     }
 
     if (!mounted) return;
@@ -450,15 +469,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final mockService = MockDataService();
     final deps = AppScope.of(context);
 
-    final recommendedProducts = _relatedProducts.isNotEmpty
-        ? _relatedProducts
-        : mockService.products
-              .where((p) => p.id != _product.id)
-              .take(2)
-              .toList();
+    final recommendedProducts = _relatedProducts;
 
     final List<String> images = _product.images.isNotEmpty
         ? _product.images
@@ -525,21 +538,13 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     product: _product,
                     images: images,
                   ),
-                  ListenableBuilder(
-                    listenable: mockService,
-                    builder: (context, _) {
-                      final liveProduct = _product.uuidId == null && !_product.hasVariants
-                          ? (mockService.getProductById(_product.id) ?? _product)
-                          : _product;
-                      return ProductHeaderInfo(
-                        product: liveProduct,
-                        displayPriceOverride: effectivePrice,
-                        ratingOverride: _ratingSummary?.averageRating,
-                        reviewCountOverride: _ratingSummary?.reviewCount,
-                        selectedVariant: selectedVariant,
-                        onRateTap: () => _openRateBottomSheet(liveProduct),
-                      );
-                    },
+                  ProductHeaderInfo(
+                    product: _product,
+                    displayPriceOverride: effectivePrice,
+                    ratingOverride: _ratingSummary?.averageRating,
+                    reviewCountOverride: _ratingSummary?.reviewCount,
+                    selectedVariant: selectedVariant,
+                    onRateTap: () => _openRateBottomSheet(_product),
                   ),
                   ProductColorSelector(
                     colors: _product.colors,
@@ -618,12 +623,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             onDecrement: () {
               if (_quantity > 1) setState(() => _quantity--);
             },
-            onAddToBag: () {
-              final liveProduct = _product.uuidId == null && !_product.hasVariants
-                  ? (mockService.getProductById(_product.id) ?? _product)
-                  : _product;
-              _handleAddToCart(liveProduct, selectedVariant);
-            },
+            onAddToBag: () => _handleAddToCart(_product, selectedVariant),
           ),
         ],
       ),
