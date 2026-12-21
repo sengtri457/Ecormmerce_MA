@@ -8,7 +8,6 @@ import 'core/config/app_config.dart';
 import 'core/di/app_scope.dart';
 import 'helpers/app_colors.dart';
 import 'screens/splash/splash_screen.dart';
-import 'services/mock_data_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -30,8 +29,6 @@ Future<void> main() async {
 
   final dependencies = AppDependencies.createDefault(config: config);
   AppDependencies.setInstance(dependencies);
-
-  await MockDataService().initialize();
 
   runApp(
     DevicePreview(

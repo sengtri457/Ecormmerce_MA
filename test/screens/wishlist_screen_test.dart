@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:ecormmerce_ma/core/config/app_config.dart';
 import 'package:ecormmerce_ma/core/di/app_scope.dart';
 import 'package:ecormmerce_ma/core/network/api_envelope.dart';
+import 'package:ecormmerce_ma/models/cart_item.dart';
 import 'package:ecormmerce_ma/models/category_item.dart';
 import 'package:ecormmerce_ma/models/department_taxonomy.dart';
 import 'package:ecormmerce_ma/models/product.dart';
@@ -9,6 +10,7 @@ import 'package:ecormmerce_ma/models/storefront_models.dart';
 import 'package:ecormmerce_ma/models/user_profile.dart';
 import 'package:ecormmerce_ma/models/wishlist_item.dart';
 import 'package:ecormmerce_ma/repositories/auth_repository.dart';
+import 'package:ecormmerce_ma/repositories/cart_repository.dart';
 import 'package:ecormmerce_ma/repositories/catalog_repository.dart';
 import 'package:ecormmerce_ma/repositories/storefront_repository.dart';
 import 'package:ecormmerce_ma/repositories/user_repository.dart';
@@ -16,7 +18,6 @@ import 'package:ecormmerce_ma/repositories/wishlist_repository.dart';
 import 'package:ecormmerce_ma/screens/auth/sign_in_screen.dart';
 import 'package:ecormmerce_ma/screens/main_nav_screen.dart';
 import 'package:ecormmerce_ma/screens/wishlist/wishlist_screen.dart';
-import 'package:ecormmerce_ma/services/mock_data_service.dart';
 import 'package:ecormmerce_ma/widgets/glass_nav_bar.dart';
 import 'package:ecormmerce_ma/widgets/product_card.dart';
 import 'package:flutter/cupertino.dart';
@@ -240,10 +241,6 @@ void main() {
     ],
   });
 
-  setUp(() {
-    MockDataService().cartItems.clear();
-  });
-
   testWidgets('WishlistScreen shows sign-in prompt for guests and opens SignInScreen', (
     tester,
   ) async {
@@ -273,6 +270,8 @@ void main() {
   testWidgets('WishlistScreen resolves variantId UUID on Move to Bag and rejects OOS variant', (
     tester,
   ) async {
+    final addedVariantIds = <String>[];
+    final cartRepo = _RecordingCartRepo(addedVariantIds);
     final deps = AppDependencies.createDefault(
       config: AppConfig.resolve(isAndroid: false),
       authRepository: _TestAuthRepo(signedIn: true),
@@ -280,6 +279,7 @@ void main() {
       storefrontRepository: _FakeStorefrontRepo(),
       catalogRepository: _FakeCatalogRepo(),
       wishlistRepository: _FakeWishlistRepo([variantItem]),
+      cartRepository: cartRepo,
     );
 
     await tester.pumpWidget(
@@ -311,12 +311,8 @@ void main() {
     await tester.tap(find.text('MOVE TO BAG'));
     await tester.pumpAndSettle();
 
-    expect(MockDataService().cartItems, hasLength(1));
-    final cartItem = MockDataService().cartItems.single;
-    expect(cartItem.variantId, 'var-m-uuid');
-    expect(cartItem.sku, 'COAT-BLK-M');
-    expect(cartItem.size, 'M');
-    expect(cartItem.price, 310.0);
+    expect(addedVariantIds, ['var-m-uuid']);
+    expect(deps.cartController.totalQuantity, 1);
 
     // Switch to out-of-stock 'L' variant and verify move-to-bag blocks addition
     await tester.tap(find.text('SIZE: M'));
@@ -334,7 +330,7 @@ void main() {
       find.text('Selected size/color is currently out of stock.'),
       findsOneWidget,
     );
-    expect(MockDataService().cartItems, hasLength(1));
+    expect(addedVariantIds, ['var-m-uuid']);
 
     // Remove item and verify empty state
     await tester.tap(find.byIcon(Icons.close));
@@ -345,13 +341,6 @@ void main() {
   testWidgets('MainNavScreen binds GlassFloatingNavBar badge to live WishlistController count', (
     tester,
   ) async {
-    final mockService = MockDataService();
-    final previousProducts = List<Product>.from(mockService.products);
-    mockService.products = [variantItem.toProduct()];
-    addTearDown(() {
-      mockService.products = previousProducts;
-    });
-
     final deps = AppDependencies.createDefault(
       config: AppConfig.resolve(isAndroid: false),
       authRepository: _TestAuthRepo(signedIn: true),
@@ -414,4 +403,68 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(SignInScreen), findsOneWidget);
   });
+}
+
+class _RecordingCartRepo implements CartRepository {
+  final List<String> addedVariantIds;
+
+  _RecordingCartRepo(this.addedVariantIds);
+
+  CartModel _model() => CartModel(
+    items: addedVariantIds
+        .map(
+          (id) => CartItem(
+            id: 'ci-$id',
+            productId: 101,
+            variantId: id,
+            title: 'Atelier Cashmere Overcoat',
+            brand: 'MA Atelier',
+            price: 310.0,
+            originalPrice: 370.0,
+            color: 'Black',
+            size: 'M',
+            quantity: 1,
+            imageUrl: '',
+          ),
+        )
+        .toList(),
+    totalLineItems: addedVariantIds.length,
+    totalQuantity: addedVariantIds.length,
+    selectedQuantity: addedVariantIds.length,
+    estimatedSubtotal: addedVariantIds.length * 310.0,
+    estimatedShippingFee: 0.0,
+    freeShippingThreshold: 100.0,
+    estimatedTotal: addedVariantIds.length * 310.0,
+  );
+
+  @override
+  Future<CartModel> addItem({
+    required String variantId,
+    required int quantity,
+  }) async {
+    addedVariantIds.add(variantId);
+    return _model();
+  }
+
+  @override
+  Future<void> clearCart() async => addedVariantIds.clear();
+
+  @override
+  Future<CartModel> getCurrentCart() async => _model();
+
+  @override
+  Future<CartModel> moveItemToWishlist(String cartItemId) async => _model();
+
+  @override
+  Future<CartModel> removeItem(String cartItemId) async => _model();
+
+  @override
+  Future<CartModel> selectAll(bool selected) async => _model();
+
+  @override
+  Future<CartModel> updateItem(
+    String cartItemId, {
+    int? quantity,
+    bool? selected,
+  }) async => _model();
 }

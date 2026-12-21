@@ -1,30 +1,38 @@
+import 'package:ecormmerce_ma/core/di/app_scope.dart';
+import 'package:ecormmerce_ma/screens/profile/user_profile_screen.dart';
+import 'package:ecormmerce_ma/widgets/app_wireframe.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ecormmerce_ma/screens/profile/user_profile_screen.dart';
-import 'package:ecormmerce_ma/services/mock_data_service.dart';
-import 'package:ecormmerce_ma/widgets/app_wireframe.dart';
+import 'helpers/fake_app_dependencies.dart';
 
 void main() {
-  group('MockDataService Auth Guard', () {
-    test('login and logout state transitions correctly', () {
-      final service = MockDataService();
-      expect(service.isLoggedIn, isFalse);
+  group('AuthController Auth Guard', () {
+    test('signIn and signOut state transitions correctly', () async {
+      final deps = buildFakeAppDependencies(signedIn: false);
+      expect(deps.authController.isLoggedIn, isFalse);
 
-      service.login();
-      expect(service.isLoggedIn, isTrue);
+      final ok = await deps.authController.signIn(
+        email: 'customer@ma-atelier.test',
+        password: 'password123',
+      );
+      expect(ok, isTrue);
+      expect(deps.authController.isLoggedIn, isTrue);
 
-      service.logout();
-      expect(service.isLoggedIn, isFalse);
+      await deps.authController.signOut();
+      expect(deps.authController.isLoggedIn, isFalse);
     });
   });
 
   group('UserProfileScreen Auth Guarding', () {
-    testWidgets('shows simple login prompt when user is not logged in', (tester) async {
-      MockDataService().logout();
+    testWidgets('shows simple login prompt when user is not logged in', (
+      tester,
+    ) async {
+      final deps = buildFakeAppDependencies(signedIn: false);
 
       await tester.pumpWidget(
-        const MaterialApp(
-          home: UserProfileScreen(),
+        AppScope(
+          dependencies: deps,
+          child: const MaterialApp(home: UserProfileScreen()),
         ),
       );
 
@@ -35,19 +43,21 @@ void main() {
     });
 
     testWidgets('shows full profile when user is logged in', (tester) async {
-      MockDataService().login();
+      final deps = buildFakeAppDependencies(signedIn: true);
+      await deps.authController.restoreSession();
 
       await tester.pumpWidget(
-        const MaterialApp(
-          home: UserProfileScreen(),
+        AppScope(
+          dependencies: deps,
+          child: const MaterialApp(home: UserProfileScreen()),
         ),
       );
+      await tester.pumpAndSettle();
 
       expect(find.text('SIGN IN REQUIRED'), findsNothing);
       expect(find.text('LOG OUT'), findsOneWidget);
-
-      // Clean up back to guest for other tests
-      MockDataService().logout();
+      expect(find.text('Payment Methods'), findsNothing);
+      expect(find.text('Notifications'), findsNothing);
     });
   });
 

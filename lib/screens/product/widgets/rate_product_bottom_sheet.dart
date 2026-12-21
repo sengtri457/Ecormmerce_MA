@@ -5,7 +5,6 @@ import '../../../helpers/app_dimensions.dart';
 import '../../../helpers/app_typography.dart';
 import '../../../models/product.dart';
 import '../../../models/review_models.dart';
-import '../../../services/mock_data_service.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/app_image.dart';
 import '../../../widgets/app_rating_stars.dart';
@@ -96,11 +95,6 @@ class _RateProductBottomSheetState extends State<RateProductBottomSheet> {
 
   Future<void> _submitRating() async {
     if (widget.onSubmitReview == null) {
-      MockDataService().rateProduct(
-        widget.product.id,
-        _currentRating,
-        widget.product,
-      );
       Navigator.of(context).pop(true);
       return;
     }

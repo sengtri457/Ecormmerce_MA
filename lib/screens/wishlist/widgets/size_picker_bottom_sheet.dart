@@ -1,10 +1,10 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import '../../../core/di/app_scope.dart';
 import '../../../helpers/app_colors.dart';
 import '../../../helpers/app_typography.dart';
 import '../../../helpers/currency_helper.dart';
 import '../../../models/product.dart';
-import '../../../services/mock_data_service.dart';
 import '../../../widgets/app_button.dart';
 
 class SelectedVariantResult {
@@ -250,34 +250,41 @@ class _SizePickerBottomSheetState extends State<SizePickerBottomSheet> {
     if (widget.addToBagOnConfirm) {
       if (widget.onVariantConfirmed != null) {
         widget.onVariantConfirmed!(result);
-      } else {
-        MockDataService().addToCart(
-          widget.product,
-          color: _selectedColor,
-          size: selectedSize,
-          quantity: 1,
-          variantId: variant?.id,
-          sku: variant?.sku,
-          unitPrice: widget.product.effectivePriceFor(variant),
-        );
-
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              'Added "${widget.product.title}" ($selectedSize) to bag',
-              style: AppTypography.bodySmall.copyWith(color: AppColors.white),
-            ),
-            backgroundColor: AppColors.black,
-            duration: const Duration(seconds: 2),
-            action: widget.onGoToBag != null
-                ? SnackBarAction(
-                    label: 'GO TO BAG',
-                    textColor: AppColors.white,
-                    onPressed: widget.onGoToBag!,
-                  )
-                : null,
-          ),
-        );
+      } else if (variant != null && variant.id.isNotEmpty) {
+        final deps = AppScope.of(context);
+        if (deps.authController.isLoggedIn) {
+          final messenger = ScaffoldMessenger.of(context);
+          final title = widget.product.title;
+          final onGoToBag = widget.onGoToBag;
+          deps.cartController.addItem(variantId: variant.id, quantity: 1).then((
+            ok,
+          ) {
+            messenger
+              ..hideCurrentSnackBar()
+              ..showSnackBar(
+                SnackBar(
+                  content: Text(
+                    ok
+                        ? 'Added "$title" ($selectedSize) to bag'
+                        : (deps.cartController.errorMessage ??
+                              'Unable to add item to bag.'),
+                    style: AppTypography.bodySmall.copyWith(
+                      color: AppColors.white,
+                    ),
+                  ),
+                  backgroundColor: ok ? AppColors.black : AppColors.alertRed,
+                  duration: const Duration(seconds: 2),
+                  action: ok && onGoToBag != null
+                      ? SnackBarAction(
+                          label: 'GO TO BAG',
+                          textColor: AppColors.white,
+                          onPressed: onGoToBag,
+                        )
+                      : null,
+                ),
+              );
+          });
+        }
       }
     }
 

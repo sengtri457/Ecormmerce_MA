@@ -4,9 +4,7 @@ import '../../helpers/app_colors.dart';
 import '../../helpers/app_typography.dart';
 import '../../models/product.dart';
 import '../../models/wishlist_item.dart';
-import '../../repositories/cart_repository.dart';
 import '../../repositories/wishlist_repository.dart';
-import '../../services/mock_data_service.dart';
 import '../../widgets/app_button.dart';
 import '../auth/sign_in_screen.dart';
 import '../bag/shopping_bag_screen.dart';
@@ -142,26 +140,13 @@ class _WishlistScreenState extends State<WishlistScreen> {
     }
 
     final deps = AppScope.of(context);
-    final useBackendCart =
-        deps.authController.isLoggedIn &&
-        (deps.cartRepository is! RemoteCartRepository ||
-            deps.config.hasSupabaseConfig) &&
-        variant != null &&
-        variant.id.isNotEmpty;
-
-    if (useBackendCart) {
-      return deps.cartController.addItem(variantId: variant.id, quantity: 1);
+    if (!deps.authController.isLoggedIn ||
+        variant == null ||
+        variant.id.isEmpty) {
+      return false;
     }
 
-    MockDataService().addToCart(
-      item.toProduct(),
-      color: color,
-      size: size,
-      variantId: variant?.id,
-      sku: variant?.sku,
-      unitPrice: item.effectivePriceFor(variant),
-    );
-    return true;
+    return deps.cartController.addItem(variantId: variant.id, quantity: 1);
   }
 
   Future<void> _moveToBag(WishlistItem item) async {
@@ -285,7 +270,6 @@ class _WishlistScreenState extends State<WishlistScreen> {
   @override
   Widget build(BuildContext context) {
     final deps = AppScope.of(context);
-    final mockService = MockDataService();
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -313,18 +297,13 @@ class _WishlistScreenState extends State<WishlistScreen> {
         actions: [
           ListenableBuilder(
             listenable: Listenable.merge([
-              mockService,
               deps.authController,
               deps.cartController,
             ]),
             builder: (context, _) {
-              final useBackendCart =
-                  deps.authController.isLoggedIn &&
-                  (deps.cartRepository is! RemoteCartRepository ||
-                      deps.config.hasSupabaseConfig);
-              final bagCount = useBackendCart
+              final bagCount = deps.authController.isLoggedIn
                   ? deps.cartController.totalQuantity
-                  : mockService.cartItems.length;
+                  : 0;
               return Stack(
                 alignment: Alignment.center,
                 children: [
@@ -375,16 +354,11 @@ class _WishlistScreenState extends State<WishlistScreen> {
           deps.authController,
           deps.wishlistController,
           deps.cartController,
-          mockService,
         ]),
         builder: (context, _) {
-          final useBackendCart =
-              deps.authController.isLoggedIn &&
-              (deps.cartRepository is! RemoteCartRepository ||
-                  deps.config.hasSupabaseConfig);
-          final bagCount = useBackendCart
+          final bagCount = deps.authController.isLoggedIn
               ? deps.cartController.totalQuantity
-              : mockService.cartItems.length;
+              : 0;
           if (!deps.authController.isLoggedIn) {
             return _buildGuestPrompt();
           }

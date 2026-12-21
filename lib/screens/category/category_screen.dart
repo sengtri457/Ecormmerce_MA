@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+import '../../controllers/storefront_controller.dart';
 import '../../core/di/app_scope.dart';
 import '../../helpers/app_colors.dart';
 import '../../helpers/app_dimensions.dart';
 import '../../helpers/app_typography.dart';
 import '../../models/subcategory.dart';
-import '../../services/mock_data_service.dart';
+import '../../widgets/app_button.dart';
 import '../../widgets/app_wireframe.dart';
 import '../catalog/filter_bottom_sheet.dart';
 import '../catalog/product_list_screen.dart';
@@ -28,14 +29,6 @@ class _CategoryScreenState extends State<CategoryScreen> {
   String _selectedDepartment = 'women';
   final List<String> _fallbackDepartments = const ['WOMEN', 'MEN', 'KIDS'];
   bool _didInitStorefront = false;
-
-  @override
-  void initState() {
-    super.initState();
-    if (MockDataService().categories.isEmpty) {
-      MockDataService().loadCategoryProducts();
-    }
-  }
 
   @override
   void didChangeDependencies() {
@@ -92,12 +85,10 @@ class _CategoryScreenState extends State<CategoryScreen> {
   }
 
   void _openFilter() {
-    final mockService = MockDataService();
     final storefront = AppScope.of(context).storefrontController;
-    final liveCats = storefront.categoriesForDepartmentSlug(_selectedDepartment);
-    final currentDeptCategories = liveCats.isNotEmpty
-        ? liveCats
-        : mockService.getCategoriesForDepartment(_selectedDepartment);
+    final currentDeptCategories = storefront.categoriesForDepartmentSlug(
+      _selectedDepartment,
+    );
     final categoryNames = currentDeptCategories.isNotEmpty
         ? currentDeptCategories.map((c) => c.title).toList()
         : const ['CLOTHES', 'SHOES', 'ACCESSORIES'];
@@ -138,7 +129,8 @@ class _CategoryScreenState extends State<CategoryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final mockService = MockDataService();
+    final deps = AppScope.of(context);
+    final storefront = deps.storefrontController;
 
     return PopScope(
       canPop: false,
@@ -186,9 +178,14 @@ class _CategoryScreenState extends State<CategoryScreen> {
               onPressed: _openFilter,
             ),
             ListenableBuilder(
-              listenable: mockService,
+              listenable: Listenable.merge([
+                deps.authController,
+                deps.cartController,
+              ]),
               builder: (context, _) {
-                final bagCount = mockService.cartItems.length;
+                final bagCount = deps.authController.isLoggedIn
+                    ? deps.cartController.totalQuantity
+                    : 0;
                 return Stack(
                   alignment: Alignment.center,
                   children: [
@@ -235,23 +232,16 @@ class _CategoryScreenState extends State<CategoryScreen> {
           ],
         ),
         body: ListenableBuilder(
-          listenable: Listenable.merge([
-            mockService,
-            AppScope.of(context).storefrontController,
-          ]),
+          listenable: storefront,
           builder: (context, _) {
-            final storefront = AppScope.of(context).storefrontController;
             final departmentTabs = storefront.departments.isNotEmpty
                 ? storefront.departments
                       .map((d) => d.name.toUpperCase())
                       .toList()
                 : _fallbackDepartments;
-            final liveCats = storefront.categoriesForDepartmentSlug(
+            final categories = storefront.categoriesForDepartmentSlug(
               _selectedDepartment,
             );
-            final categories = liveCats.isNotEmpty
-                ? liveCats
-                : mockService.getCategoriesForDepartment(_selectedDepartment);
 
             return SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
@@ -344,7 +334,9 @@ class _CategoryScreenState extends State<CategoryScreen> {
                   ),
                   const SizedBox(height: 18),
                   if (categories.isEmpty)
-                    _buildWireframeContent()
+                    storefront.isBootstrapping
+                        ? _buildWireframeContent()
+                        : _buildEmptyCategoriesState(storefront)
                   else if (!_isGridView)
                     Column(
                       children: categories.map((cat) {
@@ -418,6 +410,37 @@ class _CategoryScreenState extends State<CategoryScreen> {
         const SizedBox(height: 14),
         AppWireframe.box(width: double.infinity, height: 110, borderRadius: AppRadius.md),
       ],
+    );
+  }
+
+  Widget _buildEmptyCategoriesState(StorefrontController storefront) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceLight,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        children: [
+          Text(
+            storefront.errorMessage != null
+                ? 'Unable to load categories right now.'
+                : 'No categories available for ${_selectedDepartment.toUpperCase()}.',
+            textAlign: TextAlign.center,
+            style: AppTypography.bodySmall.copyWith(
+              color: AppColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 12),
+          AppButton.outlined(
+            text: 'RETRY',
+            onPressed: () => storefront.bootstrap(force: true),
+            height: 40,
+          ),
+        ],
+      ),
     );
   }
 }

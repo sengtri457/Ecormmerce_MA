@@ -3,7 +3,6 @@ import '../../controllers/catalog_controller.dart';
 import '../../helpers/app_colors.dart';
 import '../../helpers/app_dimensions.dart';
 import '../../helpers/app_typography.dart';
-import '../../services/mock_data_service.dart';
 import '../../widgets/app_button.dart';
 
 class FilterBottomSheet extends StatefulWidget {
@@ -62,11 +61,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
           ? widget.availableCategories!
           : ['All', ...widget.availableCategories!];
     } else {
-      final mockCats = MockDataService().categories
-          .map((c) => c.name)
-          .where((t) => t.isNotEmpty)
-          .toList();
-      _categories = mockCats.isNotEmpty ? ['All', ...mockCats] : ['All'];
+      _categories = const ['All'];
     }
 
     _sizes =
