@@ -20,6 +20,12 @@ Future<void> main() async {
   );
 
   final config = AppConfig.fromEnvironment();
+  if (kDebugMode) {
+    debugPrint('[AppConfig] API_BASE_URL=${config.apiBaseUrl}');
+    debugPrint(
+      '[AppConfig] SUPABASE=${config.hasSupabaseConfig ? '${config.supabaseUrl} (configured)' : 'not configured (guest mode)'}',
+    );
+  }
   if (config.hasSupabaseConfig) {
     await Supabase.initialize(
       url: config.supabaseUrl,
@@ -32,7 +38,7 @@ Future<void> main() async {
 
   runApp(
     DevicePreview(
-      enabled: !kReleaseMode,
+      enabled: !kReleaseMode && config.enableDevicePreview,
       defaultDevice: Devices.ios.iPhone16ProMax,
       builder: (context) => EcormmerceApp(dependencies: dependencies),
     ),

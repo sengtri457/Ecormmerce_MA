@@ -5,7 +5,15 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "ecormmerce_ma",
+      "name": "ecormmerce_ma (.env)",
+      "request": "launch",
+      "type": "dart",
+      "toolArgs": [
+        "--dart-define-from-file=.env"
+      ]
+    },
+    {
+      "name": "ecormmerce_ma (default localhost)",
       "request": "launch",
       "type": "dart"
     },
@@ -13,7 +21,10 @@
       "name": "ecormmerce_ma (profile mode)",
       "request": "launch",
       "type": "dart",
-      "flutterMode": "profile"
+      "flutterMode": "profile",
+      "toolArgs": [
+        "--dart-define-from-file=.env"
+      ]
     },
     {
       "name": "ecormmerce_ma (release mode)",
