@@ -146,7 +146,7 @@ class NoOpAuthRepository implements AuthRepository {
     required String password,
   }) {
     throw StateError(
-      'Supabase is not configured. Provide SUPABASE_URL and SUPABASE_ANON_KEY via --dart-define.',
+      'Supabase is not configured. Set SUPABASE_URL and SUPABASE_ANON_KEY in .env (run with --dart-define-from-file=.env) or pass them via --dart-define.',
     );
   }
 
@@ -157,14 +157,14 @@ class NoOpAuthRepository implements AuthRepository {
     required String password,
   }) {
     throw StateError(
-      'Supabase is not configured. Provide SUPABASE_URL and SUPABASE_ANON_KEY via --dart-define.',
+      'Supabase is not configured. Set SUPABASE_URL and SUPABASE_ANON_KEY in .env (run with --dart-define-from-file=.env) or pass them via --dart-define.',
     );
   }
 
   @override
   Future<void> resetPasswordForEmail(String email) {
     throw StateError(
-      'Supabase is not configured. Provide SUPABASE_URL and SUPABASE_ANON_KEY via --dart-define.',
+      'Supabase is not configured. Set SUPABASE_URL and SUPABASE_ANON_KEY in .env (run with --dart-define-from-file=.env) or pass them via --dart-define.',
     );
   }
 

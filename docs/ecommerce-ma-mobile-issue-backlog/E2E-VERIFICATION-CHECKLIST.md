@@ -13,7 +13,7 @@ This checklist records both the **automated offline full-journey E2E verificatio
   - `flutter test` → `+132: All tests passed!` (`TEST_EXIT=0`)
   - `flutter build apk --debug` → skipped per user instruction (pending local build)
 
-## 2. Live Backend Startup Runbook
+## 2. Live Backend Startup Runbook (`.env`)
 
 1. Start `ecommerce-MA-backend` with the `supabase` JWT profile (`dev-basic` fails `CurrentUserService.getUserId()`):
    ```powershell
@@ -23,14 +23,22 @@ This checklist records both the **automated offline full-journey E2E verificatio
    ```powershell
    .\backend\scripts\seed-dev-catalog.ps1
    ```
-3. Launch the Flutter app with Supabase + API defines:
+3. Configure your local `.env` (gitignored):
    ```powershell
-   flutter run `
-     --dart-define=API_BASE_URL=http://10.0.2.2:8080/api/v1 `
-     --dart-define=SUPABASE_URL=https://<your-project>.supabase.co `
-     --dart-define=SUPABASE_ANON_KEY=<your-anon-key>
+   Copy-Item .env.example .env
    ```
-   *(Use `http://localhost:8080/api/v1` on iOS Simulator / Desktop / Web.)*
+   Set `API_BASE_URL` (`http://localhost:8080/api/v1` for Desktop/Web/iOS Sim, `http://10.0.2.2:8080/api/v1` for Android Emulator, or `http://<LAN-IP>:8080/api/v1` for a physical phone) and optionally `SUPABASE_URL` / `SUPABASE_ANON_KEY`.
+4. Verify live backend connectivity from `.env`:
+   ```powershell
+   .\scripts\test-backend.ps1
+   ```
+5. Launch the Flutter app with `.env`:
+   ```powershell
+   .\scripts\run-dev.ps1
+   # or directly:
+   flutter run --dart-define-from-file=.env
+   ```
+   *(Or select **`ecormmerce_ma (.env)`** in VS Code Run & Debug.)*
 
 ## 3. Manual E2E Walkthrough Checklist
 
