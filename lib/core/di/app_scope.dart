@@ -6,15 +6,20 @@ import '../../controllers/cart_controller.dart';
 import '../../controllers/catalog_controller.dart';
 import '../../controllers/checkout_controller.dart';
 import '../../controllers/khqr_payment_controller.dart';
+import '../../controllers/order_controller.dart';
+import '../../controllers/refund_controller.dart';
 import '../../controllers/storefront_controller.dart';
 import '../../controllers/wishlist_controller.dart';
+import '../../models/order_models.dart';
 import '../../repositories/address_repository.dart';
 import '../../repositories/auth_repository.dart';
 import '../../repositories/cart_repository.dart';
 import '../../repositories/catalog_repository.dart';
 import '../../repositories/checkout_repository.dart';
+import '../../repositories/order_repository.dart';
 import '../../repositories/payment_repository.dart';
 import '../../repositories/promotion_repository.dart';
+import '../../repositories/refund_repository.dart';
 import '../../repositories/review_repository.dart';
 import '../../repositories/storefront_repository.dart';
 import '../../repositories/user_repository.dart';
@@ -45,6 +50,8 @@ class AppDependencies {
   final AddressController addressController;
   final CheckoutRepository checkoutRepository;
   final PaymentRepository paymentRepository;
+  final OrderRepository orderRepository;
+  final RefundRepository refundRepository;
 
   AppDependencies({
     required this.config,
@@ -65,6 +72,8 @@ class AppDependencies {
     required this.addressController,
     required this.checkoutRepository,
     required this.paymentRepository,
+    required this.orderRepository,
+    required this.refundRepository,
     this.idempotency = const IdempotencyKeyGenerator(),
   });
 
@@ -109,6 +118,24 @@ class AppDependencies {
     );
   }
 
+  OrderController createOrderController({
+    OrderStatus? initialStatusFilter,
+    int pageSize = 20,
+  }) {
+    return OrderController(
+      orderRepository: orderRepository,
+      initialStatusFilter: initialStatusFilter,
+      pageSize: pageSize,
+    );
+  }
+
+  RefundController createRefundController() {
+    return RefundController(
+      refundRepository: refundRepository,
+      idempotency: idempotency,
+    );
+  }
+
   factory AppDependencies.createDefault({
     AppConfig? config,
     AuthRepository? authRepository,
@@ -122,6 +149,8 @@ class AppDependencies {
     AddressRepository? addressRepository,
     CheckoutRepository? checkoutRepository,
     PaymentRepository? paymentRepository,
+    OrderRepository? orderRepository,
+    RefundRepository? refundRepository,
   }) {
     final resolved = config ?? AppConfig.fromEnvironment();
     final apiClient = ApiClient(config: resolved);
@@ -145,6 +174,10 @@ class AppDependencies {
         checkoutRepository ?? RemoteCheckoutRepository(apiClient);
     final resolvedPaymentRepo =
         paymentRepository ?? RemotePaymentRepository(apiClient);
+    final resolvedOrderRepo =
+        orderRepository ?? RemoteOrderRepository(apiClient);
+    final resolvedRefundRepo =
+        refundRepository ?? RemoteRefundRepository(apiClient);
 
     apiClient.updateAuthCallbacks(
       accessTokenProvider: () => resolvedAuthRepo.currentAccessToken,
@@ -193,6 +226,8 @@ class AppDependencies {
       addressController: addressController,
       checkoutRepository: resolvedCheckoutRepo,
       paymentRepository: resolvedPaymentRepo,
+      orderRepository: resolvedOrderRepo,
+      refundRepository: resolvedRefundRepo,
     );
   }
 
