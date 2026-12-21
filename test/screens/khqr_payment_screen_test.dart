@@ -1,0 +1,182 @@
+import 'package:ecormmerce_ma/core/config/app_config.dart';
+import 'package:ecormmerce_ma/core/di/app_scope.dart';
+import 'package:ecormmerce_ma/models/category_item.dart';
+import 'package:ecormmerce_ma/models/checkout_models.dart';
+import 'package:ecormmerce_ma/models/department_taxonomy.dart';
+import 'package:ecormmerce_ma/models/payment_models.dart';
+import 'package:ecormmerce_ma/models/storefront_models.dart';
+import 'package:ecormmerce_ma/repositories/payment_repository.dart';
+import 'package:ecormmerce_ma/repositories/storefront_repository.dart';
+import 'package:ecormmerce_ma/screens/orders/order_detail_screen.dart';
+import 'package:ecormmerce_ma/screens/payment/khqr_payment_screen.dart';
+import 'package:ecormmerce_ma/screens/payment/payment_success_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:qr_flutter/qr_flutter.dart';
+
+class _FakeStorefrontRepo implements StorefrontRepository {
+  @override
+  Future<List<StoreBanner>> getBanners() async => const [];
+
+  @override
+  Future<PublicStoreSettings> getSettings() async => const PublicStoreSettings(
+    storeName: 'MA Atelier',
+    refundWindowDays: 7,
+    refundPolicySummary: 'Eligible for refund within 7 days of payment.',
+  );
+
+  @override
+  Future<List<DepartmentTaxonomy>> getDepartments() async => const [];
+
+  @override
+  Future<List<CategoryItem>> getCategoriesByDepartment(
+    String departmentId, {
+    String departmentSlug = '',
+  }) async => const [];
+
+  @override
+  Future<HomePageProducts> getHomePageProducts({int size = 4}) async =>
+      const HomePageProducts();
+
+  @override
+  Future<DepartmentProducts> getDepartmentProducts(
+    String departmentId, {
+    int size = 4,
+  }) async => const DepartmentProducts();
+}
+
+class _FakePaymentRepo implements PaymentRepository {
+  final bool markPaidOnVerify;
+  final bool startExpired;
+
+  _FakePaymentRepo({this.markPaidOnVerify = true, this.startExpired = false});
+
+  KhqrPayment _payment({required bool paid, required bool expired}) =>
+      KhqrPayment(
+        paymentId: 'pay-1',
+        orderId: 'ord-1',
+        orderNumber: 'MA-20261221-001',
+        orderStatus: paid ? 'PAID' : (expired ? 'EXPIRED' : 'PENDING_PAYMENT'),
+        paymentStatus: paid
+            ? PaymentStatus.paid
+            : (expired ? PaymentStatus.expired : PaymentStatus.pending),
+        amount: 108.0,
+        currency: 'USD',
+        qrPayload: '00020101021229180014khqr@bakong',
+        deepLink: 'bakong://pay?qr=test',
+        providerTransactionId: paid ? 'BAKONG-TXN-77' : null,
+        expiresAt: expired
+            ? DateTime.now().subtract(const Duration(seconds: 10))
+            : DateTime.now().add(const Duration(minutes: 10)),
+      );
+
+  @override
+  Future<KhqrPayment> initiateKhqr({
+    required String orderId,
+    String? currency,
+  }) async => _payment(paid: false, expired: startExpired);
+
+  @override
+  Future<KhqrPayment> getPaymentStatus(String orderId) async =>
+      _payment(paid: false, expired: startExpired);
+
+  @override
+  Future<KhqrPayment> verifyPayment(String orderId) async =>
+      _payment(paid: markPaidOnVerify, expired: startExpired);
+}
+
+void main() {
+  final sampleOrder = const CheckoutOrder(
+    orderId: 'ord-1',
+    orderNumber: 'MA-20261221-001',
+    status: 'PENDING_PAYMENT',
+    subtotal: 120.0,
+    shippingFee: 0.0,
+    discountAmount: 12.0,
+    totalAmount: 108.0,
+    currency: 'USD',
+    estimatedShipDate: '2026-12-22',
+    refundWindowDays: 7,
+  );
+
+  testWidgets('KhqrPaymentScreen renders QR, launches deep link, polls to PAID, and transitions to PaymentSuccessScreen', (
+    tester,
+  ) async {
+    Uri? launchedUri;
+    final deps = AppDependencies.createDefault(
+      config: AppConfig.resolve(isAndroid: false),
+      storefrontRepository: _FakeStorefrontRepo(),
+      paymentRepository: _FakePaymentRepo(markPaidOnVerify: true),
+    );
+    await deps.storefrontController.bootstrap();
+
+    await tester.pumpWidget(
+      AppScope(
+        dependencies: deps,
+        child: MaterialApp(
+          home: KhqrPaymentScreen(
+            order: sampleOrder,
+            onLaunchDeepLink: (uri) async {
+              launchedUri = uri;
+              return true;
+            },
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(find.byType(QrImageView), findsOneWidget);
+    expect(find.text('\$108 USD'), findsOneWidget);
+    expect(find.textContaining('Expires in '), findsOneWidget);
+    expect(find.text('Estimated Ship Date: 2026-12-22'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('OPEN IN BAKONG'));
+    await tester.tap(find.text('OPEN IN BAKONG'));
+    await tester.pump();
+    expect(launchedUri?.toString(), 'bakong://pay?qr=test');
+
+    // Manual verify transitions to PaymentSuccessScreen with ship date & refund policy
+    await tester.ensureVisible(find.text('CHECK PAYMENT STATUS'));
+    await tester.tap(find.text('CHECK PAYMENT STATUS'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(PaymentSuccessScreen), findsOneWidget);
+    expect(find.text('PAYMENT SUCCESSFUL'), findsOneWidget);
+    expect(find.text('MA-20261221-001'), findsOneWidget);
+    expect(find.text('\$108 USD'), findsOneWidget);
+    expect(find.text('Estimated Ship Date: 2026-12-22'), findsOneWidget);
+    expect(
+      find.text('Eligible for refund within 7 days of payment.'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('GPS'), findsNothing);
+    expect(find.textContaining('courier'), findsNothing);
+
+    await tester.ensureVisible(find.text('VIEW ORDER DETAILS'));
+    await tester.tap(find.text('VIEW ORDER DETAILS'));
+    await tester.pumpAndSettle();
+    expect(find.byType(OrderDetailScreen), findsOneWidget);
+  });
+
+  testWidgets('KhqrPaymentScreen shows expired state cleanly', (tester) async {
+    final deps = AppDependencies.createDefault(
+      config: AppConfig.resolve(isAndroid: false),
+      storefrontRepository: _FakeStorefrontRepo(),
+      paymentRepository: _FakePaymentRepo(startExpired: true),
+    );
+
+    await tester.pumpWidget(
+      AppScope(
+        dependencies: deps,
+        child: MaterialApp(home: KhqrPaymentScreen(order: sampleOrder)),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(find.text('PAYMENT EXPIRED'), findsOneWidget);
+    expect(find.text('CHECK STATUS'), findsOneWidget);
+  });
+}
