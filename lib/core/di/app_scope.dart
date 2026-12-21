@@ -5,6 +5,7 @@ import '../../controllers/auth_controller.dart';
 import '../../controllers/cart_controller.dart';
 import '../../controllers/catalog_controller.dart';
 import '../../controllers/checkout_controller.dart';
+import '../../controllers/khqr_payment_controller.dart';
 import '../../controllers/storefront_controller.dart';
 import '../../controllers/wishlist_controller.dart';
 import '../../repositories/address_repository.dart';
@@ -12,6 +13,7 @@ import '../../repositories/auth_repository.dart';
 import '../../repositories/cart_repository.dart';
 import '../../repositories/catalog_repository.dart';
 import '../../repositories/checkout_repository.dart';
+import '../../repositories/payment_repository.dart';
 import '../../repositories/promotion_repository.dart';
 import '../../repositories/review_repository.dart';
 import '../../repositories/storefront_repository.dart';
@@ -42,6 +44,7 @@ class AppDependencies {
   final AddressRepository addressRepository;
   final AddressController addressController;
   final CheckoutRepository checkoutRepository;
+  final PaymentRepository paymentRepository;
 
   AppDependencies({
     required this.config,
@@ -61,6 +64,7 @@ class AppDependencies {
     required this.addressRepository,
     required this.addressController,
     required this.checkoutRepository,
+    required this.paymentRepository,
     this.idempotency = const IdempotencyKeyGenerator(),
   });
 
@@ -91,6 +95,20 @@ class AppDependencies {
     );
   }
 
+  KhqrPaymentController createKhqrPaymentController({
+    Duration? pollInterval,
+    Duration? verifyCooldown,
+    DateTime Function()? clock,
+  }) {
+    return KhqrPaymentController(
+      paymentRepository: paymentRepository,
+      pollInterval: pollInterval ?? KhqrPaymentController.defaultPollInterval,
+      verifyCooldown:
+          verifyCooldown ?? KhqrPaymentController.defaultVerifyCooldown,
+      clock: clock,
+    );
+  }
+
   factory AppDependencies.createDefault({
     AppConfig? config,
     AuthRepository? authRepository,
@@ -103,6 +121,7 @@ class AppDependencies {
     PromotionRepository? promotionRepository,
     AddressRepository? addressRepository,
     CheckoutRepository? checkoutRepository,
+    PaymentRepository? paymentRepository,
   }) {
     final resolved = config ?? AppConfig.fromEnvironment();
     final apiClient = ApiClient(config: resolved);
@@ -124,6 +143,8 @@ class AppDependencies {
         addressRepository ?? RemoteAddressRepository(apiClient);
     final resolvedCheckoutRepo =
         checkoutRepository ?? RemoteCheckoutRepository(apiClient);
+    final resolvedPaymentRepo =
+        paymentRepository ?? RemotePaymentRepository(apiClient);
 
     apiClient.updateAuthCallbacks(
       accessTokenProvider: () => resolvedAuthRepo.currentAccessToken,
@@ -171,6 +192,7 @@ class AppDependencies {
       addressRepository: resolvedAddressRepo,
       addressController: addressController,
       checkoutRepository: resolvedCheckoutRepo,
+      paymentRepository: resolvedPaymentRepo,
     );
   }
 
