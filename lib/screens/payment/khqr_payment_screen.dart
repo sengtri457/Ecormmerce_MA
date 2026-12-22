@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:qr_flutter/qr_flutter.dart';
+import 'package:khqr_sdk/khqr_sdk.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../controllers/khqr_payment_controller.dart';
 import '../../core/di/app_scope.dart';
@@ -10,6 +10,7 @@ import '../../helpers/currency_helper.dart';
 import '../../models/checkout_models.dart';
 import '../../models/payment_models.dart';
 import '../../repositories/payment_repository.dart';
+import '../../services/khqr_payload_service.dart';
 import '../../widgets/app_button.dart';
 import 'payment_success_screen.dart';
 
@@ -174,6 +175,18 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
     KhqrPaymentController controller,
     KhqrPayment payment,
   ) {
+    final settings = AppScope.of(context).storefrontController.settings;
+    final parsed = controller.parsedQr;
+    final hasValidQr = controller.hasValidQr;
+    final khqrCurrency =
+        parsed?.currency ?? KhqrPayloadService.parseCurrency(payment.currency);
+    final receiverName = parsed?.merchantName ?? settings.storeName;
+    final qrTypeNumber = hasValidQr
+        ? KhqrPayloadService.resolveQrTypeNumber(payment.qrPayload)
+        : 10;
+    final khrEquivalent = _formatKhrEquivalent(payment);
+    final metadataCaption = _formatDecodedCaption(parsed);
+    final showDeepLink = payment.hasDeepLink && hasValidQr;
     final cooldownSeconds = controller.cooldownSecondsRemaining;
     final verifyButtonLabel = controller.isInVerifyCooldown
         ? 'WAIT ${cooldownSeconds}s...'
@@ -184,17 +197,13 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: AppColors.white,
-              borderRadius: BorderRadius.circular(AppRadius.card),
-              border: Border.all(color: AppColors.border),
-            ),
-            child: Column(
-              children: [
-                Text(
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Text(
                   'Order ${widget.order.orderNumber}',
+                  overflow: TextOverflow.ellipsis,
                   style: AppTypography.badge.copyWith(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
@@ -202,84 +211,130 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
                     color: AppColors.textSecondary,
                   ),
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  '${payment.amount.toCurrency()} ${payment.currency}',
-                  style: AppTypography.displayLarge.copyWith(
-                    fontSize: 28,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                if (payment.expiresAt != null) ...[
-                  const SizedBox(height: 10),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.surfaceSubtle,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.timer_outlined,
-                          size: 15,
-                          color: AppColors.black,
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          'Expires in ${controller.formattedCountdown}',
-                          style: AppTypography.badge.copyWith(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-                const SizedBox(height: 20),
+              ),
+              if (payment.expiresAt != null) ...[
+                const SizedBox(width: 12),
                 Container(
-                  padding: const EdgeInsets.all(14),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
-                    color: AppColors.white,
-                    borderRadius: BorderRadius.circular(AppRadius.card),
-                    border: Border.all(color: AppColors.border, width: 1.4),
+                    color: AppColors.surfaceSubtle,
+                    borderRadius: BorderRadius.circular(20),
                   ),
-                  child: QrImageView(
-                    data: payment.qrPayload,
-                    version: QrVersions.auto,
-                    size: 220,
-                    backgroundColor: AppColors.white,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.timer_outlined,
+                        size: 15,
+                        color: AppColors.black,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        'Expires in ${controller.formattedCountdown}',
+                        style: AppTypography.badge.copyWith(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 16),
-                Text(
-                  'Scan with Bakong or any supported KHQR banking app.',
-                  textAlign: TextAlign.center,
-                  style: AppTypography.bodySmall.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-                if (widget.order.estimatedShipDate != null &&
-                    widget.order.estimatedShipDate!.isNotEmpty) ...[
-                  const SizedBox(height: 8),
-                  Text(
-                    'Estimated Ship Date: ${widget.order.estimatedShipDate}',
-                    style: AppTypography.bodySmall.copyWith(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                ],
               ],
+            ],
+          ),
+          const SizedBox(height: 16),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final maxWidth = constraints.maxWidth.isFinite
+                  ? constraints.maxWidth
+                  : 310.0;
+              final cardWidth = maxWidth > 310.0 ? 310.0 : maxWidth;
+              return KhqrCardWidget(
+                width: cardWidth,
+                qr: hasValidQr ? payment.qrPayload : 'No Content',
+                qrTypeNumber: qrTypeNumber,
+                qrErrorCorrectLevel: QrErrorCorrectLevel.M,
+                receiverName: receiverName,
+                amount: payment.amount,
+                currency: khqrCurrency,
+                keepIntegerDecimal:
+                    payment.currency.toUpperCase() == 'USD' &&
+                    payment.amount != payment.amount.toInt(),
+                showEmptyAmount: false,
+                showCurrencySymbol: true,
+                showCurrencyLabel: true,
+                alwaysShowBakongIcon: false,
+                isDark: false,
+                showShadow: true,
+                isLoading: controller.isInitiating,
+                isError: !hasValidQr,
+                errorOverlay: !hasValidQr
+                    ? _buildQrCardErrorOverlay(controller)
+                    : null,
+              );
+            },
+          ),
+          const SizedBox(height: 16),
+          if (khrEquivalent != null) ...[
+            Center(
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 5,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceSubtle,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: Text(
+                  khrEquivalent,
+                  style: AppTypography.badge.copyWith(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+          ],
+          if (metadataCaption != null) ...[
+            Text(
+              metadataCaption,
+              textAlign: TextAlign.center,
+              style: AppTypography.bodySmall.copyWith(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 6),
+          ],
+          Text(
+            'Scan with Bakong or any supported KHQR banking app.',
+            textAlign: TextAlign.center,
+            style: AppTypography.bodySmall.copyWith(
+              color: AppColors.textSecondary,
             ),
           ),
+          if (widget.order.estimatedShipDate != null &&
+              widget.order.estimatedShipDate!.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(
+              'Estimated Ship Date: ${widget.order.estimatedShipDate}',
+              textAlign: TextAlign.center,
+              style: AppTypography.bodySmall.copyWith(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textPrimary,
+              ),
+            ),
+          ],
           if (controller.infoMessage != null) ...[
             const SizedBox(height: 12),
             Container(
@@ -319,7 +374,7 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
             ),
           ],
           const SizedBox(height: 20),
-          if (payment.hasDeepLink) ...[
+          if (showDeepLink) ...[
             AppButton(
               text: 'OPEN IN BAKONG',
               onPressed: () => _openDeepLink(payment.deepLink!),
@@ -328,7 +383,7 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
           ],
           AppButton(
             text: verifyButtonLabel,
-            variant: payment.hasDeepLink
+            variant: showDeepLink
                 ? AppButtonVariant.outlined
                 : AppButtonVariant.primary,
             isLoading: controller.isVerifying,
@@ -347,6 +402,94 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
         ],
       ),
     );
+  }
+
+  Widget _buildQrCardErrorOverlay(KhqrPaymentController controller) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.qr_code_2_outlined,
+              size: 36,
+              color: AppColors.alertRed,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              controller.qrValidationError ?? 'Invalid KHQR payload.',
+              textAlign: TextAlign.center,
+              style: AppTypography.bodySmall.copyWith(
+                color: AppColors.textPrimary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 12),
+            ElevatedButton.icon(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.black,
+                foregroundColor: AppColors.white,
+                elevation: 0,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                ),
+              ),
+              onPressed: () =>
+                  controller.initiate(orderId: widget.order.orderId),
+              icon: const Icon(Icons.refresh, size: 16),
+              label: Text(
+                'REGENERATE QR',
+                style: AppTypography.badge.copyWith(
+                  color: AppColors.white,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.6,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String? _formatKhrEquivalent(KhqrPayment payment) {
+    final rate = payment.exchangeRate;
+    if (payment.currency.toUpperCase() != 'USD' ||
+        rate == null ||
+        rate <= 0 ||
+        payment.amount <= 0) {
+      return null;
+    }
+    final khrAmount = (payment.amount * rate).round();
+    return '≈ ${_formatIntegerWithCommas(khrAmount)} KHR';
+  }
+
+  String _formatIntegerWithCommas(int value) {
+    final digits = value.toString();
+    final buffer = StringBuffer();
+    for (var i = 0; i < digits.length; i++) {
+      if (i > 0 && (digits.length - i) % 3 == 0) {
+        buffer.write(',');
+      }
+      buffer.write(digits[i]);
+    }
+    return buffer.toString();
+  }
+
+  String? _formatDecodedCaption(ParsedKhqrPayload? parsed) {
+    if (parsed == null || !parsed.isValid) return null;
+    final parts = <String>[
+      if (parsed.merchantCity != null && parsed.merchantCity!.isNotEmpty)
+        parsed.merchantCity!,
+      if (parsed.billNumber != null && parsed.billNumber!.isNotEmpty)
+        'Bill #${parsed.billNumber!}',
+    ];
+    return parts.isEmpty ? null : parts.join(' · ');
   }
 
   Widget _buildExpiredState(KhqrPaymentController controller) {
