@@ -122,64 +122,10 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   }
 
   Future<void> _confirmCancelOrder(OrderDetail detail) async {
-    final noteController = TextEditingController();
     final confirmedNote = await showDialog<String?>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.white,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.card),
-        ),
-        title: Text('CANCEL ORDER', style: AppTypography.headingSmall),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Cancel order ${detail.orderNumber}? Reserved stock and pending payment sessions will be released.',
-              style: AppTypography.bodySmall,
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: noteController,
-              maxLength: 500,
-              maxLines: 2,
-              decoration: InputDecoration(
-                labelText: 'Reason (optional)',
-                hintText: 'Changed my mind',
-                labelStyle: AppTypography.bodySmall,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(6),
-                ),
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(
-              'KEEP ORDER',
-              style: AppTypography.badge.copyWith(
-                color: AppColors.textSecondary,
-              ),
-            ),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.alertRed,
-              elevation: 0,
-            ),
-            onPressed: () => Navigator.pop(ctx, noteController.text.trim()),
-            child: Text(
-              'CONFIRM CANCEL',
-              style: AppTypography.badge.copyWith(color: AppColors.white),
-            ),
-          ),
-        ],
-      ),
+      builder: (_) => _CancelOrderDialog(orderNumber: detail.orderNumber),
     );
-    noteController.dispose();
 
     if (confirmedNote == null || !mounted) return;
     final authController = AppScope.of(context).authController;
@@ -988,6 +934,82 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
               fontWeight: bold ? FontWeight.w800 : FontWeight.w600,
               color: AppColors.textPrimary,
             ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _CancelOrderDialog extends StatefulWidget {
+  final String orderNumber;
+
+  const _CancelOrderDialog({required this.orderNumber});
+
+  @override
+  State<_CancelOrderDialog> createState() => _CancelOrderDialogState();
+}
+
+class _CancelOrderDialogState extends State<_CancelOrderDialog> {
+  final _noteController = TextEditingController();
+
+  @override
+  void dispose() {
+    _noteController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      backgroundColor: AppColors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.card),
+      ),
+      title: Text('CANCEL ORDER', style: AppTypography.headingSmall),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Cancel order ${widget.orderNumber}? Reserved stock and pending payment sessions will be released.',
+            style: AppTypography.bodySmall,
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _noteController,
+            maxLength: 500,
+            maxLines: 2,
+            decoration: InputDecoration(
+              labelText: 'Reason (optional)',
+              hintText: 'Changed my mind',
+              labelStyle: AppTypography.bodySmall,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(6),
+              ),
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(
+            'KEEP ORDER',
+            style: AppTypography.badge.copyWith(
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ),
+        ElevatedButton(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppColors.alertRed,
+            elevation: 0,
+          ),
+          onPressed: () => Navigator.pop(context, _noteController.text.trim()),
+          child: Text(
+            'CONFIRM CANCEL',
+            style: AppTypography.badge.copyWith(color: AppColors.white),
           ),
         ),
       ],

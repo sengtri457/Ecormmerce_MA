@@ -16,6 +16,12 @@ class OrderController extends ChangeNotifier {
   int _totalElements = 0;
   String? _errorMessage;
   bool _hasLoaded = false;
+  // Incremented on every list (re)load; stale responses are discarded so a
+  // slow request for an old status tab cannot overwrite the current tab.
+  int _listGeneration = 0;
+  // Guards against a slow detail request for order A overwriting order B.
+  String? _activeDetailOrderId;
+  bool _isDisposed = false;
 
   OrderDetail? _selectedOrder;
   bool _isLoadingDetail = false;
@@ -60,10 +66,12 @@ class OrderController extends ChangeNotifier {
       _statusFilter = status;
     }
 
+    final generation = ++_listGeneration;
     _isLoading = true;
+    _isLoadingMore = false;
     _errorMessage = null;
     _nextPage = 0;
-    notifyListeners();
+    _safeNotify();
 
     try {
       final response = await _orderRepository.getOrders(
@@ -71,16 +79,20 @@ class OrderController extends ChangeNotifier {
         page: 0,
         size: pageSize,
       );
+      if (_isDisposed || generation != _listGeneration) return;
       _orders = List<OrderSummary>.from(response.payload);
       _hasNext = response.hasNext;
       _nextPage = 1;
       _totalElements = response.totalElements;
       _hasLoaded = true;
     } catch (e) {
+      if (_isDisposed || generation != _listGeneration) return;
       _errorMessage = _formatError(e);
     } finally {
-      _isLoading = false;
-      notifyListeners();
+      if (!_isDisposed && generation == _listGeneration) {
+        _isLoading = false;
+        _safeNotify();
+      }
     }
   }
 
@@ -91,9 +103,10 @@ class OrderController extends ChangeNotifier {
 
   Future<void> loadMore() async {
     if (!_hasNext || _isLoading || _isLoadingMore) return;
+    final generation = _listGeneration;
     _isLoadingMore = true;
     _errorMessage = null;
-    notifyListeners();
+    _safeNotify();
 
     try {
       final response = await _orderRepository.getOrders(
@@ -101,6 +114,7 @@ class OrderController extends ChangeNotifier {
         page: _nextPage,
         size: pageSize,
       );
+      if (_isDisposed || generation != _listGeneration) return;
       final existingIds = _orders.map((o) => o.orderId).toSet();
       final nextItems = response.payload
           .where((o) => !existingIds.contains(o.orderId))
@@ -110,50 +124,72 @@ class OrderController extends ChangeNotifier {
       _nextPage += 1;
       _totalElements = response.totalElements;
     } catch (e) {
+      if (_isDisposed || generation != _listGeneration) return;
       _errorMessage = _formatError(e);
     } finally {
-      _isLoadingMore = false;
-      notifyListeners();
+      if (!_isDisposed && generation == _listGeneration) {
+        _isLoadingMore = false;
+        _safeNotify();
+      }
     }
   }
 
   Future<OrderDetail?> loadOrderDetail(String orderId) async {
+    _activeDetailOrderId = orderId;
     _isLoadingDetail = true;
     _detailError = null;
-    notifyListeners();
+    _safeNotify();
 
     try {
       final detail = await _orderRepository.getOrderDetail(orderId);
+      if (_isDisposed || _activeDetailOrderId != orderId) return detail;
       _selectedOrder = detail;
       _syncSummaryFromDetail(detail);
       return detail;
     } catch (e) {
+      if (_isDisposed || _activeDetailOrderId != orderId) return null;
       _detailError = _formatError(e);
       return null;
     } finally {
-      _isLoadingDetail = false;
-      notifyListeners();
+      if (!_isDisposed && _activeDetailOrderId == orderId) {
+        _isLoadingDetail = false;
+        _safeNotify();
+      }
     }
   }
 
   Future<OrderDetail?> cancelOrder(String orderId, {String? note}) async {
-    if (_isCancelling) return null;
+    if (_isCancelling || _isDisposed) return null;
     _isCancelling = true;
     _actionError = null;
-    notifyListeners();
+    _safeNotify();
 
     try {
       final updated = await _orderRepository.cancelOrder(orderId, note: note);
+      if (_isDisposed) return null;
       _selectedOrder = updated;
       _syncSummaryFromDetail(updated);
       return updated;
     } catch (e) {
+      if (_isDisposed) return null;
       _actionError = _formatError(e);
       return null;
     } finally {
-      _isCancelling = false;
-      notifyListeners();
+      if (!_isDisposed) {
+        _isCancelling = false;
+        _safeNotify();
+      }
     }
+  }
+
+  void _safeNotify() {
+    if (!_isDisposed) notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _isDisposed = true;
+    super.dispose();
   }
 
   void _syncSummaryFromDetail(OrderDetail detail) {

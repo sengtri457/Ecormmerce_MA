@@ -88,7 +88,13 @@ class ApiClient {
     if (existing != null) return existing;
     final refresher = _sessionRefresher;
     if (refresher == null) return false;
-    final future = refresher().whenComplete(() {
+    final future = () async {
+      try {
+        return await refresher();
+      } catch (_) {
+        return false;
+      }
+    }().whenComplete(() {
       _inFlightRefresh = null;
     });
     _inFlightRefresh = future;

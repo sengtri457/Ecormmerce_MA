@@ -67,12 +67,17 @@ class AddressController extends ChangeNotifier {
     final currentId = _authController.sessionUser?.id;
     if (currentId != _lastAuthUserId) {
       _lastAuthUserId = currentId;
-      _hasLoaded = false;
+      _resetState();
+      notifyListeners();
       if (_autoLoadOnAuth) {
         unawaited(loadAddresses(refresh: true));
       }
     }
   }
+
+  bool _isSessionValid(String? requestUserId) =>
+      _authController.isLoggedIn &&
+      _authController.sessionUser?.id == requestUserId;
 
   void _resetState() {
     _addresses = const [];
@@ -102,6 +107,7 @@ class AddressController extends ChangeNotifier {
     }
     if (_isLoading) return;
 
+    final requestUserId = _authController.sessionUser?.id;
     _isLoading = true;
     _errorMessage = null;
     _lastErrorStatusCode = null;
@@ -109,23 +115,24 @@ class AddressController extends ChangeNotifier {
 
     try {
       final loaded = await _addressRepository.getAddresses();
-      if (!_authController.isLoggedIn) {
-        _resetState();
-        return;
-      }
+      if (!_isSessionValid(requestUserId)) return;
       _addresses = _sortDefaultFirst(loaded);
       _hasLoaded = true;
     } catch (e) {
+      if (!_isSessionValid(requestUserId)) return;
       _captureError(e);
     } finally {
-      _isLoading = false;
-      notifyListeners();
+      if (_isSessionValid(requestUserId)) {
+        _isLoading = false;
+        notifyListeners();
+      }
     }
   }
 
   Future<UserAddress?> createAddress(UserAddress address) async {
     if (!_authController.isLoggedIn) return null;
 
+    final requestUserId = _authController.sessionUser?.id;
     _isMutating = true;
     _errorMessage = null;
     _lastErrorStatusCode = null;
@@ -133,7 +140,7 @@ class AddressController extends ChangeNotifier {
 
     try {
       final created = await _addressRepository.createAddress(address);
-      if (!_authController.isLoggedIn) return null;
+      if (!_isSessionValid(requestUserId)) return null;
       final base = created.isDefault
           ? _addresses.map((a) => a.copyWith(isDefault: false)).toList()
           : List<UserAddress>.from(_addresses);
@@ -142,11 +149,14 @@ class AddressController extends ChangeNotifier {
       _hasLoaded = true;
       return created;
     } catch (e) {
+      if (!_isSessionValid(requestUserId)) return null;
       _captureError(e);
       return null;
     } finally {
-      _isMutating = false;
-      notifyListeners();
+      if (_isSessionValid(requestUserId)) {
+        _isMutating = false;
+        notifyListeners();
+      }
     }
   }
 
@@ -156,6 +166,7 @@ class AddressController extends ChangeNotifier {
   ) async {
     if (!_authController.isLoggedIn) return null;
 
+    final requestUserId = _authController.sessionUser?.id;
     _isMutating = true;
     _errorMessage = null;
     _lastErrorStatusCode = null;
@@ -166,7 +177,7 @@ class AddressController extends ChangeNotifier {
         addressId,
         address,
       );
-      if (!_authController.isLoggedIn) return null;
+      if (!_isSessionValid(requestUserId)) return null;
       final next = _addresses.map((a) {
         if (a.id == addressId) return updated;
         if (updated.isDefault) return a.copyWith(isDefault: false);
@@ -175,17 +186,21 @@ class AddressController extends ChangeNotifier {
       _addresses = _sortDefaultFirst(next);
       return updated;
     } catch (e) {
+      if (!_isSessionValid(requestUserId)) return null;
       _captureError(e);
       return null;
     } finally {
-      _isMutating = false;
-      notifyListeners();
+      if (_isSessionValid(requestUserId)) {
+        _isMutating = false;
+        notifyListeners();
+      }
     }
   }
 
   Future<bool> setDefaultAddress(String addressId) async {
     if (!_authController.isLoggedIn) return false;
 
+    final requestUserId = _authController.sessionUser?.id;
     final prev = List<UserAddress>.from(_addresses);
     _addresses = _sortDefaultFirst(
       _addresses.map((a) => a.copyWith(isDefault: a.id == addressId)).toList(),
@@ -197,20 +212,25 @@ class AddressController extends ChangeNotifier {
 
     try {
       await _addressRepository.setDefaultAddress(addressId);
+      if (!_isSessionValid(requestUserId)) return false;
       return true;
     } catch (e) {
+      if (!_isSessionValid(requestUserId)) return false;
       _addresses = prev;
       _captureError(e);
       return false;
     } finally {
-      _isMutating = false;
-      notifyListeners();
+      if (_isSessionValid(requestUserId)) {
+        _isMutating = false;
+        notifyListeners();
+      }
     }
   }
 
   Future<bool> deleteAddress(String addressId) async {
     if (!_authController.isLoggedIn) return false;
 
+    final requestUserId = _authController.sessionUser?.id;
     _isMutating = true;
     _errorMessage = null;
     _lastErrorStatusCode = null;
@@ -218,15 +238,18 @@ class AddressController extends ChangeNotifier {
 
     try {
       await _addressRepository.deleteAddress(addressId);
-      if (!_authController.isLoggedIn) return false;
+      if (!_isSessionValid(requestUserId)) return false;
       _addresses = _addresses.where((a) => a.id != addressId).toList();
       return true;
     } catch (e) {
+      if (!_isSessionValid(requestUserId)) return false;
       _captureError(e);
       return false;
     } finally {
-      _isMutating = false;
-      notifyListeners();
+      if (_isSessionValid(requestUserId)) {
+        _isMutating = false;
+        notifyListeners();
+      }
     }
   }
 

@@ -74,12 +74,17 @@ class WishlistController extends ChangeNotifier {
     final currentId = _authController.sessionUser?.id;
     if (currentId != _lastAuthUserId) {
       _lastAuthUserId = currentId;
-      _hasLoaded = false;
+      _resetState();
+      notifyListeners();
       if (_autoLoadOnAuth) {
         unawaited(loadWishlist(refresh: true));
       }
     }
   }
+
+  bool _isSessionValid(String? requestUserId) =>
+      _authController.isLoggedIn &&
+      _authController.sessionUser?.id == requestUserId;
 
   void _resetState() {
     _items = const [];
@@ -108,16 +113,14 @@ class WishlistController extends ChangeNotifier {
     if (_isLoading && !refresh) return;
     if (_isLoading) return;
 
+    final requestUserId = _authController.sessionUser?.id;
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();
 
     try {
       final pageResp = await _wishlistRepository.getWishlist(page: 0, size: 20);
-      if (!_authController.isLoggedIn) {
-        _resetState();
-        return;
-      }
+      if (!_isSessionValid(requestUserId)) return;
       _items = pageResp.payload;
       _productIds = _items.map((item) => item.productId).toSet();
       _totalElements = pageResp.totalElements;
@@ -126,10 +129,13 @@ class WishlistController extends ChangeNotifier {
       _hasLoaded = true;
       _errorMessage = null;
     } catch (e) {
+      if (!_isSessionValid(requestUserId)) return;
       _errorMessage = _formatError(e);
     } finally {
-      _isLoading = false;
-      notifyListeners();
+      if (_isSessionValid(requestUserId)) {
+        _isLoading = false;
+        notifyListeners();
+      }
     }
   }
 
@@ -141,6 +147,7 @@ class WishlistController extends ChangeNotifier {
       return;
     }
 
+    final requestUserId = _authController.sessionUser?.id;
     _isLoadingMore = true;
     notifyListeners();
 
@@ -149,10 +156,7 @@ class WishlistController extends ChangeNotifier {
         page: _nextPage,
         size: 20,
       );
-      if (!_authController.isLoggedIn) {
-        _resetState();
-        return;
-      }
+      if (!_isSessionValid(requestUserId)) return;
       final existingIds = _items.map((e) => e.productId).toSet();
       final appended = pageResp.payload
           .where((item) => existingIds.add(item.productId))
@@ -164,10 +168,13 @@ class WishlistController extends ChangeNotifier {
       _nextPage += 1;
       _errorMessage = null;
     } catch (e) {
+      if (!_isSessionValid(requestUserId)) return;
       _errorMessage = _formatError(e);
     } finally {
-      _isLoadingMore = false;
-      notifyListeners();
+      if (_isSessionValid(requestUserId)) {
+        _isLoadingMore = false;
+        notifyListeners();
+      }
     }
   }
 
@@ -183,6 +190,7 @@ class WishlistController extends ChangeNotifier {
     if (!_authController.isLoggedIn) return false;
     if (_pendingProductIds.contains(product.id)) return false;
 
+    final requestUserId = _authController.sessionUser?.id;
     final prevItems = List<WishlistItem>.from(_items);
     final prevIds = Set<int>.from(_productIds);
     final prevTotal = _totalElements;
@@ -201,7 +209,7 @@ class WishlistController extends ChangeNotifier {
 
     try {
       final saved = await _wishlistRepository.addToWishlist(product.id);
-      if (!_authController.isLoggedIn) return false;
+      if (!_isSessionValid(requestUserId)) return false;
       final index = _items.indexWhere((item) => item.productId == product.id);
       if (index != -1) {
         final updated = List<WishlistItem>.from(_items);
@@ -214,6 +222,7 @@ class WishlistController extends ChangeNotifier {
       notifyListeners();
       return true;
     } catch (e) {
+      if (!_isSessionValid(requestUserId)) return false;
       _items = prevItems;
       _productIds = prevIds;
       _totalElements = prevTotal;
@@ -229,6 +238,7 @@ class WishlistController extends ChangeNotifier {
     if (!_authController.isLoggedIn) return false;
     if (_pendingProductIds.contains(productId)) return false;
 
+    final requestUserId = _authController.sessionUser?.id;
     final prevItems = List<WishlistItem>.from(_items);
     final prevIds = Set<int>.from(_productIds);
     final prevTotal = _totalElements;
@@ -245,8 +255,10 @@ class WishlistController extends ChangeNotifier {
 
     try {
       await _wishlistRepository.removeFromWishlist(productId);
+      if (!_isSessionValid(requestUserId)) return false;
       return true;
     } catch (e) {
+      if (!_isSessionValid(requestUserId)) return false;
       _items = prevItems;
       _productIds = prevIds;
       _totalElements = prevTotal;
@@ -260,9 +272,10 @@ class WishlistController extends ChangeNotifier {
 
   Future<bool> checkProductStatus(int productId) async {
     if (!_authController.isLoggedIn) return false;
+    final requestUserId = _authController.sessionUser?.id;
     try {
       final res = await _wishlistRepository.checkWishlist(productId);
-      if (!_authController.isLoggedIn) return false;
+      if (!_isSessionValid(requestUserId)) return false;
       if (res.inWishlist) {
         if (!_productIds.contains(productId)) {
           _productIds = {..._productIds, productId};
@@ -282,6 +295,7 @@ class WishlistController extends ChangeNotifier {
       }
       return res.inWishlist;
     } catch (_) {
+      if (!_isSessionValid(requestUserId)) return false;
       return isFavorite(productId);
     }
   }

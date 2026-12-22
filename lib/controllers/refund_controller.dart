@@ -17,6 +17,7 @@ class RefundController extends ChangeNotifier {
 
   String? _activeIdempotencyKey;
   String? _activeInputSignature;
+  bool _isDisposed = false;
 
   RefundController({
     required RefundRepository refundRepository,
@@ -69,20 +70,25 @@ class RefundController extends ChangeNotifier {
   }
 
   Future<RefundModel?> loadOrderRefund(String orderId) async {
+    if (_isDisposed) return null;
     _isLoading = true;
     _loadError = null;
-    notifyListeners();
+    _safeNotify();
 
     try {
       final refund = await _refundRepository.getOrderRefund(orderId);
+      if (_isDisposed) return null;
       _currentRefund = refund;
       return refund;
     } catch (e) {
+      if (_isDisposed) return null;
       _loadError = _formatError(e);
       return null;
     } finally {
-      _isLoading = false;
-      notifyListeners();
+      if (!_isDisposed) {
+        _isLoading = false;
+        _safeNotify();
+      }
     }
   }
 
@@ -91,13 +97,13 @@ class RefundController extends ChangeNotifier {
     required String reason,
     String? customerRefundAccount,
   }) async {
-    if (_isSubmitting) return null;
+    if (_isSubmitting || _isDisposed) return null;
 
     final trimmedReason = reason.trim();
     if (trimmedReason.isEmpty) {
       _submitError = 'Please enter a reason for your refund request.';
       _lastErrorStatusCode = null;
-      notifyListeners();
+      _safeNotify();
       return null;
     }
 
@@ -110,7 +116,7 @@ class RefundController extends ChangeNotifier {
     _isSubmitting = true;
     _submitError = null;
     _lastErrorStatusCode = null;
-    notifyListeners();
+    _safeNotify();
 
     try {
       final refund = await _refundRepository.submitRefundRequest(
@@ -119,16 +125,19 @@ class RefundController extends ChangeNotifier {
         idempotencyKey: idempotencyKey,
         customerRefundAccount: customerRefundAccount,
       );
+      if (_isDisposed) return null;
       _currentRefund = refund;
       resetIdempotencyKey();
       return refund;
     } on ApiException catch (e) {
+      if (_isDisposed) return null;
       _submitError = e.displayMessage;
       _lastErrorStatusCode = e.statusCode;
       if (e.isConflict) {
         resetIdempotencyKey();
         try {
           final existing = await _refundRepository.getOrderRefund(orderId);
+          if (_isDisposed) return null;
           if (existing != null) {
             _currentRefund = existing;
           }
@@ -138,14 +147,27 @@ class RefundController extends ChangeNotifier {
       }
       return null;
     } catch (e) {
+      if (_isDisposed) return null;
       // Preserve active idempotency key for safe retries on network/unknown failures.
       _submitError = e.toString();
       _lastErrorStatusCode = null;
       return null;
     } finally {
-      _isSubmitting = false;
-      notifyListeners();
+      if (!_isDisposed) {
+        _isSubmitting = false;
+        _safeNotify();
+      }
     }
+  }
+
+  void _safeNotify() {
+    if (!_isDisposed) notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _isDisposed = true;
+    super.dispose();
   }
 
   String _formatError(Object error) {

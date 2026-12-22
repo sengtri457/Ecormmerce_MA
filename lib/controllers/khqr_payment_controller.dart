@@ -126,7 +126,7 @@ class KhqrPaymentController extends ChangeNotifier {
   }
 
   Future<KhqrPayment?> initiate({required String orderId}) async {
-    if (_isDisposed) return null;
+    if (_isDisposed || _isInitiating) return null;
     _orderId = orderId;
     _stopTimers();
     _isInitiating = true;
@@ -176,8 +176,8 @@ class KhqrPaymentController extends ChangeNotifier {
       if (res.qrPayload != _parsedQr?.rawPayload) {
         _inspectPaymentPayload(res);
       }
-      if (res.expiresAt != null && !res.expiresAt!.isAfter(_clock())) {
-        _isExpiredLocally = true;
+      if (res.expiresAt != null) {
+        _isExpiredLocally = !res.expiresAt!.isAfter(_clock());
       }
       if (isTerminal || !hasValidQr) {
         _stopTimers();
@@ -218,8 +218,8 @@ class KhqrPaymentController extends ChangeNotifier {
         _inspectPaymentPayload(res);
       }
       _infoMessage = null;
-      if (res.expiresAt != null && !res.expiresAt!.isAfter(_clock())) {
-        _isExpiredLocally = true;
+      if (res.expiresAt != null) {
+        _isExpiredLocally = !res.expiresAt!.isAfter(_clock());
       }
       if (isTerminal || !hasValidQr) {
         _stopTimers();

@@ -108,10 +108,12 @@ class ApiException implements Exception {
   bool get isNetworkError => statusCode == 0;
 
   String get displayMessage {
-    if (fieldErrors.isNotEmpty) {
-      return fieldErrors.values.first;
+    for (final value in fieldErrors.values) {
+      final trimmed = value.trim();
+      if (trimmed.isNotEmpty) return trimmed;
     }
-    return message.isNotEmpty ? message : 'Request failed ($statusCode)';
+    final trimmedMsg = message.trim();
+    return trimmedMsg.isNotEmpty ? trimmedMsg : 'Request failed ($statusCode)';
   }
 
   factory ApiException.fromJson(

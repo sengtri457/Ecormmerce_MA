@@ -13,6 +13,7 @@ class AuthController extends ChangeNotifier {
 
   bool _isInitialized = false;
   bool _isLoading = false;
+  bool _isDisposed = false;
   AuthSessionUser? _sessionUser;
   UserProfile? _userProfile;
   String? _errorMessage;
@@ -34,17 +35,24 @@ class AuthController extends ChangeNotifier {
   String? get errorMessage => _errorMessage;
 
   Future<void> _onAuthStateChanged(AuthSessionUser? user) async {
+    if (_isDisposed) return;
     final previousId = _sessionUser?.id;
     _sessionUser = user;
     if (user == null) {
       _userProfile = null;
-      notifyListeners();
+      _safeNotify();
       return;
     }
-    if (user.id != previousId && _userProfile == null) {
+    if (user.id != previousId || _userProfile == null) {
+      if (user.id != previousId) {
+        _userProfile = null;
+      }
+      _safeNotify();
       await _safeRefreshProfile();
+      if (_isDisposed || _sessionUser?.id != user.id) return;
+      _safeNotify();
     } else {
-      notifyListeners();
+      _safeNotify();
     }
   }
 
@@ -55,8 +63,9 @@ class AuthController extends ChangeNotifier {
     } else {
       _userProfile = null;
     }
+    if (_isDisposed) return;
     _isInitialized = true;
-    notifyListeners();
+    _safeNotify();
   }
 
   Future<bool> signIn({
@@ -65,22 +74,28 @@ class AuthController extends ChangeNotifier {
   }) async {
     _isLoading = true;
     _errorMessage = null;
-    notifyListeners();
+    _safeNotify();
 
     try {
-      _sessionUser = await _authRepository.signInWithPassword(
+      final user = await _authRepository.signInWithPassword(
         email: email,
         password: password,
       );
+      if (_isDisposed) return false;
+      _sessionUser = user;
       await _safeRefreshProfile();
+      if (_isDisposed) return false;
       _isInitialized = true;
       return true;
     } catch (e) {
+      if (_isDisposed) return false;
       _errorMessage = _formatError(e);
       return false;
     } finally {
-      _isLoading = false;
-      notifyListeners();
+      if (!_isDisposed) {
+        _isLoading = false;
+        _safeNotify();
+      }
     }
   }
 
@@ -91,7 +106,7 @@ class AuthController extends ChangeNotifier {
   }) async {
     _isLoading = true;
     _errorMessage = null;
-    notifyListeners();
+    _safeNotify();
 
     try {
       final result = await _authRepository.signUp(
@@ -99,46 +114,59 @@ class AuthController extends ChangeNotifier {
         email: email,
         password: password,
       );
+      if (_isDisposed) return null;
       _sessionUser = result.user;
       if (_sessionUser != null) {
         await _safeRefreshProfile();
+        if (_isDisposed) return null;
       }
       _isInitialized = true;
       return result;
     } catch (e) {
+      if (_isDisposed) return null;
       _errorMessage = _formatError(e);
       return null;
     } finally {
-      _isLoading = false;
-      notifyListeners();
+      if (!_isDisposed) {
+        _isLoading = false;
+        _safeNotify();
+      }
     }
   }
 
   Future<bool> resetPassword(String email) async {
     _isLoading = true;
     _errorMessage = null;
-    notifyListeners();
+    _safeNotify();
     try {
       await _authRepository.resetPasswordForEmail(email);
+      if (_isDisposed) return false;
       return true;
     } catch (e) {
+      if (_isDisposed) return false;
       _errorMessage = _formatError(e);
       return false;
     } finally {
-      _isLoading = false;
-      notifyListeners();
+      if (!_isDisposed) {
+        _isLoading = false;
+        _safeNotify();
+      }
     }
   }
 
   Future<void> refreshProfile() async {
-    if (!isLoggedIn) return;
+    if (!isLoggedIn || _isDisposed) return;
+    final requestUserId = _sessionUser?.id;
     try {
-      _userProfile = await _userRepository.getCurrentUserProfile();
+      final profile = await _userRepository.getCurrentUserProfile();
+      if (_isDisposed || _sessionUser?.id != requestUserId) return;
+      _userProfile = profile;
       _errorMessage = null;
     } catch (e) {
+      if (_isDisposed || _sessionUser?.id != requestUserId) return;
       _errorMessage = _formatError(e);
     }
-    notifyListeners();
+    _safeNotify();
   }
 
   Future<bool> updateProfile({
@@ -148,29 +176,43 @@ class AuthController extends ChangeNotifier {
   }) async {
     _isLoading = true;
     _errorMessage = null;
-    notifyListeners();
+    _safeNotify();
     try {
-      _userProfile = await _userRepository.updateCurrentUserProfile(
+      final profile = await _userRepository.updateCurrentUserProfile(
         fullName: fullName,
         phoneNumber: phoneNumber,
         avatarUrl: avatarUrl,
       );
+      if (_isDisposed) return false;
+      _userProfile = profile;
       return true;
     } catch (e) {
+      if (_isDisposed) return false;
       _errorMessage = _formatError(e);
       return false;
     } finally {
-      _isLoading = false;
-      notifyListeners();
+      if (!_isDisposed) {
+        _isLoading = false;
+        _safeNotify();
+      }
     }
   }
 
   Future<void> signOut() async {
-    await _authRepository.signOut();
-    _sessionUser = null;
-    _userProfile = null;
-    _errorMessage = null;
-    notifyListeners();
+    try {
+      await _authRepository.signOut();
+    } catch (_) {
+      // Always clear local session even if remote revoke fails.
+    } finally {
+      _sessionUser = null;
+      _userProfile = null;
+      _errorMessage = null;
+      _safeNotify();
+    }
+  }
+
+  void _safeNotify() {
+    if (!_isDisposed) notifyListeners();
   }
 
   Future<void> _safeRefreshProfile() async {
@@ -202,6 +244,7 @@ class AuthController extends ChangeNotifier {
 
   @override
   void dispose() {
+    _isDisposed = true;
     _authSub?.cancel();
     super.dispose();
   }
