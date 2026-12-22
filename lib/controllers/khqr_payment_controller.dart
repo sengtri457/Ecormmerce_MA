@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../core/network/api_envelope.dart';
 import '../models/payment_models.dart';
 import '../repositories/payment_repository.dart';
+import '../services/khqr_payload_service.dart';
 
 class KhqrPaymentController extends ChangeNotifier {
   static const Duration minimumVerifyInterval = Duration(milliseconds: 3500);
@@ -11,12 +12,14 @@ class KhqrPaymentController extends ChangeNotifier {
   static const Duration rateLimitBackoff = Duration(milliseconds: 5000);
 
   final PaymentRepository _paymentRepository;
+  final KhqrPayloadService _khqrPayloadService;
   final Duration _pollInterval;
   final Duration _verifyCooldown;
   final DateTime Function() _clock;
 
   String? _orderId;
   KhqrPayment? _payment;
+  ParsedKhqrPayload? _parsedQr;
   Timer? _pollTimer;
   Timer? _countdownTimer;
   DateTime? _cooldownUntil;
@@ -30,10 +33,12 @@ class KhqrPaymentController extends ChangeNotifier {
 
   KhqrPaymentController({
     required PaymentRepository paymentRepository,
+    KhqrPayloadService khqrPayloadService = const KhqrPayloadService(),
     Duration pollInterval = defaultPollInterval,
     Duration verifyCooldown = defaultVerifyCooldown,
     DateTime Function()? clock,
   }) : _paymentRepository = paymentRepository,
+       _khqrPayloadService = khqrPayloadService,
        _pollInterval = pollInterval < minimumVerifyInterval
            ? minimumVerifyInterval
            : pollInterval,
@@ -43,6 +48,12 @@ class KhqrPaymentController extends ChangeNotifier {
        _clock = clock ?? DateTime.now;
 
   KhqrPayment? get payment => _payment;
+  ParsedKhqrPayload? get parsedQr => _parsedQr;
+  bool get hasValidQr => _parsedQr?.isValid ?? false;
+  String? get qrValidationError =>
+      (_parsedQr != null && !_parsedQr!.isValid)
+          ? _parsedQr!.validationError
+          : null;
   bool get isInitiating => _isInitiating;
   bool get isVerifying => _isVerifying;
   bool get isPolling => _pollTimer?.isActive ?? false;
@@ -93,7 +104,20 @@ class KhqrPaymentController extends ChangeNotifier {
       !_isVerifying &&
       !isTerminal &&
       !isInVerifyCooldown &&
-      _payment != null;
+      _payment != null &&
+      hasValidQr;
+
+  void _inspectPaymentPayload(KhqrPayment payment) {
+    if (payment.isTerminal && payment.qrPayload.trim().isEmpty) {
+      _parsedQr = null;
+      return;
+    }
+    _parsedQr = _khqrPayloadService.inspect(
+      payment.qrPayload,
+      expectedAmount: payment.amount,
+      expectedCurrency: payment.currency,
+    );
+  }
 
   void _safeNotify() {
     if (!_isDisposed) {
@@ -107,6 +131,7 @@ class KhqrPaymentController extends ChangeNotifier {
     _stopTimers();
     _isInitiating = true;
     _isExpiredLocally = false;
+    _parsedQr = null;
     _errorMessage = null;
     _infoMessage = null;
     _cooldownUntil = null;
@@ -117,13 +142,14 @@ class KhqrPaymentController extends ChangeNotifier {
       final res = await _paymentRepository.initiateKhqr(orderId: orderId);
       if (_isDisposed) return null;
       _payment = res;
+      _inspectPaymentPayload(res);
 
       final alreadyExpired =
           res.expiresAt != null && !res.expiresAt!.isAfter(_clock());
       if (alreadyExpired) {
         _isExpiredLocally = true;
         _stopTimers();
-      } else if (isTerminal) {
+      } else if (isTerminal || !hasValidQr) {
         _stopTimers();
       } else {
         _startCountdownTimer();
@@ -147,10 +173,13 @@ class KhqrPaymentController extends ChangeNotifier {
       final res = await _paymentRepository.getPaymentStatus(orderId);
       if (_isDisposed) return null;
       _payment = res;
+      if (res.qrPayload != _parsedQr?.rawPayload) {
+        _inspectPaymentPayload(res);
+      }
       if (res.expiresAt != null && !res.expiresAt!.isAfter(_clock())) {
         _isExpiredLocally = true;
       }
-      if (isTerminal) {
+      if (isTerminal || !hasValidQr) {
         _stopTimers();
       }
       _errorMessage = null;
@@ -185,11 +214,14 @@ class KhqrPaymentController extends ChangeNotifier {
       final res = await _paymentRepository.verifyPayment(orderId);
       if (_isDisposed) return null;
       _payment = res;
+      if (res.qrPayload != _parsedQr?.rawPayload) {
+        _inspectPaymentPayload(res);
+      }
       _infoMessage = null;
       if (res.expiresAt != null && !res.expiresAt!.isAfter(_clock())) {
         _isExpiredLocally = true;
       }
-      if (isTerminal) {
+      if (isTerminal || !hasValidQr) {
         _stopTimers();
       } else {
         _scheduleNextPoll(_pollInterval);

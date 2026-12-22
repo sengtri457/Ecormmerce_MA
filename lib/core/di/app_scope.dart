@@ -24,6 +24,7 @@ import '../../repositories/review_repository.dart';
 import '../../repositories/storefront_repository.dart';
 import '../../repositories/user_repository.dart';
 import '../../repositories/wishlist_repository.dart';
+import '../../services/khqr_payload_service.dart';
 import '../config/app_config.dart';
 import '../network/api_client.dart';
 import '../network/idempotency.dart';
@@ -50,6 +51,7 @@ class AppDependencies {
   final AddressController addressController;
   final CheckoutRepository checkoutRepository;
   final PaymentRepository paymentRepository;
+  final KhqrPayloadService khqrPayloadService;
   final OrderRepository orderRepository;
   final RefundRepository refundRepository;
 
@@ -74,6 +76,7 @@ class AppDependencies {
     required this.paymentRepository,
     required this.orderRepository,
     required this.refundRepository,
+    this.khqrPayloadService = const KhqrPayloadService(),
     this.idempotency = const IdempotencyKeyGenerator(),
   });
 
@@ -111,6 +114,7 @@ class AppDependencies {
   }) {
     return KhqrPaymentController(
       paymentRepository: paymentRepository,
+      khqrPayloadService: khqrPayloadService,
       pollInterval: pollInterval ?? KhqrPaymentController.defaultPollInterval,
       verifyCooldown:
           verifyCooldown ?? KhqrPaymentController.defaultVerifyCooldown,
@@ -149,6 +153,7 @@ class AppDependencies {
     AddressRepository? addressRepository,
     CheckoutRepository? checkoutRepository,
     PaymentRepository? paymentRepository,
+    KhqrPayloadService? khqrPayloadService,
     OrderRepository? orderRepository,
     RefundRepository? refundRepository,
   }) {
@@ -226,6 +231,7 @@ class AppDependencies {
       addressController: addressController,
       checkoutRepository: resolvedCheckoutRepo,
       paymentRepository: resolvedPaymentRepo,
+      khqrPayloadService: khqrPayloadService ?? const KhqrPayloadService(),
       orderRepository: resolvedOrderRepo,
       refundRepository: resolvedRefundRepo,
     );
