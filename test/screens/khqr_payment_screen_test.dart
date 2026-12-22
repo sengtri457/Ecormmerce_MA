@@ -1,5 +1,6 @@
 import 'package:ecormmerce_ma/core/config/app_config.dart';
 import 'package:ecormmerce_ma/core/di/app_scope.dart';
+import 'package:ecormmerce_ma/core/network/api_envelope.dart';
 import 'package:ecormmerce_ma/models/category_item.dart';
 import 'package:ecormmerce_ma/models/checkout_models.dart';
 import 'package:ecormmerce_ma/models/department_taxonomy.dart';
@@ -10,9 +11,14 @@ import 'package:ecormmerce_ma/repositories/storefront_repository.dart';
 import 'package:ecormmerce_ma/screens/orders/order_detail_screen.dart';
 import 'package:ecormmerce_ma/screens/payment/khqr_payment_screen.dart';
 import 'package:ecormmerce_ma/screens/payment/payment_success_screen.dart';
+import 'package:ecormmerce_ma/widgets/app_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:qr_flutter/qr_flutter.dart';
+import 'package:khqr_sdk/khqr_sdk.dart';
+
+import '../helpers/khqr_fixtures.dart';
+
+final String _validQr = buildValidKhqrPayload(amount: 108.0);
 
 class _FakeStorefrontRepo implements StorefrontRepository {
   @override
@@ -48,33 +54,54 @@ class _FakeStorefrontRepo implements StorefrontRepository {
 class _FakePaymentRepo implements PaymentRepository {
   final bool markPaidOnVerify;
   final bool startExpired;
+  final List<String> qrPayloads;
+  int failNextInitiateCount;
 
-  _FakePaymentRepo({this.markPaidOnVerify = true, this.startExpired = false});
+  _FakePaymentRepo({
+    this.markPaidOnVerify = true,
+    this.startExpired = false,
+    List<String>? qrPayloads,
+    this.failNextInitiateCount = 0,
+  }) : qrPayloads = qrPayloads ?? [];
 
-  KhqrPayment _payment({required bool paid, required bool expired}) =>
-      KhqrPayment(
-        paymentId: 'pay-1',
-        orderId: 'ord-1',
-        orderNumber: 'MA-20261221-001',
-        orderStatus: paid ? 'PAID' : (expired ? 'EXPIRED' : 'PENDING_PAYMENT'),
-        paymentStatus: paid
-            ? PaymentStatus.paid
-            : (expired ? PaymentStatus.expired : PaymentStatus.pending),
-        amount: 108.0,
-        currency: 'USD',
-        qrPayload: '00020101021229180014khqr@bakong',
-        deepLink: 'bakong://pay?qr=test',
-        providerTransactionId: paid ? 'BAKONG-TXN-77' : null,
-        expiresAt: expired
-            ? DateTime.now().subtract(const Duration(seconds: 10))
-            : DateTime.now().add(const Duration(minutes: 10)),
-      );
+  KhqrPayment _payment({required bool paid, required bool expired}) {
+    final payload = (!paid && qrPayloads.isNotEmpty)
+        ? qrPayloads.removeAt(0)
+        : _validQr;
+    return KhqrPayment(
+      paymentId: 'pay-1',
+      orderId: 'ord-1',
+      orderNumber: 'MA-20261221-001',
+      orderStatus: paid ? 'PAID' : (expired ? 'EXPIRED' : 'PENDING_PAYMENT'),
+      paymentStatus: paid
+          ? PaymentStatus.paid
+          : (expired ? PaymentStatus.expired : PaymentStatus.pending),
+      amount: 108.0,
+      currency: 'USD',
+      qrPayload: payload,
+      deepLink: 'bakong://pay?qr=test',
+      providerTransactionId: paid ? 'BAKONG-TXN-77' : null,
+      expiresAt: expired
+          ? DateTime.now().subtract(const Duration(seconds: 10))
+          : DateTime.now().add(const Duration(minutes: 10)),
+    );
+  }
 
   @override
   Future<KhqrPayment> initiateKhqr({
     required String orderId,
     String? currency,
-  }) async => _payment(paid: false, expired: startExpired);
+  }) async {
+    if (failNextInitiateCount > 0) {
+      failNextInitiateCount--;
+      throw const ApiException(
+        statusCode: 503,
+        errorCode: 'SERVICE_UNAVAILABLE',
+        message: 'Bakong gateway temporarily unavailable.',
+      );
+    }
+    return _payment(paid: false, expired: startExpired);
+  }
 
   @override
   Future<KhqrPayment> getPaymentStatus(String orderId) async =>
@@ -127,8 +154,11 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
-    expect(find.byType(QrImageView), findsOneWidget);
-    expect(find.text('\$108 USD'), findsOneWidget);
+    expect(find.byType(KhqrCardWidget), findsOneWidget);
+    expect(find.text('CHECK PAYMENT STATUS'), findsOneWidget);
+    // Amount is drawn inside KhqrCardWidget; the caption proves the payload
+    // was decoded by khqr_sdk (city + bill number from the EMVCo tags).
+    expect(find.text('Phnom Penh · Bill #MA-20261221-001'), findsOneWidget);
     expect(find.textContaining('Expires in '), findsOneWidget);
     expect(find.text('Estimated Ship Date: 2026-12-22'), findsOneWidget);
 
@@ -178,5 +208,72 @@ void main() {
 
     expect(find.text('PAYMENT EXPIRED'), findsOneWidget);
     expect(find.text('CHECK STATUS'), findsOneWidget);
+  });
+
+  testWidgets('KhqrPaymentScreen handles corrupted QR overlay and recovers via REGENERATE QR', (
+    tester,
+  ) async {
+    final deps = AppDependencies.createDefault(
+      config: AppConfig.resolve(isAndroid: false),
+      storefrontRepository: _FakeStorefrontRepo(),
+      paymentRepository: _FakePaymentRepo(
+        qrPayloads: ['CORRUPTED-QR-PAYLOAD', _validQr],
+      ),
+    );
+
+    await tester.pumpWidget(
+      AppScope(
+        dependencies: deps,
+        child: MaterialApp(home: KhqrPaymentScreen(order: sampleOrder)),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(find.text('REGENERATE QR'), findsOneWidget);
+    expect(find.text('OPEN IN BAKONG'), findsNothing);
+    final checkBtn = tester.widget<AppButton>(
+      find.widgetWithText(AppButton, 'CHECK PAYMENT STATUS'),
+    );
+    expect(checkBtn.onPressed, isNull);
+
+    await tester.ensureVisible(find.text('REGENERATE QR'));
+    await tester.tap(find.text('REGENERATE QR'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(find.text('REGENERATE QR'), findsNothing);
+    expect(find.text('OPEN IN BAKONG'), findsOneWidget);
+    expect(find.text('Phnom Penh · Bill #MA-20261221-001'), findsOneWidget);
+  });
+
+  testWidgets('KhqrPaymentScreen shows error state on initiate failure and recovers via RETRY KHQR', (
+    tester,
+  ) async {
+    final deps = AppDependencies.createDefault(
+      config: AppConfig.resolve(isAndroid: false),
+      storefrontRepository: _FakeStorefrontRepo(),
+      paymentRepository: _FakePaymentRepo(failNextInitiateCount: 1),
+    );
+
+    await tester.pumpWidget(
+      AppScope(
+        dependencies: deps,
+        child: MaterialApp(home: KhqrPaymentScreen(order: sampleOrder)),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(find.text('UNABLE TO START PAYMENT'), findsOneWidget);
+    expect(find.text('Bakong gateway temporarily unavailable.'), findsOneWidget);
+    expect(find.text('RETRY KHQR'), findsOneWidget);
+
+    await tester.tap(find.text('RETRY KHQR'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(find.byType(KhqrCardWidget), findsOneWidget);
+    expect(find.text('OPEN IN BAKONG'), findsOneWidget);
   });
 }

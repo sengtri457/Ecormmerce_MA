@@ -79,5 +79,30 @@ void main() {
         isTrue,
       );
     });
+
+    test('displayMessage skips blank fieldErrors and falls back cleanly', () {
+      const blankFieldErr = ApiException(
+        statusCode: 400,
+        errorCode: 'VALIDATION_ERROR',
+        message: '  Invalid payload  ',
+        fieldErrors: {'first': '   ', 'second': ''},
+      );
+      expect(blankFieldErr.displayMessage, 'Invalid payload');
+
+      const mixedFieldErr = ApiException(
+        statusCode: 400,
+        errorCode: 'VALIDATION_ERROR',
+        message: 'Fallback message',
+        fieldErrors: {'first': '  ', 'second': '  Phone is required  '},
+      );
+      expect(mixedFieldErr.displayMessage, 'Phone is required');
+
+      const emptyAll = ApiException(
+        statusCode: 502,
+        errorCode: 'BAD_GATEWAY',
+        message: '   ',
+      );
+      expect(emptyAll.displayMessage, 'Request failed (502)');
+    });
   });
 }

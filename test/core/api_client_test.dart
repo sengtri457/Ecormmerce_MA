@@ -120,5 +120,114 @@ void main() {
         ),
       );
     });
+
+    test('concurrent 401 responses share a single refresh call and retry', () async {
+      var token = 'expired-token';
+      var refreshCalls = 0;
+
+      final dio = Dio(BaseOptions(baseUrl: 'http://localhost:8080/api/v1'));
+      dio.httpClientAdapter = _FakeHttpAdapter((options) async {
+        if (options.headers['Authorization'] == 'Bearer expired-token') {
+          return _jsonBody(
+            {
+              'statusCode': 401,
+              'error': 'UNAUTHORIZED',
+              'message': 'Expired token',
+            },
+            401,
+          );
+        }
+        return _jsonBody(
+          {'statusCode': 200, 'payload': options.path},
+          200,
+        );
+      });
+
+      final client = ApiClient(
+        config: AppConfig.resolve(isAndroid: false),
+        dio: dio,
+        accessTokenProvider: () => token,
+        sessionRefresher: () async {
+          refreshCalls++;
+          await Future<void>.delayed(const Duration(milliseconds: 20));
+          token = 'fresh-token';
+          return true;
+        },
+      );
+
+      final results = await Future.wait([
+        client.get('/orders'),
+        client.get('/cart'),
+      ]);
+
+      expect(refreshCalls, 1);
+      expect(results[0]['payload'], '/orders');
+      expect(results[1]['payload'], '/cart');
+    });
+
+    test('second 401 after refresh stops after one retry', () async {
+      var calls = 0;
+      var refreshCalls = 0;
+
+      final dio = Dio(BaseOptions(baseUrl: 'http://localhost:8080/api/v1'));
+      dio.httpClientAdapter = _FakeHttpAdapter((options) async {
+        calls++;
+        return _jsonBody(
+          {
+            'statusCode': 401,
+            'error': 'UNAUTHORIZED',
+            'message': 'Still unauthorized',
+          },
+          401,
+        );
+      });
+
+      final client = ApiClient(
+        config: AppConfig.resolve(isAndroid: false),
+        dio: dio,
+        accessTokenProvider: () => 'always-bad-token',
+        sessionRefresher: () async {
+          refreshCalls++;
+          return true;
+        },
+      );
+
+      await expectLater(
+        () => client.get('/users/me'),
+        throwsA(isA<ApiException>().having((e) => e.isUnauthorized, '401', isTrue)),
+      );
+      expect(calls, 2);
+      expect(refreshCalls, 1);
+    });
+
+    test('throwing sessionRefresher falls back cleanly to 401 ApiException', () async {
+      final dio = Dio(BaseOptions(baseUrl: 'http://localhost:8080/api/v1'));
+      dio.httpClientAdapter = _FakeHttpAdapter((options) async {
+        return _jsonBody(
+          {
+            'statusCode': 401,
+            'error': 'UNAUTHORIZED',
+            'message': 'Token expired',
+          },
+          401,
+        );
+      });
+
+      final client = ApiClient(
+        config: AppConfig.resolve(isAndroid: false),
+        dio: dio,
+        accessTokenProvider: () => 'expired-token',
+        sessionRefresher: () async => throw StateError('refresh backend down'),
+      );
+
+      await expectLater(
+        () => client.get('/orders'),
+        throwsA(
+          isA<ApiException>()
+              .having((e) => e.isUnauthorized, 'isUnauthorized', isTrue)
+              .having((e) => e.message, 'message', 'Token expired'),
+        ),
+      );
+    });
   });
 }
