@@ -10,6 +10,7 @@ import 'package:ecormmerce_ma/models/order_models.dart';
 import 'package:ecormmerce_ma/models/payment_models.dart';
 import 'package:ecormmerce_ma/models/product.dart';
 import 'package:ecormmerce_ma/models/promotion_validation.dart';
+import 'package:ecormmerce_ma/models/recommendation_models.dart';
 import 'package:ecormmerce_ma/models/refund_models.dart';
 import 'package:ecormmerce_ma/models/review_models.dart';
 import 'package:ecormmerce_ma/models/storefront_models.dart';
@@ -23,6 +24,7 @@ import 'package:ecormmerce_ma/repositories/checkout_repository.dart';
 import 'package:ecormmerce_ma/repositories/order_repository.dart';
 import 'package:ecormmerce_ma/repositories/payment_repository.dart';
 import 'package:ecormmerce_ma/repositories/promotion_repository.dart';
+import 'package:ecormmerce_ma/repositories/recommendation_repository.dart';
 import 'package:ecormmerce_ma/repositories/refund_repository.dart';
 import 'package:ecormmerce_ma/repositories/review_repository.dart';
 import 'package:ecormmerce_ma/repositories/storefront_repository.dart';
@@ -1181,6 +1183,168 @@ class FakeRefundRepository implements RefundRepository {
   }
 }
 
+class FakeRecommendationRepository implements RecommendationRepository {
+  final List<Product> catalog;
+  final List<int> recordedViews = [];
+  final List<RecommendationEventPayload> recordedEvents = [];
+  String? lastForYouDepartmentId;
+  List<int> lastForYouRecentIds = const [];
+  List<int> lastCrossSellSeedIds = const [];
+  int forYouCalls = 0;
+  int similarCalls = 0;
+  int crossSellCalls = 0;
+  bool failReads = false;
+  List<RecommendedProductItem>? forYouOverride;
+  List<RecommendedProductItem>? similarOverride;
+  List<RecommendedProductItem>? crossSellOverride;
+
+  FakeRecommendationRepository({List<Product>? catalog})
+    : catalog = catalog ?? defaultFakeProducts();
+
+  @override
+  Future<RecommendationFeed> getForYou({
+    int limit = 8,
+    String? departmentId,
+    List<int> recentProductIds = const [],
+    List<int> excludeProductIds = const [],
+  }) async {
+    forYouCalls++;
+    lastForYouDepartmentId = departmentId;
+    lastForYouRecentIds = List<int>.from(recentProductIds);
+    if (failReads) {
+      throw const ApiException(
+        statusCode: 503,
+        errorCode: 'SERVICE_UNAVAILABLE',
+        message: 'Recommendation service unavailable',
+      );
+    }
+    if (forYouOverride != null) {
+      return RecommendationFeed(
+        surface: RecommendationSurface.homeForYou,
+        strategy: RecommendationStrategy.hybrid,
+        items: forYouOverride!.take(limit).toList(),
+      );
+    }
+    final excluded = excludeProductIds.toSet();
+    final items = catalog
+        .where((p) => !excluded.contains(p.id) && p.isAnyVariantInStock)
+        .take(limit)
+        .map(
+          (p) => RecommendedProductItem(
+            product: p,
+            reason: recentProductIds.isNotEmpty
+                ? 'Inspired by your recent views'
+                : 'Trending now',
+            score: 80.0,
+            strategy: recentProductIds.isNotEmpty
+                ? RecommendationStrategy.hybrid
+                : RecommendationStrategy.trendingFallback,
+          ),
+        )
+        .toList();
+    return RecommendationFeed(
+      surface: RecommendationSurface.homeForYou,
+      strategy: recentProductIds.isNotEmpty
+          ? RecommendationStrategy.hybrid
+          : RecommendationStrategy.trendingFallback,
+      items: items,
+    );
+  }
+
+  @override
+  Future<RecommendationFeed> getSimilarProducts(
+    int productId, {
+    int limit = 6,
+  }) async {
+    similarCalls++;
+    if (failReads) {
+      throw const ApiException(
+        statusCode: 503,
+        errorCode: 'SERVICE_UNAVAILABLE',
+        message: 'Recommendation service unavailable',
+      );
+    }
+    if (similarOverride != null) {
+      return RecommendationFeed(
+        surface: RecommendationSurface.productSimilar,
+        strategy: RecommendationStrategy.similar,
+        items: similarOverride!
+            .where((i) => i.product.id != productId)
+            .take(limit)
+            .toList(),
+      );
+    }
+    final items = catalog
+        .where((p) => p.id != productId && p.isAnyVariantInStock)
+        .take(limit)
+        .map(
+          (p) => RecommendedProductItem(
+            product: p,
+            reason: 'Style with',
+            score: 75.0,
+            strategy: RecommendationStrategy.similar,
+          ),
+        )
+        .toList();
+    return RecommendationFeed(
+      surface: RecommendationSurface.productSimilar,
+      strategy: RecommendationStrategy.similar,
+      items: items,
+    );
+  }
+
+  @override
+  Future<RecommendationFeed> getCartCrossSell({
+    int limit = 6,
+    List<int> seedProductIds = const [],
+  }) async {
+    crossSellCalls++;
+    lastCrossSellSeedIds = List<int>.from(seedProductIds);
+    if (failReads) {
+      throw const ApiException(
+        statusCode: 503,
+        errorCode: 'SERVICE_UNAVAILABLE',
+        message: 'Recommendation service unavailable',
+      );
+    }
+    if (crossSellOverride != null) {
+      return RecommendationFeed(
+        surface: RecommendationSurface.bagCrossSell,
+        strategy: RecommendationStrategy.complementary,
+        items: crossSellOverride!.take(limit).toList(),
+      );
+    }
+    final seeds = seedProductIds.toSet();
+    final items = catalog
+        .where((p) => !seeds.contains(p.id) && p.isAnyVariantInStock)
+        .take(limit)
+        .map(
+          (p) => RecommendedProductItem(
+            product: p,
+            reason: 'Complete your look',
+            score: 70.0,
+            strategy: RecommendationStrategy.complementary,
+          ),
+        )
+        .toList();
+    return RecommendationFeed(
+      surface: RecommendationSurface.bagCrossSell,
+      strategy: RecommendationStrategy.complementary,
+      items: items,
+    );
+  }
+
+  @override
+  Future<void> recordProductView(int productId) async {
+    recordedViews.add(productId);
+  }
+
+  @override
+  Future<void> recordEvent(RecommendationEventPayload event) async {
+    recordedEvents.add(event);
+  }
+}
+
 class FakeAppHarness {
   final AppDependencies dependencies;
   final FakeAuthRepository authRepo;
@@ -1196,6 +1360,7 @@ class FakeAppHarness {
   final FakeCheckoutRepository checkoutRepo;
   final FakePaymentRepository paymentRepo;
   final FakeRefundRepository refundRepo;
+  final FakeRecommendationRepository recommendationRepo;
 
   FakeAppHarness({
     required this.dependencies,
@@ -1212,6 +1377,7 @@ class FakeAppHarness {
     required this.checkoutRepo,
     required this.paymentRepo,
     required this.refundRepo,
+    required this.recommendationRepo,
   });
 }
 
@@ -1250,6 +1416,9 @@ FakeAppHarness buildFakeAppHarness({
   );
   final paymentRepo = FakePaymentRepository(orderRepo: orderRepo);
   final refundRepo = FakeRefundRepository(orderRepo: orderRepo);
+  final recommendationRepo = FakeRecommendationRepository(
+    catalog: resolvedProducts,
+  );
 
   final deps = AppDependencies.createDefault(
     config: AppConfig.resolve(isAndroid: false),
@@ -1266,6 +1435,7 @@ FakeAppHarness buildFakeAppHarness({
     paymentRepository: paymentRepo,
     orderRepository: orderRepo,
     refundRepository: refundRepo,
+    recommendationRepository: recommendationRepo,
   );
 
   return FakeAppHarness(
@@ -1283,6 +1453,7 @@ FakeAppHarness buildFakeAppHarness({
     checkoutRepo: checkoutRepo,
     paymentRepo: paymentRepo,
     refundRepo: refundRepo,
+    recommendationRepo: recommendationRepo,
   );
 }
 

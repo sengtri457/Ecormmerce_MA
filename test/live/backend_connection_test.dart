@@ -2,7 +2,9 @@ import 'dart:io';
 
 import 'package:ecormmerce_ma/core/config/app_config.dart';
 import 'package:ecormmerce_ma/core/network/api_client.dart';
+import 'package:ecormmerce_ma/models/recommendation_models.dart';
 import 'package:ecormmerce_ma/repositories/catalog_repository.dart';
+import 'package:ecormmerce_ma/repositories/recommendation_repository.dart';
 import 'package:ecormmerce_ma/repositories/storefront_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -43,6 +45,7 @@ void main() {
   late ApiClient apiClient;
   late RemoteStorefrontRepository storefrontRepo;
   late RemoteCatalogRepository catalogRepo;
+  late RemoteRecommendationRepository recommendationRepo;
 
   setUpAll(() {
     if (!_runLive) return;
@@ -51,6 +54,7 @@ void main() {
     apiClient = ApiClient(config: config);
     storefrontRepo = RemoteStorefrontRepository(apiClient);
     catalogRepo = RemoteCatalogRepository(apiClient);
+    recommendationRepo = RemoteRecommendationRepository(apiClient);
   });
 
   const skipReason =
@@ -103,6 +107,15 @@ void main() {
           final homepage = await storefrontRepo.getHomePageProducts(size: 4);
           expect(homepage.exclusiveProducts, isA<List<dynamic>>());
           expect(homepage.bestSellingProducts, isA<List<dynamic>>());
+        },
+        skip: _runLive ? false : skipReason,
+      );
+
+      test(
+        'connects to GET /recommendations/for-you and parses RecommendationFeed',
+        () async {
+          final feed = await recommendationRepo.getForYou(limit: 4);
+          expect(feed.surface, RecommendationSurface.homeForYou);
         },
         skip: _runLive ? false : skipReason,
       );
