@@ -6,6 +6,7 @@ import '../../../helpers/app_typography.dart';
 import '../../../helpers/currency_helper.dart';
 import '../../../helpers/wishlist_action_helper.dart';
 import '../../../models/product.dart';
+import '../../../models/recommendation_models.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/app_image.dart';
 import '../../catalog/product_list_screen.dart';
@@ -14,20 +15,42 @@ import '../product_detail_screen.dart';
 class ProductRecommendations extends StatelessWidget {
   final Product currentProduct;
   final List<Product> recommendedProducts;
+  final List<RecommendedProductItem>? recommendedItems;
   final Set<int>? favoriteIds;
   final ValueChanged<Product>? onToggleFavorite;
+  final void Function(RecommendedProductItem item, int index)? onItemTap;
 
   const ProductRecommendations({
     super.key,
     required this.currentProduct,
     required this.recommendedProducts,
+    this.recommendedItems,
     this.favoriteIds,
     this.onToggleFavorite,
+    this.onItemTap,
   });
+
+  List<RecommendedProductItem> _effectiveItems() {
+    if (recommendedItems != null) {
+      return recommendedItems!.take(6).toList(growable: false);
+    }
+    return recommendedProducts
+        .take(6)
+        .map(
+          (product) => RecommendedProductItem(
+            product: product,
+            reason: '',
+            score: 0,
+            strategy: RecommendationStrategy.similar,
+          ),
+        )
+        .toList(growable: false);
+  }
 
   @override
   Widget build(BuildContext context) {
-    if (recommendedProducts.isEmpty) return const SizedBox.shrink();
+    final items = _effectiveItems();
+    if (items.isEmpty) return const SizedBox.shrink();
     final wishlistController = AppScope.of(context).wishlistController;
 
     return Padding(
@@ -51,7 +74,7 @@ class ProductRecommendations extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(
-            'Curated pieces chosen by our atelier stylists to complete this look.',
+            'Curated pieces selected to pair naturally with this look.',
             style: AppTypography.bodySmall.copyWith(
               color: AppColors.textSecondary,
               height: 1.35,
@@ -61,25 +84,43 @@ class ProductRecommendations extends StatelessWidget {
           ListenableBuilder(
             listenable: wishlistController,
             builder: (context, _) {
-              return Row(
-                children: recommendedProducts.take(2).map((rec) {
-                  final isFav =
-                      favoriteIds?.contains(rec.id) ??
-                      wishlistController.isFavorite(rec.id);
+              return SizedBox(
+                height: 274,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  physics: const BouncingScrollPhysics(),
+                  itemCount: items.length,
+                  separatorBuilder: (_, _) => const SizedBox(width: 12),
+                  itemBuilder: (context, index) {
+                    final item = items[index];
+                    final rec = item.product;
+                    final isFav =
+                        favoriteIds?.contains(rec.id) ??
+                        wishlistController.isFavorite(rec.id);
+                    final caption = item.reason.isNotEmpty
+                        ? item.reason
+                        : 'New Season';
 
-                  return Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.xs,
-                      ),
+                    return SizedBox(
+                      width: 162,
                       child: InkWell(
                         onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => ProductDetailScreen(product: rec),
-                            ),
-                          );
+                          if (onItemTap != null) {
+                            onItemTap!(item, index);
+                          } else {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => ProductDetailScreen(
+                                  product: rec,
+                                  sourceSurface:
+                                      RecommendationSurface.productSimilar,
+                                  sourceProductId: currentProduct.id,
+                                  sourceStrategy: item.strategy,
+                                ),
+                              ),
+                            );
+                          }
                         },
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -140,11 +181,13 @@ class ProductRecommendations extends StatelessWidget {
                             ),
                             const SizedBox(height: 6),
                             Text(
-                              'New Season',
+                              caption,
                               style: AppTypography.bodySmall.copyWith(
                                 fontSize: 10,
                                 color: AppColors.textSecondary,
                               ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
                             Text(
                               rec.brand.toUpperCase(),
@@ -177,9 +220,9 @@ class ProductRecommendations extends StatelessWidget {
                           ],
                         ),
                       ),
-                    ),
-                  );
-                }).toList(),
+                    );
+                  },
+                ),
               );
             },
           ),

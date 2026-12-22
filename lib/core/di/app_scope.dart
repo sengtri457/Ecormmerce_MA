@@ -7,6 +7,7 @@ import '../../controllers/catalog_controller.dart';
 import '../../controllers/checkout_controller.dart';
 import '../../controllers/khqr_payment_controller.dart';
 import '../../controllers/order_controller.dart';
+import '../../controllers/recommendation_controller.dart';
 import '../../controllers/refund_controller.dart';
 import '../../controllers/storefront_controller.dart';
 import '../../controllers/wishlist_controller.dart';
@@ -19,12 +20,14 @@ import '../../repositories/checkout_repository.dart';
 import '../../repositories/order_repository.dart';
 import '../../repositories/payment_repository.dart';
 import '../../repositories/promotion_repository.dart';
+import '../../repositories/recommendation_repository.dart';
 import '../../repositories/refund_repository.dart';
 import '../../repositories/review_repository.dart';
 import '../../repositories/storefront_repository.dart';
 import '../../repositories/user_repository.dart';
 import '../../repositories/wishlist_repository.dart';
 import '../../services/khqr_payload_service.dart';
+import '../../services/recent_views_store.dart';
 import '../config/app_config.dart';
 import '../network/api_client.dart';
 import '../network/idempotency.dart';
@@ -54,6 +57,14 @@ class AppDependencies {
   final KhqrPayloadService khqrPayloadService;
   final OrderRepository orderRepository;
   final RefundRepository refundRepository;
+  final RecommendationRepository recommendationRepository;
+  final RecentViewsStore recentViewsStore;
+  final RecommendationController recommendationController;
+
+  bool get canFetchRecommendations =>
+      recommendationRepository is! RemoteRecommendationRepository ||
+      storefrontController.hasLoaded ||
+      config.hasSupabaseConfig;
 
   AppDependencies({
     required this.config,
@@ -76,6 +87,9 @@ class AppDependencies {
     required this.paymentRepository,
     required this.orderRepository,
     required this.refundRepository,
+    required this.recommendationRepository,
+    required this.recentViewsStore,
+    required this.recommendationController,
     this.khqrPayloadService = const KhqrPayloadService(),
     this.idempotency = const IdempotencyKeyGenerator(),
   });
@@ -156,6 +170,8 @@ class AppDependencies {
     KhqrPayloadService? khqrPayloadService,
     OrderRepository? orderRepository,
     RefundRepository? refundRepository,
+    RecommendationRepository? recommendationRepository,
+    RecentViewsStore? recentViewsStore,
   }) {
     final resolved = config ?? AppConfig.fromEnvironment();
     final apiClient = ApiClient(config: resolved);
@@ -183,6 +199,9 @@ class AppDependencies {
         orderRepository ?? RemoteOrderRepository(apiClient);
     final resolvedRefundRepo =
         refundRepository ?? RemoteRefundRepository(apiClient);
+    final resolvedRecommendationRepo =
+        recommendationRepository ?? RemoteRecommendationRepository(apiClient);
+    final resolvedRecentViewsStore = recentViewsStore ?? RecentViewsStore();
 
     apiClient.updateAuthCallbacks(
       accessTokenProvider: () => resolvedAuthRepo.currentAccessToken,
@@ -211,6 +230,14 @@ class AppDependencies {
       authController: authController,
       autoLoadOnAuth: addressRepository != null || resolved.hasSupabaseConfig,
     );
+    final recommendationController = RecommendationController(
+      recommendationRepository: resolvedRecommendationRepo,
+      recentViewsStore: resolvedRecentViewsStore,
+      authController: authController,
+      cartController: cartController,
+      autoLoadOnAuth:
+          recommendationRepository != null || resolved.hasSupabaseConfig,
+    );
 
     return AppDependencies(
       config: resolved,
@@ -234,6 +261,9 @@ class AppDependencies {
       khqrPayloadService: khqrPayloadService ?? const KhqrPayloadService(),
       orderRepository: resolvedOrderRepo,
       refundRepository: resolvedRefundRepo,
+      recommendationRepository: resolvedRecommendationRepo,
+      recentViewsStore: resolvedRecentViewsStore,
+      recommendationController: recommendationController,
     );
   }
 

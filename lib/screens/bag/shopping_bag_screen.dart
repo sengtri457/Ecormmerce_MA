@@ -1,14 +1,19 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../controllers/cart_controller.dart';
 import '../../core/di/app_scope.dart';
 import '../../helpers/app_colors.dart';
 import '../../helpers/app_dimensions.dart';
 import '../../helpers/app_typography.dart';
+import '../../helpers/currency_helper.dart';
 import '../../models/cart_item.dart';
+import '../../models/recommendation_models.dart';
 import '../../repositories/cart_repository.dart';
 import '../../widgets/app_button.dart';
+import '../../widgets/app_image.dart';
 import '../auth/sign_in_screen.dart';
 import '../checkout/checkout_screen.dart';
+import '../product/product_detail_screen.dart';
 import '../wishlist/wishlist_screen.dart';
 import 'widgets/bag_empty_state.dart';
 import 'widgets/bag_item_card.dart';
@@ -28,6 +33,7 @@ class ShoppingBagScreen extends StatefulWidget {
 class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
   final _promoController = TextEditingController();
   bool _didInit = false;
+  String? _requestedCrossSellSig;
 
   @override
   void didChangeDependencies() {
@@ -243,6 +249,7 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
         listenable: Listenable.merge([
           deps.authController,
           deps.cartController,
+          deps.recommendationController,
         ]),
         builder: (context, _) {
           if (!deps.authController.isLoggedIn) {
@@ -268,8 +275,29 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
 
           final items = cart.items;
           if (items.isEmpty) {
+            _requestedCrossSellSig = null;
             return BagEmptyState(onStartShopping: _handleBack);
           }
+
+          final bagSeedSig =
+              (items
+                      .map((i) => i.productId)
+                      .where((id) => id > 0)
+                      .toSet()
+                      .toList()
+                    ..sort())
+                  .join(',');
+          if (deps.canFetchRecommendations &&
+              bagSeedSig.isNotEmpty &&
+              _requestedCrossSellSig != bagSeedSig) {
+            _requestedCrossSellSig = bagSeedSig;
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (!mounted) return;
+              unawaited(deps.recommendationController.loadCartCrossSell());
+            });
+          }
+
+          final crossSellFeed = deps.recommendationController.cartCrossSellFeed;
 
           return RefreshIndicator(
             color: AppColors.black,
@@ -376,6 +404,10 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
                       ),
                     ),
                   ),
+                  if (crossSellFeed.isNotEmpty) ...[
+                    const SizedBox(height: 28),
+                    _buildCrossSellSection(deps, crossSellFeed),
+                  ],
                 ],
               ),
             ),
@@ -536,6 +568,143 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildCrossSellSection(
+    AppDependencies deps,
+    RecommendationFeed feed,
+  ) {
+    if (deps.canFetchRecommendations) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        for (var i = 0; i < feed.items.length; i++) {
+          unawaited(
+            deps.recommendationController.trackImpression(
+              surface: RecommendationSurface.bagCrossSell,
+              item: feed.items[i],
+              position: i,
+            ),
+          );
+        }
+      });
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Text(
+            'COMPLETE YOUR LOOK',
+            style: AppTypography.headingSmall.copyWith(
+              fontSize: 13,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 1.0,
+              color: AppColors.textPrimary,
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        SizedBox(
+          height: 256,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(),
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            itemCount: feed.items.length,
+            separatorBuilder: (_, _) => const SizedBox(width: 12),
+            itemBuilder: (context, index) {
+              final item = feed.items[index];
+              final product = item.product;
+              return SizedBox(
+                width: 154,
+                child: InkWell(
+                  onTap: () {
+                    if (deps.canFetchRecommendations) {
+                      unawaited(
+                        deps.recommendationController.trackClick(
+                          surface: RecommendationSurface.bagCrossSell,
+                          item: item,
+                          position: index,
+                        ),
+                      );
+                    }
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => ProductDetailScreen(
+                          product: product,
+                          sourceSurface: RecommendationSurface.bagCrossSell,
+                          sourceStrategy: item.strategy,
+                        ),
+                      ),
+                    );
+                  },
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(AppRadius.sm),
+                        child: Container(
+                          height: 168,
+                          width: double.infinity,
+                          color: AppColors.surfaceSubtle,
+                          child: AppImage(
+                            imagePath: product.images.isNotEmpty
+                                ? product.images.first
+                                : '',
+                            fit: BoxFit.cover,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      if (item.reason.isNotEmpty)
+                        Text(
+                          item.reason,
+                          style: AppTypography.bodySmall.copyWith(
+                            fontSize: 10,
+                            color: AppColors.textSecondary,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      Text(
+                        product.brand.toUpperCase(),
+                        style: AppTypography.badge.copyWith(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.black,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      Text(
+                        product.title,
+                        style: AppTypography.bodySmall.copyWith(
+                          fontSize: 11,
+                          color: AppColors.textSecondary,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        product.price.toCurrency(),
+                        style: AppTypography.badge.copyWith(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.black,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 
