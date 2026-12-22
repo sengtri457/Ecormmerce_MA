@@ -20,6 +20,8 @@ class CheckoutController extends ChangeNotifier {
 
   String? _activeIdempotencyKey;
   String? _activeInputSignature;
+  int _previewGeneration = 0;
+  bool _isDisposed = false;
 
   CheckoutController({
     required CheckoutRepository checkoutRepository,
@@ -102,10 +104,12 @@ class CheckoutController extends ChangeNotifier {
     String? promoCode,
     String? notes,
   }) async {
+    if (_isDisposed) return null;
+    final generation = ++_previewGeneration;
     _isLoadingPreview = true;
     _previewError = null;
     _lastErrorStatusCode = null;
-    notifyListeners();
+    _safeNotify();
 
     try {
       final nextPreview = await _checkoutRepository.previewCheckout(
@@ -113,6 +117,7 @@ class CheckoutController extends ChangeNotifier {
         promoCode: promoCode,
         notes: notes,
       );
+      if (_isDisposed || generation != _previewGeneration) return null;
       _preview = nextPreview;
       final previewSig = buildInputSignature(
         shippingAddressId: shippingAddressId,
@@ -125,11 +130,14 @@ class CheckoutController extends ChangeNotifier {
       }
       return nextPreview;
     } catch (e) {
+      if (_isDisposed || generation != _previewGeneration) return null;
       _captureError(e, isPreview: true);
       return null;
     } finally {
-      _isLoadingPreview = false;
-      notifyListeners();
+      if (!_isDisposed && generation == _previewGeneration) {
+        _isLoadingPreview = false;
+        _safeNotify();
+      }
     }
   }
 
@@ -139,7 +147,7 @@ class CheckoutController extends ChangeNotifier {
     String? notes,
     String? cartSignature,
   }) async {
-    if (_isPlacingOrder) return null;
+    if (_isPlacingOrder || _isDisposed) return null;
 
     final idempotencyKey = resolveIdempotencyKey(
       shippingAddressId: shippingAddressId,
@@ -151,7 +159,7 @@ class CheckoutController extends ChangeNotifier {
     _isPlacingOrder = true;
     _placeOrderError = null;
     _lastErrorStatusCode = null;
-    notifyListeners();
+    _safeNotify();
 
     try {
       final order = await _checkoutRepository.placeOrder(
@@ -160,6 +168,7 @@ class CheckoutController extends ChangeNotifier {
         promoCode: promoCode,
         notes: notes,
       );
+      if (_isDisposed) return order;
       _placedOrder = order;
       resetIdempotencyKey();
 
@@ -172,13 +181,26 @@ class CheckoutController extends ChangeNotifier {
       }
       return order;
     } catch (e) {
+      if (_isDisposed) return null;
       // Preserve _activeIdempotencyKey & _activeInputSignature for safe retry.
       _captureError(e, isPreview: false);
       return null;
     } finally {
-      _isPlacingOrder = false;
-      notifyListeners();
+      if (!_isDisposed) {
+        _isPlacingOrder = false;
+        _safeNotify();
+      }
     }
+  }
+
+  void _safeNotify() {
+    if (!_isDisposed) notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _isDisposed = true;
+    super.dispose();
   }
 
   void _captureError(Object error, {required bool isPreview}) {

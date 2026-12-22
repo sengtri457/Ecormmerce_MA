@@ -70,6 +70,12 @@ class CartItem {
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
+    final resolvedLineTotal =
+        lineTotal ??
+        ((price != null && price != this.price) ||
+                (quantity != null && quantity != this.quantity)
+            ? null
+            : _lineTotal);
     return CartItem(
       id: id ?? this.id,
       productId: productId ?? this.productId,
@@ -80,7 +86,7 @@ class CartItem {
       brand: brand ?? this.brand,
       price: price ?? this.price,
       originalPrice: originalPrice ?? this.originalPrice,
-      lineTotal: lineTotal ?? _lineTotal,
+      lineTotal: resolvedLineTotal,
       color: color ?? this.color,
       colorHex: colorHex ?? this.colorHex,
       size: size ?? this.size,

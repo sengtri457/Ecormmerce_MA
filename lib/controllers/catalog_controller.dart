@@ -37,6 +37,10 @@ class CatalogController extends ChangeNotifier {
   int _totalElements = 0;
   String? _errorMessage;
   CatalogProductQuery _query = const CatalogProductQuery();
+  // Monotonic token: any response whose token != _requestGeneration is stale
+  // (query changed while it was in flight) and must be discarded.
+  int _requestGeneration = 0;
+  bool _isDisposed = false;
 
   CatalogController(
     this._repository, {
@@ -68,7 +72,7 @@ class CatalogController extends ChangeNotifier {
       final sizes = await _repository.getAvailableSizes();
       if (sizes.isNotEmpty) {
         _availableSizes = sizes;
-        notifyListeners();
+        _safeNotify();
       }
     } catch (_) {
       // Keep default size chips if size endpoint fails.
@@ -76,35 +80,43 @@ class CatalogController extends ChangeNotifier {
   }
 
   Future<void> loadInitial() async {
+    final generation = ++_requestGeneration;
     _isLoading = true;
+    _isLoadingMore = false;
     _errorMessage = null;
     _nextPage = 0;
-    notifyListeners();
+    _safeNotify();
 
     try {
       final pageQuery = _query.copyWith(page: 0);
       final response = await _repository.getProducts(pageQuery);
+      if (generation != _requestGeneration) return;
       _products = List<Product>.from(response.payload);
       _hasNext = response.hasNext;
       _nextPage = 1;
       _totalElements = response.totalElements;
     } catch (e) {
+      if (generation != _requestGeneration) return;
       _errorMessage = _formatError(e);
     } finally {
-      _isLoading = false;
-      notifyListeners();
+      if (generation == _requestGeneration) {
+        _isLoading = false;
+        _safeNotify();
+      }
     }
   }
 
   Future<void> loadMore() async {
     if (!_hasNext || _isLoading || _isLoadingMore) return;
+    final generation = _requestGeneration;
     _isLoadingMore = true;
     _errorMessage = null;
-    notifyListeners();
+    _safeNotify();
 
     try {
       final pageQuery = _query.copyWith(page: _nextPage);
       final response = await _repository.getProducts(pageQuery);
+      if (generation != _requestGeneration) return;
       final existingIds = _products.map((p) => p.id).toSet();
       final nextItems = response.payload
           .where((p) => !existingIds.contains(p.id))
@@ -114,11 +126,18 @@ class CatalogController extends ChangeNotifier {
       _nextPage += 1;
       _totalElements = response.totalElements;
     } catch (e) {
+      if (generation != _requestGeneration) return;
       _errorMessage = _formatError(e);
     } finally {
-      _isLoadingMore = false;
-      notifyListeners();
+      if (generation == _requestGeneration) {
+        _isLoadingMore = false;
+        _safeNotify();
+      }
     }
+  }
+
+  void _safeNotify() {
+    if (!_isDisposed) notifyListeners();
   }
 
   void onSearchChanged(String term) {
@@ -191,6 +210,7 @@ class CatalogController extends ChangeNotifier {
 
   @override
   void dispose() {
+    _isDisposed = true;
     _debounceTimer?.cancel();
     super.dispose();
   }

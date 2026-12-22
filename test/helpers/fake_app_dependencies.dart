@@ -28,6 +28,9 @@ import 'package:ecormmerce_ma/repositories/review_repository.dart';
 import 'package:ecormmerce_ma/repositories/storefront_repository.dart';
 import 'package:ecormmerce_ma/repositories/user_repository.dart';
 import 'package:ecormmerce_ma/repositories/wishlist_repository.dart';
+import 'package:khqr_sdk/khqr_sdk.dart';
+
+import 'khqr_fixtures.dart';
 
 class FakeAuthRepository implements AuthRepository {
   AuthSessionUser? _user;
@@ -1021,20 +1024,33 @@ class FakeCheckoutRepository implements CheckoutRepository {
 
 class FakePaymentRepository implements PaymentRepository {
   final FakeOrderRepository orderRepo;
+  final List<String> nextQrPayloads = [];
 
   FakePaymentRepository({required this.orderRepo});
 
   KhqrPayment _buildPayment(String orderId, PaymentStatus status) {
     final order = orderRepo.orders[orderId];
+    final amount = order?.totalAmount ?? 0.0;
+    final currency = order?.currency ?? 'USD';
+    final qrPayload =
+        (status == PaymentStatus.pending && nextQrPayloads.isNotEmpty)
+        ? nextQrPayloads.removeAt(0)
+        : buildValidKhqrPayload(
+            amount: amount > 0 ? amount : 1.0,
+            currency: currency.toUpperCase() == 'KHR'
+                ? KhqrCurrency.khr
+                : KhqrCurrency.usd,
+            billNumber: order?.orderNumber ?? orderId,
+          );
     return KhqrPayment(
       paymentId: 'pay-$orderId',
       orderId: orderId,
       orderNumber: order?.orderNumber ?? orderId,
       orderStatus: status == PaymentStatus.paid ? 'PAID' : 'PAYMENT_PENDING',
       paymentStatus: status,
-      amount: order?.totalAmount ?? 0.0,
-      currency: order?.currency ?? 'USD',
-      qrPayload: '00020101021229180014khqr@bakong',
+      amount: amount,
+      currency: currency,
+      qrPayload: qrPayload,
       deepLink: 'bakong://pay?order=$orderId',
       providerTransactionId: status == PaymentStatus.paid
           ? 'BAKONG-TXN-E2E'

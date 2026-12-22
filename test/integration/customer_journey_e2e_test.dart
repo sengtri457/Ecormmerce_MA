@@ -4,17 +4,21 @@ import 'package:ecormmerce_ma/screens/auth/sign_in_screen.dart';
 import 'package:ecormmerce_ma/screens/bag/shopping_bag_screen.dart';
 import 'package:ecormmerce_ma/screens/catalog/product_list_screen.dart';
 import 'package:ecormmerce_ma/screens/checkout/checkout_screen.dart';
+import 'package:ecormmerce_ma/screens/main_nav_screen.dart';
 import 'package:ecormmerce_ma/screens/orders/order_detail_screen.dart';
+import 'package:ecormmerce_ma/screens/orders/order_history_screen.dart';
 import 'package:ecormmerce_ma/screens/payment/khqr_payment_screen.dart';
 import 'package:ecormmerce_ma/screens/payment/payment_success_screen.dart';
 import 'package:ecormmerce_ma/screens/product/product_detail_screen.dart';
 import 'package:ecormmerce_ma/screens/profile/edit_profile_screen.dart';
 import 'package:ecormmerce_ma/screens/profile/user_profile_screen.dart';
 import 'package:ecormmerce_ma/screens/refunds/refund_request_screen.dart';
+import 'package:ecormmerce_ma/widgets/app_button.dart';
+import 'package:ecormmerce_ma/widgets/glass_nav_bar.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:qr_flutter/qr_flutter.dart';
+import 'package:khqr_sdk/khqr_sdk.dart';
 import '../helpers/fake_app_dependencies.dart';
 
 void main() {
@@ -134,7 +138,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.byType(KhqrPaymentScreen), findsOneWidget);
-      expect(find.byType(QrImageView), findsOneWidget);
+      expect(find.byType(KhqrCardWidget), findsOneWidget);
 
       // 7. Verify KHQR payment -> PaymentSuccessScreen (no GPS/courier tracking)
       await tester.ensureVisible(find.text('CHECK PAYMENT STATUS'));
@@ -191,6 +195,232 @@ void main() {
       await tester.tap(find.text('SAVE CHANGES'));
       await tester.pumpAndSettle();
       expect(find.text('CHAN DARA'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Journey 2 E2E: UI Sign In -> Nav badges -> Checkout -> Leave KHQR unpaid -> Order History -> Cancel -> Log Out wipes session',
+    (tester) async {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 2.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      final harness = buildFakeAppHarness(
+        signedIn: false,
+        initialAddresses: [
+          UserAddress(
+            id: 'addr-1',
+            label: 'Home',
+            recipientName: 'Chan Lina',
+            phone: '+85512345678',
+            isDefault: true,
+            street: '123 Norodom Blvd',
+            city: 'Phnom Penh',
+            country: 'Cambodia',
+          ),
+        ],
+      );
+      final deps = harness.dependencies;
+      await deps.storefrontController.bootstrap();
+
+      await tester.pumpWidget(
+        AppScope(
+          dependencies: deps,
+          child: const MaterialApp(home: MainNavScreen()),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // 1. Open Account tab as guest and sign in through the UI
+      await tester.tap(find.byTooltip('Account'));
+      await tester.pumpAndSettle();
+      expect(find.text('SIGN IN REQUIRED'), findsOneWidget);
+
+      await tester.tap(find.text('SIGN IN'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SignInScreen), findsOneWidget);
+
+      await tester.enterText(
+        find.byType(TextFormField).at(0),
+        'customer@ma-atelier.test',
+      );
+      await tester.enterText(find.byType(TextFormField).at(1), 'password123');
+      await tester.tap(find.text('SIGN IN'));
+      await tester.pumpAndSettle();
+
+      expect(deps.authController.isLoggedIn, isTrue);
+      expect(find.text('CHAN LINA'), findsOneWidget);
+
+      // 2. Populate cart & wishlist and confirm nav bar badges update
+      await deps.cartController.addItem(variantId: 'var-101-m', quantity: 1);
+      await deps.wishlistController.toggleFavorite(
+        harness.catalogRepo.products.first,
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.descendant(
+          of: find.byType(GlassFloatingNavBar),
+          matching: find.text('1'),
+        ),
+        findsNWidgets(2),
+      );
+
+      // 3. Bag -> Checkout -> Place Order -> leave KHQR unpaid
+      await tester.tap(find.byTooltip('Bag'));
+      await tester.pumpAndSettle();
+      expect(find.text('STRUCTURED WOOL BLAZER'), findsOneWidget);
+
+      await tester.ensureVisible(find.textContaining('PROCEED TO CHECKOUT'));
+      await tester.tap(find.textContaining('PROCEED TO CHECKOUT'));
+      await tester.pumpAndSettle();
+      expect(find.byType(CheckoutScreen), findsOneWidget);
+
+      await tester.ensureVisible(find.textContaining('PLACE ORDER •'));
+      await tester.tap(find.textContaining('PLACE ORDER •'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.byType(KhqrPaymentScreen), findsOneWidget);
+
+      await tester.ensureVisible(find.text('CANCEL & RETURN TO STORE'));
+      await tester.tap(find.text('CANCEL & RETURN TO STORE'));
+      await tester.pumpAndSettle();
+      expect(find.byType(MainNavScreen), findsOneWidget);
+
+      // 4. Open Order History -> Pending Order -> Cancel with reason
+      await tester.tap(find.byTooltip('Account'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Order History'));
+      await tester.tap(find.text('Order History'));
+      await tester.pumpAndSettle();
+      expect(find.byType(OrderHistoryScreen), findsOneWidget);
+
+      final pendingOrder = harness.orderRepo.orders.values.single;
+      expect(find.text(pendingOrder.orderNumber), findsOneWidget);
+      await tester.tap(find.text(pendingOrder.orderNumber));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(OrderDetailScreen), findsOneWidget);
+      expect(find.text('PAY NOW'), findsOneWidget);
+      expect(find.text('CANCEL ORDER'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('CANCEL ORDER'));
+      await tester.tap(find.text('CANCEL ORDER'));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextField).last, 'Changed my mind');
+      await tester.tap(find.text('CONFIRM CANCEL'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('CANCELLED'), findsWidgets);
+      expect(find.text('PAY NOW'), findsNothing);
+      expect(find.text('CANCEL ORDER'), findsNothing);
+
+      // 5. Return to Account -> Log Out -> verify all user-scoped state wiped
+      await tester.tap(find.byIcon(Icons.arrow_back_ios_new).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.arrow_back_ios_new).first);
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.text('LOG OUT'));
+      await tester.tap(find.text('LOG OUT'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(ElevatedButton, 'LOG OUT'));
+      await tester.pumpAndSettle();
+
+      expect(deps.authController.isLoggedIn, isFalse);
+      expect(deps.cartController.items, isEmpty);
+      expect(deps.wishlistController.items, isEmpty);
+      expect(deps.addressController.addresses, isEmpty);
+      expect(find.text('SIGN IN REQUIRED'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Bag'));
+      await tester.pumpAndSettle();
+      expect(find.text('SIGN IN TO VIEW YOUR BAG'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Journey 3 E2E: Corrupted KHQR payload blocks pay/verify and recovers via REGENERATE QR -> Paid',
+    (tester) async {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 2.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      final harness = buildFakeAppHarness(
+        signedIn: true,
+        initialAddresses: [
+          UserAddress(
+            id: 'addr-1',
+            label: 'Home',
+            recipientName: 'Chan Lina',
+            phone: '+85512345678',
+            isDefault: true,
+            street: '123 Norodom Blvd',
+            city: 'Phnom Penh',
+            country: 'Cambodia',
+          ),
+        ],
+      );
+      harness.paymentRepo.nextQrPayloads.add('CORRUPTED-QR-PAYLOAD');
+
+      final deps = harness.dependencies;
+      await deps.storefrontController.bootstrap();
+      await deps.addressController.loadAddresses(refresh: true);
+      final added = await deps.cartController.addItem(
+        variantId: 'var-101-m',
+        quantity: 1,
+      );
+      expect(added, isTrue);
+
+      await tester.pumpWidget(
+        AppScope(
+          dependencies: deps,
+          child: const MaterialApp(home: ShoppingBagScreen()),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.textContaining('PROCEED TO CHECKOUT'));
+      await tester.tap(find.textContaining('PROCEED TO CHECKOUT'));
+      await tester.pumpAndSettle();
+      expect(find.byType(CheckoutScreen), findsOneWidget);
+
+      await tester.ensureVisible(find.textContaining('PLACE ORDER •'));
+      await tester.tap(find.textContaining('PLACE ORDER •'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.byType(KhqrPaymentScreen), findsOneWidget);
+
+      // Corrupted payload shows REGENERATE QR, hides deep link, disables verify
+      expect(find.text('REGENERATE QR'), findsOneWidget);
+      expect(find.text('OPEN IN BAKONG'), findsNothing);
+      final disabledCheck = tester.widget<AppButton>(
+        find.widgetWithText(AppButton, 'CHECK PAYMENT STATUS'),
+      );
+      expect(disabledCheck.onPressed, isNull);
+
+      // Regenerate valid KHQR -> verify -> PaymentSuccessScreen
+      await tester.ensureVisible(find.text('REGENERATE QR'));
+      await tester.tap(find.text('REGENERATE QR'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(find.text('REGENERATE QR'), findsNothing);
+      expect(find.text('OPEN IN BAKONG'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('CHECK PAYMENT STATUS'));
+      await tester.tap(find.text('CHECK PAYMENT STATUS'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(PaymentSuccessScreen), findsOneWidget);
+      expect(find.text('PAYMENT SUCCESSFUL'), findsOneWidget);
     },
   );
 }
