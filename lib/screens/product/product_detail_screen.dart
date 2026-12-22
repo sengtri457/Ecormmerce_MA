@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../core/di/app_scope.dart';
@@ -8,6 +9,7 @@ import '../../helpers/app_typography.dart';
 import '../../helpers/currency_helper.dart';
 import '../../helpers/wishlist_action_helper.dart';
 import '../../models/product.dart';
+import '../../models/recommendation_models.dart';
 import '../../models/review_models.dart';
 import '../../repositories/cart_repository.dart';
 import '../../repositories/catalog_repository.dart';
@@ -29,8 +31,17 @@ import 'widgets/rate_product_bottom_sheet.dart';
 
 class ProductDetailScreen extends StatefulWidget {
   final Product product;
+  final RecommendationSurface? sourceSurface;
+  final int? sourceProductId;
+  final RecommendationStrategy? sourceStrategy;
 
-  const ProductDetailScreen({super.key, required this.product});
+  const ProductDetailScreen({
+    super.key,
+    required this.product,
+    this.sourceSurface,
+    this.sourceProductId,
+    this.sourceStrategy,
+  });
 
   @override
   State<ProductDetailScreen> createState() => _ProductDetailScreenState();
@@ -43,8 +54,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   int _quantity = 1;
 
   bool _didInitRemote = false;
+  bool _didRecordView = false;
   bool _isLoadingReviews = false;
-  List<Product> _relatedProducts = const [];
+  List<RecommendedProductItem> _similarItems = const [];
   List<ProductReview> _reviews = const [];
   ProductRatingSummary? _ratingSummary;
   CustomerProductReviewStatus? _myReviewStatus;
@@ -68,10 +80,20 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     _didInitRemote = true;
 
     final deps = AppScope.of(context);
+    if (!_didRecordView) {
+      _didRecordView = true;
+      if (deps.canFetchRecommendations) {
+        unawaited(deps.recommendationController.recordProductView(_product.id));
+      } else {
+        deps.recentViewsStore.record(_product.id);
+      }
+    }
+
     final shouldFetchRemote =
         deps.catalogRepository is! RemoteCatalogRepository ||
         deps.reviewRepository is! RemoteReviewRepository ||
         deps.storefrontController.hasLoaded ||
+        deps.canFetchRecommendations ||
         widget.product.uuidId != null ||
         deps.config.hasSupabaseConfig;
 
@@ -97,10 +119,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           .getRatingSummary(_product.id)
           .then<ProductRatingSummary?>((v) => v)
           .catchError((_) => null);
-      final relatedFuture = deps.catalogRepository
-          .getProducts(const CatalogProductQuery(page: 0, size: 6))
-          .then<PaginationResponse<Product>?>((v) => v)
-          .catchError((_) => null);
+      final similarFuture = deps.canFetchRecommendations
+          ? deps.recommendationController
+                .loadSimilarProducts(_product.id, limit: 6)
+                .then<RecommendationFeed?>((v) => v)
+                .catchError((_) => null)
+          : Future<RecommendationFeed?>.value(null);
       final myStatusFuture = deps.authController.isLoggedIn
           ? deps.reviewRepository
                 .getMyReviewStatus(_product.id)
@@ -119,11 +143,18 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       final detail = await detailFuture;
       final reviewsPage = await reviewsFuture;
       final summary = await summaryFuture;
-      final related = await relatedFuture;
+      final similar = await similarFuture;
       final myStatus = await myStatusFuture;
       await wishlistCheckFuture;
 
       if (!mounted) return;
+      final nextSimilarItems = similar != null
+          ? similar.items
+                .where((item) => item.product.id != _product.id)
+                .take(6)
+                .toList()
+          : const <RecommendedProductItem>[];
+
       setState(() {
         _product = detail;
         if (_product.colors.isNotEmpty &&
@@ -144,14 +175,24 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         if (summary != null) {
           _ratingSummary = summary;
         }
-        if (related != null) {
-          _relatedProducts = related.payload
-              .where((p) => p.id != _product.id)
-              .take(2)
-              .toList();
+        if (similar != null) {
+          _similarItems = nextSimilarItems;
         }
         _myReviewStatus = myStatus;
       });
+
+      if (deps.canFetchRecommendations && nextSimilarItems.isNotEmpty) {
+        for (var i = 0; i < nextSimilarItems.length; i++) {
+          unawaited(
+            deps.recommendationController.trackImpression(
+              surface: RecommendationSurface.productSimilar,
+              item: nextSimilarItems[i],
+              sourceProductId: _product.id,
+              position: i,
+            ),
+          );
+        }
+      }
     } finally {
       if (mounted) {
         setState(() => _isLoadingReviews = false);
@@ -446,6 +487,16 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     }
 
     if (!mounted) return;
+    if (widget.sourceSurface != null && deps.canFetchRecommendations) {
+      unawaited(
+        deps.recommendationController.trackAddToBag(
+          surface: widget.sourceSurface!,
+          productId: currentProduct.id,
+          sourceProductId: widget.sourceProductId,
+          strategy: widget.sourceStrategy ?? RecommendationStrategy.hybrid,
+        ),
+      );
+    }
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
@@ -471,7 +522,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   Widget build(BuildContext context) {
     final deps = AppScope.of(context);
 
-    final recommendedProducts = _relatedProducts;
+    final recommendedProducts = _similarItems
+        .map((item) => item.product)
+        .toList(growable: false);
 
     final List<String> images = _product.images.isNotEmpty
         ? _product.images
@@ -596,9 +649,34 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                       return ProductRecommendations(
                         currentProduct: _product,
                         recommendedProducts: recommendedProducts,
+                        recommendedItems: _similarItems,
                         favoriteIds: deps.wishlistController.productIds,
                         onToggleFavorite: (rec) =>
                             WishlistActionHelper.toggleFavorite(context, rec),
+                        onItemTap: (item, index) {
+                          if (deps.canFetchRecommendations) {
+                            unawaited(
+                              deps.recommendationController.trackClick(
+                                surface: RecommendationSurface.productSimilar,
+                                item: item,
+                                sourceProductId: _product.id,
+                                position: index,
+                              ),
+                            );
+                          }
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => ProductDetailScreen(
+                                product: item.product,
+                                sourceSurface:
+                                    RecommendationSurface.productSimilar,
+                                sourceProductId: _product.id,
+                                sourceStrategy: item.strategy,
+                              ),
+                            ),
+                          );
+                        },
                       );
                     },
                   ),

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../controllers/storefront_controller.dart';
 import '../../core/di/app_scope.dart';
@@ -7,6 +8,7 @@ import '../../helpers/app_typography.dart';
 import '../../models/category_item.dart';
 import '../../models/department_content.dart';
 import '../../models/product.dart';
+import '../../models/recommendation_models.dart';
 import '../../services/department_repository.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_wireframe.dart';
@@ -38,17 +40,39 @@ class _HomeScreenState extends State<HomeScreen> {
 
   final DepartmentRepository _deptRepo = DepartmentRepository();
   bool _didBootstrapStorefront = false;
+  String? _lastRequestedForYouKey;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (!_didBootstrapStorefront) {
       _didBootstrapStorefront = true;
-      final storefront = AppScope.of(context).storefrontController;
+      final deps = AppScope.of(context);
+      final storefront = deps.storefrontController;
       if (storefront.hasLoaded && _selectedGender != 'home') {
         storefront.ensureDepartmentLoaded(_selectedGender);
       }
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _triggerForYouLoad(deps);
+      });
     }
+  }
+
+  void _triggerForYouLoad(AppDependencies deps, {bool force = false}) {
+    if (!deps.canFetchRecommendations) return;
+    final departmentId = _selectedGender == 'home'
+        ? null
+        : deps.storefrontController.findDepartmentBySlug(_selectedGender)?.id;
+    final requestKey = departmentId ?? 'home';
+    if (!force && _lastRequestedForYouKey == requestKey) return;
+    _lastRequestedForYouKey = requestKey;
+    unawaited(
+      deps.recommendationController.loadForYou(
+        departmentId: departmentId,
+        force: force,
+      ),
+    );
   }
 
   @override
@@ -65,12 +89,14 @@ class _HomeScreenState extends State<HomeScreen> {
     if (_carouselController.hasClients) {
       _carouselController.jumpToPage(0);
     }
+    final deps = AppScope.of(context);
     if (deptId != 'home') {
-      final storefront = AppScope.of(context).storefrontController;
+      final storefront = deps.storefrontController;
       if (storefront.departments.isNotEmpty) {
         storefront.ensureDepartmentLoaded(deptId);
       }
     }
+    _triggerForYouLoad(deps, force: true);
   }
 
   void _navigateToCatalog({
@@ -108,13 +134,42 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  void _onRecommendedTap(
+    AppDependencies deps,
+    RecommendedProductItem item,
+    int index,
+  ) {
+    if (deps.canFetchRecommendations) {
+      unawaited(
+        deps.recommendationController.trackClick(
+          surface: RecommendationSurface.homeForYou,
+          item: item,
+          position: index,
+        ),
+      );
+    }
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ProductDetailScreen(
+          product: item.product,
+          sourceSurface: RecommendationSurface.homeForYou,
+          sourceStrategy: item.strategy,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final storefront = AppScope.of(context).storefrontController;
+    final deps = AppScope.of(context);
+    final storefront = deps.storefrontController;
+    final recController = deps.recommendationController;
 
     return ListenableBuilder(
-      listenable: storefront,
+      listenable: Listenable.merge([storefront, recController]),
       builder: (context, _) {
+        final forYouFeed = recController.forYouFeed;
         final department = _deptRepo.getContent(_selectedGender);
         final allCategories = storefront.categoriesForDepartmentSlug(
           _selectedGender,
@@ -300,6 +355,13 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ],
 
+                if (forYouFeed.isNotEmpty)
+                  _buildForYouSection(
+                    deps: deps,
+                    feed: forYouFeed,
+                    isHomeTab: isHomeTab,
+                  ),
+
                 _buildProductSection(
                   storefront: storefront,
                   title: newArrivalsTitle,
@@ -362,6 +424,60 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         );
       },
+    );
+  }
+
+  Widget _buildForYouSection({
+    required AppDependencies deps,
+    required RecommendationFeed feed,
+    required bool isHomeTab,
+  }) {
+    if (deps.canFetchRecommendations) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        for (var i = 0; i < feed.items.length; i++) {
+          unawaited(
+            deps.recommendationController.trackImpression(
+              surface: RecommendationSurface.homeForYou,
+              item: feed.items[i],
+              position: i,
+            ),
+          );
+        }
+      });
+    }
+
+    final products = feed.products;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 24),
+        HomeSectionHeader(
+          title: 'FOR YOU',
+          subtitle: feed.strategy == RecommendationStrategy.trendingFallback
+              ? 'Trending in stock right now'
+              : 'Picked for your style',
+          actionText: 'VIEW ALL',
+          onActionTap: () => _navigateToCatalog(
+            title: 'FOR YOU',
+            slug: isHomeTab ? 'all' : _selectedGender,
+          ),
+        ),
+        const SizedBox(height: 12),
+        ProductHorizontalList(
+          products: products,
+          onProductTap: (product) {
+            final index = feed.items.indexWhere(
+              (item) => item.product.id == product.id,
+            );
+            if (index >= 0) {
+              _onRecommendedTap(deps, feed.items[index], index);
+            } else {
+              _navigateToProductDetail(product);
+            }
+          },
+        ),
+      ],
     );
   }
 
