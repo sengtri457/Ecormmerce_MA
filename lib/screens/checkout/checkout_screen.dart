@@ -52,19 +52,25 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     final deps = AppScope.of(context);
     _checkoutController = deps.createCheckoutController();
 
-    if (deps.authController.isLoggedIn &&
+    final shouldEnsureAddresses =
+        deps.authController.isLoggedIn &&
         !deps.addressController.hasLoaded &&
         !deps.addressController.isLoading &&
         (deps.addressRepository is! RemoteAddressRepository ||
-            deps.config.hasSupabaseConfig)) {
-      deps.addressController.ensureLoaded();
-    }
-
+            deps.config.hasSupabaseConfig);
     final initialAddress = _resolveActiveAddress(deps);
-    if (initialAddress != null) {
+    if (shouldEnsureAddresses || initialAddress != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
-        _maybeRequestPreview(deps, initialAddress);
+        if (shouldEnsureAddresses &&
+            deps.authController.isLoggedIn &&
+            !deps.addressController.hasLoaded &&
+            !deps.addressController.isLoading) {
+          deps.addressController.ensureLoaded();
+        }
+        if (initialAddress != null) {
+          _maybeRequestPreview(deps, initialAddress);
+        }
       });
     }
   }
@@ -372,17 +378,22 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
-                            preview != null
-                                ? 'AUTHORITATIVE SUMMARY'
-                                : 'ESTIMATED SUMMARY',
-                            style: AppTypography.badge.copyWith(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 1.0,
-                              color: AppColors.textPrimary,
+                          Expanded(
+                            child: Text(
+                              preview != null
+                                  ? 'AUTHORITATIVE SUMMARY'
+                                  : 'ESTIMATED SUMMARY',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.badge.copyWith(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 1.0,
+                                color: AppColors.textPrimary,
+                              ),
                             ),
                           ),
+                          const SizedBox(width: 8),
                           if (checkoutController.isLoadingPreview)
                             const SizedBox(
                               width: 14,
@@ -529,8 +540,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       children: [
         Expanded(
           child: Container(
-            height: 44,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
+            constraints: const BoxConstraints(minHeight: 44),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
               color: AppColors.white,
               borderRadius: BorderRadius.circular(AppRadius.sm),
@@ -816,25 +827,34 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          label,
-          style: isTotal
-              ? AppTypography.headingSmall.copyWith(fontSize: 14)
-              : AppTypography.bodySmall.copyWith(
-                  color: AppColors.textSecondary,
-                ),
+        Expanded(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: isTotal
+                ? AppTypography.headingSmall.copyWith(fontSize: 14)
+                : AppTypography.bodySmall.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+          ),
         ),
-        Text(
-          value,
-          style: isTotal
-              ? AppTypography.headingSmall.copyWith(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
-                )
-              : AppTypography.bodySmall.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: highlightColor ?? AppColors.textPrimary,
-                ),
+        const SizedBox(width: 12),
+        Flexible(
+          flex: 0,
+          child: Text(
+            value,
+            textAlign: TextAlign.right,
+            style: isTotal
+                ? AppTypography.headingSmall.copyWith(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                  )
+                : AppTypography.bodySmall.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: highlightColor ?? AppColors.textPrimary,
+                  ),
+          ),
         ),
       ],
     );

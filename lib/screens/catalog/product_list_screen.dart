@@ -221,6 +221,8 @@ class _ProductListScreenState extends State<ProductListScreen> {
         ),
         title: Text(
           widget.categoryTitle.toUpperCase(),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: AppTypography.headingSmall.copyWith(letterSpacing: 1.2),
         ),
         centerTitle: true,
@@ -241,7 +243,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
                   vertical: 8,
                 ),
                 child: Container(
-                  height: 46,
+                  constraints: const BoxConstraints(minHeight: 46),
                   decoration: BoxDecoration(
                     color: AppColors.surfaceLight,
                     borderRadius: BorderRadius.circular(6),
@@ -290,7 +292,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
               ),
               if (chips.length > 1)
                 SizedBox(
-                  height: 44,
+                  height: 50,
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -368,7 +370,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
 
     if (controller.errorMessage != null && products.isEmpty) {
       return Center(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,

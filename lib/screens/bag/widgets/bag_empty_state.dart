@@ -14,8 +14,8 @@ class BagEmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 32),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(32, 24, 32, 110),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [

@@ -14,6 +14,7 @@ class AddressController extends ChangeNotifier {
   bool _isLoading = false;
   bool _isMutating = false;
   bool _hasLoaded = false;
+  bool _isDisposed = false;
   String? _errorMessage;
   int? _lastErrorStatusCode;
   String? _lastAuthUserId;
@@ -52,14 +53,19 @@ class AddressController extends ChangeNotifier {
   int? get lastErrorStatusCode => _lastErrorStatusCode;
   bool get isConflictError => _lastErrorStatusCode == 409;
 
+  void _safeNotify() {
+    if (!_isDisposed) notifyListeners();
+  }
+
   void _onAuthChanged() {
+    if (_isDisposed) return;
     if (!_authController.isLoggedIn) {
       final hadState =
           _addresses.isNotEmpty || _hasLoaded || _errorMessage != null;
       _resetState();
       _lastAuthUserId = null;
       if (hadState) {
-        notifyListeners();
+        _safeNotify();
       }
       return;
     }
@@ -68,7 +74,7 @@ class AddressController extends ChangeNotifier {
     if (currentId != _lastAuthUserId) {
       _lastAuthUserId = currentId;
       _resetState();
-      notifyListeners();
+      _safeNotify();
       if (_autoLoadOnAuth) {
         unawaited(loadAddresses(refresh: true));
       }
@@ -76,6 +82,7 @@ class AddressController extends ChangeNotifier {
   }
 
   bool _isSessionValid(String? requestUserId) =>
+      !_isDisposed &&
       _authController.isLoggedIn &&
       _authController.sessionUser?.id == requestUserId;
 
@@ -102,7 +109,7 @@ class AddressController extends ChangeNotifier {
   Future<void> loadAddresses({bool refresh = false}) async {
     if (!_authController.isLoggedIn) {
       _resetState();
-      notifyListeners();
+      _safeNotify();
       return;
     }
     if (_isLoading) return;
@@ -111,7 +118,7 @@ class AddressController extends ChangeNotifier {
     _isLoading = true;
     _errorMessage = null;
     _lastErrorStatusCode = null;
-    notifyListeners();
+    _safeNotify();
 
     try {
       final loaded = await _addressRepository.getAddresses();
@@ -124,7 +131,7 @@ class AddressController extends ChangeNotifier {
     } finally {
       if (_isSessionValid(requestUserId)) {
         _isLoading = false;
-        notifyListeners();
+        _safeNotify();
       }
     }
   }
@@ -136,7 +143,7 @@ class AddressController extends ChangeNotifier {
     _isMutating = true;
     _errorMessage = null;
     _lastErrorStatusCode = null;
-    notifyListeners();
+    _safeNotify();
 
     try {
       final created = await _addressRepository.createAddress(address);
@@ -155,7 +162,7 @@ class AddressController extends ChangeNotifier {
     } finally {
       if (_isSessionValid(requestUserId)) {
         _isMutating = false;
-        notifyListeners();
+        _safeNotify();
       }
     }
   }
@@ -170,7 +177,7 @@ class AddressController extends ChangeNotifier {
     _isMutating = true;
     _errorMessage = null;
     _lastErrorStatusCode = null;
-    notifyListeners();
+    _safeNotify();
 
     try {
       final updated = await _addressRepository.updateAddress(
@@ -192,7 +199,7 @@ class AddressController extends ChangeNotifier {
     } finally {
       if (_isSessionValid(requestUserId)) {
         _isMutating = false;
-        notifyListeners();
+        _safeNotify();
       }
     }
   }
@@ -208,7 +215,7 @@ class AddressController extends ChangeNotifier {
     _isMutating = true;
     _errorMessage = null;
     _lastErrorStatusCode = null;
-    notifyListeners();
+    _safeNotify();
 
     try {
       await _addressRepository.setDefaultAddress(addressId);
@@ -222,7 +229,7 @@ class AddressController extends ChangeNotifier {
     } finally {
       if (_isSessionValid(requestUserId)) {
         _isMutating = false;
-        notifyListeners();
+        _safeNotify();
       }
     }
   }
@@ -234,7 +241,7 @@ class AddressController extends ChangeNotifier {
     _isMutating = true;
     _errorMessage = null;
     _lastErrorStatusCode = null;
-    notifyListeners();
+    _safeNotify();
 
     try {
       await _addressRepository.deleteAddress(addressId);
@@ -248,7 +255,7 @@ class AddressController extends ChangeNotifier {
     } finally {
       if (_isSessionValid(requestUserId)) {
         _isMutating = false;
-        notifyListeners();
+        _safeNotify();
       }
     }
   }
@@ -265,6 +272,7 @@ class AddressController extends ChangeNotifier {
 
   @override
   void dispose() {
+    _isDisposed = true;
     _authController.removeListener(_onAuthChanged);
     super.dispose();
   }

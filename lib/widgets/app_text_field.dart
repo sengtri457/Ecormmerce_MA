@@ -39,11 +39,18 @@ class _AppTextFieldState extends State<AppTextField> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              widget.label.toUpperCase(),
-              style: AppTypography.formLabel,
+            Expanded(
+              child: Text(
+                widget.label.toUpperCase(),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.formLabel,
+              ),
             ),
-            if (widget.rightAction != null) widget.rightAction!,
+            if (widget.rightAction != null) ...[
+              const SizedBox(width: 8),
+              widget.rightAction!,
+            ],
           ],
         ),
         const SizedBox(height: 8),

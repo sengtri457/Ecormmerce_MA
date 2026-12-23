@@ -9,6 +9,7 @@ class StorefrontController extends ChangeNotifier {
 
   bool _isBootstrapping = false;
   bool _hasLoaded = false;
+  bool _isDisposed = false;
   String? _errorMessage;
 
   List<StoreBanner> _banners = const [];
@@ -59,11 +60,15 @@ class StorefrontController extends ChangeNotifier {
     return _productsByDeptId[dept.id];
   }
 
+  void _safeNotify() {
+    if (!_isDisposed) notifyListeners();
+  }
+
   Future<void> bootstrap({bool force = false}) async {
-    if (_isBootstrapping || (_hasLoaded && !force)) return;
+    if (_isDisposed || _isBootstrapping || (_hasLoaded && !force)) return;
     _isBootstrapping = true;
     _errorMessage = null;
-    notifyListeners();
+    _safeNotify();
 
     try {
       final results = await Future.wait([
@@ -72,6 +77,7 @@ class StorefrontController extends ChangeNotifier {
         _repository.getDepartments(),
         _repository.getHomePageProducts(size: 4),
       ]);
+      if (_isDisposed) return;
 
       _banners = List<StoreBanner>.from(results[0] as List<StoreBanner>)
         ..sort((a, b) => a.displayOrder.compareTo(b.displayOrder));
@@ -82,19 +88,22 @@ class StorefrontController extends ChangeNotifier {
       _homeProducts = results[3] as HomePageProducts;
       _hasLoaded = true;
     } catch (e) {
+      if (_isDisposed) return;
       _errorMessage = e.toString();
       if (kDebugMode) {
         debugPrint('[StorefrontController] bootstrap failed: $e');
       }
     } finally {
       _isBootstrapping = false;
-      notifyListeners();
+      _safeNotify();
     }
   }
 
   Future<void> ensureDepartmentLoaded(String rawSlug) async {
+    if (_isDisposed) return;
     if (!_hasLoaded) {
       await bootstrap();
+      if (_isDisposed) return;
     }
     final dept = findDepartmentBySlug(rawSlug);
     if (dept == null) return;
@@ -105,22 +114,32 @@ class StorefrontController extends ChangeNotifier {
 
     try {
       if (needsCats) {
-        _categoriesByDeptId[dept.id] = await _repository
-            .getCategoriesByDepartment(dept.id, departmentSlug: dept.slug);
+        final cats = await _repository.getCategoriesByDepartment(
+          dept.id,
+          departmentSlug: dept.slug,
+        );
+        if (_isDisposed) return;
+        _categoriesByDeptId[dept.id] = cats;
       }
       if (needsProds) {
-        _productsByDeptId[dept.id] = await _repository.getDepartmentProducts(
-          dept.id,
-          size: 4,
-        );
+        final prods = await _repository.getDepartmentProducts(dept.id, size: 4);
+        if (_isDisposed) return;
+        _productsByDeptId[dept.id] = prods;
       }
-      notifyListeners();
+      _safeNotify();
     } catch (e) {
+      if (_isDisposed) return;
       _errorMessage = e.toString();
       if (kDebugMode) {
         debugPrint('[StorefrontController] ensureDepartmentLoaded($rawSlug) failed: $e');
       }
-      notifyListeners();
+      _safeNotify();
     }
+  }
+
+  @override
+  void dispose() {
+    _isDisposed = true;
+    super.dispose();
   }
 }

@@ -164,7 +164,7 @@ class CategoryHorizontalList extends StatelessWidget {
     if (list.isEmpty) return const SizedBox.shrink();
 
     return SizedBox(
-      height: 98,
+      height: 106,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         physics: const BouncingScrollPhysics(),

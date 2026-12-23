@@ -304,6 +304,9 @@ class _SizePickerBottomSheetState extends State<SizePickerBottomSheet> {
         !activeVariant.inStock;
 
     return Container(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.of(context).size.height * 0.85,
+      ),
       decoration: const BoxDecoration(
         color: AppColors.white,
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
@@ -311,9 +314,10 @@ class _SizePickerBottomSheetState extends State<SizePickerBottomSheet> {
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
       child: SafeArea(
         top: false,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
             Stack(
               alignment: Alignment.center,
               children: [
@@ -416,12 +420,14 @@ class _SizePickerBottomSheetState extends State<SizePickerBottomSheet> {
 
             if (activeVariant != null) ...[
               const SizedBox(height: 12),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 10,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   _buildStockLabel(activeVariant),
-                  if (activeVariant.priceOverride != null) ...[
-                    const SizedBox(width: 10),
+                  if (activeVariant.priceOverride != null)
                     Text(
                       activeVariant.priceOverride!.toCurrency(),
                       style: AppTypography.headingSmall.copyWith(
@@ -430,7 +436,6 @@ class _SizePickerBottomSheetState extends State<SizePickerBottomSheet> {
                         color: AppColors.textPrimary,
                       ),
                     ),
-                  ],
                 ],
               ),
             ],
@@ -446,7 +451,8 @@ class _SizePickerBottomSheetState extends State<SizePickerBottomSheet> {
               variant: AppButtonVariant.primary,
               onPressed: isOutOfStockDisabled ? null : _handleConfirm,
             ),
-          ],
+            ],
+          ),
         ),
       ),
     );

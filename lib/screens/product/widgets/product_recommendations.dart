@@ -85,7 +85,7 @@ class ProductRecommendations extends StatelessWidget {
             listenable: wishlistController,
             builder: (context, _) {
               return SizedBox(
-                height: 274,
+                height: 284,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   physics: const BouncingScrollPhysics(),
@@ -125,59 +125,62 @@ class ProductRecommendations extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Stack(
-                              children: [
-                                ClipRRect(
-                                  borderRadius: BorderRadius.circular(
-                                    AppRadius.sm,
-                                  ),
-                                  child: Container(
-                                    height: 180,
-                                    color: AppColors.surfaceSubtle,
-                                    width: double.infinity,
-                                    child: AppImage(
-                                      imagePath: rec.images.isNotEmpty
-                                          ? rec.images.first
-                                          : '',
-                                      fit: BoxFit.cover,
+                            Expanded(
+                              child: Stack(
+                                fit: StackFit.expand,
+                                children: [
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(
+                                      AppRadius.sm,
                                     ),
-                                  ),
-                                ),
-                                Positioned(
-                                  top: 8,
-                                  right: 8,
-                                  child: GestureDetector(
-                                    onTap: () {
-                                      if (onToggleFavorite != null) {
-                                        onToggleFavorite!(rec);
-                                      } else {
-                                        WishlistActionHelper.toggleFavorite(
-                                          context,
-                                          rec,
-                                        );
-                                      }
-                                    },
                                     child: Container(
-                                      padding: const EdgeInsets.all(6),
-                                      decoration: BoxDecoration(
-                                        color: AppColors.white.withValues(
-                                          alpha: 0.9,
-                                        ),
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: Icon(
-                                        isFav
-                                            ? Icons.favorite
-                                            : Icons.favorite_border,
-                                        size: 16,
-                                        color: isFav
-                                            ? AppColors.alertRed
-                                            : AppColors.black,
+                                      color: AppColors.surfaceSubtle,
+                                      width: double.infinity,
+                                      height: double.infinity,
+                                      child: AppImage(
+                                        imagePath: rec.images.isNotEmpty
+                                            ? rec.images.first
+                                            : '',
+                                        fit: BoxFit.cover,
                                       ),
                                     ),
                                   ),
-                                ),
-                              ],
+                                  Positioned(
+                                    top: 8,
+                                    right: 8,
+                                    child: GestureDetector(
+                                      onTap: () {
+                                        if (onToggleFavorite != null) {
+                                          onToggleFavorite!(rec);
+                                        } else {
+                                          WishlistActionHelper.toggleFavorite(
+                                            context,
+                                            rec,
+                                          );
+                                        }
+                                      },
+                                      child: Container(
+                                        padding: const EdgeInsets.all(6),
+                                        decoration: BoxDecoration(
+                                          color: AppColors.white.withValues(
+                                            alpha: 0.9,
+                                          ),
+                                          shape: BoxShape.circle,
+                                        ),
+                                        child: Icon(
+                                          isFav
+                                              ? Icons.favorite
+                                              : Icons.favorite_border,
+                                          size: 16,
+                                          color: isFav
+                                              ? AppColors.alertRed
+                                              : AppColors.black,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                             const SizedBox(height: 6),
                             Text(

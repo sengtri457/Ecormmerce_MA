@@ -45,19 +45,25 @@ class ProductReviewsSection extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'CLIENT REVIEWS',
-                style: AppTypography.headingSmall.copyWith(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 1.0,
+              Expanded(
+                child: Text(
+                  'CLIENT REVIEWS',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.headingSmall.copyWith(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 1.0,
+                  ),
                 ),
               ),
-              if (summary != null)
+              if (summary != null) ...[
+                const SizedBox(width: 8),
                 AppRatingStars.compact(
                   rating: summary!.averageRating,
                   reviewCount: summary!.reviewCount,
                 ),
+              ],
             ],
           ),
           const SizedBox(height: AppSpacing.md),

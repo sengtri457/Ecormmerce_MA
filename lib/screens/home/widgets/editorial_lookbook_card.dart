@@ -19,7 +19,7 @@ class EditorialLookbookCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
-      height: 270,
+      height: 276,
       decoration: BoxDecoration(borderRadius: BorderRadius.circular(6)),
       child: Stack(
         fit: StackFit.expand,
@@ -47,6 +47,8 @@ class EditorialLookbookCard extends StatelessWidget {
               children: [
                 Text(
                   lookbook.tag,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: AppTypography.badge.copyWith(
                     color: AppColors.white,
                     letterSpacing: 2.0,
@@ -55,6 +57,8 @@ class EditorialLookbookCard extends StatelessWidget {
                 const SizedBox(height: 6),
                 Text(
                   lookbook.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: AppTypography.displayMedium.copyWith(
                     color: AppColors.white,
                     fontSize: 22,

@@ -13,7 +13,7 @@ class AppWireframe extends StatefulWidget {
   /// Generic wireframe box (banners, cards, image placeholders)
   static Widget box({
     double? width,
-    required double height,
+    double? height,
     double borderRadius = AppRadius.md,
     EdgeInsetsGeometry? margin,
   }) {
@@ -96,7 +96,7 @@ class AppWireframe extends StatefulWidget {
   }
 
   /// Product Card Wireframe (mimics ProductCard dimensions)
-  static Widget productCard({double width = 160}) {
+  static Widget productCard({double width = 160, double imageHeight = 140}) {
     return Container(
       width: width,
       padding: const EdgeInsets.all(AppSpacing.sm),
@@ -105,32 +105,46 @@ class AppWireframe extends StatefulWidget {
         borderRadius: BorderRadius.circular(AppRadius.lg),
         border: Border.all(color: AppColors.border, width: 1.0),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Image skeleton
-          AppWireframe.box(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final imageSkeleton = AppWireframe.box(
             width: double.infinity,
-            height: 140,
+            height: constraints.hasBoundedHeight ? null : imageHeight,
             borderRadius: AppRadius.md,
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          // Title skeleton
-          AppWireframe.text(width: 110, height: 14),
-          const SizedBox(height: 6),
-          // Subtitle skeleton
-          AppWireframe.text(width: 70, height: 11),
-          const SizedBox(height: AppSpacing.md),
-          // Price and button skeleton row
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          );
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: constraints.hasBoundedHeight
+                ? MainAxisSize.max
+                : MainAxisSize.min,
             children: [
-              AppWireframe.text(width: 50, height: 16),
-              AppWireframe.box(width: 32, height: 32, borderRadius: AppRadius.md),
+              // Image skeleton
+              if (constraints.hasBoundedHeight)
+                Expanded(child: imageSkeleton)
+              else
+                imageSkeleton,
+              const SizedBox(height: AppSpacing.sm),
+              // Title skeleton
+              AppWireframe.text(width: 110, height: 14),
+              const SizedBox(height: 6),
+              // Subtitle skeleton
+              AppWireframe.text(width: 70, height: 11),
+              const SizedBox(height: AppSpacing.md),
+              // Price and button skeleton row
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  AppWireframe.text(width: 50, height: 16),
+                  AppWireframe.box(
+                    width: 32,
+                    height: 32,
+                    borderRadius: AppRadius.md,
+                  ),
+                ],
+              ),
             ],
-          ),
-        ],
+          );
+        },
       ),
     );
   }

@@ -22,6 +22,7 @@ class WishlistController extends ChangeNotifier {
   bool _isLoading = false;
   bool _isLoadingMore = false;
   bool _hasLoaded = false;
+  bool _isDisposed = false;
   String? _errorMessage;
   String? _lastAuthUserId;
 
@@ -57,7 +58,12 @@ class WishlistController extends ChangeNotifier {
   bool isProductPending(int productId) =>
       _pendingProductIds.contains(productId);
 
+  void _safeNotify() {
+    if (!_isDisposed) notifyListeners();
+  }
+
   void _onAuthChanged() {
+    if (_isDisposed) return;
     if (!_authController.isLoggedIn) {
       if (_items.isNotEmpty ||
           _productIds.isNotEmpty ||
@@ -65,7 +71,7 @@ class WishlistController extends ChangeNotifier {
           _totalElements != 0 ||
           _errorMessage != null) {
         _resetState();
-        notifyListeners();
+        _safeNotify();
       }
       _lastAuthUserId = null;
       return;
@@ -75,7 +81,7 @@ class WishlistController extends ChangeNotifier {
     if (currentId != _lastAuthUserId) {
       _lastAuthUserId = currentId;
       _resetState();
-      notifyListeners();
+      _safeNotify();
       if (_autoLoadOnAuth) {
         unawaited(loadWishlist(refresh: true));
       }
@@ -83,6 +89,7 @@ class WishlistController extends ChangeNotifier {
   }
 
   bool _isSessionValid(String? requestUserId) =>
+      !_isDisposed &&
       _authController.isLoggedIn &&
       _authController.sessionUser?.id == requestUserId;
 
@@ -107,7 +114,7 @@ class WishlistController extends ChangeNotifier {
   Future<void> loadWishlist({bool refresh = false}) async {
     if (!_authController.isLoggedIn) {
       _resetState();
-      notifyListeners();
+      _safeNotify();
       return;
     }
     if (_isLoading && !refresh) return;
@@ -116,7 +123,7 @@ class WishlistController extends ChangeNotifier {
     final requestUserId = _authController.sessionUser?.id;
     _isLoading = true;
     _errorMessage = null;
-    notifyListeners();
+    _safeNotify();
 
     try {
       final pageResp = await _wishlistRepository.getWishlist(page: 0, size: 20);
@@ -134,7 +141,7 @@ class WishlistController extends ChangeNotifier {
     } finally {
       if (_isSessionValid(requestUserId)) {
         _isLoading = false;
-        notifyListeners();
+        _safeNotify();
       }
     }
   }
@@ -149,7 +156,7 @@ class WishlistController extends ChangeNotifier {
 
     final requestUserId = _authController.sessionUser?.id;
     _isLoadingMore = true;
-    notifyListeners();
+    _safeNotify();
 
     try {
       final pageResp = await _wishlistRepository.getWishlist(
@@ -173,7 +180,7 @@ class WishlistController extends ChangeNotifier {
     } finally {
       if (_isSessionValid(requestUserId)) {
         _isLoadingMore = false;
-        notifyListeners();
+        _safeNotify();
       }
     }
   }
@@ -205,7 +212,7 @@ class WishlistController extends ChangeNotifier {
       _totalElements += 1;
     }
     _errorMessage = null;
-    notifyListeners();
+    _safeNotify();
 
     try {
       final saved = await _wishlistRepository.addToWishlist(product.id);
@@ -219,7 +226,7 @@ class WishlistController extends ChangeNotifier {
         _items = [saved, ..._items];
       }
       _productIds = {..._productIds, saved.productId};
-      notifyListeners();
+      _safeNotify();
       return true;
     } catch (e) {
       if (!_isSessionValid(requestUserId)) return false;
@@ -227,7 +234,7 @@ class WishlistController extends ChangeNotifier {
       _productIds = prevIds;
       _totalElements = prevTotal;
       _errorMessage = _formatError(e);
-      notifyListeners();
+      _safeNotify();
       return false;
     } finally {
       _pendingProductIds.remove(product.id);
@@ -251,7 +258,7 @@ class WishlistController extends ChangeNotifier {
       _totalElements -= 1;
     }
     _errorMessage = null;
-    notifyListeners();
+    _safeNotify();
 
     try {
       await _wishlistRepository.removeFromWishlist(productId);
@@ -263,7 +270,7 @@ class WishlistController extends ChangeNotifier {
       _productIds = prevIds;
       _totalElements = prevTotal;
       _errorMessage = _formatError(e);
-      notifyListeners();
+      _safeNotify();
       return false;
     } finally {
       _pendingProductIds.remove(productId);
@@ -279,7 +286,7 @@ class WishlistController extends ChangeNotifier {
       if (res.inWishlist) {
         if (!_productIds.contains(productId)) {
           _productIds = {..._productIds, productId};
-          notifyListeners();
+          _safeNotify();
         }
       } else {
         final hadId = _productIds.contains(productId);
@@ -290,7 +297,7 @@ class WishlistController extends ChangeNotifier {
           if (hadId && _totalElements > 0) {
             _totalElements -= 1;
           }
-          notifyListeners();
+          _safeNotify();
         }
       }
       return res.inWishlist;
@@ -307,6 +314,7 @@ class WishlistController extends ChangeNotifier {
 
   @override
   void dispose() {
+    _isDisposed = true;
     _authController.removeListener(_onAuthChanged);
     super.dispose();
   }

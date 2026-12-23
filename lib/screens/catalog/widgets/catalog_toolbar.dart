@@ -23,13 +23,18 @@ class CatalogToolbar extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            '$itemCount ITEMS',
-            style: AppTypography.formLabel.copyWith(
-              color: AppColors.textSecondary,
-              letterSpacing: 0.8,
+          Expanded(
+            child: Text(
+              '$itemCount ITEMS',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTypography.formLabel.copyWith(
+                color: AppColors.textSecondary,
+                letterSpacing: 0.8,
+              ),
             ),
           ),
+          const SizedBox(width: 8),
           Row(
             children: [
               IconButton(

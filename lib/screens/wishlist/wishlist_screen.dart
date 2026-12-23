@@ -58,7 +58,14 @@ class _WishlistScreenState extends State<WishlistScreen> {
         !deps.wishlistController.isLoading &&
         (deps.wishlistRepository is! RemoteWishlistRepository ||
             deps.config.hasSupabaseConfig)) {
-      deps.wishlistController.ensureLoaded();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        if (deps.authController.isLoggedIn &&
+            !deps.wishlistController.hasLoaded &&
+            !deps.wishlistController.isLoading) {
+          deps.wishlistController.ensureLoaded();
+        }
+      });
     }
   }
 
@@ -445,13 +452,19 @@ class _WishlistScreenState extends State<WishlistScreen> {
                       ),
                     ),
                     const Spacer(),
-                    Text(
-                      '${selectedIds.length} OF ${items.length} SELECTED',
-                      style: AppTypography.bodySmall.copyWith(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: 0.5,
-                        color: AppColors.textSecondary,
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        '${selectedIds.length} OF ${items.length} SELECTED',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.right,
+                        style: AppTypography.bodySmall.copyWith(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 0.5,
+                          color: AppColors.textSecondary,
+                        ),
                       ),
                     ),
                   ],
@@ -605,8 +618,8 @@ class _WishlistScreenState extends State<WishlistScreen> {
 
   Widget _buildGuestPrompt() {
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 32),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(32, 24, 32, 110),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -654,8 +667,8 @@ class _WishlistScreenState extends State<WishlistScreen> {
 
   Widget _buildErrorState(String message, VoidCallback onRetry) {
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 32),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(32, 24, 32, 110),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -689,8 +702,8 @@ class _WishlistScreenState extends State<WishlistScreen> {
 
   Widget _buildEmptyState() {
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 32),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(32, 24, 32, 110),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [

@@ -167,7 +167,10 @@ class BagItemCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
 
-                    Row(
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Text(
                           displayPrice,
@@ -177,8 +180,7 @@ class BagItemCard extends StatelessWidget {
                             color: AppColors.textPrimary,
                           ),
                         ),
-                        if (originalTotal > itemTotal) ...[
-                          const SizedBox(width: 8),
+                        if (originalTotal > itemTotal)
                           Text(
                             originalTotal.toCurrency(),
                             style: AppTypography.bodySmall.copyWith(
@@ -187,7 +189,6 @@ class BagItemCard extends StatelessWidget {
                               color: AppColors.placeholder,
                             ),
                           ),
-                        ],
                       ],
                     ),
                     const SizedBox(height: 6),
@@ -290,13 +291,17 @@ class BagItemCard extends StatelessWidget {
                                       color: AppColors.textPrimary,
                                     ),
                                     const SizedBox(width: 4),
-                                    Text(
-                                      'MOVE TO WISHLIST',
-                                      style: AppTypography.badge.copyWith(
-                                        fontSize: 10,
-                                        fontWeight: FontWeight.w700,
-                                        letterSpacing: 0.6,
-                                        color: AppColors.textPrimary,
+                                    Flexible(
+                                      child: Text(
+                                        'MOVE TO WISHLIST',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: AppTypography.badge.copyWith(
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.w700,
+                                          letterSpacing: 0.6,
+                                          color: AppColors.textPrimary,
+                                        ),
                                       ),
                                     ),
                                   ],

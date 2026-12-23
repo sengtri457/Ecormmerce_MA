@@ -111,11 +111,16 @@ class ProfileHeader extends StatelessWidget {
           const SizedBox(height: 16),
           Text(
             displayName,
+            textAlign: TextAlign.center,
             style: AppTypography.headingLarge.copyWith(letterSpacing: 1.2),
           ),
           if (displayEmail.isNotEmpty) ...[
             const SizedBox(height: 4),
-            Text(displayEmail, style: AppTypography.bodySmall),
+            Text(
+              displayEmail,
+              textAlign: TextAlign.center,
+              style: AppTypography.bodySmall,
+            ),
           ],
           const SizedBox(height: 8),
           Container(
@@ -164,9 +169,15 @@ class ProfileHeader extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 2),
-          Text(
-            label,
-            style: AppTypography.badge.copyWith(color: AppColors.textSecondary),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              label,
+              maxLines: 1,
+              style: AppTypography.badge.copyWith(
+                color: AppColors.textSecondary,
+              ),
+            ),
           ),
         ],
       ),

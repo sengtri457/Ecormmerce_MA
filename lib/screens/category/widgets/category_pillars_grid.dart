@@ -118,6 +118,8 @@ class CategoryPillarsGrid extends StatelessWidget {
                 children: [
                   Text(
                     title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: AppTypography.headingSmall.copyWith(
                       color: AppColors.white,
                       fontSize: 14,
@@ -128,6 +130,8 @@ class CategoryPillarsGrid extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: AppTypography.bodySmall.copyWith(
                       color: AppColors.white.withValues(alpha: 0.85),
                       fontSize: 10,

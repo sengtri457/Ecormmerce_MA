@@ -142,27 +142,31 @@ class AppRatingStars extends StatelessWidget {
       );
     });
 
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Row(mainAxisSize: MainAxisSize.min, children: stars),
-        if (showLabel) ...[
-          const SizedBox(width: 6),
-          Text(rating.toStringAsFixed(1), style: effectiveTextStyle),
-          if (reviewCount != null) ...[
-            const SizedBox(width: 4),
-            Text(
-              '($reviewCount reviews)',
-              style: effectiveTextStyle.copyWith(
-                fontWeight: FontWeight.w400,
-                color: AppColors.textSecondary,
-                fontSize: (effectiveTextStyle.fontSize ?? 13) - 1,
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.centerLeft,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Row(mainAxisSize: MainAxisSize.min, children: stars),
+          if (showLabel) ...[
+            const SizedBox(width: 6),
+            Text(rating.toStringAsFixed(1), style: effectiveTextStyle),
+            if (reviewCount != null) ...[
+              const SizedBox(width: 4),
+              Text(
+                '($reviewCount reviews)',
+                style: effectiveTextStyle.copyWith(
+                  fontWeight: FontWeight.w400,
+                  color: AppColors.textSecondary,
+                  fontSize: (effectiveTextStyle.fontSize ?? 13) - 1,
+                ),
               ),
-            ),
+            ],
           ],
         ],
-      ],
+      ),
     );
   }
 }
