@@ -494,7 +494,7 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
 
   Widget _buildExpiredState(KhqrPaymentController controller) {
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -538,7 +538,7 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
   ) {
     final isCancelled = controller.isCancelled;
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -584,7 +584,7 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
 
   Widget _buildErrorState(KhqrPaymentController controller) {
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -684,17 +684,23 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          label,
-          style: AppTypography.bodySmall.copyWith(
-            color: AppColors.textSecondary,
+        Flexible(
+          child: Text(
+            label,
+            style: AppTypography.bodySmall.copyWith(
+              color: AppColors.textSecondary,
+            ),
           ),
         ),
-        Text(
-          value,
-          style: AppTypography.bodySmall.copyWith(
-            fontWeight: FontWeight.w700,
-            color: AppColors.textPrimary,
+        const SizedBox(width: 12),
+        Flexible(
+          child: Text(
+            value,
+            textAlign: TextAlign.right,
+            style: AppTypography.bodySmall.copyWith(
+              fontWeight: FontWeight.w700,
+              color: AppColors.textPrimary,
+            ),
           ),
         ),
       ],

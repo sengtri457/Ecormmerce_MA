@@ -73,6 +73,9 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
   @override
   Widget build(BuildContext context) {
     return Container(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.of(context).size.height * 0.9,
+      ),
       decoration: const BoxDecoration(
         color: AppColors.white,
         borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
@@ -81,7 +84,9 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
         horizontal: AppSpacing.xxl,
         vertical: AppSpacing.xl,
       ),
-      child: SingleChildScrollView(
+      child: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -100,10 +105,14 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  'FILTER & SORT',
-                  style: AppTypography.headingMedium.copyWith(
-                    letterSpacing: 1.0,
+                Expanded(
+                  child: Text(
+                    'FILTER & SORT',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.headingMedium.copyWith(
+                      letterSpacing: 1.0,
+                    ),
                   ),
                 ),
                 TextButton(
@@ -273,6 +282,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
             const SizedBox(height: 12),
           ],
         ),
+      ),
       ),
     );
   }

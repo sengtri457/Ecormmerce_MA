@@ -37,15 +37,25 @@ class CategoryDepartmentSwitcher extends StatelessWidget {
                   ),
                 ),
                 child: Center(
-                  child: Text(
-                    dept,
-                    style: AppTypography.headingSmall.copyWith(
-                      fontSize: 13,
-                      fontWeight: isSelected ? FontWeight.w800 : FontWeight.w500,
-                      letterSpacing: 2.0,
-                      color: isSelected
-                          ? AppColors.textPrimary
-                          : AppColors.textSecondary,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        dept,
+                        maxLines: 1,
+                        softWrap: false,
+                        style: AppTypography.headingSmall.copyWith(
+                          fontSize: 13,
+                          fontWeight: isSelected
+                              ? FontWeight.w800
+                              : FontWeight.w500,
+                          letterSpacing: 2.0,
+                          color: isSelected
+                              ? AppColors.textPrimary
+                              : AppColors.textSecondary,
+                        ),
+                      ),
                     ),
                   ),
                 ),

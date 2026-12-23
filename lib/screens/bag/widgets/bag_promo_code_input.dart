@@ -116,12 +116,16 @@ class BagPromoCodeInput extends StatelessWidget {
                   color: AppColors.textPrimary,
                 ),
                 const SizedBox(width: 6),
-                Text(
-                  appliedCode!,
-                  style: AppTypography.badge.copyWith(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
+                Flexible(
+                  child: Text(
+                    appliedCode!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.badge.copyWith(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                    ),
                   ),
                 ),
                 if (onClear != null) ...[

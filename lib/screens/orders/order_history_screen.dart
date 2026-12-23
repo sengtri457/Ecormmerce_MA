@@ -334,12 +334,17 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    created.isNotEmpty ? '$created · $itemLabel' : itemLabel,
-                    style: AppTypography.bodySmall.copyWith(
-                      color: AppColors.textSecondary,
+                  Expanded(
+                    child: Text(
+                      created.isNotEmpty ? '$created · $itemLabel' : itemLabel,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.bodySmall.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
                     ),
                   ),
+                  const SizedBox(width: 8),
                   Text(
                     '${order.totalAmount.toCurrency()} ${order.currency}',
                     style: AppTypography.headingSmall.copyWith(
@@ -370,12 +375,16 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
                         color: AppColors.textPrimary,
                       ),
                       const SizedBox(width: 6),
-                      Text(
-                        'Estimated Ship Date: ${order.estimatedShipDate}',
-                        style: AppTypography.badge.copyWith(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textPrimary,
+                      Flexible(
+                        child: Text(
+                          'Estimated Ship Date: ${order.estimatedShipDate}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.badge.copyWith(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textPrimary,
+                          ),
                         ),
                       ),
                     ],
@@ -416,8 +425,8 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
 
   Widget _buildGuestPrompt() {
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 32),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -448,8 +457,8 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
 
   Widget _buildErrorState(String message, VoidCallback onRetry) {
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 32),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -480,8 +489,8 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
   Widget _buildEmptyState(OrderController controller) {
     final filter = controller.statusFilter;
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 32),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [

@@ -27,7 +27,7 @@ class HomeHeroCarousel extends StatelessWidget {
     if (slides.isEmpty) return const SizedBox.shrink();
 
     return SizedBox(
-      height: 250,
+      height: 264,
       child: Stack(
         children: [
           PageView.builder(
@@ -85,7 +85,7 @@ class HomeHeroCarousel extends StatelessWidget {
           Expanded(
             flex: 11,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -101,24 +101,34 @@ class HomeHeroCarousel extends StatelessWidget {
                     ),
                     child: Text(
                       slide.tag,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: AppTypography.badge.copyWith(
                         color: AppColors.white,
                       ),
                     ),
                   ),
                   const SizedBox(height: 8),
-                  Text(
-                    slide.title,
-                    style: AppTypography.displayMedium.copyWith(
-                      color: AppColors.white,
-                      fontSize: 24,
-                      height: 1.05,
-                      fontWeight: FontWeight.w900,
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      slide.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.displayMedium.copyWith(
+                        color: AppColors.white,
+                        fontSize: 24,
+                        height: 1.05,
+                        fontWeight: FontWeight.w900,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 6),
                   Text(
                     slide.subtitle,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: AppTypography.badge.copyWith(
                       color: AppColors.white.withValues(alpha: 0.95),
                       letterSpacing: 0.8,
@@ -135,11 +145,15 @@ class HomeHeroCarousel extends StatelessWidget {
                       color: AppColors.white,
                       borderRadius: BorderRadius.circular(20),
                     ),
-                    child: Text(
-                      slide.cta,
-                      style: AppTypography.badge.copyWith(
-                        color: AppColors.black,
-                        fontWeight: FontWeight.w700,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        slide.cta,
+                        maxLines: 1,
+                        style: AppTypography.badge.copyWith(
+                          color: AppColors.black,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                   ),
@@ -192,7 +206,7 @@ class HomeHeroCarousel extends StatelessWidget {
                 ],
               ),
             ),
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(16),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.end,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -208,12 +222,16 @@ class HomeHeroCarousel extends StatelessWidget {
                   ),
                   child: Text(
                     slide.tag,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: AppTypography.badge.copyWith(color: AppColors.white),
                   ),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   slide.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: AppTypography.displayMedium.copyWith(
                     color: AppColors.white,
                     fontSize: 22,
@@ -222,6 +240,8 @@ class HomeHeroCarousel extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   slide.subtitle,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: AppTypography.bodySmall.copyWith(
                     color: AppColors.white.withValues(alpha: 0.9),
                   ),
@@ -236,11 +256,15 @@ class HomeHeroCarousel extends StatelessWidget {
                     color: AppColors.white,
                     borderRadius: BorderRadius.circular(20),
                   ),
-                  child: Text(
-                    slide.cta,
-                    style: AppTypography.badge.copyWith(
-                      color: AppColors.black,
-                      fontWeight: FontWeight.w700,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      slide.cta,
+                      maxLines: 1,
+                      style: AppTypography.badge.copyWith(
+                        color: AppColors.black,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ),

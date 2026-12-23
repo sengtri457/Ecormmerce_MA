@@ -41,36 +41,41 @@ class ProductHeaderInfo extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Text(
-                product.brand.toUpperCase(),
-                style: AppTypography.bodySmall.copyWith(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textSecondary,
-                  letterSpacing: 0.8,
-                ),
-              ),
-              InkWell(
-                onTap: onRateTap,
-                borderRadius: BorderRadius.circular(AppRadius.xs),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 4,
-                    vertical: 2,
-                  ),
-                  child: AppRatingStars(
-                    rating: displayRating,
-                    reviewCount: reviewCount,
-                    starSize: 14,
-                    starSpacing: 2,
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                Text(
+                  product.brand.toUpperCase(),
+                  style: AppTypography.bodySmall.copyWith(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textSecondary,
+                    letterSpacing: 0.8,
                   ),
                 ),
-              ),
-            ],
+                InkWell(
+                  onTap: onRateTap,
+                  borderRadius: BorderRadius.circular(AppRadius.xs),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 4,
+                      vertical: 2,
+                    ),
+                    child: AppRatingStars(
+                      rating: displayRating,
+                      reviewCount: reviewCount,
+                      starSize: 14,
+                      starSpacing: 2,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: AppSpacing.xs + 2),
           Text(
@@ -83,7 +88,10 @@ class ProductHeaderInfo extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
-          Row(
+          Wrap(
+            spacing: 10,
+            runSpacing: 4,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Text(
                 effectivePrice.toCurrency(),
@@ -94,7 +102,6 @@ class ProductHeaderInfo extends StatelessWidget {
                 ),
               ),
               if (product.originalPrice > effectivePrice) ...[
-                const SizedBox(width: 10),
                 Text(
                   product.originalPrice.toCurrency(),
                   style: AppTypography.bodyMedium.copyWith(
@@ -102,7 +109,6 @@ class ProductHeaderInfo extends StatelessWidget {
                     color: AppColors.placeholder,
                   ),
                 ),
-                const SizedBox(width: 10),
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.sm,
@@ -189,11 +195,15 @@ class ProductHeaderInfo extends StatelessWidget {
         ),
         if (variant.sku.isNotEmpty) ...[
           const SizedBox(width: 8),
-          Text(
-            'SKU: ${variant.sku}',
-            style: AppTypography.bodySmall.copyWith(
-              fontSize: 11,
-              color: AppColors.textMuted,
+          Flexible(
+            child: Text(
+              'SKU: ${variant.sku}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTypography.bodySmall.copyWith(
+                fontSize: 11,
+                color: AppColors.textMuted,
+              ),
             ),
           ),
         ],

@@ -23,6 +23,7 @@ class CartController extends ChangeNotifier {
   bool _isLoading = false;
   bool _isMutating = false;
   bool _hasLoaded = false;
+  bool _isDisposed = false;
   String? _errorMessage;
   String? _lastAuthUserId;
 
@@ -75,7 +76,12 @@ class CartController extends ChangeNotifier {
   bool get hasLoaded => _hasLoaded;
   String? get errorMessage => _errorMessage;
 
+  void _safeNotify() {
+    if (!_isDisposed) notifyListeners();
+  }
+
   void _onAuthChanged() {
+    if (_isDisposed) return;
     if (!_authController.isLoggedIn) {
       final hadState =
           _cart.items.isNotEmpty ||
@@ -85,7 +91,7 @@ class CartController extends ChangeNotifier {
       _resetState();
       _lastAuthUserId = null;
       if (hadState) {
-        notifyListeners();
+        _safeNotify();
       }
       return;
     }
@@ -94,7 +100,7 @@ class CartController extends ChangeNotifier {
     if (currentId != _lastAuthUserId) {
       _lastAuthUserId = currentId;
       _resetState();
-      notifyListeners();
+      _safeNotify();
       if (_autoLoadOnAuth) {
         unawaited(loadCart(refresh: true));
       }
@@ -102,6 +108,7 @@ class CartController extends ChangeNotifier {
   }
 
   bool _isSessionValid(String? requestUserId) =>
+      !_isDisposed &&
       _authController.isLoggedIn &&
       _authController.sessionUser?.id == requestUserId;
 
@@ -140,7 +147,7 @@ class CartController extends ChangeNotifier {
   Future<void> loadCart({bool refresh = false}) async {
     if (!_authController.isLoggedIn) {
       _resetState();
-      notifyListeners();
+      _safeNotify();
       return;
     }
     if (_isLoading) return;
@@ -148,7 +155,7 @@ class CartController extends ChangeNotifier {
     final requestUserId = _authController.sessionUser?.id;
     _isLoading = true;
     _errorMessage = null;
-    notifyListeners();
+    _safeNotify();
 
     try {
       final loaded = await _cartRepository.getCurrentCart();
@@ -160,7 +167,7 @@ class CartController extends ChangeNotifier {
     } finally {
       if (_isSessionValid(requestUserId)) {
         _isLoading = false;
-        notifyListeners();
+        _safeNotify();
       }
     }
   }
@@ -171,7 +178,7 @@ class CartController extends ChangeNotifier {
     final requestUserId = _authController.sessionUser?.id;
     _isMutating = true;
     _errorMessage = null;
-    notifyListeners();
+    _safeNotify();
 
     try {
       final updated = await _cartRepository.addItem(
@@ -188,7 +195,7 @@ class CartController extends ChangeNotifier {
     } finally {
       if (_isSessionValid(requestUserId)) {
         _isMutating = false;
-        notifyListeners();
+        _safeNotify();
       }
     }
   }
@@ -214,7 +221,7 @@ class CartController extends ChangeNotifier {
     _cart = _cart.copyWith(items: updatedItems);
     _isMutating = true;
     _errorMessage = null;
-    notifyListeners();
+    _safeNotify();
 
     try {
       final serverCart = await _cartRepository.updateItem(
@@ -235,7 +242,7 @@ class CartController extends ChangeNotifier {
     } finally {
       if (_isSessionValid(requestUserId)) {
         _isMutating = false;
-        notifyListeners();
+        _safeNotify();
       }
     }
   }
@@ -256,7 +263,7 @@ class CartController extends ChangeNotifier {
     _cart = _cart.copyWith(items: updatedItems);
     _isMutating = true;
     _errorMessage = null;
-    notifyListeners();
+    _safeNotify();
 
     try {
       final serverCart = await _cartRepository.updateItem(
@@ -277,7 +284,7 @@ class CartController extends ChangeNotifier {
     } finally {
       if (_isSessionValid(requestUserId)) {
         _isMutating = false;
-        notifyListeners();
+        _safeNotify();
       }
     }
   }
@@ -298,7 +305,7 @@ class CartController extends ChangeNotifier {
     );
     _isMutating = true;
     _errorMessage = null;
-    notifyListeners();
+    _safeNotify();
 
     try {
       final serverCart = await _cartRepository.selectAll(selected);
@@ -316,7 +323,7 @@ class CartController extends ChangeNotifier {
     } finally {
       if (_isSessionValid(requestUserId)) {
         _isMutating = false;
-        notifyListeners();
+        _safeNotify();
       }
     }
   }
@@ -335,7 +342,7 @@ class CartController extends ChangeNotifier {
     );
     _isMutating = true;
     _errorMessage = null;
-    notifyListeners();
+    _safeNotify();
 
     try {
       final serverCart = await _cartRepository.removeItem(cartItemId);
@@ -353,7 +360,7 @@ class CartController extends ChangeNotifier {
     } finally {
       if (_isSessionValid(requestUserId)) {
         _isMutating = false;
-        notifyListeners();
+        _safeNotify();
       }
     }
   }
@@ -372,7 +379,7 @@ class CartController extends ChangeNotifier {
     );
     _isMutating = true;
     _errorMessage = null;
-    notifyListeners();
+    _safeNotify();
 
     try {
       final serverCart = await _cartRepository.moveItemToWishlist(cartItemId);
@@ -393,7 +400,7 @@ class CartController extends ChangeNotifier {
     } finally {
       if (_isSessionValid(requestUserId)) {
         _isMutating = false;
-        notifyListeners();
+        _safeNotify();
       }
     }
   }
@@ -403,7 +410,7 @@ class CartController extends ChangeNotifier {
     final requestUserId = _authController.sessionUser?.id;
     _isMutating = true;
     _errorMessage = null;
-    notifyListeners();
+    _safeNotify();
 
     try {
       await _cartRepository.clearCart();
@@ -417,7 +424,7 @@ class CartController extends ChangeNotifier {
     } finally {
       if (_isSessionValid(requestUserId)) {
         _isMutating = false;
-        notifyListeners();
+        _safeNotify();
       }
     }
   }
@@ -429,7 +436,7 @@ class CartController extends ChangeNotifier {
       _appliedPromo = null;
       _promoFeedbackMessage = 'Please enter a promotion code.';
       _isPromoError = true;
-      notifyListeners();
+      _safeNotify();
       return null;
     }
     if (_cart.estimatedSubtotal <= 0) {
@@ -437,7 +444,7 @@ class CartController extends ChangeNotifier {
       _promoFeedbackMessage =
           'Select at least one available item to apply a promo code.';
       _isPromoError = true;
-      notifyListeners();
+      _safeNotify();
       return null;
     }
 
@@ -446,7 +453,7 @@ class CartController extends ChangeNotifier {
     _isValidatingPromo = true;
     _promoFeedbackMessage = null;
     _isPromoError = false;
-    notifyListeners();
+    _safeNotify();
 
     try {
       final result = await _promotionRepository.validatePromotion(
@@ -480,7 +487,7 @@ class CartController extends ChangeNotifier {
     } finally {
       if (_isSessionValid(requestUserId)) {
         _isValidatingPromo = false;
-        notifyListeners();
+        _safeNotify();
       }
     }
   }
@@ -489,7 +496,7 @@ class CartController extends ChangeNotifier {
     _appliedPromo = null;
     _promoFeedbackMessage = null;
     _isPromoError = false;
-    notifyListeners();
+    _safeNotify();
   }
 
   String _formatError(Object error) {
@@ -499,6 +506,7 @@ class CartController extends ChangeNotifier {
 
   @override
   void dispose() {
+    _isDisposed = true;
     _authController.removeListener(_onAuthChanged);
     super.dispose();
   }

@@ -675,6 +675,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                     ],
                   ),
                 ),
+                const SizedBox(width: 8),
                 Text(
                   item.lineTotal.toCurrency(),
                   style: AppTypography.headingSmall.copyWith(
@@ -796,25 +797,33 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              OrderStatus.fromApiValue(item.toStatus).label,
-                              style: AppTypography.bodySmall.copyWith(
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.textPrimary,
-                              ),
-                            ),
-                            if (item.changedAt != null)
+                        SizedBox(
+                          width: double.infinity,
+                          child: Wrap(
+                            alignment: WrapAlignment.spaceBetween,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: 8,
+                            runSpacing: 2,
+                            children: [
                               Text(
-                                _formatDateTime(item.changedAt),
+                                OrderStatus.fromApiValue(item.toStatus).label,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                                 style: AppTypography.bodySmall.copyWith(
-                                  fontSize: 11,
-                                  color: AppColors.textSecondary,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.textPrimary,
                                 ),
                               ),
-                          ],
+                              if (item.changedAt != null)
+                                Text(
+                                  _formatDateTime(item.changedAt),
+                                  style: AppTypography.bodySmall.copyWith(
+                                    fontSize: 11,
+                                    color: AppColors.textSecondary,
+                                  ),
+                                ),
+                            ],
+                          ),
                         ),
                         if (item.note != null &&
                             item.note!.trim().isNotEmpty) ...[
@@ -886,8 +895,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
 
   Widget _buildErrorState(String message) {
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 32),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -919,10 +928,12 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          label,
-          style: AppTypography.bodySmall.copyWith(
-            color: AppColors.textSecondary,
+        Flexible(
+          child: Text(
+            label,
+            style: AppTypography.bodySmall.copyWith(
+              color: AppColors.textSecondary,
+            ),
           ),
         ),
         const SizedBox(width: 12),
@@ -967,29 +978,31 @@ class _CancelOrderDialogState extends State<_CancelOrderDialog> {
         borderRadius: BorderRadius.circular(AppRadius.card),
       ),
       title: Text('CANCEL ORDER', style: AppTypography.headingSmall),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Cancel order ${widget.orderNumber}? Reserved stock and pending payment sessions will be released.',
-            style: AppTypography.bodySmall,
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _noteController,
-            maxLength: 500,
-            maxLines: 2,
-            decoration: InputDecoration(
-              labelText: 'Reason (optional)',
-              hintText: 'Changed my mind',
-              labelStyle: AppTypography.bodySmall,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(6),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Cancel order ${widget.orderNumber}? Reserved stock and pending payment sessions will be released.',
+              style: AppTypography.bodySmall,
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _noteController,
+              maxLength: 500,
+              maxLines: 2,
+              decoration: InputDecoration(
+                labelText: 'Reason (optional)',
+                hintText: 'Changed my mind',
+                labelStyle: AppTypography.bodySmall,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(6),
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
       actions: [
         TextButton(

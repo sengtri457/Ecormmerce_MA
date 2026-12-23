@@ -49,11 +49,11 @@ class _HomeScreenState extends State<HomeScreen> {
       _didBootstrapStorefront = true;
       final deps = AppScope.of(context);
       final storefront = deps.storefrontController;
-      if (storefront.hasLoaded && _selectedGender != 'home') {
-        storefront.ensureDepartmentLoaded(_selectedGender);
-      }
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
+        if (storefront.hasLoaded && _selectedGender != 'home') {
+          storefront.ensureDepartmentLoaded(_selectedGender);
+        }
         _triggerForYouLoad(deps);
       });
     }
@@ -504,7 +504,7 @@ class _HomeScreenState extends State<HomeScreen> {
           const SizedBox(height: 12),
           if (storefront.isBootstrapping)
             SizedBox(
-              height: 240,
+              height: 252,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: 16),

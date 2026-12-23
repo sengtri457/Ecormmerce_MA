@@ -9,12 +9,17 @@ class SizeGuideSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.of(context).size.height * 0.9,
+      ),
       decoration: const BoxDecoration(
         color: AppColors.white,
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-      child: SingleChildScrollView(
+      child: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -33,9 +38,15 @@ class SizeGuideSheet extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  'SIZE & FIT GUIDE',
-                  style: AppTypography.headingMedium.copyWith(letterSpacing: 1.0),
+                Expanded(
+                  child: Text(
+                    'SIZE & FIT GUIDE',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.headingMedium.copyWith(
+                      letterSpacing: 1.0,
+                    ),
+                  ),
                 ),
                 IconButton(
                   icon: const Icon(Icons.close, size: 20),
@@ -61,7 +72,8 @@ class SizeGuideSheet extends StatelessWidget {
                 children: [
                   Container(
                     width: 70,
-                    height: 120,
+                    constraints: const BoxConstraints(minHeight: 120),
+                    padding: const EdgeInsets.symmetric(vertical: 8),
                     decoration: BoxDecoration(
                       color: AppColors.white,
                       borderRadius: BorderRadius.circular(4),
@@ -124,6 +136,7 @@ class SizeGuideSheet extends StatelessWidget {
           ],
         ),
       ),
+      ),
     );
   }
 
@@ -139,7 +152,7 @@ class SizeGuideSheet extends StatelessWidget {
 
   Widget _headerCell(String text) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
       child: Text(
         text,
         textAlign: TextAlign.center,
@@ -161,7 +174,7 @@ class SizeGuideSheet extends StatelessWidget {
 
   Widget _cell(String text, {bool isBold = false}) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
       child: Text(
         text,
         textAlign: TextAlign.center,

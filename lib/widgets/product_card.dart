@@ -181,28 +181,32 @@ class ProductCard extends StatelessWidget {
                   starSize: 12,
                 ),
                 const SizedBox(height: 4),
-                Row(
-                  children: [
-                    Text(
-                      product.price.toCurrency(),
-                      style: AppTypography.headingSmall.copyWith(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                    if (product.originalPrice > product.price) ...[
-                      const SizedBox(width: 6),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Row(
+                    children: [
                       Text(
-                        product.originalPrice.toCurrency(),
-                        style: AppTypography.bodySmall.copyWith(
-                          fontSize: 12,
-                          decoration: TextDecoration.lineThrough,
-                          color: AppColors.placeholder,
+                        product.price.toCurrency(),
+                        style: AppTypography.headingSmall.copyWith(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textPrimary,
                         ),
                       ),
+                      if (product.originalPrice > product.price) ...[
+                        const SizedBox(width: 6),
+                        Text(
+                          product.originalPrice.toCurrency(),
+                          style: AppTypography.bodySmall.copyWith(
+                            fontSize: 12,
+                            decoration: TextDecoration.lineThrough,
+                            color: AppColors.placeholder,
+                          ),
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ],
             ),

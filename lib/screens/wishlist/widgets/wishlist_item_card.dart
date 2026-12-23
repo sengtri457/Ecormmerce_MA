@@ -178,7 +178,10 @@ class WishlistItemCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 6),
 
-                    Row(
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Text(
                           effectivePrice.toCurrency(),
@@ -189,7 +192,6 @@ class WishlistItemCard extends StatelessWidget {
                           ),
                         ),
                         if (item.originalPrice > effectivePrice) ...[
-                          const SizedBox(width: 6),
                           Text(
                             item.originalPrice.toCurrency(),
                             style: AppTypography.bodySmall.copyWith(
@@ -198,8 +200,7 @@ class WishlistItemCard extends StatelessWidget {
                               color: AppColors.placeholder,
                             ),
                           ),
-                          if (item.discountPercent > 0) ...[
-                            const SizedBox(width: 6),
+                          if (item.discountPercent > 0)
                             Container(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 5,
@@ -218,7 +219,6 @@ class WishlistItemCard extends StatelessWidget {
                                 ),
                               ),
                             ),
-                          ],
                         ],
                       ],
                     ),
@@ -256,92 +256,109 @@ class WishlistItemCard extends StatelessWidget {
                     ],
                     const SizedBox(height: 12),
 
-                    Row(
-                      children: [
-                        InkWell(
-                          onTap: () => _openSizePicker(context, effectiveVariant),
-                          borderRadius: BorderRadius.circular(4),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 6,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppColors.surfaceLight,
+                    SizedBox(
+                      width: double.infinity,
+                      child: Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 165),
+                            child: InkWell(
+                              onTap: () =>
+                                  _openSizePicker(context, effectiveVariant),
                               borderRadius: BorderRadius.circular(4),
-                              border: Border.all(color: AppColors.border),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  pickerLabel,
-                                  style: AppTypography.badge.copyWith(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.textPrimary,
-                                    letterSpacing: 0.5,
-                                  ),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 6,
                                 ),
-                                const SizedBox(width: 4),
-                                const Icon(
-                                  Icons.keyboard_arrow_down,
-                                  size: 14,
-                                  color: AppColors.textSecondary,
+                                decoration: BoxDecoration(
+                                  color: AppColors.surfaceLight,
+                                  borderRadius: BorderRadius.circular(4),
+                                  border: Border.all(color: AppColors.border),
                                 ),
-                              ],
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Flexible(
+                                      child: Text(
+                                        pickerLabel,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: AppTypography.badge.copyWith(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w700,
+                                          color: AppColors.textPrimary,
+                                          letterSpacing: 0.5,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 4),
+                                    const Icon(
+                                      Icons.keyboard_arrow_down,
+                                      size: 14,
+                                      color: AppColors.textSecondary,
+                                    ),
+                                  ],
+                                ),
+                              ),
                             ),
                           ),
-                        ),
-                        const Spacer(),
-
-                        InkWell(
-                          onTap: () {
-                            if (onMoveToBag != null) {
-                              onMoveToBag!();
-                            } else {
-                              _openSizePicker(context, effectiveVariant);
-                            }
-                          },
-                          borderRadius: BorderRadius.circular(4),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 6,
-                            ),
-                            decoration: BoxDecoration(
-                              color: isVariantOutOfStock
-                                  ? AppColors.surfaceSubtle
-                                  : AppColors.black,
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.shopping_bag_outlined,
-                                  size: 13,
-                                  color: isVariantOutOfStock
-                                      ? AppColors.placeholder
-                                      : AppColors.white,
-                                ),
-                                const SizedBox(width: 5),
-                                Text(
-                                  'MOVE TO BAG',
-                                  style: AppTypography.badge.copyWith(
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.w700,
+                          InkWell(
+                            onTap: () {
+                              if (onMoveToBag != null) {
+                                onMoveToBag!();
+                              } else {
+                                _openSizePicker(context, effectiveVariant);
+                              }
+                            },
+                            borderRadius: BorderRadius.circular(4),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 6,
+                              ),
+                              decoration: BoxDecoration(
+                                color: isVariantOutOfStock
+                                    ? AppColors.surfaceSubtle
+                                    : AppColors.black,
+                                borderRadius: BorderRadius.circular(4),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.shopping_bag_outlined,
+                                    size: 13,
                                     color: isVariantOutOfStock
                                         ? AppColors.placeholder
                                         : AppColors.white,
-                                    letterSpacing: 0.8,
                                   ),
-                                ),
-                              ],
+                                  const SizedBox(width: 5),
+                                  Flexible(
+                                    child: Text(
+                                      'MOVE TO BAG',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: AppTypography.badge.copyWith(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w700,
+                                        color: isVariantOutOfStock
+                                            ? AppColors.placeholder
+                                            : AppColors.white,
+                                        letterSpacing: 0.8,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ],
                 ),

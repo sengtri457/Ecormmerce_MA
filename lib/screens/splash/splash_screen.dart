@@ -66,7 +66,10 @@ class _SplashScreenState extends State<SplashScreen>
     super.didChangeDependencies();
     if (!_didInitServices) {
       _didInitServices = true;
-      _initServices();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _initServices();
+      });
     }
   }
 
@@ -146,103 +149,119 @@ class _SplashScreenState extends State<SplashScreen>
             builder: (context, _) {
               return FadeTransition(
                 opacity: _fadeAnimation,
-                child: Column(
-                  children: [
-                    const Spacer(flex: 3),
-                    Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Transform.scale(
-                            scale: _scaleAnimation.value,
-                            child: Image.asset(
-                              'assets/images/logoDevs.png',
-                              height: 58,
-                              fit: BoxFit.contain,
-                              errorBuilder: (context, error, stackTrace) =>
+                child: LayoutBuilder(
+                  builder: (context, constraints) => SingleChildScrollView(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: constraints.maxHeight,
+                      ),
+                      child: IntrinsicHeight(
+                        child: Column(
+                          children: [
+                            const Spacer(flex: 3),
+                            Center(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Transform.scale(
+                                    scale: _scaleAnimation.value,
+                                    child: Image.asset(
+                                      'assets/images/logoDevs.png',
+                                      height: 58,
+                                      fit: BoxFit.contain,
+                                      errorBuilder:
+                                          (context, error, stackTrace) => Text(
+                                            'MA',
+                                            style: AppTypography.displayLarge
+                                                .copyWith(
+                                                  fontSize: 44,
+                                                  fontWeight: FontWeight.w700,
+                                                  letterSpacing: 4.0,
+                                                  color: AppColors.textPrimary,
+                                                ),
+                                          ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 18),
                                   Text(
-                                    'MA',
-                                    style: AppTypography.displayLarge.copyWith(
-                                      fontSize: 44,
-                                      fontWeight: FontWeight.w700,
-                                      letterSpacing: 4.0,
+                                    'MA STUDIO',
+                                    style: AppTypography.headingSmall.copyWith(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: 5.0,
                                       color: AppColors.textPrimary,
                                     ),
                                   ),
-                            ),
-                          ),
-                          const SizedBox(height: 18),
-                          Text(
-                            'MA STUDIO',
-                            style: AppTypography.headingSmall.copyWith(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 5.0,
-                              color: AppColors.textPrimary,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'CURATED FASHION & LIFESTYLE',
-                            style: AppTypography.badge.copyWith(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w500,
-                              letterSpacing: 2.4,
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                          const SizedBox(height: 40),
-                          SizedBox(
-                            width: 160,
-                            child: Column(
-                              children: [
-                                ClipRRect(
-                                  borderRadius: BorderRadius.circular(2),
-                                  child: Container(
-                                    height: 3,
-                                    width: 160,
-                                    color: AppColors.surfaceSubtle,
-                                    alignment: Alignment.centerLeft,
-                                    child: FractionallySizedBox(
-                                      widthFactor: _progressAnimation.value
-                                          .clamp(0.0, 1.0),
-                                      child: Container(
-                                        height: 3,
-                                        color: AppColors.terracotta,
-                                      ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    'CURATED FASHION & LIFESTYLE',
+                                    textAlign: TextAlign.center,
+                                    style: AppTypography.badge.copyWith(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w500,
+                                      letterSpacing: 2.4,
+                                      color: AppColors.textSecondary,
                                     ),
                                   ),
-                                ),
-                                const SizedBox(height: 14),
-                                Text(
-                                  'LOADING COLLECTION',
-                                  style: AppTypography.badge.copyWith(
-                                    fontSize: 9,
-                                    letterSpacing: 1.6,
-                                    fontWeight: FontWeight.w600,
-                                    color: AppColors.textMuted,
+                                  const SizedBox(height: 40),
+                                  SizedBox(
+                                    width: 160,
+                                    child: Column(
+                                      children: [
+                                        ClipRRect(
+                                          borderRadius:
+                                              BorderRadius.circular(2),
+                                          child: Container(
+                                            height: 3,
+                                            width: 160,
+                                            color: AppColors.surfaceSubtle,
+                                            alignment: Alignment.centerLeft,
+                                            child: FractionallySizedBox(
+                                              widthFactor: _progressAnimation
+                                                  .value
+                                                  .clamp(0.0, 1.0),
+                                              child: Container(
+                                                height: 3,
+                                                color: AppColors.terracotta,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 14),
+                                        Text(
+                                          'LOADING COLLECTION',
+                                          style: AppTypography.badge.copyWith(
+                                            fontSize: 9,
+                                            letterSpacing: 1.6,
+                                            fontWeight: FontWeight.w600,
+                                            color: AppColors.textMuted,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const Spacer(flex: 3),
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 24),
-                      child: Text(
-                        'EST. 2026 • NEW YORK • PARIS',
-                        style: AppTypography.badge.copyWith(
-                          fontSize: 9,
-                          fontWeight: FontWeight.w500,
-                          letterSpacing: 2.0,
-                          color: AppColors.textMuted,
+                            const Spacer(flex: 3),
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 24),
+                              child: Text(
+                                'EST. 2026 • NEW YORK • PARIS',
+                                textAlign: TextAlign.center,
+                                style: AppTypography.badge.copyWith(
+                                  fontSize: 9,
+                                  fontWeight: FontWeight.w500,
+                                  letterSpacing: 2.0,
+                                  color: AppColors.textMuted,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
-                  ],
+                  ),
                 ),
               );
             },

@@ -66,6 +66,9 @@ class _QuantityPickerBottomSheetState extends State<QuantityPickerBottomSheet> {
     final quantities = List.generate(widget.maxQuantity, (index) => index + 1);
 
     return Container(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.of(context).size.height * 0.85,
+      ),
       decoration: const BoxDecoration(
         color: AppColors.white,
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
@@ -73,9 +76,10 @@ class _QuantityPickerBottomSheetState extends State<QuantityPickerBottomSheet> {
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
       child: SafeArea(
         top: false,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
             Stack(
               alignment: Alignment.center,
               children: [
@@ -151,7 +155,8 @@ class _QuantityPickerBottomSheetState extends State<QuantityPickerBottomSheet> {
               variant: AppButtonVariant.primary,
               onPressed: _handleConfirm,
             ),
-          ],
+            ],
+          ),
         ),
       ),
     );

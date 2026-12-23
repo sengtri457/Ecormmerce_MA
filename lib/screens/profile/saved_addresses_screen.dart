@@ -39,7 +39,14 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
         !deps.addressController.isLoading &&
         (deps.addressRepository is! RemoteAddressRepository ||
             deps.config.hasSupabaseConfig)) {
-      deps.addressController.ensureLoaded();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        if (deps.authController.isLoggedIn &&
+            !deps.addressController.hasLoaded &&
+            !deps.addressController.isLoading) {
+          deps.addressController.ensureLoaded();
+        }
+      });
     }
   }
 
@@ -452,8 +459,8 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
 
   Widget _buildGuestPrompt() {
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 32),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -484,8 +491,8 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
 
   Widget _buildErrorState(String message, VoidCallback onRetry) {
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 32),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -515,8 +522,8 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
 
   Widget _buildEmptyState(AddressController controller) {
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 32),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [

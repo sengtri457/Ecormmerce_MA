@@ -32,15 +32,25 @@ class DepartmentTabBar extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      dept.name,
-                      style: AppTypography.badge.copyWith(
-                        fontSize: 12,
-                        letterSpacing: 1.1,
-                        fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                        color: isSelected
-                            ? AppColors.black
-                            : AppColors.textSecondary,
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 2),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          dept.name,
+                          maxLines: 1,
+                          softWrap: false,
+                          style: AppTypography.badge.copyWith(
+                            fontSize: 12,
+                            letterSpacing: 1.1,
+                            fontWeight: isSelected
+                                ? FontWeight.w700
+                                : FontWeight.w500,
+                            color: isSelected
+                                ? AppColors.black
+                                : AppColors.textSecondary,
+                          ),
+                        ),
                       ),
                     ),
                     const SizedBox(height: 6),

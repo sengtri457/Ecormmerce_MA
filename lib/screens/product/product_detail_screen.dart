@@ -98,14 +98,20 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         deps.config.hasSupabaseConfig;
 
     if (shouldFetchRemote) {
-      _loadProductDetailAndReviews();
+      _isLoadingReviews = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _loadProductDetailAndReviews();
+      });
     }
   }
 
   Future<void> _loadProductDetailAndReviews() async {
     final deps = AppScope.of(context);
     if (!mounted) return;
-    setState(() => _isLoadingReviews = true);
+    if (!_isLoadingReviews) {
+      setState(() => _isLoadingReviews = true);
+    }
 
     try {
       final detailFuture = deps.catalogRepository

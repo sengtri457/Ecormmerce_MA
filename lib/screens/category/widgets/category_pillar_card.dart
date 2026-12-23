@@ -59,29 +59,36 @@ class CategoryPillarCard extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              category.title,
-                              style: AppTypography.headingLarge.copyWith(
-                                color: AppColors.white,
-                                fontSize: 18,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: 2.0,
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                category.title,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.headingLarge.copyWith(
+                                  color: AppColors.white,
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: 2.0,
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              '${category.itemCount > 0 ? category.itemCount : 40}+ ITEMS',
-                              style: AppTypography.badge.copyWith(
-                                color: AppColors.white.withValues(alpha: 0.85),
-                                fontSize: 10,
-                                letterSpacing: 1.0,
+                              const SizedBox(height: 2),
+                              Text(
+                                '${category.itemCount > 0 ? category.itemCount : 40}+ ITEMS',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.badge.copyWith(
+                                  color: AppColors.white.withValues(alpha: 0.85),
+                                  fontSize: 10,
+                                  letterSpacing: 1.0,
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
+                        const SizedBox(width: 8),
                         Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 10,

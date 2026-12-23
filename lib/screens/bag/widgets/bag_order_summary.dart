@@ -141,19 +141,24 @@ class BagOrderSummary extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          label,
-          style: isTotal
-              ? AppTypography.headingSmall.copyWith(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
-                )
-              : AppTypography.bodySmall.copyWith(
-                  fontSize: 13,
-                  color: AppColors.textSecondary,
-                ),
+        Expanded(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: isTotal
+                ? AppTypography.headingSmall.copyWith(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary,
+                  )
+                : AppTypography.bodySmall.copyWith(
+                    fontSize: 13,
+                    color: AppColors.textSecondary,
+                  ),
+          ),
         ),
+        const SizedBox(width: 12),
         Text(
           value,
           style: isTotal

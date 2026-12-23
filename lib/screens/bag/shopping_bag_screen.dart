@@ -47,7 +47,14 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
         !deps.cartController.isLoading &&
         (deps.cartRepository is! RemoteCartRepository ||
             deps.config.hasSupabaseConfig)) {
-      deps.cartController.ensureLoaded();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        if (deps.authController.isLoggedIn &&
+            !deps.cartController.hasLoaded &&
+            !deps.cartController.isLoading) {
+          deps.cartController.ensureLoaded();
+        }
+      });
     }
   }
 
@@ -473,13 +480,19 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
             ),
           ),
           const Spacer(),
-          Text(
-            '$selectedCount OF $totalCount SELECTED',
-            style: AppTypography.bodySmall.copyWith(
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 0.5,
-              color: AppColors.textSecondary,
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              '$selectedCount OF $totalCount SELECTED',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.right,
+              style: AppTypography.bodySmall.copyWith(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0.5,
+                color: AppColors.textSecondary,
+              ),
             ),
           ),
         ],
@@ -489,8 +502,8 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
 
   Widget _buildGuestPrompt() {
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 32),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(32, 24, 32, 110),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -538,8 +551,8 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
 
   Widget _buildErrorState(String message, VoidCallback onRetry) {
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 32),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(32, 24, 32, 110),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -607,7 +620,7 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
         ),
         const SizedBox(height: 12),
         SizedBox(
-          height: 256,
+          height: 268,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             physics: const BouncingScrollPhysics(),
@@ -644,17 +657,19 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(AppRadius.sm),
-                        child: Container(
-                          height: 168,
-                          width: double.infinity,
-                          color: AppColors.surfaceSubtle,
-                          child: AppImage(
-                            imagePath: product.images.isNotEmpty
-                                ? product.images.first
-                                : '',
-                            fit: BoxFit.cover,
+                      Expanded(
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(AppRadius.sm),
+                          child: Container(
+                            width: double.infinity,
+                            height: double.infinity,
+                            color: AppColors.surfaceSubtle,
+                            child: AppImage(
+                              imagePath: product.images.isNotEmpty
+                                  ? product.images.first
+                                  : '',
+                              fit: BoxFit.cover,
+                            ),
                           ),
                         ),
                       ),

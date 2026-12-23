@@ -37,7 +37,10 @@ class _CategoryScreenState extends State<CategoryScreen> {
       _didInitStorefront = true;
       final storefront = AppScope.of(context).storefrontController;
       if (storefront.departments.isNotEmpty) {
-        storefront.ensureDepartmentLoaded(_selectedDepartment);
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          storefront.ensureDepartmentLoaded(_selectedDepartment);
+        });
       }
     }
   }
@@ -262,29 +265,36 @@ class _CategoryScreenState extends State<CategoryScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'CATEGORY',
-                            style: AppTypography.headingLarge.copyWith(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 1.2,
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'CATEGORY',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.headingLarge.copyWith(
+                                fontSize: 20,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 1.2,
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            '${_selectedDepartment.toUpperCase()} • 3 CURATED PILLARS',
-                            style: AppTypography.bodySmall.copyWith(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 1.0,
-                              color: AppColors.textSecondary,
+                            const SizedBox(height: 2),
+                            Text(
+                              '${_selectedDepartment.toUpperCase()} • 3 CURATED PILLARS',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.bodySmall.copyWith(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 1.0,
+                                color: AppColors.textSecondary,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
+                      const SizedBox(width: 8),
                       Row(
                         children: [
                           InkWell(

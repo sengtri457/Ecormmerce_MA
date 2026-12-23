@@ -159,6 +159,9 @@ class _RateProductBottomSheetState extends State<RateProductBottomSheet> {
     final isEditing = widget.existingReview != null;
 
     return Container(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.of(context).size.height * 0.9,
+      ),
       decoration: const BoxDecoration(
         color: AppColors.white,
         borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
@@ -169,7 +172,9 @@ class _RateProductBottomSheetState extends State<RateProductBottomSheet> {
         AppSpacing.xl,
         MediaQuery.of(context).viewInsets.bottom + AppSpacing.xxl,
       ),
-      child: SingleChildScrollView(
+      child: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.center,
@@ -242,13 +247,16 @@ class _RateProductBottomSheetState extends State<RateProductBottomSheet> {
               ),
             ),
             const SizedBox(height: AppSpacing.lg),
-            AppRatingStars.interactive(
-              rating: _currentRating,
-              starSize: 36.0,
-              starSpacing: 10.0,
-              onRatingChanged: (val) {
-                setState(() => _currentRating = val);
-              },
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: AppRatingStars.interactive(
+                rating: _currentRating,
+                starSize: 36.0,
+                starSpacing: 10.0,
+                onRatingChanged: (val) {
+                  setState(() => _currentRating = val);
+                },
+              ),
             ),
             const SizedBox(height: AppSpacing.sm),
             AnimatedSwitcher(
@@ -327,6 +335,7 @@ class _RateProductBottomSheetState extends State<RateProductBottomSheet> {
             ],
           ],
         ),
+      ),
       ),
     );
   }

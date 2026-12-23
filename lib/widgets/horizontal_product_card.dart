@@ -124,7 +124,10 @@ class HorizontalProductCard extends StatelessWidget {
                           starSize: 11,
                         ),
                         const SizedBox(height: 4),
-                        Row(
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 2,
+                          crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
                             Text(
                               product.price.toCurrency(),
@@ -134,8 +137,7 @@ class HorizontalProductCard extends StatelessWidget {
                                 color: AppColors.textPrimary,
                               ),
                             ),
-                            if (product.originalPrice > product.price) ...[
-                              const SizedBox(width: 6),
+                            if (product.originalPrice > product.price)
                               Text(
                                 product.originalPrice.toCurrency(),
                                 style: AppTypography.bodySmall.copyWith(
@@ -144,7 +146,6 @@ class HorizontalProductCard extends StatelessWidget {
                                   color: AppColors.placeholder,
                                 ),
                               ),
-                            ],
                           ],
                         ),
                       ],
