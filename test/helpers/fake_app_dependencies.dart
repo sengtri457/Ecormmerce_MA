@@ -636,6 +636,10 @@ class FakeCartRepository implements CartRepository {
   Completer<void>? addItemGate;
   int addItemCalls = 0;
 
+  /// When set, [updateItem] waits on it.
+  Completer<void>? updateItemGate;
+  int updateItemCalls = 0;
+
   FakeCartRepository({
     List<CartItem>? items,
     this.shippingFee = 2.5,
@@ -751,6 +755,8 @@ class FakeCartRepository implements CartRepository {
     int? quantity,
     bool? selected,
   }) async {
+    updateItemCalls++;
+    await updateItemGate?.future;
     final idx = items.indexWhere((i) => i.id == cartItemId);
     if (idx != -1) {
       items[idx] = items[idx].copyWith(
@@ -996,6 +1002,9 @@ class FakeCheckoutRepository implements CheckoutRepository {
   final Map<String, CheckoutOrder> _ordersByIdemKey = {};
   int _nextOrderSeq = 1;
 
+  /// When set, previewing and placing an order both fail with it.
+  ApiException? previewError;
+
   FakeCheckoutRepository({
     required this.cartRepo,
     required this.addressRepo,
@@ -1049,6 +1058,7 @@ class FakeCheckoutRepository implements CheckoutRepository {
     String? promoCode,
     String? notes,
   }) async {
+    if (previewError case final error?) throw error;
     final cart = cartRepo.buildModel();
     final selected = cart.selectedItems;
     final addr = addressRepo.addresses

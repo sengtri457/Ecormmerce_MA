@@ -134,8 +134,10 @@ class CartController extends ChangeNotifier {
             (nextCart.estimatedSubtotal - promo.evaluatedSubtotal).abs() >
                 0.009)) {
       _appliedPromo = null;
-      _promoFeedbackMessage = null;
-      _isPromoError = false;
+      _promoFeedbackMessage = nextCart.isEmpty
+          ? null
+          : 'Cart changed — please re-apply promo code';
+      _isPromoError = !nextCart.isEmpty;
     }
   }
 
@@ -207,8 +209,9 @@ class CartController extends ChangeNotifier {
 
     final requestUserId = _authController.sessionUser?.id;
     final existing = _cart.items[index];
-    final maxAllowed =
-        existing.availableStock > 0 ? existing.availableStock.clamp(1, 99) : 1;
+    final maxAllowed = existing.availableStock > 0
+        ? existing.availableStock.clamp(1, 99)
+        : 1;
     final cappedQuantity = quantity.clamp(1, maxAllowed);
 
     final prevCart = _cart;

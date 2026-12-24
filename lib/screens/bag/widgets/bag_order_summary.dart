@@ -2,17 +2,14 @@ import 'package:flutter/material.dart';
 import '../../../helpers/app_colors.dart';
 import '../../../helpers/app_typography.dart';
 import '../../../helpers/currency_helper.dart';
-import '../../../widgets/app_button.dart';
 
 class BagOrderSummary extends StatelessWidget {
   final double subtotal;
   final double shippingFee;
   final double discountAmount;
   final double total;
-  final int selectedCount;
   final double? freeShippingThreshold;
   final String? pricingNote;
-  final VoidCallback onCheckout;
 
   const BagOrderSummary({
     super.key,
@@ -20,10 +17,8 @@ class BagOrderSummary extends StatelessWidget {
     required this.shippingFee,
     required this.discountAmount,
     required this.total,
-    required this.selectedCount,
     this.freeShippingThreshold,
     this.pricingNote,
-    required this.onCheckout,
   });
 
   @override
@@ -95,27 +90,6 @@ class BagOrderSummary extends StatelessWidget {
           child: Divider(color: AppColors.border, height: 1),
         ),
         _priceRow('Total Cost', total.toCurrency(), isTotal: true),
-        const SizedBox(height: 28),
-        AppButton(
-          text: selectedCount > 0
-              ? 'PROCEED TO CHECKOUT • ${total.toCurrency()}'
-              : 'SELECT ITEMS TO CHECKOUT',
-          variant: selectedCount > 0
-              ? AppButtonVariant.primary
-              : AppButtonVariant.secondary,
-          onPressed: selectedCount > 0
-              ? onCheckout
-              : () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        'Please select at least one item to proceed.',
-                      ),
-                      backgroundColor: AppColors.black,
-                    ),
-                  );
-                },
-        ),
         if (pricingNote != null && pricingNote!.isNotEmpty) ...[
           const SizedBox(height: 10),
           Text(

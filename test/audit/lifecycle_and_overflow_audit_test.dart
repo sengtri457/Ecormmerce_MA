@@ -13,7 +13,6 @@ import 'package:ecormmerce_ma/repositories/storefront_repository.dart';
 import 'package:ecormmerce_ma/screens/auth/sign_in_screen.dart';
 import 'package:ecormmerce_ma/screens/auth/sign_up_screen.dart';
 import 'package:ecormmerce_ma/screens/bag/shopping_bag_screen.dart';
-import 'package:ecormmerce_ma/screens/bag/widgets/quantity_picker_bottom_sheet.dart';
 import 'package:ecormmerce_ma/screens/catalog/filter_bottom_sheet.dart';
 import 'package:ecormmerce_ma/screens/catalog/product_list_screen.dart';
 import 'package:ecormmerce_ma/screens/category/category_screen.dart';
@@ -610,7 +609,6 @@ void main() {
 
       final sheets = <Widget>[
         SizePickerBottomSheet(product: product),
-        const QuantityPickerBottomSheet(initialQuantity: 1, maxQuantity: 5),
         const FilterBottomSheet(initialPrice: RangeValues(0, 600)),
         const SizeGuideSheet(),
         RateProductBottomSheet(
