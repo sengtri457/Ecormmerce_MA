@@ -1,0 +1,179 @@
+import 'dart:async';
+
+import 'package:ecormmerce_ma/core/di/app_scope.dart';
+import 'package:ecormmerce_ma/models/product.dart';
+import 'package:ecormmerce_ma/screens/product/product_detail_screen.dart';
+import 'package:ecormmerce_ma/screens/product/widgets/product_bottom_bar.dart';
+import 'package:ecormmerce_ma/screens/product/widgets/product_color_selector.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../helpers/fake_app_dependencies.dart';
+
+Map<String, dynamic> _variant(String id, String color, String size, int stock) => {
+  'id': id,
+  'sku': id,
+  'colorName': color,
+  'colorHex': '#000000',
+  'size': size,
+  'stockQuantity': stock,
+};
+
+Product _product([List<Map<String, dynamic>>? variants]) => Product.fromApiJson({
+  'id': 101,
+  'uuidId': 'prod-uuid-101',
+  'title': 'Structured Wool Blazer',
+  'brand': 'MA ATELIER',
+  'basePrice': 120.0,
+  'variants':
+      variants ??
+      [
+        _variant('black-s', 'Black', 'S', 0),
+        _variant('black-m', 'Black', 'M', 5),
+        _variant('ivory-l', 'Ivory', 'L', 4),
+      ],
+});
+
+Future<void> _pumpScreen(
+  WidgetTester tester,
+  FakeAppHarness harness, {
+  bool settle = true,
+}) async {
+  tester.view.physicalSize = const Size(1080, 2400);
+  tester.view.devicePixelRatio = 2.0;
+  addTearDown(() {
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
+  await tester.pumpWidget(
+    AppScope(
+      dependencies: harness.dependencies,
+      child: MaterialApp(
+        home: ProductDetailScreen(product: harness.catalogRepo.products.first),
+      ),
+    ),
+  );
+  if (settle) {
+    await tester.pumpAndSettle();
+  } else {
+    await tester.pump();
+  }
+}
+
+void _selectColor(WidgetTester tester, String color) => tester
+    .widget<ProductColorSelector>(find.byType(ProductColorSelector))
+    .onColorSelected(color);
+
+void main() {
+  FakeAppHarness harnessFor([Product? product]) =>
+      buildFakeAppHarness(signedIn: true, products: [product ?? _product()]);
+
+  testWidgets('opens on the first in-stock variant', (tester) async {
+    await _pumpScreen(tester, harnessFor());
+
+    expect(find.text('ADD TO BAG'), findsOneWidget);
+    expect(find.text('ONLY 5 LEFT'), findsOneWidget);
+  });
+
+  testWidgets('a missing combination is UNAVAILABLE and cannot be added', (
+    tester,
+  ) async {
+    final harness = harnessFor();
+    await _pumpScreen(tester, harness);
+
+    _selectColor(tester, 'Ivory');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('UNAVAILABLE'));
+    await tester.pumpAndSettle();
+
+    expect(harness.cartRepo.addItemCalls, 0);
+  });
+
+  testWidgets('choosing a color in the size sheet updates the page color', (
+    tester,
+  ) async {
+    final harness = harnessFor();
+    await _pumpScreen(tester, harness);
+
+    await tester.ensureVisible(find.text('SIZE:'));
+    await tester.tap(find.text('M').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Ivory'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('SELECT SIZE'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('COLOR: IVORY'), findsOneWidget);
+    await tester.tap(find.text('ADD TO BAG'));
+    await tester.pumpAndSettle();
+    expect(harness.cartRepo.items.single.variantId, 'ivory-l');
+  });
+
+  testWidgets('double tap adds once and confirms what was actually added', (
+    tester,
+  ) async {
+    final harness = harnessFor();
+    harness.cartRepo.addItemGate = Completer<void>();
+    await _pumpScreen(tester, harness);
+
+    final button = tester.getCenter(find.text('ADD TO BAG'));
+    await tester.tapAt(button);
+    await tester.pump();
+    await tester.tapAt(button);
+    await tester.pump();
+    _selectColor(tester, 'Ivory');
+    await tester.pump();
+    harness.cartRepo.addItemGate!.complete();
+    await tester.pumpAndSettle();
+
+    expect(harness.cartRepo.addItemCalls, 1);
+    expect(find.textContaining('(Black, M)'), findsOneWidget);
+  });
+
+  testWidgets('ADD TO BAG is locked while variants load', (tester) async {
+    final harness = harnessFor();
+    harness.catalogRepo.detailGate = Completer<void>();
+    await _pumpScreen(tester, harness, settle: false);
+
+    expect(
+      find.descendant(
+        of: find.byType(ProductBottomBar),
+        matching: find.byType(CircularProgressIndicator),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('ADD TO BAG'), findsNothing);
+
+    harness.catalogRepo.detailGate!.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('ADD TO BAG'), findsOneWidget);
+  });
+
+  testWidgets('a failed detail request releases the lock', (tester) async {
+    final harness = harnessFor();
+    harness.catalogRepo.failDetail = true;
+    await _pumpScreen(tester, harness);
+
+    expect(find.text('ADD TO BAG'), findsOneWidget);
+  });
+
+  testWidgets('a variant with an empty color name can be bought', (
+    tester,
+  ) async {
+    final harness = harnessFor(_product([_variant('plain-m', '', 'M', 3)]));
+    await _pumpScreen(tester, harness);
+
+    // Confirming the size sheet must not pick a placeholder color.
+    await tester.ensureVisible(find.text('SIZE:'));
+    await tester.tap(find.text('M').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('SELECT SIZE'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('ADD TO BAG'));
+    await tester.pumpAndSettle();
+
+    expect(harness.cartRepo.addItemCalls, 1);
+    expect(find.textContaining('(M)'), findsOneWidget);
+  });
+}

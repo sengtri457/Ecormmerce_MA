@@ -242,14 +242,22 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Variant 'S' is initially selected and has stockQuantity == 0
+    // Opens on 'M', the first in-stock variant
+    expect(find.text('ONLY 3 LEFT'), findsOneWidget);
+
+    // Open SizePickerBottomSheet via the size selector pill and pick sold-out 'S'
+    await tester.ensureVisible(find.text('SIZE:'));
+    await tester.tap(find.text('M').first);
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(CupertinoPicker), const Offset(0, 44));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('SELECT SIZE'));
+    await tester.pumpAndSettle();
     expect(find.text('OUT OF STOCK'), findsNWidgets(2));
 
-    // Open SizePickerBottomSheet via the size selector pill and scroll CupertinoPicker to 'M'
-    await tester.ensureVisible(find.text('SIZE:'));
+    // Back to 'M'
     await tester.tap(find.text('S').first);
     await tester.pumpAndSettle();
-
     await tester.drag(find.byType(CupertinoPicker), const Offset(0, -44));
     await tester.pumpAndSettle();
     await tester.tap(find.text('SELECT SIZE'));

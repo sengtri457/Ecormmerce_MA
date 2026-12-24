@@ -351,13 +351,26 @@ class FakeCatalogRepository implements CatalogRepository {
   FakeCatalogRepository({List<Product>? products})
     : products = products ?? defaultFakeProducts();
 
+  /// When set, [getProductById] waits on it.
+  Completer<void>? detailGate;
+  bool failDetail = false;
+
   @override
   Future<List<String>> getAvailableSizes() async =>
       const ['XS', 'S', 'M', 'L', 'XL'];
 
   @override
-  Future<Product> getProductById(int id) async =>
-      products.firstWhere((p) => p.id == id, orElse: () => products.first);
+  Future<Product> getProductById(int id) async {
+    await detailGate?.future;
+    if (failDetail) {
+      throw const ApiException(
+        statusCode: 503,
+        errorCode: 'SERVICE_UNAVAILABLE',
+        message: 'Service unavailable',
+      );
+    }
+    return products.firstWhere((p) => p.id == id, orElse: () => products.first);
+  }
 
   @override
   Future<PaginationResponse<Product>> getProducts(

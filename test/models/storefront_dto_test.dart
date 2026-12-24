@@ -108,6 +108,33 @@ void main() {
       expect(product.effectivePriceFor(mVariant), 310.00);
     });
 
+    test('Product variants match exactly and default to one in stock', () {
+      Product build(List<(String, String, int)> variants) => Product.fromApiJson({
+        'id': 1,
+        'variants': [
+          for (final (color, size, stock) in variants)
+            {'colorName': color, 'size': size, 'stockQuantity': stock},
+        ],
+      });
+      final product = build([
+        ('Black', 'S', 0),
+        ('Black', 'M', 5),
+        ('Ivory', 'L', 4),
+      ]);
+
+      expect(product.findVariant(colorName: 'Ivory', size: 'M'), isNull);
+      expect(
+        product.findVariant(colorName: 'ivory', size: 'l')!.colorName,
+        'Ivory',
+      );
+      expect(product.firstAvailableVariant!.size, 'M');
+      expect(
+        build([('Black', 'S', 0), ('Black', 'M', 0)]).firstAvailableVariant!.size,
+        'S',
+      );
+      expect(build([]).firstAvailableVariant, isNull);
+    });
+
     test('DepartmentTaxonomy and CategoryItem parse UUID backend responses', () {
       final dept = DepartmentTaxonomy.fromJson({
         'id': 'dept-acc-uuid',

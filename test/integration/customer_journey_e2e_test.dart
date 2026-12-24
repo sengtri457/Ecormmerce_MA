@@ -15,7 +15,6 @@ import 'package:ecormmerce_ma/screens/profile/user_profile_screen.dart';
 import 'package:ecormmerce_ma/screens/refunds/refund_request_screen.dart';
 import 'package:ecormmerce_ma/widgets/app_button.dart';
 import 'package:ecormmerce_ma/widgets/glass_nav_bar.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:khqr_sdk/khqr_sdk.dart';
@@ -69,15 +68,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(ProductDetailScreen), findsOneWidget);
 
-      // 2. Guest opens size picker, selects in-stock variant 'M', and signs in
-      await tester.ensureVisible(find.text('SIZE:'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('S').first);
-      await tester.pumpAndSettle();
-      await tester.drag(find.byType(CupertinoPicker), const Offset(0, -44));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('SELECT SIZE'));
-      await tester.pumpAndSettle();
+      // 2. Page opens on in-stock variant 'M'; guest signs in
       expect(find.text('ONLY 5 LEFT'), findsOneWidget);
 
       await tester.tap(find.text('ADD TO BAG'));

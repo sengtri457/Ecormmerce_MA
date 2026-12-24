@@ -10,6 +10,8 @@ class ProductBottomBar extends StatelessWidget {
   final String selectedSize;
   final bool isOneSize;
   final bool isOutOfStock;
+  final bool isLoading;
+  final bool isUnavailable;
   final int? maxQuantity;
   final VoidCallback onIncrement;
   final VoidCallback onDecrement;
@@ -22,6 +24,8 @@ class ProductBottomBar extends StatelessWidget {
     required this.selectedSize,
     this.isOneSize = false,
     this.isOutOfStock = false,
+    this.isLoading = false,
+    this.isUnavailable = false,
     this.maxQuantity,
     required this.onIncrement,
     required this.onDecrement,
@@ -31,8 +35,10 @@ class ProductBottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isBlocked = isUnavailable || isOutOfStock;
     final canIncrement =
-        !isOutOfStock && (maxQuantity == null || quantity < maxQuantity!);
+        !isBlocked && (maxQuantity == null || quantity < maxQuantity!);
+    final canDecrement = !isBlocked && quantity > 1;
 
     return Container(
       padding: const EdgeInsets.symmetric(
@@ -107,7 +113,7 @@ class ProductBottomBar extends StatelessWidget {
                       borderRadius: const BorderRadius.horizontal(
                         left: Radius.circular(AppRadius.sm),
                       ),
-                      onTap: isOutOfStock || quantity <= 1 ? null : onDecrement,
+                      onTap: canDecrement ? onDecrement : null,
                       child: Container(
                         width: 34,
                         height: 48,
@@ -115,9 +121,9 @@ class ProductBottomBar extends StatelessWidget {
                         child: Icon(
                           Icons.remove,
                           size: 16,
-                          color: isOutOfStock || quantity <= 1
-                              ? AppColors.placeholder
-                              : AppColors.black,
+                          color: canDecrement
+                              ? AppColors.black
+                              : AppColors.placeholder,
                         ),
                       ),
                     ),
@@ -160,8 +166,11 @@ class ProductBottomBar extends StatelessWidget {
             const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: AppButton(
-                text: isOutOfStock ? 'OUT OF STOCK' : 'ADD TO BAG',
-                icon: isOutOfStock
+                text: isUnavailable
+                    ? 'UNAVAILABLE'
+                    : (isOutOfStock ? 'OUT OF STOCK' : 'ADD TO BAG'),
+                isLoading: isLoading,
+                icon: isBlocked
                     ? null
                     : const Icon(
                         Icons.shopping_bag_outlined,
@@ -169,7 +178,7 @@ class ProductBottomBar extends StatelessWidget {
                         size: 18,
                       ),
                 height: 48,
-                onPressed: isOutOfStock ? null : onAddToBag,
+                onPressed: isBlocked ? null : onAddToBag,
               ),
             ),
           ],

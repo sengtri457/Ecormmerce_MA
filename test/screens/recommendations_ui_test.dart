@@ -3,7 +3,6 @@ import 'package:ecormmerce_ma/models/recommendation_models.dart';
 import 'package:ecormmerce_ma/screens/bag/shopping_bag_screen.dart';
 import 'package:ecormmerce_ma/screens/home/home_screen.dart';
 import 'package:ecormmerce_ma/screens/product/product_detail_screen.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -125,15 +124,7 @@ void main() {
       expect(find.text('STYLE WITH'), findsOneWidget);
       expect(find.text('Cashmere Knit Sweater'), findsOneWidget);
 
-      // Select in-stock size 'M' via the size picker, then add to bag for ADD_TO_BAG attribution
-      await tester.ensureVisible(find.text('SIZE:'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('S').first);
-      await tester.pumpAndSettle();
-      await tester.drag(find.byType(CupertinoPicker), const Offset(0, -44));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('SELECT SIZE'));
-      await tester.pumpAndSettle();
+      // In-stock size 'M' is preselected; add to bag for ADD_TO_BAG attribution
       await tester.tap(find.text('ADD TO BAG'));
       await tester.pumpAndSettle();
 
