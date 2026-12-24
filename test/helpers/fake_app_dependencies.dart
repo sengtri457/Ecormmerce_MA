@@ -639,6 +639,7 @@ class FakeCartRepository implements CartRepository {
   /// When set, [updateItem] waits on it.
   Completer<void>? updateItemGate;
   int updateItemCalls = 0;
+  ApiException? updateItemError;
 
   FakeCartRepository({
     List<CartItem>? items,
@@ -757,6 +758,7 @@ class FakeCartRepository implements CartRepository {
   }) async {
     updateItemCalls++;
     await updateItemGate?.future;
+    if (updateItemError case final error?) throw error;
     final idx = items.indexWhere((i) => i.id == cartItemId);
     if (idx != -1) {
       items[idx] = items[idx].copyWith(

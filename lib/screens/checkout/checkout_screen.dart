@@ -288,7 +288,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 activeAddress != null &&
                 !checkoutController.isPlacingOrder &&
                 !checkoutController.isLoadingPreview &&
-                (!useBackend || preview != null);
+                (!useBackend ||
+                    (preview != null &&
+                        checkoutController.previewError == null));
 
             final previewError = checkoutController.previewError;
             final status = checkoutController.lastErrorStatusCode ?? 0;
@@ -427,10 +429,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                     ),
                                 ],
                               ),
-                              if (previewError != null && !isPromoError) ...[
-                                const SizedBox(height: 10),
-                                previewErrorBanner(),
-                              ],
                               const SizedBox(height: 12),
                               _summaryRow('Subtotal', subtotal.toCurrency()),
                               const SizedBox(height: 8),
@@ -505,6 +503,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 if (useBackend || activeAddress != null)
                   StickyBottomBar(
                     children: [
+                      if (previewError != null && !isPromoError) ...[
+                        previewErrorBanner(),
+                        const SizedBox(height: 10),
+                      ],
                       if (checkoutController.placeOrderError != null) ...[
                         _errorBanner(
                           checkoutController.placeOrderError!,

@@ -9,6 +9,7 @@ import 'package:ecormmerce_ma/screens/bag/widgets/bag_item_card.dart';
 import 'package:ecormmerce_ma/screens/checkout/checkout_screen.dart';
 import 'package:ecormmerce_ma/screens/main_nav_screen.dart';
 import 'package:ecormmerce_ma/screens/product/product_detail_screen.dart';
+import 'package:ecormmerce_ma/screens/product/widgets/product_size_selector.dart';
 import 'package:ecormmerce_ma/widgets/app_button.dart';
 import 'package:ecormmerce_ma/widgets/glass_nav_bar.dart';
 import 'package:flutter/material.dart';
@@ -18,11 +19,18 @@ import '../helpers/fake_app_dependencies.dart';
 
 const _reapply = 'Cart changed — please re-apply promo code';
 
+const _conflict = ApiException(
+  statusCode: 409,
+  errorCode: 'CONFLICT',
+  message: 'Insufficient stock',
+);
+
 CartItem _item({
   String id = 'ci-1',
   int quantity = 2,
   int stock = 3,
   bool available = true,
+  String size = 'M',
 }) => CartItem(
   id: id,
   productId: 101,
@@ -32,7 +40,7 @@ CartItem _item({
   price: 120.0,
   originalPrice: 120.0,
   color: 'Black',
-  size: 'M',
+  size: size,
   quantity: quantity,
   availableStock: stock,
   available: available,
@@ -163,6 +171,32 @@ void main() {
       expect(quantity(), 2);
     });
 
+    testWidgets('recovers when stock dropped after the bag loaded', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        const ShoppingBagScreen(),
+        items: [_item(quantity: 3, stock: 5)],
+      );
+      harness.cartRepo.items[0] = _item(
+        quantity: 3,
+        stock: 1,
+        available: false,
+      );
+      harness.cartRepo.updateItemError = _conflict;
+
+      await tester.tap(minus);
+      await tester.pumpAndSettle();
+      expect(find.text('Insufficient stock'), findsOneWidget);
+      expect(find.text('ONLY 1 IN STOCK'), findsOneWidget);
+
+      harness.cartRepo.updateItemError = null;
+      await tester.tap(minus);
+      await tester.pumpAndSettle();
+      expect(quantity(), 1);
+    });
+
     testWidgets('cannot change for an item that is out of stock', (
       tester,
     ) async {
@@ -187,6 +221,21 @@ void main() {
             .product
             .id,
         101,
+      );
+    });
+
+    testWidgets('the product opens on the size that is in the bag', (
+      tester,
+    ) async {
+      // The product page would otherwise pick M, the first size in stock.
+      await pump(tester, const ShoppingBagScreen(), items: [_item(size: 'S')]);
+      await tester.tap(find.text('STRUCTURED WOOL BLAZER'));
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<ProductSizeSelector>(find.byType(ProductSizeSelector))
+            .selectedSize,
+        'S',
       );
     });
 
@@ -241,19 +290,25 @@ void main() {
     testWidgets('says to re-apply the promo when the cart changes', (
       tester,
     ) async {
-      await pump(tester, const ShoppingBagScreen());
+      await pump(
+        tester,
+        const ShoppingBagScreen(),
+        items: [for (var i = 1; i < 7; i++) _item(id: 'ci-$i')],
+      );
       final cart = harness.dependencies.cartController;
       await cart.validatePromo('VIP10');
       await tester.pumpAndSettle();
 
-      await tester.tap(plus);
+      await tester.tap(plus.first);
       await tester.pumpAndSettle();
       expect(cart.appliedPromo, isNull);
-      expect(find.text(_reapply), findsOneWidget);
       expect(cart.isPromoError, isTrue);
+      // Next to the checkout button, as the promo field is off screen.
+      expect(find.text(_reapply).hitTestable(), findsOneWidget);
 
-      await cart.validatePromo('VIP10');
-      await cart.removeItem('ci-1');
+      for (var i = 1; i < 7; i++) {
+        await cart.removeItem('ci-$i');
+      }
       expect(cart.promoFeedbackMessage, isNull);
     });
   });
@@ -306,26 +361,56 @@ void main() {
       final top = await errorTop(tester, 503, 'Service unavailable');
       expect(
         top,
-        greaterThan(tester.getTopLeft(find.text('ORDER SUMMARY')).dy),
+        greaterThan(tester.getTopLeft(find.text('ORDER NOTES (OPTIONAL)')).dy),
       );
+      expect(find.text('RETRY PREVIEW').hitTestable(), findsOneWidget);
     });
 
     testWidgets('a failed order explains itself above the button', (
       tester,
     ) async {
       await pump(tester, const CheckoutScreen());
-      harness.checkoutRepo.previewError = const ApiException(
-        statusCode: 409,
-        errorCode: 'CONFLICT',
-        message: 'Insufficient stock',
-      );
+      harness.checkoutRepo.previewError = _conflict;
+      harness.cartRepo.items[0] = _item(stock: 1, available: false);
       final button = buttonStartingWith('PLACE ORDER •');
       await tester.tap(button);
       await tester.pumpAndSettle();
 
       expect(find.text('Insufficient stock').hitTestable(), findsOneWidget);
-      expect(find.text('REFRESH PREVIEW').hitTestable(), findsOneWidget);
       expect(button.hitTestable(), findsOneWidget);
+      // The bag behind it learns about the new stock.
+      expect(
+        harness.dependencies.cartController.cart.hasUnavailableSelectedItem,
+        isTrue,
+      );
+
+      harness.checkoutRepo.previewError = null;
+      await tester.tap(find.text('REFRESH PREVIEW'));
+      await tester.pumpAndSettle();
+      expect(find.text('Insufficient stock'), findsNothing);
+    });
+
+    testWidgets('cannot order at an old total when the preview fails', (
+      tester,
+    ) async {
+      await pump(tester, const CheckoutScreen(initialPromoCode: 'VIP10'));
+      AppButton button() =>
+          tester.widget<AppButton>(buttonStartingWith('PLACE ORDER •'));
+      expect(button().onPressed, isNotNull);
+
+      harness.checkoutRepo.previewError = const ApiException(
+        statusCode: 503,
+        errorCode: 'ERROR',
+        message: 'Service unavailable',
+      );
+      await tester.tap(find.byTooltip('Remove Promo'));
+      await tester.pumpAndSettle();
+      expect(button().onPressed, isNull);
+
+      harness.checkoutRepo.previewError = null;
+      await tester.tap(find.text('RETRY PREVIEW').hitTestable());
+      await tester.pumpAndSettle();
+      expect(button().onPressed, isNotNull);
     });
   });
 }

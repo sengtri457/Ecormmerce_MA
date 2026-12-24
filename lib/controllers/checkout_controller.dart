@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import '../core/network/api_envelope.dart';
 import '../core/network/idempotency.dart';
@@ -108,6 +110,7 @@ class CheckoutController extends ChangeNotifier {
     final generation = ++_previewGeneration;
     _isLoadingPreview = true;
     _previewError = null;
+    _placeOrderError = null;
     _lastErrorStatusCode = null;
     _safeNotify();
 
@@ -208,6 +211,10 @@ class CheckoutController extends ChangeNotifier {
     if (error is ApiException) {
       message = error.displayMessage;
       _lastErrorStatusCode = error.statusCode;
+      if (error.isValidationError || error.isConflict) {
+        // Stock may have changed; let the bag show it.
+        unawaited(_cartController?.loadCart(refresh: true));
+      }
     } else {
       message = error.toString();
       _lastErrorStatusCode = null;

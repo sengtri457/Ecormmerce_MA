@@ -382,6 +382,7 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
                                 MaterialPageRoute(
                                   builder: (_) => ProductDetailScreen(
                                     product: item.toProduct(),
+                                    keepInitialSelection: true,
                                   ),
                                 ),
                               ),
@@ -475,6 +476,18 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
           Text(
             'Some selected items are unavailable or low in stock. '
             'Change or unselect them to check out.',
+            style: AppTypography.bodySmall.copyWith(
+              fontSize: 12,
+              color: AppColors.saleRed,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          const SizedBox(height: 8),
+        ],
+        // The promo field is usually scrolled out of view here.
+        if (cart.wasPromoDropped) ...[
+          Text(
+            cart.promoFeedbackMessage!,
             style: AppTypography.bodySmall.copyWith(
               fontSize: 12,
               color: AppColors.saleRed,
