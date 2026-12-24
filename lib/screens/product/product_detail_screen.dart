@@ -277,6 +277,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   }
 
   void _openSizePicker() async {
+    // List data has no variants yet, so the sheet would offer made-up sizes.
+    if (_isLoadingDetail) return;
     final result = await SizePickerBottomSheet.showForVariant(
       context,
       product: _product,

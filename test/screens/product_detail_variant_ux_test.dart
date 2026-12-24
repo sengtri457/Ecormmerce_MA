@@ -6,6 +6,8 @@ import 'package:ecormmerce_ma/screens/product/product_detail_screen.dart';
 import 'package:ecormmerce_ma/screens/product/widgets/product_bottom_bar.dart';
 import 'package:ecormmerce_ma/screens/product/widgets/product_color_selector.dart';
 import 'package:ecormmerce_ma/screens/product/widgets/product_size_selector.dart';
+import 'package:ecormmerce_ma/screens/wishlist/widgets/size_picker_bottom_sheet.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -206,6 +208,69 @@ void main() {
     await _pumpScreen(tester, harness);
 
     expect(find.text('ADD TO BAG'), findsOneWidget);
+  });
+
+  Finder sizePill(Type host) => find.descendant(
+    of: find.byType(host),
+    matching: find.byIcon(Icons.keyboard_arrow_down),
+  );
+
+  // A real list response: no variants, colors or sizes.
+  Future<FakeAppHarness> openBareProduct(WidgetTester tester) async {
+    final harness = harnessFor(
+      _product([
+        _variant('black-m', 'Black', 'M', 5),
+        _variant('black-l', 'Black', 'L', 4),
+      ]),
+    );
+    harness.catalogRepo.detailGate = Completer<void>();
+    await _pumpScreen(
+      tester,
+      harness,
+      settle: false,
+      initial: Product.fromApiJson({
+        'id': 101,
+        'title': 'Structured Wool Blazer',
+      }),
+    );
+    return harness;
+  }
+
+  testWidgets('the size sheet stays closed while details load', (tester) async {
+    final harness = await openBareProduct(tester);
+
+    for (final host in [ProductSizeSelector, ProductBottomBar]) {
+      await tester.tap(sizePill(host));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(SizePickerBottomSheet), findsNothing);
+    }
+
+    harness.catalogRepo.detailGate!.complete();
+    await tester.pumpAndSettle();
+    await tester.tap(sizePill(ProductSizeSelector));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(CupertinoPicker), const Offset(0, -44));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('SELECT SIZE'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ADD TO BAG'));
+    await tester.pumpAndSettle();
+
+    expect(harness.cartRepo.items.single.variantId, 'black-l');
+  });
+
+  testWidgets('the size sheet opens after a failed detail request', (
+    tester,
+  ) async {
+    final harness = await openBareProduct(tester);
+    harness.catalogRepo.failDetail = true;
+    harness.catalogRepo.detailGate!.complete();
+    await tester.pumpAndSettle();
+
+    await tester.tap(sizePill(ProductSizeSelector));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SizePickerBottomSheet), findsOneWidget);
   });
 
   testWidgets('a variant with an empty color name can be bought', (
