@@ -167,6 +167,17 @@ class _ProductListScreenState extends State<ProductListScreen> {
     );
   }
 
+  Future<void> _refresh() async {
+    final controller = _catalogController!;
+    await controller.loadInitial();
+    // With no products on screen, the error page already says this.
+    final error = controller.errorMessage;
+    if (!mounted || error == null || controller.products.isEmpty) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(error)));
+  }
+
   void _resetFilters() {
     _searchController.clear();
     setState(() {
@@ -419,7 +430,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
               Expanded(
                 child: RefreshIndicator(
                   color: AppColors.black,
-                  onRefresh: controller.loadInitial,
+                  onRefresh: _refresh,
                   child: _buildBody(controller, activeFilters.isNotEmpty),
                 ),
               ),

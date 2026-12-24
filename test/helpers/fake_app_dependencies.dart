@@ -408,6 +408,7 @@ class FakeCatalogRepository implements CatalogRepository {
   bool failDetail = false;
   bool failProducts = false;
   int productRequests = 0;
+  bool hasNextPage = false;
   CatalogProductQuery? lastQuery;
 
   @override
@@ -466,7 +467,7 @@ class FakeCatalogRepository implements CatalogRepository {
       first: true,
       last: true,
       empty: list.isEmpty,
-      hasNext: false,
+      hasNext: hasNextPage,
       hasPrevious: false,
       payload: list,
     );

@@ -6,6 +6,7 @@ import 'package:ecormmerce_ma/screens/catalog/filter_bottom_sheet.dart';
 import 'package:ecormmerce_ma/screens/catalog/product_list_screen.dart';
 import 'package:ecormmerce_ma/screens/catalog/widgets/catalog_empty_state.dart';
 import 'package:ecormmerce_ma/screens/catalog/widgets/catalog_toolbar.dart';
+import 'package:ecormmerce_ma/screens/category/category_screen.dart';
 import 'package:ecormmerce_ma/screens/home/home_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -96,6 +97,107 @@ void main() {
       await tester.pumpAndSettle();
       expect(searchHasFocus(tester), isFalse);
     });
+  });
+
+  group('Search text and results stay together', () {
+    testWidgets('when a filter changes right after typing or clearing', (
+      tester,
+    ) async {
+      await pump(tester, const ProductListScreen(subcategories: _subs));
+      await tester.enterText(find.byType(TextField), 'blazer');
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Dresses'));
+      await tester.pumpAndSettle();
+      expect(harness.catalogRepo.lastQuery!.searchTerm, 'blazer');
+
+      await tester.tap(find.byTooltip('Clear search'));
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.tap(find.widgetWithText(ChoiceChip, 'All'));
+      await tester.pumpAndSettle();
+      expect(harness.catalogRepo.lastQuery!.searchTerm, isNull);
+    });
+
+    testWidgets('when a search fails', (tester) async {
+      await pump(tester, const ProductListScreen());
+      expect(find.text('0 ITEMS'), findsNothing);
+      harness.catalogRepo.failProducts = true;
+      await tester.enterText(find.byType(TextField), 'blazer');
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
+      expect(find.text('UNABLE TO LOAD PRODUCTS'), findsOneWidget);
+      expect(find.text('0 ITEMS'), findsOneWidget);
+    });
+
+    test('when more products are asked for before the search runs', () async {
+      final repo = FakeCatalogRepository()..hasNextPage = true;
+      final controller = CatalogController(repo);
+      addTearDown(controller.dispose);
+      await controller.initialize();
+
+      controller.onSearchChanged('blazer');
+      await controller.loadMore();
+      expect(repo.productRequests, 1);
+    });
+  });
+
+  group('A failed refresh', () {
+    testWidgets('says so and keeps the products', (tester) async {
+      await pump(tester, const ProductListScreen());
+      harness.catalogRepo.failProducts = true;
+      await tester.fling(
+        find.byType(CustomScrollView),
+        const Offset(0, 400),
+        1000,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Service unavailable'), findsOneWidget);
+      expect(find.text('UNABLE TO LOAD PRODUCTS'), findsNothing);
+    });
+
+    test('does not load the same pages again', () async {
+      final repo = FakeCatalogRepository()..hasNextPage = true;
+      final controller = CatalogController(repo);
+      addTearDown(controller.dispose);
+      await controller.initialize();
+      await controller.loadMore();
+
+      repo.failProducts = true;
+      await controller.loadInitial();
+      repo.failProducts = false;
+      await controller.loadMore();
+      expect(repo.lastQuery!.page, 2);
+    });
+  });
+
+  testWidgets('A category picked on the Category tab is named on the list', (
+    tester,
+  ) async {
+    await pump(tester, const CategoryScreen());
+    await harness.dependencies.storefrontController.bootstrap();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.tune_outlined));
+    await tester.pumpAndSettle();
+    final sheet = tester.widget<FilterBottomSheet>(
+      find.byType(FilterBottomSheet),
+    );
+    final category = sheet.availableCategories!.first;
+    await tester.tap(
+      find.descendant(
+        of: find.byType(FilterBottomSheet),
+        matching: find.text(category),
+      ),
+    );
+    await tester.ensureVisible(find.text('APPLY FILTERS'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('APPLY FILTERS'));
+    await tester.pumpAndSettle();
+    expect(harness.catalogRepo.lastQuery!.categoryId, isNotNull);
+    expect(
+      tester
+          .widget<ProductListScreen>(find.byType(ProductListScreen))
+          .categoryTitle,
+      endsWith(category),
+    );
   });
 
   group('Filters', () {
