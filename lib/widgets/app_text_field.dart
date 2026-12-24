@@ -10,6 +10,7 @@ class AppTextField extends StatefulWidget {
   final TextInputType keyboardType;
   final Widget? rightAction;
   final Widget? prefixIcon;
+  final String? helperText;
   final String? Function(String?)? validator;
 
   const AppTextField({
@@ -21,6 +22,7 @@ class AppTextField extends StatefulWidget {
     this.keyboardType = TextInputType.text,
     this.rightAction,
     this.prefixIcon,
+    this.helperText,
     this.validator,
   });
 
@@ -64,6 +66,8 @@ class _AppTextFieldState extends State<AppTextField> {
             hintText: widget.hint,
             hintStyle: AppTypography.bodyMedium.copyWith(color: AppColors.placeholder),
             prefixIcon: widget.prefixIcon,
+            helperText: widget.helperText,
+            helperMaxLines: 2,
             suffixIcon: widget.isPassword
                 ? IconButton(
                     icon: Icon(

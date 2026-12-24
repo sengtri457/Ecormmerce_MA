@@ -37,6 +37,8 @@ import 'khqr_fixtures.dart';
 class FakeAuthRepository implements AuthRepository {
   AuthSessionUser? _user;
   final _ctrl = StreamController<AuthSessionUser?>.broadcast();
+  bool requireEmailConfirmation = false;
+  String? lastResetEmail;
 
   FakeAuthRepository({bool signedIn = false, AuthSessionUser? user})
     : _user = signedIn
@@ -80,6 +82,12 @@ class FakeAuthRepository implements AuthRepository {
     required String email,
     required String password,
   }) async {
+    if (requireEmailConfirmation) {
+      return const AuthSignUpResult(
+        user: null,
+        requiresEmailConfirmation: true,
+      );
+    }
     _user = AuthSessionUser(
       id: 'user-fake-1',
       email: email.trim(),
@@ -90,7 +98,9 @@ class FakeAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<void> resetPasswordForEmail(String email) async {}
+  Future<void> resetPasswordForEmail(String email) async {
+    lastResetEmail = email;
+  }
 
   @override
   Future<void> signOut() async {

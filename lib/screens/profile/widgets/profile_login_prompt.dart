@@ -83,7 +83,10 @@ class ProfileLoginPrompt extends StatelessWidget {
                   onTap: () {
                     Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (_) => const SignUpScreen()),
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            const SignUpScreen(returnOnSuccess: true),
+                      ),
                     );
                   },
                   child: Text(
