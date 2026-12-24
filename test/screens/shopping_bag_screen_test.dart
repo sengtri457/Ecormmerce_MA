@@ -519,7 +519,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('MOVE TO BAG'));
+    await tester.tap(find.text('ADD TO BAG'));
     await tester.pumpAndSettle();
 
     expect(cartRepo.addedVariantIds, ['var-uuid-m']);

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../controllers/wishlist_controller.dart';
 import '../../core/di/app_scope.dart';
 import '../../helpers/app_colors.dart';
 import '../../helpers/app_typography.dart';
@@ -39,6 +40,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
   final Map<int, SelectedVariantResult> _selectedVariants = {};
   final Set<int> _selectedItemIds = {};
   bool _didInit = false;
+  bool _isBulkAdding = false;
 
   @override
   void initState() {
@@ -195,6 +197,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
             style: AppTypography.bodySmall.copyWith(color: AppColors.white),
           ),
           backgroundColor: AppColors.black,
+          persist: false,
           action: SnackBarAction(
             label: 'GO TO BAG',
             textColor: AppColors.white,
@@ -205,6 +208,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
   }
 
   Future<void> _addSelectedToBag(List<WishlistItem> items) async {
+    if (_isBulkAdding) return;
     final selected = items
         .where((item) => _selectedItemIds.contains(item.productId))
         .toList();
@@ -212,13 +216,18 @@ class _WishlistScreenState extends State<WishlistScreen> {
 
     int addedCount = 0;
     int skippedCount = 0;
-    for (final item in targets) {
-      final ok = await _dispatchAddToBag(item);
-      if (ok) {
-        addedCount++;
-      } else {
-        skippedCount++;
+    setState(() => _isBulkAdding = true);
+    try {
+      for (final item in targets) {
+        final ok = await _dispatchAddToBag(item);
+        if (ok) {
+          addedCount++;
+        } else {
+          skippedCount++;
+        }
       }
+    } finally {
+      if (mounted) setState(() => _isBulkAdding = false);
     }
 
     if (!mounted) return;
@@ -243,6 +252,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
           backgroundColor: addedCount == 0
               ? AppColors.alertRed
               : AppColors.black,
+          persist: false,
           action: addedCount > 0
               ? SnackBarAction(
                   label: 'GO TO BAG',
@@ -258,6 +268,21 @@ class _WishlistScreenState extends State<WishlistScreen> {
         _selectedItemIds.clear();
       });
     }
+  }
+
+  Future<void> _restoreItem(
+    ScaffoldMessengerState messenger,
+    WishlistController wishlist,
+    WishlistItem item,
+  ) async {
+    final ok = await wishlist.addProduct(item.toProduct());
+    if (ok || !messenger.mounted) return;
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(wishlist.errorMessage ?? 'Unable to restore item.'),
+        backgroundColor: AppColors.alertRed,
+      ),
+    );
   }
 
   void _toggleSelectAll(List<WishlistItem> items) {
@@ -534,13 +559,14 @@ class _WishlistScreenState extends State<WishlistScreen> {
                         onRemove: () async {
                           setState(() {
                             _selectedItemIds.remove(item.productId);
-                            _selectedVariants.remove(item.productId);
                           });
+                          final messenger = ScaffoldMessenger.of(context);
                           final ok = await wishlist.removeProduct(
                             item.productId,
                           );
-                          if (!ok && context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
+                          if (!mounted) return;
+                          if (!ok) {
+                            messenger.showSnackBar(
                               SnackBar(
                                 content: Text(
                                   wishlist.errorMessage ??
@@ -549,7 +575,28 @@ class _WishlistScreenState extends State<WishlistScreen> {
                                 backgroundColor: AppColors.alertRed,
                               ),
                             );
+                            return;
                           }
+                          messenger
+                            ..hideCurrentSnackBar()
+                            ..showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  'Removed "${item.title}" from wishlist',
+                                  style: AppTypography.bodySmall.copyWith(
+                                    color: AppColors.white,
+                                  ),
+                                ),
+                                backgroundColor: AppColors.black,
+                                persist: false,
+                                action: SnackBarAction(
+                                  label: 'UNDO',
+                                  textColor: AppColors.white,
+                                  onPressed: () =>
+                                      _restoreItem(messenger, wishlist, item),
+                                ),
+                              ),
+                            );
                         },
                         onMoveToBag: () => _moveToBag(item),
                       );
@@ -581,6 +628,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
                           child: AppButton(
                             text: 'ADD (${selectedIds.length}) TO BAG',
                             variant: AppButtonVariant.primary,
+                            isLoading: _isBulkAdding,
                             onPressed: () => _addSelectedToBag(items),
                           ),
                         ),

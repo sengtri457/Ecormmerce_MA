@@ -510,6 +510,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         ),
         backgroundColor: AppColors.black,
         behavior: SnackBarBehavior.floating,
+        persist: false,
         action: SnackBarAction(
           label: 'VIEW BAG',
           textColor: AppColors.white,

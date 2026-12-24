@@ -102,6 +102,8 @@ class AppButton extends StatelessWidget {
         style: ElevatedButton.styleFrom(
           backgroundColor: bgColor,
           foregroundColor: textColor,
+          // Loading disables the button; keep the fill so the spinner shows.
+          disabledBackgroundColor: isLoading ? bgColor : null,
           elevation: 0,
           shadowColor: Colors.transparent,
           overlayColor: overlayColor,

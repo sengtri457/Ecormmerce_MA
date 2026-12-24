@@ -565,6 +565,10 @@ class FakeCartRepository implements CartRepository {
   final List<Product> catalog;
   int _nextId = 1;
 
+  /// When set, [addItem] waits on it so tests can observe the in-flight state.
+  Completer<void>? addItemGate;
+  int addItemCalls = 0;
+
   FakeCartRepository({
     List<CartItem>? items,
     this.shippingFee = 2.5,
@@ -600,6 +604,8 @@ class FakeCartRepository implements CartRepository {
     required String variantId,
     required int quantity,
   }) async {
+    addItemCalls++;
+    await addItemGate?.future;
     final idx = items.indexWhere((i) => i.variantId == variantId);
     if (idx != -1) {
       items[idx] = items[idx].copyWith(quantity: items[idx].quantity + quantity);
