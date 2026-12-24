@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:ecormmerce_ma/controllers/catalog_controller.dart';
 import 'package:ecormmerce_ma/core/di/app_scope.dart';
 import 'package:ecormmerce_ma/models/cart_item.dart';
 import 'package:ecormmerce_ma/models/category_item.dart';
@@ -490,6 +491,25 @@ void main() {
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pump();
         expect(listErrors, isEmpty, reason: listErrors.join('\n'));
+
+        final emptyErrors = await pumpAndCollectFlutterErrors(
+          tester,
+          const ProductListScreen(
+            categoryTitle: 'Architectural Tailoring Collection',
+            subcategories: [Subcategory(id: 'sub-1', name: 'Dresses')],
+            subcategoryId: 'sub-1',
+            initialPriceRange: RangeValues(50, 1500),
+            initialSize: 'M',
+            initialSort: CatalogSortOption.priceLowToHigh,
+          ),
+          deps: buildFakeAppDependencies(products: const []),
+          size: size,
+          textScale: scale,
+        );
+        expect(find.text('RESET FILTERS'), findsOneWidget);
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump();
+        expect(emptyErrors, isEmpty, reason: emptyErrors.join('\n'));
       });
 
       testWidgets('Checkout, Orders & KHQR screens have no overflow ($tag)', (

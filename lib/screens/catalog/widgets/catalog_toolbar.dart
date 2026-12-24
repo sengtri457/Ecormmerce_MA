@@ -7,6 +7,7 @@ class CatalogToolbar extends StatelessWidget {
   final bool isGridView;
   final VoidCallback onToggleView;
   final VoidCallback onOpenFilter;
+  final int activeFilterCount;
 
   const CatalogToolbar({
     super.key,
@@ -14,6 +15,7 @@ class CatalogToolbar extends StatelessWidget {
     required this.isGridView,
     required this.onToggleView,
     required this.onOpenFilter,
+    this.activeFilterCount = 0,
   });
 
   @override
@@ -62,7 +64,9 @@ class CatalogToolbar extends StatelessWidget {
                       const Icon(Icons.tune, size: 16, color: AppColors.black),
                       const SizedBox(width: 6),
                       Text(
-                        'FILTER',
+                        activeFilterCount > 0
+                            ? 'FILTER ($activeFilterCount)'
+                            : 'FILTER',
                         style: AppTypography.badge.copyWith(letterSpacing: 0.8),
                       ),
                     ],

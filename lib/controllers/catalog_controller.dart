@@ -188,6 +188,8 @@ class CatalogController extends ChangeNotifier {
       sort: sort,
       page: 0,
     );
+    // The old products don't match the new filters, even if this load fails.
+    _products = const [];
     await loadInitial();
   }
 
@@ -195,9 +197,11 @@ class CatalogController extends ChangeNotifier {
     _debounceTimer?.cancel();
     _query = CatalogProductQuery(
       departmentId: _query.departmentId,
+      categoryId: _query.categoryId,
       isNew: _query.isNew,
       isFeatured: _query.isFeatured,
     );
+    _products = const [];
     await loadInitial();
   }
 

@@ -27,6 +27,7 @@ class ProductListScreen extends StatefulWidget {
   final bool? isNew;
   final bool? isFeatured;
   final List<Subcategory>? subcategories;
+  final bool autofocusSearch;
 
   const ProductListScreen({
     super.key,
@@ -43,6 +44,7 @@ class ProductListScreen extends StatefulWidget {
     this.isNew,
     this.isFeatured,
     this.subcategories,
+    this.autofocusSearch = false,
   });
 
   @override
@@ -59,7 +61,6 @@ class _ProductListScreenState extends State<ProductListScreen> {
   late RangeValues _priceRange;
   String? _sizeFilter;
   late String _sort;
-  String? _selectedFilterCategory;
   List<Subcategory> _subcategories = const [];
   bool _didInit = false;
 
@@ -68,7 +69,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
     super.initState();
     _selectedSubcategoryId =
         widget.subcategoryId ?? widget.initialSubcategory ?? 'all';
-    _priceRange = widget.initialPriceRange ?? const RangeValues(0, 600);
+    _priceRange = widget.initialPriceRange ?? FilterBottomSheet.fullPriceRange;
     _sizeFilter = widget.initialSize;
     _sort = widget.initialSort ?? CatalogSortOption.newest;
     _scrollController.addListener(_onScroll);
@@ -113,7 +114,9 @@ class _ProductListScreenState extends State<ProductListScreen> {
             ? null
             : _selectedSubcategoryId,
         minPrice: _priceRange.start > 0 ? _priceRange.start : null,
-        maxPrice: _priceRange.end < 600 ? _priceRange.end : null,
+        maxPrice: _priceRange.end < FilterBottomSheet.maxPrice
+            ? _priceRange.end
+            : null,
         sizes: _sizeFilter != null ? [_sizeFilter!] : const [],
         isNew: widget.isNew,
         isFeatured: widget.isFeatured,
@@ -140,14 +143,77 @@ class _ProductListScreenState extends State<ProductListScreen> {
     super.dispose();
   }
 
-  void _openFilterBottomSheet(List<Subcategory> chips) {
+  String get _selectedSubcategoryName =>
+      _subcategories
+          .where((s) => s.id == _selectedSubcategoryId)
+          .firstOrNull
+          ?.name ??
+      'All';
+
+  void _updateFilters(VoidCallback change) {
+    setState(change);
+    final allSubcategories = _selectedSubcategoryId == 'all';
+    final minPrice = _priceRange.start;
+    final maxPrice = _priceRange.end;
+    _catalogController!.applyFilters(
+      subcategoryId: allSubcategories ? null : _selectedSubcategoryId,
+      clearSubcategory: allSubcategories,
+      minPrice: minPrice > 0 ? minPrice : null,
+      clearMinPrice: minPrice <= 0,
+      maxPrice: maxPrice < FilterBottomSheet.maxPrice ? maxPrice : null,
+      clearMaxPrice: maxPrice >= FilterBottomSheet.maxPrice,
+      sizes: _sizeFilter != null ? [_sizeFilter!] : const [],
+      sort: _sort,
+    );
+  }
+
+  void _resetFilters() {
+    _searchController.clear();
+    setState(() {
+      _selectedSubcategoryId = 'all';
+      _priceRange = FilterBottomSheet.fullPriceRange;
+      _sizeFilter = null;
+      _sort = CatalogSortOption.newest;
+    });
+    _catalogController!.resetFilters();
+  }
+
+  /// Each active filter's label, and the change that removes it.
+  List<(String, VoidCallback)> get _activeFilters {
+    final min = '\$${_priceRange.start.round()}';
+    final max = '\$${_priceRange.end.round()}';
+    final hasMin = _priceRange.start > 0;
+    final hasMax = _priceRange.end < FilterBottomSheet.maxPrice;
+    return [
+      if (_selectedSubcategoryId != 'all')
+        (_selectedSubcategoryName, () => _selectedSubcategoryId = 'all'),
+      if (hasMin || hasMax)
+        (
+          hasMin && hasMax
+              ? '$min – $max'
+              : hasMin
+              ? 'From $min'
+              : 'Up to $max',
+          () => _priceRange = FilterBottomSheet.fullPriceRange,
+        ),
+      if (_sizeFilter != null) ('Size $_sizeFilter', () => _sizeFilter = null),
+      if (_sort != CatalogSortOption.newest)
+        (
+          CatalogSortOption.values
+                  .where((o) => o.value == _sort)
+                  .firstOrNull
+                  ?.label ??
+              'Sorted',
+          () => _sort = CatalogSortOption.newest,
+        ),
+    ];
+  }
+
+  void _openFilterBottomSheet() {
     final controller = _catalogController;
     if (controller == null) return;
 
-    final availableCategoryNames = chips
-        .where((s) => s.id != 'all')
-        .map((s) => s.name)
-        .toList();
+    final currentCategory = _selectedSubcategoryName;
 
     showModalBottomSheet(
       context: context,
@@ -155,45 +221,22 @@ class _ProductListScreenState extends State<ProductListScreen> {
       backgroundColor: Colors.transparent,
       builder: (_) => FilterBottomSheet(
         initialPrice: _priceRange,
-        initialCategory: _selectedFilterCategory ?? 'All',
+        initialCategory: currentCategory,
         initialSize: _sizeFilter,
         initialSort: _sort,
-        availableCategories: availableCategoryNames,
+        availableCategories: _subcategories.map((s) => s.name).toSet().toList(),
         availableSizes: controller.availableSizes,
-        onApplyWithSort: (price, cat, size, sort) {
-          String? nextSubId;
-          bool clearSub = false;
-          if (cat == null || cat == 'All') {
-            clearSub = true;
-            _selectedSubcategoryId = 'all';
-          } else {
-            final matched = chips
-                .where((s) => s.name.toLowerCase() == cat.toLowerCase())
-                .firstOrNull;
-            if (matched != null && matched.id != 'all') {
-              nextSubId = matched.id;
-              _selectedSubcategoryId = matched.id;
-            }
+        onApplyWithSort: (price, cat, size, sort) => _updateFilters(() {
+          // Names can repeat, so only look the id up when the name changed.
+          if (cat != currentCategory) {
+            _selectedSubcategoryId =
+                _subcategories.where((s) => s.name == cat).firstOrNull?.id ??
+                'all';
           }
-
-          setState(() {
-            _priceRange = price;
-            _sizeFilter = size;
-            _sort = sort;
-            _selectedFilterCategory = cat;
-          });
-
-          controller.applyFilters(
-            subcategoryId: nextSubId,
-            clearSubcategory: clearSub,
-            minPrice: price.start > 0 ? price.start : null,
-            clearMinPrice: price.start <= 0,
-            maxPrice: price.end < 600 ? price.end : null,
-            clearMaxPrice: price.end >= 600,
-            sizes: size != null ? [size] : const [],
-            sort: sort,
-          );
-        },
+          _priceRange = price;
+          _sizeFilter = size;
+          _sort = sort;
+        }),
       ),
     );
   }
@@ -234,6 +277,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
           final displayCount = controller.totalElements > 0
               ? controller.totalElements
               : products.length;
+          final activeFilters = _activeFilters;
 
           return Column(
             children: [
@@ -261,6 +305,11 @@ class _ProductListScreenState extends State<ProductListScreen> {
                       Expanded(
                         child: TextField(
                           controller: _searchController,
+                          autofocus: widget.autofocusSearch,
+                          // Otherwise the keyboard reopens on the way back
+                          // from a product.
+                          onTapOutside: (_) =>
+                              FocusManager.instance.primaryFocus?.unfocus(),
                           style: AppTypography.bodyMedium,
                           onChanged: (value) {
                             setState(() {});
@@ -274,17 +323,20 @@ class _ProductListScreenState extends State<ProductListScreen> {
                         ),
                       ),
                       if (_searchController.text.isNotEmpty)
-                        IconButton(
-                          icon: const Icon(
-                            Icons.close,
-                            size: 18,
-                            color: AppColors.textMuted,
+                        TextFieldTapRegion(
+                          child: IconButton(
+                            tooltip: 'Clear search',
+                            icon: const Icon(
+                              Icons.close,
+                              size: 18,
+                              color: AppColors.textMuted,
+                            ),
+                            onPressed: () {
+                              _searchController.clear();
+                              setState(() {});
+                              controller.onSearchChanged('');
+                            },
                           ),
-                          onPressed: () {
-                            _searchController.clear();
-                            setState(() {});
-                            controller.onSearchChanged('');
-                          },
                         ),
                     ],
                   ),
@@ -325,11 +377,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
                         ),
                         onSelected: (val) {
                           if (!val) return;
-                          setState(() => _selectedSubcategoryId = sub.id);
-                          controller.applyFilters(
-                            subcategoryId: sub.id == 'all' ? null : sub.id,
-                            clearSubcategory: sub.id == 'all',
-                          );
+                          _updateFilters(() => _selectedSubcategoryId = sub.id);
                         },
                       );
                     },
@@ -340,10 +388,41 @@ class _ProductListScreenState extends State<ProductListScreen> {
                 itemCount: displayCount,
                 isGridView: _isGridView,
                 onToggleView: () => setState(() => _isGridView = !_isGridView),
-                onOpenFilter: () => _openFilterBottomSheet(chips),
+                onOpenFilter: _openFilterBottomSheet,
+                activeFilterCount: activeFilters.length,
               ),
+              if (activeFilters.isNotEmpty)
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Row(
+                    children: [
+                      for (final (label, remove) in activeFilters)
+                        Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: InputChip(
+                            label: Text(label, style: AppTypography.bodySmall),
+                            backgroundColor: AppColors.surfaceLight,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(4),
+                              side: const BorderSide(color: AppColors.border),
+                            ),
+                            deleteIcon: const Icon(Icons.close, size: 16),
+                            deleteButtonTooltipMessage: 'Remove $label',
+                            onDeleted: () => _updateFilters(remove),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
               const Divider(height: 1, color: AppColors.border),
-              Expanded(child: _buildBody(controller)),
+              Expanded(
+                child: RefreshIndicator(
+                  color: AppColors.black,
+                  onRefresh: controller.loadInitial,
+                  child: _buildBody(controller, activeFilters.isNotEmpty),
+                ),
+              ),
             ],
           );
         },
@@ -351,7 +430,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
     );
   }
 
-  Widget _buildBody(CatalogController controller) {
+  Widget _buildBody(CatalogController controller, bool hasActiveFilters) {
     final products = controller.products;
 
     if (controller.isLoading && products.isEmpty) {
@@ -406,12 +485,17 @@ class _ProductListScreenState extends State<ProductListScreen> {
     }
 
     if (products.isEmpty) {
-      return const CatalogEmptyState();
+      return CatalogEmptyState(
+        onResetFilters: hasActiveFilters || _searchController.text.isNotEmpty
+            ? _resetFilters
+            : null,
+      );
     }
 
     if (_isGridView) {
       return CustomScrollView(
         controller: _scrollController,
+        physics: const AlwaysScrollableScrollPhysics(),
         slivers: [
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
@@ -459,6 +543,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
 
     return ListView.separated(
       controller: _scrollController,
+      physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
       itemCount: products.length + (controller.isLoadingMore ? 1 : 0),
       separatorBuilder: (_, index) => const SizedBox(height: 12),

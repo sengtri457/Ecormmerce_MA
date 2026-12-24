@@ -113,6 +113,7 @@ class _HomeScreenState extends State<HomeScreen> {
     String? subcategoryId,
     bool? isNew,
     bool? isFeatured,
+    bool autofocusSearch = false,
   }) {
     final storefront = AppScope.of(context).storefrontController;
     final dept = slug == 'all' ? null : storefront.findDepartmentBySlug(slug);
@@ -134,6 +135,7 @@ class _HomeScreenState extends State<HomeScreen> {
           isNew: isNew,
           isFeatured: isFeatured,
           subcategories: subs.isNotEmpty ? subs : null,
+          autofocusSearch: autofocusSearch,
         ),
       ),
     );
@@ -282,6 +284,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ? 'Search Store'
                     : 'Search ${_selectedGender.toUpperCase()}',
                 slug: isHomeTab ? 'all' : _selectedGender,
+                autofocusSearch: true,
               ),
             ),
             title: Image.asset(

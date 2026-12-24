@@ -97,7 +97,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (_) => FilterBottomSheet(
-        initialPrice: const RangeValues(0, 600),
+        initialPrice: FilterBottomSheet.fullPriceRange,
         initialCategory: 'All',
         initialSize: null,
         availableCategories: categoryNames,

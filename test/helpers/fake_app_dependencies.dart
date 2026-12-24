@@ -406,6 +406,8 @@ class FakeCatalogRepository implements CatalogRepository {
   /// When set, [getProductById] waits on it.
   Completer<void>? detailGate;
   bool failDetail = false;
+  bool failProducts = false;
+  int productRequests = 0;
   CatalogProductQuery? lastQuery;
 
   @override
@@ -430,6 +432,14 @@ class FakeCatalogRepository implements CatalogRepository {
     CatalogProductQuery query,
   ) async {
     lastQuery = query;
+    productRequests++;
+    if (failProducts) {
+      throw const ApiException(
+        statusCode: 503,
+        errorCode: 'SERVICE_UNAVAILABLE',
+        message: 'Service unavailable',
+      );
+    }
     Iterable<Product> filtered = products;
     final term = query.searchTerm?.trim().toLowerCase();
     if (term != null && term.isNotEmpty) {
