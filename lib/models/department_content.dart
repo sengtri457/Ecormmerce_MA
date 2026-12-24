@@ -11,6 +11,9 @@ class HeroBannerSlide {
   final String cta;
   final String category;
 
+  /// Department the slide opens; null keeps the current one.
+  final String? departmentSlug;
+
   const HeroBannerSlide({
     required this.isRedSplit,
     required this.tag,
@@ -21,6 +24,7 @@ class HeroBannerSlide {
     required this.fallback,
     required this.cta,
     required this.category,
+    this.departmentSlug,
   });
 }
 

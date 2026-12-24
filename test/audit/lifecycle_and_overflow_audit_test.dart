@@ -19,6 +19,7 @@ import 'package:ecormmerce_ma/screens/catalog/product_list_screen.dart';
 import 'package:ecormmerce_ma/screens/category/category_screen.dart';
 import 'package:ecormmerce_ma/screens/checkout/checkout_screen.dart';
 import 'package:ecormmerce_ma/screens/home/home_screen.dart';
+import 'package:ecormmerce_ma/screens/home/widgets/department_tab_bar.dart';
 import 'package:ecormmerce_ma/screens/main_nav_screen.dart';
 import 'package:ecormmerce_ma/screens/orders/order_detail_screen.dart';
 import 'package:ecormmerce_ma/screens/orders/order_history_screen.dart';
@@ -355,7 +356,12 @@ void main() {
               'ACCESSORY',
               'HOME',
             ]) {
-              await tester.tap(find.text(tab));
+              await tester.tap(
+                find.descendant(
+                  of: find.byType(DepartmentTabBar),
+                  matching: find.text(tab),
+                ),
+              );
               await tester.pump();
               await tester.pump(const Duration(milliseconds: 50));
             }

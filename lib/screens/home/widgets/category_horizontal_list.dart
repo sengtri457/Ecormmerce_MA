@@ -3,165 +3,51 @@ import '../../../helpers/app_colors.dart';
 import '../../../helpers/app_dimensions.dart';
 import '../../../helpers/app_typography.dart';
 import '../../../models/category_pill_item.dart';
+import '../../../models/subcategory.dart';
 import '../../../widgets/app_image.dart';
 
 export '../../../models/category_pill_item.dart';
 
 class CategoryHorizontalList extends StatelessWidget {
-  final List<CategoryPillItem>? items;
-  final String? department;
+  final List<CategoryPillItem> items;
   final ValueChanged<CategoryPillItem> onItemTap;
 
   const CategoryHorizontalList({
     super.key,
-    this.items,
-    this.department,
+    required this.items,
     required this.onItemTap,
   });
 
-  static const List<CategoryPillItem> defaultCategoryItems = [
-    CategoryPillItem(
-      id: 'clothes',
-      label: 'Clothes',
-      icon: 'assets/icons/category-horizental/Clothes.png',
-    ),
-    CategoryPillItem(
-      id: 'shoes',
-      label: 'Shoes',
-      icon: 'assets/icons/category-horizental/shoes.png',
-    ),
-    CategoryPillItem(
-      id: 'bags',
-      label: 'Bags',
-      icon: 'assets/icons/category-horizental/bag.png',
-    ),
-    CategoryPillItem(
-      id: 'dresses',
-      label: 'Dresses',
-      icon: 'assets/icons/category-horizental/dress.png',
-    ),
-    CategoryPillItem(
-      id: 'jackets',
-      label: 'Jackets',
-      icon: 'assets/icons/category-horizental/jacket.png',
-    ),
-    CategoryPillItem(
-      id: 'coats',
-      label: 'Coats',
-      icon: 'assets/icons/category-horizental/coat.png',
-    ),
-    CategoryPillItem(
-      id: 'caps',
-      label: 'Caps',
-      icon: 'assets/icons/category-horizental/cap.png',
-    ),
-  ];
+  static const _icons = {
+    'cloth': 'Clothes',
+    'shoe': 'shoes',
+    'boot': 'shoes',
+    'bag': 'bag',
+    'dress': 'dress',
+    'jacket': 'jacket',
+    'coat': 'coat',
+    'cap': 'cap',
+  };
 
-  static List<CategoryPillItem> getItemsForDepartment(String? dept) {
-    switch (dept?.toLowerCase()) {
-      case 'women':
-        return const [
-          CategoryPillItem(
-            id: 'clothes',
-            label: 'Clothes',
-            icon: 'assets/icons/category-horizental/Clothes.png',
-          ),
-          CategoryPillItem(
-            id: 'dresses',
-            label: 'Dresses',
-            icon: 'assets/icons/category-horizental/dress.png',
-          ),
-          CategoryPillItem(
-            id: 'shoes',
-            label: 'Shoes',
-            icon: 'assets/icons/category-horizental/shoes.png',
-          ),
-          CategoryPillItem(
-            id: 'bags',
-            label: 'Bags',
-            icon: 'assets/icons/category-horizental/bag.png',
-          ),
-          CategoryPillItem(
-            id: 'coats',
-            label: 'Coats',
-            icon: 'assets/icons/category-horizental/coat.png',
-          ),
-          CategoryPillItem(
-            id: 'jackets',
-            label: 'Jackets',
-            icon: 'assets/icons/category-horizental/jacket.png',
-          ),
-        ];
-      case 'men':
-        return const [
-          CategoryPillItem(
-            id: 'clothes',
-            label: 'Clothes',
-            icon: 'assets/icons/category-horizental/Clothes.png',
-          ),
-          CategoryPillItem(
-            id: 'jackets',
-            label: 'Jackets',
-            icon: 'assets/icons/category-horizental/jacket.png',
-          ),
-          CategoryPillItem(
-            id: 'coats',
-            label: 'Coats',
-            icon: 'assets/icons/category-horizental/coat.png',
-          ),
-          CategoryPillItem(
-            id: 'shoes',
-            label: 'Shoes',
-            icon: 'assets/icons/category-horizental/shoes.png',
-          ),
-          CategoryPillItem(
-            id: 'bags',
-            label: 'Bags',
-            icon: 'assets/icons/category-horizental/bag.png',
-          ),
-          CategoryPillItem(
-            id: 'caps',
-            label: 'Caps',
-            icon: 'assets/icons/category-horizental/cap.png',
-          ),
-        ];
-      case 'kids':
-        return const [
-          CategoryPillItem(
-            id: 'clothes',
-            label: 'Clothes',
-            icon: 'assets/icons/category-horizental/Clothes.png',
-          ),
-          CategoryPillItem(
-            id: 'dresses',
-            label: 'Dresses',
-            icon: 'assets/icons/category-horizental/dress.png',
-          ),
-          CategoryPillItem(
-            id: 'jackets',
-            label: 'Jackets',
-            icon: 'assets/icons/category-horizental/jacket.png',
-          ),
-          CategoryPillItem(
-            id: 'shoes',
-            label: 'Shoes',
-            icon: 'assets/icons/category-horizental/shoes.png',
-          ),
-          CategoryPillItem(
-            id: 'caps',
-            label: 'Caps',
-            icon: 'assets/icons/category-horizental/cap.png',
-          ),
-        ];
-      default:
-        return defaultCategoryItems;
-    }
+  static CategoryPillItem itemFor(Subcategory subcategory) {
+    final name = subcategory.name.toLowerCase();
+    final asset = _icons.entries
+        .where((e) => name.contains(e.key))
+        .firstOrNull
+        ?.value;
+    final icon = subcategory.icon ?? '';
+    return CategoryPillItem(
+      id: subcategory.id,
+      label: subcategory.name,
+      icon: icon.isEmpty && asset != null
+          ? 'assets/icons/category-horizental/$asset.png'
+          : icon,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final list = items ?? getItemsForDepartment(department);
-    if (list.isEmpty) return const SizedBox.shrink();
+    if (items.isEmpty) return const SizedBox.shrink();
 
     return SizedBox(
       height: 106,
@@ -169,10 +55,10 @@ class CategoryHorizontalList extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         physics: const BouncingScrollPhysics(),
         padding: const EdgeInsets.symmetric(horizontal: 16),
-        itemCount: list.length,
+        itemCount: items.length,
         separatorBuilder: (_, _) => const SizedBox(width: 14),
         itemBuilder: (context, index) {
-          final item = list[index];
+          final item = items[index];
 
           return SizedBox(
             width: 72,

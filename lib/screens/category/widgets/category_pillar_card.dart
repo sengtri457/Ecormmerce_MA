@@ -74,17 +74,21 @@ class CategoryPillarCard extends StatelessWidget {
                                   letterSpacing: 2.0,
                                 ),
                               ),
-                              const SizedBox(height: 2),
-                              Text(
-                                '${category.itemCount > 0 ? category.itemCount : 40}+ ITEMS',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppTypography.badge.copyWith(
-                                  color: AppColors.white.withValues(alpha: 0.85),
-                                  fontSize: 10,
-                                  letterSpacing: 1.0,
+                              if (category.itemCount > 0) ...[
+                                const SizedBox(height: 2),
+                                Text(
+                                  '${category.itemCount} ${category.itemCount == 1 ? 'ITEM' : 'ITEMS'}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppTypography.badge.copyWith(
+                                    color: AppColors.white.withValues(
+                                      alpha: 0.85,
+                                    ),
+                                    fontSize: 10,
+                                    letterSpacing: 1.0,
+                                  ),
                                 ),
-                              ),
+                              ],
                             ],
                           ),
                         ),

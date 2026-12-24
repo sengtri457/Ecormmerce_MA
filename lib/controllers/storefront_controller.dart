@@ -114,7 +114,10 @@ class StorefrontController extends ChangeNotifier {
     }
   }
 
-  Future<void> ensureDepartmentLoaded(String rawSlug) async {
+  Future<void> ensureDepartmentLoaded(
+    String rawSlug, {
+    bool force = false,
+  }) async {
     if (_isDisposed) return;
     if (!_hasLoaded) {
       await bootstrap();
@@ -124,8 +127,9 @@ class StorefrontController extends ChangeNotifier {
     if (dept == null) return;
 
     // An empty list is fetched again so RETRY can pick up new categories.
-    final needsCats = _categoriesByDeptId[dept.id]?.isEmpty ?? true;
-    final needsProds = !_productsByDeptId.containsKey(dept.id);
+    final needsCats =
+        force || (_categoriesByDeptId[dept.id]?.isEmpty ?? true);
+    final needsProds = force || !_productsByDeptId.containsKey(dept.id);
     if (!needsCats && !needsProds) return;
     if (!_loadingDeptIds.add(dept.id)) return;
     _errorMessage = null;

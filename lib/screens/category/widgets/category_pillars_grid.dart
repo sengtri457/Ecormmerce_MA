@@ -20,10 +20,12 @@ class CategoryPillarsGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cards = <Widget>[
-      ...categories.take(3).map((cat) {
+      ...categories.map((cat) {
         return _buildGridCard(
           title: cat.title,
-          subtitle: '${cat.itemCount > 0 ? cat.itemCount : 35}+ Items',
+          subtitle: cat.itemCount > 0
+              ? '${cat.itemCount} ${cat.itemCount == 1 ? 'Item' : 'Items'}'
+              : null,
           image: cat.image,
           onTap: () => onCategoryTap(cat),
         );
@@ -50,7 +52,7 @@ class CategoryPillarsGrid extends StatelessWidget {
 
   Widget _buildGridCard({
     required String title,
-    required String subtitle,
+    String? subtitle,
     required String image,
     String? fallback,
     required VoidCallback onTap,
@@ -127,16 +129,18 @@ class CategoryPillarsGrid extends StatelessWidget {
                       letterSpacing: 1.5,
                     ),
                   ),
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTypography.bodySmall.copyWith(
-                      color: AppColors.white.withValues(alpha: 0.85),
-                      fontSize: 10,
+                  if (subtitle != null) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.bodySmall.copyWith(
+                        color: AppColors.white.withValues(alpha: 0.85),
+                        fontSize: 10,
+                      ),
                     ),
-                  ),
+                  ],
                 ],
               ),
             ),

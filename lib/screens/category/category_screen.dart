@@ -61,6 +61,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
     String? sort,
     String? categoryId,
     String? subcategoryId,
+    bool? isNew,
     List<Subcategory>? subcategories,
   }) {
     final storefront = AppScope.of(context).storefrontController;
@@ -79,6 +80,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
           departmentId: dept?.id,
           categoryId: categoryId,
           subcategoryId: subcategoryId,
+          isNew: isNew,
           subcategories: subcategories,
         ),
       ),
@@ -277,7 +279,11 @@ class _CategoryScreenState extends State<CategoryScreen> {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              '${_selectedDepartment.toUpperCase()} • 3 CURATED PILLARS',
+                              [
+                                _selectedDepartment.toUpperCase(),
+                                if (categories.isNotEmpty)
+                                  '${categories.length} CURATED ${categories.length == 1 ? 'PILLAR' : 'PILLARS'}',
+                              ].join(' • '),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: AppTypography.bodySmall.copyWith(
@@ -388,6 +394,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
                       onNewInTap: () => _navigateToCatalog(
                         slug: _selectedDepartment,
                         title: '${_selectedDepartment.toUpperCase()} New Arrivals',
+                        isNew: true,
                       ),
                     ),
                   const SizedBox(height: 28),
