@@ -9,6 +9,9 @@ import 'auth_controller.dart';
 import 'wishlist_controller.dart';
 
 class CartController extends ChangeNotifier {
+  static const _promoDroppedMessage =
+      'Cart changed — please re-apply promo code';
+
   final CartRepository _cartRepository;
   final PromotionRepository _promotionRepository;
   final AuthController _authController;
@@ -70,6 +73,7 @@ class CartController extends ChangeNotifier {
   PromotionValidation? get appliedPromo => _appliedPromo;
   String? get promoFeedbackMessage => _promoFeedbackMessage;
   bool get isPromoError => _isPromoError;
+  bool get wasPromoDropped => _promoFeedbackMessage == _promoDroppedMessage;
   bool get isValidatingPromo => _isValidatingPromo;
   bool get isLoading => _isLoading;
   bool get isMutating => _isMutating;
@@ -129,13 +133,17 @@ class CartController extends ChangeNotifier {
     _hasLoaded = true;
     _errorMessage = null;
     final promo = _appliedPromo;
-    if (promo != null &&
+    if (nextCart.isEmpty) {
+      _appliedPromo = null;
+      _promoFeedbackMessage = null;
+      _isPromoError = false;
+    } else if (promo != null &&
         (nextCart.estimatedSubtotal <= 0 ||
             (nextCart.estimatedSubtotal - promo.evaluatedSubtotal).abs() >
                 0.009)) {
       _appliedPromo = null;
-      _promoFeedbackMessage = null;
-      _isPromoError = false;
+      _promoFeedbackMessage = _promoDroppedMessage;
+      _isPromoError = true;
     }
   }
 
@@ -207,8 +215,9 @@ class CartController extends ChangeNotifier {
 
     final requestUserId = _authController.sessionUser?.id;
     final existing = _cart.items[index];
-    final maxAllowed =
-        existing.availableStock > 0 ? existing.availableStock.clamp(1, 99) : 1;
+    final maxAllowed = existing.availableStock > 0
+        ? existing.availableStock.clamp(1, 99)
+        : 1;
     final cappedQuantity = quantity.clamp(1, maxAllowed);
 
     final prevCart = _cart;
@@ -237,6 +246,16 @@ class CartController extends ChangeNotifier {
       _appliedPromo = prevPromo;
       _promoFeedbackMessage = prevPromoMsg;
       _isPromoError = prevPromoErr;
+      if (e is ApiException && (e.isValidationError || e.isConflict)) {
+        // Rejected because the stock we show is old, so fetch it again.
+        try {
+          final fresh = await _cartRepository.getCurrentCart();
+          if (!_isSessionValid(requestUserId)) return false;
+          _applyServerCart(fresh);
+        } catch (_) {
+          if (!_isSessionValid(requestUserId)) return false;
+        }
+      }
       _errorMessage = _formatError(e);
       return false;
     } finally {

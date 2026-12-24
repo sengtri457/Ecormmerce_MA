@@ -5,7 +5,6 @@ import '../../../helpers/app_typography.dart';
 import '../../../helpers/currency_helper.dart';
 import '../../../models/cart_item.dart';
 import '../../../widgets/app_image.dart';
-import 'quantity_picker_bottom_sheet.dart';
 
 class BagItemCard extends StatelessWidget {
   final CartItem item;
@@ -27,17 +26,71 @@ class BagItemCard extends StatelessWidget {
     this.onMoveToWishlist,
   });
 
-  void _openQuantityPicker(BuildContext context) async {
-    final maxQuantity =
-        item.availableStock > 0 ? item.availableStock.clamp(1, 99) : 1;
-    final result = await QuantityPickerBottomSheet.show(
-      context,
-      initialQuantity: item.quantity,
-      maxQuantity: maxQuantity,
-    );
-    if (result != null) {
-      onQuantityChanged?.call(result);
+  Widget _quantityStepper() {
+    final stock = item.availableStock;
+    final canIncrease = item.available && item.quantity < stock.clamp(0, 99);
+    // Over-stock items are unavailable but can still be reduced.
+    final canDecrease =
+        item.quantity > 1 &&
+        (item.available || (stock > 0 && item.quantity > stock));
+
+    Widget button(IconData icon, String tooltip, int next, bool enabled) {
+      return SizedBox.square(
+        dimension: 44,
+        child: IconButton(
+          padding: EdgeInsets.zero,
+          icon: Icon(icon, size: 18),
+          color: AppColors.textPrimary,
+          tooltip: tooltip,
+          onPressed: enabled && onQuantityChanged != null
+              ? () => onQuantityChanged!(next)
+              : null,
+        ),
+      );
     }
+
+    // Absorbs taps on a disabled button so they don't open the product.
+    return GestureDetector(
+      onTap: () {},
+      excludeFromSemantics: true,
+      child: Container(
+        decoration: BoxDecoration(
+          color: AppColors.surfaceSubtle,
+          borderRadius: BorderRadius.circular(4),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            button(
+              Icons.remove,
+              'Decrease quantity',
+              // One tap brings an over-stock item down to what is left.
+              item.quantity > stock ? stock : item.quantity - 1,
+              canDecrease,
+            ),
+            ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: 24),
+              child: Text(
+                '${item.quantity}',
+                semanticsLabel: 'Quantity ${item.quantity}',
+                textAlign: TextAlign.center,
+                style: AppTypography.bodySmall.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+            ),
+            button(
+              Icons.add,
+              'Increase quantity',
+              item.quantity + 1,
+              canIncrease,
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
@@ -231,44 +284,7 @@ class BagItemCard extends StatelessWidget {
                     ],
                     const SizedBox(height: 10),
 
-                    Row(
-                      children: [
-                        InkWell(
-                          onTap: () => _openQuantityPicker(context),
-                          borderRadius: BorderRadius.circular(4),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 6,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppColors.surfaceSubtle,
-                              borderRadius: BorderRadius.circular(4),
-                              border: Border.all(color: AppColors.border),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  'QTY: ${item.quantity}',
-                                  style: AppTypography.bodySmall.copyWith(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w500,
-                                    color: AppColors.textPrimary,
-                                  ),
-                                ),
-                                const SizedBox(width: 6),
-                                const Icon(
-                                  Icons.keyboard_arrow_down,
-                                  size: 16,
-                                  color: AppColors.textSecondary,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+                    _quantityStepper(),
 
                     if (onMoveToWishlist != null || onRemove != null) ...[
                       const SizedBox(height: 10),
@@ -281,7 +297,9 @@ class BagItemCard extends StatelessWidget {
                               onTap: onMoveToWishlist,
                               borderRadius: BorderRadius.circular(4),
                               child: Padding(
-                                padding: const EdgeInsets.symmetric(vertical: 2),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 2,
+                                ),
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
@@ -313,7 +331,9 @@ class BagItemCard extends StatelessWidget {
                               onTap: onRemove,
                               borderRadius: BorderRadius.circular(4),
                               child: Padding(
-                                padding: const EdgeInsets.symmetric(vertical: 2),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 2,
+                                ),
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [

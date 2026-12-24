@@ -1,3 +1,5 @@
+import 'product.dart';
+
 class CartItem {
   final String id;
   final int productId;
@@ -47,6 +49,29 @@ class CartItem {
   double get displayUnitPrice => price;
   double get lineTotal => _lineTotal ?? (price * quantity);
   bool get selected => isSelected;
+
+  /// Enough to open the product page, which then loads the rest.
+  Product toProduct() => Product(
+    id: productId,
+    uuidId: productUuid,
+    title: title,
+    brand: brand,
+    category: '',
+    subcategory: '',
+    price: price,
+    originalPrice: originalPrice,
+    discountPercent: 0,
+    rating: 0,
+    reviewCount: 0,
+    isNew: false,
+    isFeatured: false,
+    description: '',
+    material: '',
+    care: '',
+    colors: [if (color.isNotEmpty) ProductColor(name: color, hex: colorHex)],
+    sizes: [if (size.isNotEmpty) size],
+    images: [if (imageUrl.isNotEmpty) imageUrl],
+  );
 
   CartItem copyWith({
     String? id,
@@ -121,10 +146,7 @@ class CartItem {
       price: unitPrice,
       originalPrice: resolvedOriginalPrice,
       lineTotal: (json['lineTotal'] as num?)?.toDouble(),
-      color:
-          (json['colorName'] as String?) ??
-          (json['color'] as String?) ??
-          '',
+      color: (json['colorName'] as String?) ?? (json['color'] as String?) ?? '',
       colorHex: (json['colorHex'] as String?) ?? '#000000',
       size: json['size'] as String? ?? '',
       quantity: (json['quantity'] as num?)?.toInt() ?? 1,
@@ -132,9 +154,7 @@ class CartItem {
       available: (json['available'] as bool?) ?? true,
       imageUrl: json['imageUrl'] as String? ?? '',
       isSelected:
-          (json['selected'] as bool?) ??
-          (json['isSelected'] as bool?) ??
-          true,
+          (json['selected'] as bool?) ?? (json['isSelected'] as bool?) ?? true,
       createdAt: json['createdAt'] != null
           ? DateTime.tryParse(json['createdAt'].toString())
           : null,
@@ -184,6 +204,8 @@ class CartModel {
 
   bool get isEmpty => items.isEmpty;
   List<CartItem> get selectedItems => items.where((i) => i.isSelected).toList();
+  bool get hasUnavailableSelectedItem =>
+      items.any((i) => i.isSelected && !i.available);
   int get selectedLineItemCount => selectedItems.length;
   bool get isAllSelected =>
       items.isNotEmpty && items.every((i) => i.isSelected);

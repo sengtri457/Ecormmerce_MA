@@ -412,7 +412,7 @@ void main() {
       KhqrPaymentScreen(order: _order.toCheckoutOrder()),
       'CANCEL ORDER',
     ),
-    'Checkout': (const CheckoutScreen(), 'BACK TO SHOPPING BAG'),
+    'Checkout': (const CheckoutScreen(), 'PLACE ORDER • \$120'),
     'PaymentSuccess': (
       PaymentSuccessScreen(
         order: _order.toCheckoutOrder(),

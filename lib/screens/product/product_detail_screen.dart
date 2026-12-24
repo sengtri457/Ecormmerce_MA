@@ -35,12 +35,16 @@ class ProductDetailScreen extends StatefulWidget {
   final int? sourceProductId;
   final RecommendationStrategy? sourceStrategy;
 
+  /// Keeps the first color and size of [product] once the details load.
+  final bool keepInitialSelection;
+
   const ProductDetailScreen({
     super.key,
     required this.product,
     this.sourceSurface,
     this.sourceProductId,
     this.sourceStrategy,
+    this.keepInitialSelection = false,
   });
 
   @override
@@ -70,6 +74,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   void initState() {
     super.initState();
     _product = widget.product;
+    _hasUserSelection = widget.keepInitialSelection;
     _selectedColor = _product.colors.isNotEmpty
         ? _product.colors.first.name
         : 'Default';

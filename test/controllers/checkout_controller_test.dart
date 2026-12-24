@@ -205,6 +205,7 @@ void main() {
       );
       expect(failed, isNull);
       expect(checkoutRepo.capturedKeys.last, 'key-1');
+      expect(cartRepo.loadCalls, 0);
 
       // 2. Retry with identical inputs -> REUSES key-1
       checkoutRepo.nextPlaceOrderError = const ApiException(
@@ -220,6 +221,8 @@ void main() {
       expect(conflict, isNull);
       expect(controller.isConflictError, isTrue);
       expect(checkoutRepo.capturedKeys.last, 'key-1');
+      // The bag is fetched again because its stock was out of date.
+      expect(cartRepo.loadCalls, 1);
 
       // 3. Input changes -> REGENERATES key-2
       final ok = await controller.placeOrder(
@@ -229,7 +232,7 @@ void main() {
       );
       expect(ok, isNotNull);
       expect(checkoutRepo.capturedKeys.last, 'key-2');
-      expect(cartRepo.loadCalls, 1);
+      expect(cartRepo.loadCalls, 2);
 
       // 4. Subsequent checkout after success -> fresh key-3
       await controller.placeOrder(
