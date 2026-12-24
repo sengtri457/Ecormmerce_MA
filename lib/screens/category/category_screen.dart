@@ -97,7 +97,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (_) => FilterBottomSheet(
-        initialPrice: const RangeValues(0, 600),
+        initialPrice: FilterBottomSheet.fullPriceRange,
         initialCategory: 'All',
         initialSize: null,
         availableCategories: categoryNames,
@@ -116,7 +116,8 @@ class _CategoryScreenState extends State<CategoryScreen> {
               : category.toLowerCase();
           _navigateToCatalog(
             slug: _selectedDepartment,
-            title: '${_selectedDepartment.toUpperCase()} Filtered',
+            title:
+                '${_selectedDepartment.toUpperCase()} ${matchedCat?.title ?? 'Filtered'}',
             pillar: normalizedPillar,
             priceRange: priceRange,
             size: size,

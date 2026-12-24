@@ -84,7 +84,6 @@ class CatalogController extends ChangeNotifier {
     _isLoading = true;
     _isLoadingMore = false;
     _errorMessage = null;
-    _nextPage = 0;
     _safeNotify();
 
     try {
@@ -108,6 +107,8 @@ class CatalogController extends ChangeNotifier {
 
   Future<void> loadMore() async {
     if (!_hasNext || _isLoading || _isLoadingMore) return;
+    // A new search is about to replace this list.
+    if (_debounceTimer?.isActive ?? false) return;
     final generation = _requestGeneration;
     _isLoadingMore = true;
     _errorMessage = null;
@@ -143,23 +144,24 @@ class CatalogController extends ChangeNotifier {
   void onSearchChanged(String term) {
     _debounceTimer?.cancel();
     final normalized = term.trim();
+    // Only the request waits, so a filter change meanwhile keeps this term.
+    _query = _query.copyWith(
+      searchTerm: normalized.isEmpty ? null : normalized,
+      clearSearchTerm: normalized.isEmpty,
+      page: 0,
+    );
     if (searchDebounce == Duration.zero) {
-      _query = _query.copyWith(
-        searchTerm: normalized.isEmpty ? null : normalized,
-        clearSearchTerm: normalized.isEmpty,
-        page: 0,
-      );
-      loadInitial();
+      _loadNewQuery();
       return;
     }
-    _debounceTimer = Timer(searchDebounce, () {
-      _query = _query.copyWith(
-        searchTerm: normalized.isEmpty ? null : normalized,
-        clearSearchTerm: normalized.isEmpty,
-        page: 0,
-      );
-      loadInitial();
-    });
+    _debounceTimer = Timer(searchDebounce, _loadNewQuery);
+  }
+
+  /// Drops the old results first: they don't match, even if this load fails.
+  Future<void> _loadNewQuery() {
+    _products = const [];
+    _totalElements = 0;
+    return loadInitial();
   }
 
   Future<void> applyFilters({
@@ -188,17 +190,18 @@ class CatalogController extends ChangeNotifier {
       sort: sort,
       page: 0,
     );
-    await loadInitial();
+    await _loadNewQuery();
   }
 
   Future<void> resetFilters() async {
     _debounceTimer?.cancel();
     _query = CatalogProductQuery(
       departmentId: _query.departmentId,
+      categoryId: _query.categoryId,
       isNew: _query.isNew,
       isFeatured: _query.isFeatured,
     );
-    await loadInitial();
+    await _loadNewQuery();
   }
 
   Future<void> retry() => loadInitial();

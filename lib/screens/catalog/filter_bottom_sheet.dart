@@ -6,6 +6,10 @@ import '../../helpers/app_typography.dart';
 import '../../widgets/app_button.dart';
 
 class FilterBottomSheet extends StatefulWidget {
+  /// The top of the price slider, which means "no upper limit".
+  static const double maxPrice = 2000;
+  static const fullPriceRange = RangeValues(0, maxPrice);
+
   final RangeValues initialPrice;
   final String? initialCategory;
   final String? initialSize;
@@ -118,7 +122,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                 TextButton(
                   onPressed: () {
                     setState(() {
-                      _currentRange = const RangeValues(0, 600);
+                      _currentRange = FilterBottomSheet.fullPriceRange;
                       _selectedCategory = 'All';
                       _selectedSize = null;
                       _selectedSort = CatalogSortOption.newest;
@@ -179,7 +183,8 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                   style: AppTypography.bodyMedium,
                 ),
                 Text(
-                  '\$${_currentRange.end.round()}+',
+                  '\$${_currentRange.end.round()}'
+                  '${_currentRange.end >= FilterBottomSheet.maxPrice ? '+' : ''}',
                   style: AppTypography.bodyMedium,
                 ),
               ],
@@ -187,8 +192,8 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
             RangeSlider(
               values: _currentRange,
               min: 0,
-              max: 600,
-              divisions: 12,
+              max: FilterBottomSheet.maxPrice,
+              divisions: 40,
               activeColor: AppColors.black,
               inactiveColor: AppColors.border,
               onChanged: (values) {
