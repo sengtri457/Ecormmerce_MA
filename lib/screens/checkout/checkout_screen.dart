@@ -226,128 +226,146 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           ),
         ),
       ),
-      body: ListenableBuilder(
-        listenable: Listenable.merge([
-          deps.authController,
-          cartController,
-          deps.addressController,
-          deps.storefrontController,
-          checkoutController,
-        ]),
-        builder: (context, _) {
-          final activeAddress = _resolveActiveAddress(deps);
-          final useBackend = _useBackendCheckout(deps);
-          if (useBackend &&
-              activeAddress != null &&
-              _lastPreviewRequestKey !=
-                  '${activeAddress.id}|${_appliedPromoCode ?? ''}' &&
-              !checkoutController.isLoadingPreview) {
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (mounted) {
-                _maybeRequestPreview(deps, activeAddress);
-              }
-            });
-          }
+      body: SafeArea(
+        top: false,
+        child: ListenableBuilder(
+          listenable: Listenable.merge([
+            deps.authController,
+            cartController,
+            deps.addressController,
+            deps.storefrontController,
+            checkoutController,
+          ]),
+          builder: (context, _) {
+            final activeAddress = _resolveActiveAddress(deps);
+            final useBackend = _useBackendCheckout(deps);
+            if (useBackend &&
+                activeAddress != null &&
+                _lastPreviewRequestKey !=
+                    '${activeAddress.id}|${_appliedPromoCode ?? ''}' &&
+                !checkoutController.isLoadingPreview) {
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (mounted) {
+                  _maybeRequestPreview(deps, activeAddress);
+                }
+              });
+            }
 
-          final preview = checkoutController.preview;
+            final preview = checkoutController.preview;
 
-          final itemTiles = preview != null
-              ? preview.items
-                    .map(
-                      (i) => _CheckoutItemTileData(
-                        title: i.title,
-                        subtitle:
-                            '${i.colorName.isNotEmpty ? '${i.colorName} · ' : ''}Size ${i.size} · Qty ${i.quantity}',
-                        lineTotal: i.lineTotal,
-                        imageUrl: i.imageUrl ?? '',
+            final itemTiles = preview != null
+                ? preview.items
+                      .map(
+                        (i) => _CheckoutItemTileData(
+                          title: i.title,
+                          subtitle:
+                              '${i.colorName.isNotEmpty ? '${i.colorName} · ' : ''}Size ${i.size} · Qty ${i.quantity}',
+                          lineTotal: i.lineTotal,
+                          imageUrl: i.imageUrl ?? '',
+                        ),
+                      )
+                      .toList()
+                : cartController.cart.selectedItems
+                      .map(
+                        (i) => _CheckoutItemTileData(
+                          title: i.title,
+                          subtitle:
+                              '${i.colorName.isNotEmpty ? '${i.colorName} · ' : ''}Size ${i.size} · Qty ${i.quantity}',
+                          lineTotal: i.lineTotal,
+                          imageUrl: i.imageUrl,
+                        ),
+                      )
+                      .toList();
+
+            final double subtotal = preview != null
+                ? preview.subtotal
+                : cartController.estimatedSubtotal;
+            final double shipping = preview != null
+                ? preview.shippingFee
+                : cartController.estimatedShippingFee;
+            final double discount = preview != null
+                ? preview.discountAmount
+                : cartController.discountAmount;
+            final double total = preview != null
+                ? preview.totalAmount
+                : cartController.estimatedTotal;
+            final promoCode = preview != null
+                ? (preview.appliedPromoCode ?? _appliedPromoCode)
+                : (cartController.appliedPromo?.code ?? _appliedPromoCode);
+            final pricingNote = cartController.cart.pricingNote;
+            final refundSummary =
+                deps.storefrontController.settings.refundPolicySummary;
+
+            final canPlaceOrder =
+                activeAddress != null &&
+                !checkoutController.isPlacingOrder &&
+                !checkoutController.isLoadingPreview &&
+                (!useBackend || preview != null);
+
+            return SingleChildScrollView(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _sectionTitle('SHIPPING ADDRESS'),
+                  const SizedBox(height: 10),
+                  _buildShippingAddressCard(activeAddress),
+                  const SizedBox(height: 20),
+                  _sectionTitle('PROMO CODE'),
+                  const SizedBox(height: 10),
+                  _buildPromoRow(deps, activeAddress),
+                  const SizedBox(height: 20),
+                  _sectionTitle('ORDER NOTES (OPTIONAL)'),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: _notesController,
+                    maxLines: 2,
+                    maxLength: 500,
+                    style: AppTypography.bodySmall.copyWith(
+                      color: AppColors.textPrimary,
+                    ),
+                    decoration: InputDecoration(
+                      hintText: 'Delivery instructions or gift note...',
+                      hintStyle: AppTypography.bodySmall.copyWith(
+                        color: AppColors.placeholder,
+                      ),
+                      filled: true,
+                      fillColor: AppColors.white,
+                      contentPadding: const EdgeInsets.all(12),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(AppRadius.sm),
+                        borderSide: const BorderSide(color: AppColors.border),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(AppRadius.sm),
+                        borderSide: const BorderSide(color: AppColors.border),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(AppRadius.sm),
+                        borderSide: const BorderSide(color: AppColors.black),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  _sectionTitle('ORDER ITEMS (${itemTiles.length})'),
+                  const SizedBox(height: 10),
+                  if (itemTiles.isEmpty)
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceLight,
+                        borderRadius: BorderRadius.circular(AppRadius.card),
+                        border: Border.all(color: AppColors.border),
+                      ),
+                      child: Text(
+                        'No selected items in your shopping bag.',
+                        style: AppTypography.bodySmall,
                       ),
                     )
-                    .toList()
-              : cartController.cart.selectedItems
-                    .map(
-                      (i) => _CheckoutItemTileData(
-                        title: i.title,
-                        subtitle:
-                            '${i.colorName.isNotEmpty ? '${i.colorName} · ' : ''}Size ${i.size} · Qty ${i.quantity}',
-                        lineTotal: i.lineTotal,
-                        imageUrl: i.imageUrl,
-                      ),
-                    )
-                    .toList();
-
-          final double subtotal = preview != null
-              ? preview.subtotal
-              : cartController.estimatedSubtotal;
-          final double shipping = preview != null
-              ? preview.shippingFee
-              : cartController.estimatedShippingFee;
-          final double discount = preview != null
-              ? preview.discountAmount
-              : cartController.discountAmount;
-          final double total = preview != null
-              ? preview.totalAmount
-              : cartController.estimatedTotal;
-          final promoCode = preview != null
-              ? (preview.appliedPromoCode ?? _appliedPromoCode)
-              : (cartController.appliedPromo?.code ?? _appliedPromoCode);
-          final pricingNote = cartController.cart.pricingNote;
-          final refundSummary =
-              deps.storefrontController.settings.refundPolicySummary;
-
-          final canPlaceOrder =
-              activeAddress != null &&
-              !checkoutController.isPlacingOrder &&
-              !checkoutController.isLoadingPreview &&
-              (!useBackend || preview != null);
-
-          return SingleChildScrollView(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _sectionTitle('SHIPPING ADDRESS'),
-                const SizedBox(height: 10),
-                _buildShippingAddressCard(activeAddress),
-                const SizedBox(height: 20),
-                _sectionTitle('PROMO CODE'),
-                const SizedBox(height: 10),
-                _buildPromoRow(deps, activeAddress),
-                const SizedBox(height: 20),
-                _sectionTitle('ORDER NOTES (OPTIONAL)'),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: _notesController,
-                  maxLines: 2,
-                  maxLength: 500,
-                  style: AppTypography.bodySmall.copyWith(
-                    color: AppColors.textPrimary,
-                  ),
-                  decoration: InputDecoration(
-                    hintText: 'Delivery instructions or gift note...',
-                    hintStyle: AppTypography.bodySmall.copyWith(
-                      color: AppColors.placeholder,
-                    ),
-                    filled: true,
-                    fillColor: AppColors.white,
-                    contentPadding: const EdgeInsets.all(12),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(AppRadius.sm),
-                      borderSide: const BorderSide(color: AppColors.border),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(AppRadius.sm),
-                      borderSide: const BorderSide(color: AppColors.border),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(AppRadius.sm),
-                      borderSide: const BorderSide(color: AppColors.black),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                _sectionTitle('ORDER ITEMS (${itemTiles.length})'),
-                const SizedBox(height: 10),
-                if (itemTiles.isEmpty)
+                  else
+                    ...itemTiles.map(_buildOrderItemCard),
+                  const SizedBox(height: 16),
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(16),
@@ -356,169 +374,154 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       borderRadius: BorderRadius.circular(AppRadius.card),
                       border: Border.all(color: AppColors.border),
                     ),
-                    child: Text(
-                      'No selected items in your shopping bag.',
-                      style: AppTypography.bodySmall,
-                    ),
-                  )
-                else
-                  ...itemTiles.map(_buildOrderItemCard),
-                const SizedBox(height: 16),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: AppColors.surfaceLight,
-                    borderRadius: BorderRadius.circular(AppRadius.card),
-                    border: Border.all(color: AppColors.border),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Expanded(
-                            child: Text(
-                              preview != null
-                                  ? 'AUTHORITATIVE SUMMARY'
-                                  : 'ESTIMATED SUMMARY',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppTypography.badge.copyWith(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 1.0,
-                                color: AppColors.textPrimary,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                preview != null
+                                    ? 'AUTHORITATIVE SUMMARY'
+                                    : 'ESTIMATED SUMMARY',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.badge.copyWith(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 1.0,
+                                  color: AppColors.textPrimary,
+                                ),
                               ),
                             ),
-                          ),
-                          const SizedBox(width: 8),
-                          if (checkoutController.isLoadingPreview)
-                            const SizedBox(
-                              width: 14,
-                              height: 14,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: AppColors.black,
+                            const SizedBox(width: 8),
+                            if (checkoutController.isLoadingPreview)
+                              const SizedBox(
+                                width: 14,
+                                height: 14,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: AppColors.black,
+                                ),
                               ),
-                            ),
-                        ],
-                      ),
-                      if (checkoutController.previewError != null) ...[
-                        const SizedBox(height: 10),
-                        _errorBanner(
-                          checkoutController.previewError!,
-                          actionLabel: 'RETRY PREVIEW',
-                          onAction: () => _maybeRequestPreview(
-                            deps,
-                            activeAddress,
-                            force: true,
-                          ),
+                          ],
                         ),
-                      ],
-                      const SizedBox(height: 12),
-                      _summaryRow('Subtotal', subtotal.toCurrency()),
-                      const SizedBox(height: 8),
-                      _summaryRow(
-                        'Estimated Shipping',
-                        subtotal > 0 && shipping == 0
-                            ? 'FREE'
-                            : shipping.toCurrency(),
-                      ),
-                      if (discount > 0) ...[
+                        if (checkoutController.previewError != null) ...[
+                          const SizedBox(height: 10),
+                          _errorBanner(
+                            checkoutController.previewError!,
+                            actionLabel: 'RETRY PREVIEW',
+                            onAction: () => _maybeRequestPreview(
+                              deps,
+                              activeAddress,
+                              force: true,
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: 12),
+                        _summaryRow('Subtotal', subtotal.toCurrency()),
                         const SizedBox(height: 8),
                         _summaryRow(
-                          promoCode != null && promoCode.isNotEmpty
-                              ? 'Promo ($promoCode)'
-                              : 'Discount',
-                          discount.toDiscountCurrency(),
-                          highlightColor: AppColors.alertRed,
+                          'Estimated Shipping',
+                          subtotal > 0 && shipping == 0
+                              ? 'FREE'
+                              : shipping.toCurrency(),
                         ),
-                      ],
-                      const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 12),
-                        child: Divider(color: AppColors.border, height: 1),
-                      ),
-                      _summaryRow(
-                        preview != null ? 'Total Amount' : 'Estimated Total',
-                        total.toCurrency(),
-                        isTotal: true,
-                      ),
-                      if (preview != null) ...[
-                        const SizedBox(height: 12),
-                        const Divider(color: AppColors.border, height: 1),
-                        const SizedBox(height: 12),
-                        _summaryRow('Payment Method', 'Bakong KHQR'),
-                        if (preview.estimatedShipDate != null &&
-                            preview.estimatedShipDate!.isNotEmpty) ...[
+                        if (discount > 0) ...[
                           const SizedBox(height: 8),
                           _summaryRow(
-                            'Estimated Ship Date',
-                            preview.estimatedShipDate!,
+                            promoCode != null && promoCode.isNotEmpty
+                                ? 'Promo ($promoCode)'
+                                : 'Discount',
+                            discount.toDiscountCurrency(),
+                            highlightColor: AppColors.alertRed,
                           ),
                         ],
-                        if (preview.refundWindowDays != null) ...[
-                          const SizedBox(height: 8),
+                        const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 12),
+                          child: Divider(color: AppColors.border, height: 1),
+                        ),
+                        _summaryRow(
+                          preview != null ? 'Total Amount' : 'Estimated Total',
+                          total.toCurrency(),
+                          isTotal: true,
+                        ),
+                        if (preview != null) ...[
+                          const SizedBox(height: 12),
+                          const Divider(color: AppColors.border, height: 1),
+                          const SizedBox(height: 12),
+                          _summaryRow('Payment Method', 'Bakong KHQR'),
+                          if (preview.estimatedShipDate != null &&
+                              preview.estimatedShipDate!.isNotEmpty) ...[
+                            const SizedBox(height: 8),
+                            _summaryRow(
+                              'Estimated Ship Date',
+                              preview.estimatedShipDate!,
+                            ),
+                          ],
+                          if (preview.refundWindowDays != null) ...[
+                            const SizedBox(height: 8),
+                            Text(
+                              'Refund window: ${preview.refundWindowDays} days from payment.'
+                              '${refundSummary.isNotEmpty ? ' $refundSummary' : ''}',
+                              style: AppTypography.bodySmall.copyWith(
+                                fontSize: 11,
+                                color: AppColors.textSecondary,
+                                height: 1.35,
+                              ),
+                            ),
+                          ],
+                        ] else if (pricingNote.isNotEmpty) ...[
+                          const SizedBox(height: 10),
                           Text(
-                            'Refund window: ${preview.refundWindowDays} days from payment.'
-                            '${refundSummary.isNotEmpty ? ' $refundSummary' : ''}',
+                            pricingNote,
                             style: AppTypography.bodySmall.copyWith(
                               fontSize: 11,
-                              color: AppColors.textSecondary,
-                              height: 1.35,
+                              color: AppColors.textMuted,
                             ),
                           ),
                         ],
-                      ] else if (pricingNote.isNotEmpty) ...[
-                        const SizedBox(height: 10),
-                        Text(
-                          pricingNote,
-                          style: AppTypography.bodySmall.copyWith(
-                            fontSize: 11,
-                            color: AppColors.textMuted,
-                          ),
-                        ),
                       ],
-                    ],
+                    ),
                   ),
-                ),
-                if (checkoutController.placeOrderError != null) ...[
-                  const SizedBox(height: 14),
-                  _errorBanner(
-                    checkoutController.placeOrderError!,
-                    actionLabel: checkoutController.isConflictError
-                        ? 'REFRESH PREVIEW'
-                        : null,
-                    onAction: checkoutController.isConflictError
-                        ? () => _maybeRequestPreview(
-                            deps,
-                            activeAddress,
-                            force: true,
-                          )
-                        : null,
+                  if (checkoutController.placeOrderError != null) ...[
+                    const SizedBox(height: 14),
+                    _errorBanner(
+                      checkoutController.placeOrderError!,
+                      actionLabel: checkoutController.isConflictError
+                          ? 'REFRESH PREVIEW'
+                          : null,
+                      onAction: checkoutController.isConflictError
+                          ? () => _maybeRequestPreview(
+                              deps,
+                              activeAddress,
+                              force: true,
+                            )
+                          : null,
+                    ),
+                  ],
+                  const SizedBox(height: 20),
+                  if (useBackend || activeAddress != null)
+                    AppButton(
+                      text: activeAddress == null
+                          ? 'SELECT SHIPPING ADDRESS'
+                          : 'PLACE ORDER • ${total.toCurrency()}',
+                      isLoading: checkoutController.isPlacingOrder,
+                      onPressed: (activeAddress == null || canPlaceOrder)
+                          ? () => _handlePlaceOrder(deps, activeAddress)
+                          : null,
+                    ),
+                  const SizedBox(height: 12),
+                  AppButton.outlined(
+                    text: 'BACK TO SHOPPING BAG',
+                    onPressed: () => Navigator.pop(context),
                   ),
                 ],
-                const SizedBox(height: 20),
-                if (useBackend || activeAddress != null)
-                  AppButton(
-                    text: activeAddress == null
-                        ? 'SELECT SHIPPING ADDRESS'
-                        : 'PLACE ORDER • ${total.toCurrency()}',
-                    isLoading: checkoutController.isPlacingOrder,
-                    onPressed: (activeAddress == null || canPlaceOrder)
-                        ? () => _handlePlaceOrder(deps, activeAddress)
-                        : null,
-                  ),
-                const SizedBox(height: 12),
-                AppButton.outlined(
-                  text: 'BACK TO SHOPPING BAG',
-                  onPressed: () => Navigator.pop(context),
-                ),
-              ],
-            ),
-          );
-        },
+              ),
+            );
+          },
+        ),
       ),
     );
   }

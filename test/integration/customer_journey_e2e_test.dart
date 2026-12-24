@@ -276,8 +276,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.byType(KhqrPaymentScreen), findsOneWidget);
 
-      await tester.ensureVisible(find.text('CANCEL & RETURN TO STORE'));
-      await tester.tap(find.text('CANCEL & RETURN TO STORE'));
+      await tester.ensureVisible(find.text('PAY LATER & RETURN TO STORE'));
+      await tester.tap(find.text('PAY LATER & RETURN TO STORE'));
       await tester.pumpAndSettle();
       expect(find.byType(MainNavScreen), findsOneWidget);
 

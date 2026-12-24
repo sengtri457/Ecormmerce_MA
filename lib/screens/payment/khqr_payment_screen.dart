@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:khqr_sdk/khqr_sdk.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../controllers/khqr_payment_controller.dart';
+import '../../controllers/order_controller.dart';
 import '../../core/di/app_scope.dart';
 import '../../helpers/app_colors.dart';
 import '../../helpers/app_dimensions.dart';
@@ -12,6 +13,7 @@ import '../../models/payment_models.dart';
 import '../../repositories/payment_repository.dart';
 import '../../services/khqr_payload_service.dart';
 import '../../widgets/app_button.dart';
+import '../orders/widgets/cancel_order_dialog.dart';
 import 'payment_success_screen.dart';
 
 class KhqrPaymentScreen extends StatefulWidget {
@@ -30,6 +32,7 @@ class KhqrPaymentScreen extends StatefulWidget {
 
 class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
   KhqrPaymentController? _controller;
+  OrderController? _orderController;
   bool _didInit = false;
   bool _navigatedToSuccess = false;
   bool _shouldAutoInitiate = false;
@@ -42,6 +45,7 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
 
     final deps = AppScope.of(context);
     _controller = deps.createKhqrPaymentController();
+    _orderController = deps.createOrderController();
     _shouldAutoInitiate =
         deps.paymentRepository is! RemotePaymentRepository ||
         deps.config.hasSupabaseConfig;
@@ -57,6 +61,7 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
   @override
   void dispose() {
     _controller?.dispose();
+    _orderController?.dispose();
     super.dispose();
   }
 
@@ -79,11 +84,101 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
     }
   }
 
+  /// False once this route is popped or replaced, even while it is still
+  /// mounted for its exit animation. Navigating then would pop other screens.
+  bool get _isRouteActive => ModalRoute.of(context)?.isActive ?? false;
+
+  Future<void> _confirmLeave(KhqrPayment payment) async {
+    final expiresAt = payment.expiresAt;
+    final reserved = expiresAt == null
+        ? 'is reserved for a limited time'
+        : 'is reserved until '
+              '${TimeOfDay.fromDateTime(expiresAt.toLocal()).format(context)}';
+    final leave = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: AppColors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.card),
+        ),
+        title: Text('LEAVE PAYMENT?', style: AppTypography.headingSmall),
+        content: SingleChildScrollView(
+          child: Text(
+            'Order ${widget.order.orderNumber} $reserved. Pay before then from Profile > Order History, or it will be cancelled automatically.',
+            style: AppTypography.bodySmall,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(
+              'STAY',
+              style: AppTypography.badge.copyWith(color: AppColors.black),
+            ),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(
+              'LEAVE',
+              style: AppTypography.badge.copyWith(
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (leave == true && mounted && _isRouteActive) Navigator.pop(context);
+  }
+
+  Future<void> _confirmCancelOrder() async {
+    final note = await showDialog<String>(
+      context: context,
+      builder: (_) => CancelOrderDialog(orderNumber: widget.order.orderNumber),
+    );
+    if (note == null || !mounted || !_isRouteActive) return;
+
+    final controller = _controller!;
+    final messenger = ScaffoldMessenger.of(context);
+    final cancelled = await _orderController!.cancelOrder(
+      widget.order.orderId,
+      note: note.isEmpty ? null : note,
+    );
+    if (!mounted || !_isRouteActive) return;
+
+    if (cancelled != null) {
+      controller.stopPolling();
+      Navigator.popUntil(context, (route) => route.isFirst);
+    } else if (controller.isPaid || controller.isCancelled) {
+      // A poll already settled the order; the screen shows the real outcome.
+      return;
+    }
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            cancelled != null
+                ? 'Order cancelled.'
+                : _orderController!.actionError ?? 'Unable to cancel order.',
+            style: AppTypography.bodySmall.copyWith(color: AppColors.white),
+          ),
+          backgroundColor: cancelled != null
+              ? AppColors.black
+              : AppColors.alertRed,
+        ),
+      );
+  }
+
   void _maybeNavigateToSuccess(KhqrPayment payment) {
     if (_navigatedToSuccess || !payment.isPaid) return;
     _navigatedToSuccess = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
+      if (!mounted || !_isRouteActive) return;
+      // pushReplacement replaces the topmost route, so close any dialog first.
+      final route = ModalRoute.of(context);
+      Navigator.popUntil(context, (r) => r == route);
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
@@ -99,6 +194,7 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
   @override
   Widget build(BuildContext context) {
     final controller = _controller!;
+    final orderController = _orderController!;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -112,7 +208,7 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
             color: AppColors.black,
             size: 20,
           ),
-          onPressed: () => Navigator.pop(context),
+          onPressed: () => Navigator.maybePop(context),
         ),
         title: Text(
           'BAKONG KHQR PAYMENT',
@@ -124,51 +220,62 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
           ),
         ),
       ),
-      body: ListenableBuilder(
-        listenable: controller,
-        builder: (context, _) {
-          final payment = controller.payment;
-          if (payment != null && controller.isPaid) {
-            _maybeNavigateToSuccess(payment);
-          }
+      body: SafeArea(
+        top: false,
+        child: ListenableBuilder(
+          listenable: Listenable.merge([controller, orderController]),
+          builder: (context, _) {
+            final payment = controller.payment;
+            if (payment != null && controller.isPaid) {
+              _maybeNavigateToSuccess(payment);
+            }
 
-          if (controller.isInitiating && payment == null) {
-            return const Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  CircularProgressIndicator(
-                    color: AppColors.black,
-                    strokeWidth: 2,
-                  ),
-                  SizedBox(height: 16),
-                  Text('Generating Bakong KHQR...'),
-                ],
-              ),
+            return PopScope(
+              canPop: payment == null || controller.isTerminal,
+              onPopInvokedWithResult: (didPop, _) {
+                // Wait for a cancel in flight so its outcome is always shown.
+                if (didPop || orderController.isCancelling) return;
+                _confirmLeave(payment!);
+              },
+              child: _buildBody(controller, payment),
             );
-          }
-
-          if (controller.errorMessage != null && payment == null) {
-            return _buildErrorState(controller);
-          }
-
-          if (controller.isExpired && payment != null) {
-            return _buildExpiredState(controller);
-          }
-
-          if ((controller.isCancelled || controller.isFailed) &&
-              payment != null) {
-            return _buildFailedOrCancelledState(controller, payment);
-          }
-
-          if (payment == null) {
-            return _buildManualStartFallback(controller);
-          }
-
-          return _buildActiveQrBody(controller, payment);
-        },
+          },
+        ),
       ),
     );
+  }
+
+  Widget _buildBody(KhqrPaymentController controller, KhqrPayment? payment) {
+    if (controller.isInitiating && payment == null) {
+      return const Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            CircularProgressIndicator(color: AppColors.black, strokeWidth: 2),
+            SizedBox(height: 16),
+            Text('Generating Bakong KHQR...'),
+          ],
+        ),
+      );
+    }
+
+    if (controller.errorMessage != null && payment == null) {
+      return _buildErrorState(controller);
+    }
+
+    if (controller.isExpired && payment != null) {
+      return _buildExpiredState(controller);
+    }
+
+    if ((controller.isCancelled || controller.isFailed) && payment != null) {
+      return _buildFailedOrCancelledState(controller, payment);
+    }
+
+    if (payment == null) {
+      return _buildManualStartFallback(controller);
+    }
+
+    return _buildActiveQrBody(controller, payment);
   }
 
   Widget _buildActiveQrBody(
@@ -176,6 +283,7 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
     KhqrPayment payment,
   ) {
     final settings = AppScope.of(context).storefrontController.settings;
+    final isCancelling = _orderController!.isCancelling;
     final parsed = controller.parsedQr;
     final hasValidQr = controller.hasValidQr;
     final khqrCurrency =
@@ -393,11 +501,19 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
           ),
           const SizedBox(height: 12),
           AppButton.outlined(
-            text: 'CANCEL & RETURN TO STORE',
-            onPressed: () {
-              controller.stopPolling();
-              Navigator.popUntil(context, (route) => route.isFirst);
-            },
+            text: 'PAY LATER & RETURN TO STORE',
+            onPressed: isCancelling
+                ? null
+                : () {
+                    controller.stopPolling();
+                    Navigator.popUntil(context, (route) => route.isFirst);
+                  },
+          ),
+          const SizedBox(height: 12),
+          AppButton.outlined(
+            text: 'CANCEL ORDER',
+            isLoading: isCancelling,
+            onPressed: _confirmCancelOrder,
           ),
         ],
       ),
@@ -493,6 +609,9 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
   }
 
   Widget _buildExpiredState(KhqrPaymentController controller) {
+    final supportEmail = AppScope.of(
+      context,
+    ).storefrontController.settings.supportEmail;
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
@@ -511,20 +630,20 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              'This Bakong KHQR session has expired. If you already paid, check status below.',
+              'The payment window for order ${widget.order.orderNumber} has closed and your items are no longer reserved. If you already paid, contact $supportEmail with this order number.',
               textAlign: TextAlign.center,
               style: AppTypography.bodySmall,
             ),
             const SizedBox(height: 24),
             AppButton(
-              text: 'CHECK STATUS',
-              onPressed: controller.refreshStatus,
-            ),
-            const SizedBox(height: 12),
-            AppButton.outlined(
               text: 'BACK TO STORE',
               onPressed: () =>
                   Navigator.popUntil(context, (route) => route.isFirst),
+            ),
+            const SizedBox(height: 12),
+            AppButton.outlined(
+              text: 'CHECK STATUS',
+              onPressed: controller.refreshStatus,
             ),
           ],
         ),

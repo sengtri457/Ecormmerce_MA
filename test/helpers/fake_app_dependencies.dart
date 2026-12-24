@@ -828,6 +828,10 @@ class FakeAddressRepository implements AddressRepository {
 
 class FakeOrderRepository implements OrderRepository {
   final Map<String, OrderDetail> orders = {};
+  bool failCancel = false;
+
+  /// When set, cancelOrder waits for it before answering.
+  Completer<void>? cancelGate;
 
   FakeOrderRepository({List<OrderDetail>? initialOrders}) {
     for (final order in initialOrders ?? const <OrderDetail>[]) {
@@ -841,6 +845,15 @@ class FakeOrderRepository implements OrderRepository {
 
   @override
   Future<OrderDetail> cancelOrder(String orderId, {String? note}) async {
+    if (cancelGate != null) await cancelGate!.future;
+    if (failCancel) {
+      throw const ApiException(
+        statusCode: 409,
+        errorCode: 'CONFLICT',
+        message:
+            'Orders can only be cancelled by the customer while payment is pending.',
+      );
+    }
     final existing = orders[orderId];
     if (existing == null) {
       throw const ApiException(
@@ -1056,6 +1069,10 @@ class FakeCheckoutRepository implements CheckoutRepository {
 class FakePaymentRepository implements PaymentRepository {
   final FakeOrderRepository orderRepo;
   final List<String> nextQrPayloads = [];
+  bool startExpired = false;
+
+  /// When set, verifyPayment waits for it before answering.
+  Completer<void>? verifyGate;
 
   FakePaymentRepository({required this.orderRepo});
 
@@ -1086,7 +1103,7 @@ class FakePaymentRepository implements PaymentRepository {
       providerTransactionId: status == PaymentStatus.paid
           ? 'BAKONG-TXN-E2E'
           : null,
-      expiresAt: DateTime.now().add(const Duration(minutes: 15)),
+      expiresAt: DateTime.now().add(Duration(minutes: startExpired ? -1 : 15)),
     );
   }
 
@@ -1102,6 +1119,7 @@ class FakePaymentRepository implements PaymentRepository {
 
   @override
   Future<KhqrPayment> verifyPayment(String orderId) async {
+    if (verifyGate != null) await verifyGate!.future;
     final existing = orderRepo.orders[orderId];
     if (existing != null) {
       orderRepo.putOrder(
