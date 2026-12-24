@@ -184,7 +184,9 @@ class _SplashScreenState extends State<SplashScreen>
                                   ),
                                   const SizedBox(height: 18),
                                   Text(
-                                    'MA STUDIO',
+                                    AppScope.of(
+                                      context,
+                                    ).storefrontController.settings.storeName.toUpperCase(),
                                     style: AppTypography.headingSmall.copyWith(
                                       fontSize: 14,
                                       fontWeight: FontWeight.w800,
@@ -247,7 +249,7 @@ class _SplashScreenState extends State<SplashScreen>
                             Padding(
                               padding: const EdgeInsets.only(bottom: 24),
                               child: Text(
-                                'EST. 2026 • NEW YORK • PARIS',
+                                'EST. 2026',
                                 textAlign: TextAlign.center,
                                 style: AppTypography.badge.copyWith(
                                   fontSize: 9,

@@ -382,9 +382,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                           children: [
                             Expanded(
                               child: Text(
-                                preview != null
-                                    ? 'AUTHORITATIVE SUMMARY'
-                                    : 'ESTIMATED SUMMARY',
+                                'ORDER SUMMARY',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: AppTypography.badge.copyWith(

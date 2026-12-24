@@ -13,7 +13,7 @@ void showPrivacySheet(BuildContext context, PublicStoreSettings settings) {
     ),
     (
       'Payment Privacy',
-      'All v1 orders are processed via Bakong KHQR. ${settings.storeName} does not store card numbers on file.',
+      'All orders are processed via Bakong KHQR. ${settings.storeName} does not store card numbers on file.',
     ),
     (
       'Account Data',

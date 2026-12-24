@@ -1,42 +1,44 @@
 import 'package:flutter/material.dart';
 import '../helpers/app_colors.dart';
 import '../helpers/app_typography.dart';
+import '../helpers/store_policy_copy.dart';
+import '../models/storefront_models.dart';
 import '../models/trust_badge_item.dart';
 
 export '../models/trust_badge_item.dart';
 
 class TrustBadges extends StatelessWidget {
-  final List<TrustBadgeItem> items;
+  final PublicStoreSettings settings;
   final EdgeInsetsGeometry padding;
   final bool showTopBorder;
 
   const TrustBadges({
     super.key,
-    this.items = defaultBadges,
+    required this.settings,
     this.padding = const EdgeInsets.symmetric(vertical: 24, horizontal: 20),
     this.showTopBorder = true,
   });
 
-  static const List<TrustBadgeItem> defaultBadges = [
-    TrustBadgeItem(
-      icon: Icons.local_shipping_outlined,
-      title: 'GLOBAL EXPRESS',
-      subtitle: 'Complimentary on all orders',
-    ),
-    TrustBadgeItem(
-      icon: Icons.assignment_return_outlined,
-      title: '14-DAY RETURNS',
-      subtitle: 'Doorstep pickup available',
-    ),
-    TrustBadgeItem(
-      icon: Icons.shield_outlined,
-      title: 'AUTHENTIC & SECURE',
-      subtitle: 'Direct from verified ateliers',
-    ),
-  ];
-
   @override
   Widget build(BuildContext context) {
+    final items = [
+      TrustBadgeItem(
+        icon: Icons.local_shipping_outlined,
+        title: 'DELIVERY',
+        subtitle: settings.shippingSummary,
+      ),
+      TrustBadgeItem(
+        icon: Icons.assignment_return_outlined,
+        title: settings.refundWindowTitle,
+        subtitle: 'From payment confirmation',
+      ),
+      const TrustBadgeItem(
+        icon: Icons.shield_outlined,
+        title: 'AUTHENTIC & SECURE',
+        subtitle: 'Direct from verified ateliers',
+      ),
+    ];
+
     return Container(
       width: double.infinity,
       padding: padding,

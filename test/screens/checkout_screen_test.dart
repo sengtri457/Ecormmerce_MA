@@ -237,7 +237,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(checkoutRepo.previewCalls, 1);
-    expect(find.text('AUTHORITATIVE SUMMARY'), findsOneWidget);
+    expect(find.text('ORDER SUMMARY'), findsOneWidget);
     expect(find.text('2026-12-22'), findsOneWidget);
     expect(find.textContaining('Refund window: 7 days'), findsOneWidget);
     expect(find.text('Promo (VIP10)'), findsOneWidget);

@@ -665,6 +665,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   ),
                   ProductAccordionSection(
                     product: _product,
+                    settings: AppScope.of(context).storefrontController.settings,
                     onOpenSizeGuide: _openSizeGuide,
                     onContactSupport: _contactSupport,
                   ),

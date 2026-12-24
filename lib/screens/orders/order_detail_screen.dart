@@ -375,13 +375,13 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
           ),
           if (detail != null) ...[
             const SizedBox(height: 12),
-            _row('Status', detail.status.apiValue),
+            _row('Status', detail.status.label),
             if (detail.createdAt != null) ...[
               const SizedBox(height: 8),
               _row('Order Date', _formatDate(detail.createdAt)),
             ],
             const SizedBox(height: 8),
-            _row('Payment Method', detail.paymentMethod),
+            _row('Payment Method', paymentMethodLabel(detail.paymentMethod)),
             if (detail.paymentTransactionId != null &&
                 detail.paymentTransactionId!.isNotEmpty) ...[
               const SizedBox(height: 8),

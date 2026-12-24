@@ -158,7 +158,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            'Join MA STUDIO for exclusive privileges and curated edits',
+                            'Join ${AppScope.of(context).storefrontController.settings.storeName} for exclusive privileges and curated edits',
                             style: AppTypography.bodyMedium,
                             textAlign: TextAlign.center,
                           ),
