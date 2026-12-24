@@ -231,11 +231,13 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
             }
 
             return PopScope(
-              canPop: payment == null || controller.isTerminal,
+              // No dialog during a cancel: it would say the order is reserved.
+              canPop:
+                  payment == null ||
+                  controller.isTerminal ||
+                  orderController.isCancelling,
               onPopInvokedWithResult: (didPop, _) {
-                // Wait for a cancel in flight so its outcome is always shown.
-                if (didPop || orderController.isCancelling) return;
-                _confirmLeave(payment!);
+                if (!didPop) _confirmLeave(payment!);
               },
               child: _buildBody(controller, payment),
             );
@@ -283,7 +285,6 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
     KhqrPayment payment,
   ) {
     final settings = AppScope.of(context).storefrontController.settings;
-    final isCancelling = _orderController!.isCancelling;
     final parsed = controller.parsedQr;
     final hasValidQr = controller.hasValidQr;
     final khqrCurrency =
@@ -502,17 +503,15 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
           const SizedBox(height: 12),
           AppButton.outlined(
             text: 'PAY LATER & RETURN TO STORE',
-            onPressed: isCancelling
-                ? null
-                : () {
-                    controller.stopPolling();
-                    Navigator.popUntil(context, (route) => route.isFirst);
-                  },
+            onPressed: () {
+              controller.stopPolling();
+              Navigator.popUntil(context, (route) => route.isFirst);
+            },
           ),
           const SizedBox(height: 12),
           AppButton.outlined(
             text: 'CANCEL ORDER',
-            isLoading: isCancelling,
+            isLoading: _orderController!.isCancelling,
             onPressed: _confirmCancelOrder,
           ),
         ],

@@ -308,33 +308,50 @@ void main() {
     });
   }
 
-  testWidgets('leaving waits for a cancel in flight', (tester) async {
-    final gate = Completer<void>();
-    final harness = await _openKhqr(
-      tester,
-      configure: (h) => h.orderRepo.cancelGate = gate,
-    );
-    await _startCancel(tester);
+  final exits = <String, Future<void> Function(WidgetTester)>{
+    'AppBar back': (tester) =>
+        tester.tap(find.byIcon(Icons.arrow_back_ios_new)),
+    'system back': (tester) => tester.binding.handlePopRoute(),
+    'PAY LATER': (tester) => _tapButton(tester, 'PAY LATER & RETURN TO STORE'),
+  };
+  for (final MapEntry(key: name, value: leave) in exits.entries) {
+    for (final failCancel in [false, true]) {
+      // The answer arrives while the screen slides out, or after it is gone.
+      for (final midSlide in [true, false]) {
+        testWidgets('$name leaves during a cancel that later '
+            '${failCancel ? 'fails' : 'succeeds'} '
+            '(${midSlide ? 'mid-slide' : 'after leaving'})', (tester) async {
+          final gate = Completer<void>();
+          final harness = await _openKhqr(
+            tester,
+            configure: (h) => h.orderRepo
+              ..cancelGate = gate
+              ..failCancel = failCancel,
+          );
+          await _startCancel(tester);
 
-    await tester.binding.handlePopRoute();
-    await tester.pump();
-    expect(find.text('LEAVE PAYMENT?'), findsNothing);
-    expect(
-      tester
-          .widget<AppButton>(
-            find.widgetWithText(AppButton, 'PAY LATER & RETURN TO STORE'),
-          )
-          .onPressed,
-      isNull,
-    );
-    expect(find.byType(KhqrPaymentScreen), findsOneWidget);
+          await leave(tester);
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 50));
+          expect(find.text('LEAVE PAYMENT?'), findsNothing);
+          if (!midSlide) {
+            await tester.pumpAndSettle();
+            _expectOnHost();
+          }
 
-    gate.complete();
-    await tester.pumpAndSettle();
-    _expectOnHost();
-    expect(harness.orderRepo.orders['ord-1']!.status, OrderStatus.cancelled);
-    expect(find.text('Order cancelled.'), findsOneWidget);
-  });
+          gate.complete();
+          await tester.pumpAndSettle();
+          _expectOnHost();
+          expect(find.byType(SnackBar), findsNothing);
+          expect(tester.takeException(), isNull);
+          expect(
+            harness.orderRepo.orders['ord-1']!.status,
+            failCancel ? OrderStatus.paymentPending : OrderStatus.cancelled,
+          );
+        });
+      }
+    }
+  }
 
   testWidgets('payment confirmed while the screen slides out stays on HOST', (
     tester,
