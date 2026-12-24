@@ -265,6 +265,8 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
             AppButton(
               text: 'APPLY FILTERS',
               onPressed: () {
+                // Pop first: the callbacks may push a route, which pop would close instead.
+                Navigator.pop(context);
                 widget.onApplyWithSort?.call(
                   _currentRange,
                   _selectedCategory,
@@ -276,7 +278,6 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                   _selectedCategory,
                   _selectedSize,
                 );
-                Navigator.pop(context);
               },
             ),
             const SizedBox(height: 12),
