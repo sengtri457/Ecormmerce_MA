@@ -40,6 +40,9 @@ class FakeAuthRepository implements AuthRepository {
   bool requireEmailConfirmation = false;
   String? lastResetEmail;
 
+  /// When set, [signUp] waits on it.
+  Completer<void>? signUpGate;
+
   FakeAuthRepository({bool signedIn = false, AuthSessionUser? user})
     : _user = signedIn
           ? (user ??
@@ -82,6 +85,7 @@ class FakeAuthRepository implements AuthRepository {
     required String email,
     required String password,
   }) async {
+    await signUpGate?.future;
     if (requireEmailConfirmation) {
       return const AuthSignUpResult(
         user: null,

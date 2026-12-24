@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:ecormmerce_ma/core/di/app_scope.dart';
 import 'package:ecormmerce_ma/screens/auth/sign_in_screen.dart';
 import 'package:ecormmerce_ma/screens/auth/sign_up_screen.dart';
@@ -97,6 +99,27 @@ void main() {
     await _tapText(tester, 'SIGN IN');
 
     expect(find.byType(ProductDetailScreen), findsOneWidget);
+    expect(harness.dependencies.cartController.totalQuantity, 1);
+  });
+
+  testWidgets('policy links are inert while signing up', (tester) async {
+    final harness = await _openSignUpFromGate(tester);
+    harness.authRepo.signUpGate = Completer<void>();
+
+    await _fillSignUpForm(tester);
+    await _acceptTerms(tester);
+    await tester.ensureVisible(find.text('CREATE ACCOUNT'));
+    await tester.tap(find.text('CREATE ACCOUNT'));
+    await tester.pump();
+    await tester.tap(find.text('Terms of Service'));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('TERMS OF SERVICE'), findsNothing);
+
+    harness.authRepo.signUpGate!.complete();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ProductDetailScreen), findsOneWidget);
+    expect(find.byType(SignUpScreen), findsNothing);
     expect(harness.dependencies.cartController.totalQuantity, 1);
   });
 

@@ -86,7 +86,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
     );
   }
 
-  Widget _policyLink(String text, VoidCallback onTap) {
+  Widget _policyLink(String text, VoidCallback? onTap) {
     return GestureDetector(
       onTap: onTap,
       child: Text(
@@ -226,18 +226,22 @@ class _SignUpScreenState extends State<SignUpScreen> {
                               Text('I agree to the ', style: termsStyle),
                               _policyLink(
                                 'Terms of Service',
-                                () => showTermsSheet(
-                                  context,
-                                  storefront.settings,
-                                ),
+                                auth.isLoading
+                                    ? null
+                                    : () => showTermsSheet(
+                                        context,
+                                        storefront.settings,
+                                      ),
                               ),
                               Text(' and ', style: termsStyle),
                               _policyLink(
                                 'Privacy Policy',
-                                () => showPrivacySheet(
-                                  context,
-                                  storefront.settings,
-                                ),
+                                auth.isLoading
+                                    ? null
+                                    : () => showPrivacySheet(
+                                        context,
+                                        storefront.settings,
+                                      ),
                               ),
                               Text('.', style: termsStyle),
                             ],
