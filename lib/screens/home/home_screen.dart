@@ -91,10 +91,7 @@ class _HomeScreenState extends State<HomeScreen> {
     }
     final deps = AppScope.of(context);
     if (deptId != 'home') {
-      final storefront = deps.storefrontController;
-      if (storefront.departments.isNotEmpty) {
-        storefront.ensureDepartmentLoaded(deptId);
-      }
+      deps.storefrontController.ensureDepartmentLoaded(deptId);
     }
     _triggerForYouLoad(deps, force: true);
   }
