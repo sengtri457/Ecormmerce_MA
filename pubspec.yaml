@@ -66,7 +66,6 @@ flutter:
 
   assets:
     - assets/images/
-    - assets/icons/
     - assets/images/products/
     - assets/images/category/
     - assets/icons/category-horizental/

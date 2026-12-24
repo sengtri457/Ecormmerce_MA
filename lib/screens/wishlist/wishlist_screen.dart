@@ -16,6 +16,7 @@ import 'widgets/wishlist_item_card.dart';
 class WishlistScreen extends StatefulWidget {
   final VoidCallback? onNavigateToBag;
   final VoidCallback? onBack;
+  final bool showBackButton;
   final Future<void> Function(
     WishlistItem item,
     ProductVariant? variant,
@@ -28,6 +29,7 @@ class WishlistScreen extends StatefulWidget {
     super.key,
     this.onNavigateToBag,
     this.onBack,
+    this.showBackButton = true,
     this.onAddVariantToBag,
   });
 
@@ -90,9 +92,16 @@ class _WishlistScreenState extends State<WishlistScreen> {
     if (widget.onNavigateToBag != null) {
       widget.onNavigateToBag!();
     } else {
-      Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => const ShoppingBagScreen()),
+      // Its wishlist icon returns here instead of stacking another wishlist.
+      final navigator = Navigator.of(context);
+      final wishlistRoute = ModalRoute.of(context);
+      navigator.push(
+        MaterialPageRoute(
+          builder: (_) => ShoppingBagScreen(
+            onNavigateToWishlist: () =>
+                navigator.popUntil((r) => r == wishlistRoute),
+          ),
+        ),
       );
     }
   }
@@ -164,7 +173,8 @@ class _WishlistScreenState extends State<WishlistScreen> {
     if (!mounted) return;
     if (!added) {
       final variant = _resolveVariantForItem(item);
-      final isOos = item.variants.isNotEmpty && (variant == null || !variant.inStock);
+      final isOos =
+          item.variants.isNotEmpty && (variant == null || !variant.inStock);
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
@@ -309,14 +319,17 @@ class _WishlistScreenState extends State<WishlistScreen> {
         backgroundColor: AppColors.background,
         elevation: 0,
         centerTitle: true,
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_ios_new,
-            color: AppColors.black,
-            size: 20,
-          ),
-          onPressed: _handleBack,
-        ),
+        automaticallyImplyLeading: false,
+        leading: widget.showBackButton
+            ? IconButton(
+                icon: const Icon(
+                  Icons.arrow_back_ios_new,
+                  color: AppColors.black,
+                  size: 20,
+                ),
+                onPressed: _handleBack,
+              )
+            : null,
         title: Text(
           'WISH LIST',
           style: AppTypography.headingSmall.copyWith(
@@ -536,8 +549,9 @@ class _WishlistScreenState extends State<WishlistScreen> {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (_) =>
-                                  ProductDetailScreen(product: item.toProduct()),
+                              builder: (_) => ProductDetailScreen(
+                                product: item.toProduct(),
+                              ),
                             ),
                           );
                         },

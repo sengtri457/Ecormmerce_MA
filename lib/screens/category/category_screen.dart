@@ -16,9 +16,13 @@ import 'widgets/category_promo_banner.dart';
 
 class CategoryScreen extends StatefulWidget {
   final VoidCallback? onNavigateToBag;
-  final VoidCallback? onBack;
+  final bool showBackButton;
 
-  const CategoryScreen({super.key, this.onNavigateToBag, this.onBack});
+  const CategoryScreen({
+    super.key,
+    this.onNavigateToBag,
+    this.showBackButton = true,
+  });
 
   @override
   State<CategoryScreen> createState() => _CategoryScreenState();
@@ -40,14 +44,6 @@ class _CategoryScreenState extends State<CategoryScreen> {
         if (!mounted) return;
         storefront.ensureDepartmentLoaded(_selectedDepartment);
       });
-    }
-  }
-
-  void _handleBack() {
-    if (widget.onBack != null) {
-      widget.onBack!();
-    } else if (Navigator.canPop(context)) {
-      Navigator.pop(context);
     }
   }
 
@@ -110,7 +106,9 @@ class _CategoryScreenState extends State<CategoryScreen> {
               (category == null || category.toLowerCase() == 'all')
               ? null
               : currentDeptCategories
-                    .where((c) => c.title.toLowerCase() == category.toLowerCase())
+                    .where(
+                      (c) => c.title.toLowerCase() == category.toLowerCase(),
+                    )
                     .firstOrNull;
           final normalizedPillar =
               (category == null || category.toLowerCase() == 'all')
@@ -135,281 +133,277 @@ class _CategoryScreenState extends State<CategoryScreen> {
     final deps = AppScope.of(context);
     final storefront = deps.storefrontController;
 
-    return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, result) {
-        if (!didPop) {
-          _handleBack();
-        }
-      },
-      child: Scaffold(
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
         backgroundColor: AppColors.background,
-        appBar: AppBar(
-          backgroundColor: AppColors.background,
-          elevation: 0,
-          centerTitle: true,
-          leading: IconButton(
-            icon: const Icon(
-              Icons.arrow_back_ios_new,
-              color: AppColors.black,
-              size: 18,
+        elevation: 0,
+        centerTitle: true,
+        automaticallyImplyLeading: false,
+        leading: widget.showBackButton
+            ? IconButton(
+                icon: const Icon(
+                  Icons.arrow_back_ios_new,
+                  color: AppColors.black,
+                  size: 18,
+                ),
+                tooltip: 'Back',
+                onPressed: () => Navigator.maybePop(context),
+              )
+            : null,
+        title: Image.asset(
+          'assets/images/logoDevs.png',
+          height: 32,
+          fit: BoxFit.contain,
+          errorBuilder: (context, error, stackTrace) => Text(
+            'MA STUDIO',
+            style: AppTypography.headingLarge.copyWith(
+              fontSize: 22,
+              letterSpacing: 3.5,
+              fontWeight: FontWeight.w700,
             ),
-            tooltip: 'Back',
-            onPressed: _handleBack,
           ),
-          title: Image.asset(
-            'assets/images/logoDevs.png',
-            height: 32,
-            fit: BoxFit.contain,
-            errorBuilder: (context, error, stackTrace) => Text(
-              'MA STUDIO',
-              style: AppTypography.headingLarge.copyWith(
-                fontSize: 22,
-                letterSpacing: 3.5,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-          actions: [
-            IconButton(
-              icon: const Icon(
-                Icons.tune_outlined,
-                color: AppColors.black,
-                size: 22,
-              ),
-              tooltip: 'Filter',
-              onPressed: _openFilter,
-            ),
-            ListenableBuilder(
-              listenable: Listenable.merge([
-                deps.authController,
-                deps.cartController,
-              ]),
-              builder: (context, _) {
-                final bagCount = deps.authController.isLoggedIn
-                    ? deps.cartController.totalQuantity
-                    : 0;
-                return Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    IconButton(
-                      icon: const Icon(
-                        Icons.shopping_bag_outlined,
-                        color: AppColors.black,
-                        size: 22,
-                      ),
-                      tooltip: 'Shopping Bag',
-                      onPressed: widget.onNavigateToBag,
-                    ),
-                    if (bagCount > 0)
-                      Positioned(
-                        top: 10,
-                        right: 8,
-                        child: Container(
-                          padding: const EdgeInsets.all(3),
-                          decoration: const BoxDecoration(
-                            color: AppColors.alertRed,
-                            shape: BoxShape.circle,
-                          ),
-                          constraints: const BoxConstraints(
-                            minWidth: 14,
-                            minHeight: 14,
-                          ),
-                          child: Center(
-                            child: Text(
-                              '$bagCount',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 8,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                );
-              },
-            ),
-            const SizedBox(width: 8),
-          ],
         ),
-        body: ListenableBuilder(
-          listenable: storefront,
-          builder: (context, _) {
-            final departmentTabs = storefront.departments.isNotEmpty
-                ? storefront.departments
-                      .map((d) => d.name.toUpperCase())
-                      .toList()
-                : _fallbackDepartments;
-            final categories = storefront.categoriesForDepartmentSlug(
-              _selectedDepartment,
-            );
-
-            return SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+        actions: [
+          IconButton(
+            icon: const Icon(
+              Icons.tune_outlined,
+              color: AppColors.black,
+              size: 22,
+            ),
+            tooltip: 'Filter',
+            onPressed: _openFilter,
+          ),
+          ListenableBuilder(
+            listenable: Listenable.merge([
+              deps.authController,
+              deps.cartController,
+            ]),
+            builder: (context, _) {
+              final bagCount = deps.authController.isLoggedIn
+                  ? deps.cartController.totalQuantity
+                  : 0;
+              return Stack(
+                alignment: Alignment.center,
                 children: [
-                  CategoryDepartmentSwitcher(
-                    departments: departmentTabs,
-                    selectedDepartment: _selectedDepartment,
-                    onDepartmentSelected: (dept) {
-                      setState(() => _selectedDepartment = dept);
-                      storefront.ensureDepartmentLoaded(dept);
-                    },
+                  IconButton(
+                    icon: const Icon(
+                      Icons.shopping_bag_outlined,
+                      color: AppColors.black,
+                      size: 22,
+                    ),
+                    tooltip: 'Shopping Bag',
+                    onPressed: widget.onNavigateToBag,
                   ),
-                  const SizedBox(height: 20),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'CATEGORY',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppTypography.headingLarge.copyWith(
-                                fontSize: 20,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: 1.2,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              [
-                                _selectedDepartment.toUpperCase(),
-                                if (categories.isNotEmpty)
-                                  '${categories.length} CURATED ${categories.length == 1 ? 'PILLAR' : 'PILLARS'}',
-                              ].join(' • '),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppTypography.bodySmall.copyWith(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 1.0,
-                                color: AppColors.textSecondary,
-                              ),
-                            ),
-                          ],
+                  if (bagCount > 0)
+                    Positioned(
+                      top: 10,
+                      right: 8,
+                      child: Container(
+                        padding: const EdgeInsets.all(3),
+                        decoration: const BoxDecoration(
+                          color: AppColors.alertRed,
+                          shape: BoxShape.circle,
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      Row(
-                        children: [
-                          InkWell(
-                            onTap: () => setState(() => _isGridView = false),
-                            borderRadius: BorderRadius.circular(4),
-                            child: Container(
-                              padding: const EdgeInsets.all(6),
-                              decoration: BoxDecoration(
-                                color: !_isGridView
-                                    ? AppColors.surfaceLight
-                                    : Colors.transparent,
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                              child: Icon(
-                                Icons.crop_16_9_outlined,
-                                size: 22,
-                                color: !_isGridView
-                                    ? AppColors.black
-                                    : AppColors.placeholder,
-                              ),
+                        constraints: const BoxConstraints(
+                          minWidth: 14,
+                          minHeight: 14,
+                        ),
+                        child: Center(
+                          child: Text(
+                            '$bagCount',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 8,
+                              fontWeight: FontWeight.bold,
                             ),
                           ),
-                          const SizedBox(width: 4),
-                          InkWell(
-                            onTap: () => setState(() => _isGridView = true),
-                            borderRadius: BorderRadius.circular(4),
-                            child: Container(
-                              padding: const EdgeInsets.all(6),
-                              decoration: BoxDecoration(
-                                color: _isGridView
-                                    ? AppColors.surfaceLight
-                                    : Colors.transparent,
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                              child: Icon(
-                                Icons.grid_view_sharp,
-                                size: 20,
-                                color: _isGridView
-                                    ? AppColors.black
-                                    : AppColors.placeholder,
-                              ),
+                        ),
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
+          const SizedBox(width: 8),
+        ],
+      ),
+      body: ListenableBuilder(
+        listenable: storefront,
+        builder: (context, _) {
+          final departmentTabs = storefront.departments.isNotEmpty
+              ? storefront.departments.map((d) => d.name.toUpperCase()).toList()
+              : _fallbackDepartments;
+          final categories = storefront.categoriesForDepartmentSlug(
+            _selectedDepartment,
+          );
+
+          return SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                CategoryDepartmentSwitcher(
+                  departments: departmentTabs,
+                  selectedDepartment: _selectedDepartment,
+                  onDepartmentSelected: (dept) {
+                    setState(() => _selectedDepartment = dept);
+                    storefront.ensureDepartmentLoaded(dept);
+                  },
+                ),
+                const SizedBox(height: 20),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'CATEGORY',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.headingLarge.copyWith(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 1.2,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            [
+                              _selectedDepartment.toUpperCase(),
+                              if (categories.isNotEmpty)
+                                '${categories.length} CURATED ${categories.length == 1 ? 'PILLAR' : 'PILLARS'}',
+                            ].join(' • '),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.bodySmall.copyWith(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 1.0,
+                              color: AppColors.textSecondary,
                             ),
                           ),
                         ],
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 18),
-                  if (categories.isEmpty)
-                    storefront.isLoadingDepartment(_selectedDepartment)
-                        ? _buildWireframeContent()
-                        : _buildEmptyCategoriesState(storefront)
-                  else if (!_isGridView)
-                    Column(
-                      children: categories.map((cat) {
-                        return CategoryPillarCard(
-                          category: cat,
-                          onTap: () => _navigateToCatalog(
+                    ),
+                    const SizedBox(width: 8),
+                    Row(
+                      children: [
+                        InkWell(
+                          onTap: () => setState(() => _isGridView = false),
+                          borderRadius: BorderRadius.circular(4),
+                          child: Container(
+                            padding: const EdgeInsets.all(6),
+                            decoration: BoxDecoration(
+                              color: !_isGridView
+                                  ? AppColors.surfaceLight
+                                  : Colors.transparent,
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                            child: Icon(
+                              Icons.crop_16_9_outlined,
+                              size: 22,
+                              color: !_isGridView
+                                  ? AppColors.black
+                                  : AppColors.placeholder,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        InkWell(
+                          onTap: () => setState(() => _isGridView = true),
+                          borderRadius: BorderRadius.circular(4),
+                          child: Container(
+                            padding: const EdgeInsets.all(6),
+                            decoration: BoxDecoration(
+                              color: _isGridView
+                                  ? AppColors.surfaceLight
+                                  : Colors.transparent,
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                            child: Icon(
+                              Icons.grid_view_sharp,
+                              size: 20,
+                              color: _isGridView
+                                  ? AppColors.black
+                                  : AppColors.placeholder,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 18),
+                if (categories.isEmpty)
+                  storefront.isLoadingDepartment(_selectedDepartment)
+                      ? _buildWireframeContent()
+                      : _buildEmptyCategoriesState(storefront)
+                else if (!_isGridView)
+                  Column(
+                    children: categories.map((cat) {
+                      return CategoryPillarCard(
+                        category: cat,
+                        onTap: () => _navigateToCatalog(
+                          slug: _selectedDepartment,
+                          title:
+                              '${_selectedDepartment.toUpperCase()} ${cat.title}',
+                          pillar: cat.id,
+                          categoryId: cat.id,
+                          subcategories: cat.subcategories.isNotEmpty
+                              ? cat.subcategories
+                              : null,
+                        ),
+                        onSubcategoryTap: (subName) {
+                          final isAll = subName.startsWith('All');
+                          final matchedSub = isAll
+                              ? null
+                              : cat.subcategories
+                                    .where((s) => s.name == subName)
+                                    .firstOrNull;
+                          _navigateToCatalog(
                             slug: _selectedDepartment,
-                            title: '${_selectedDepartment.toUpperCase()} ${cat.title}',
+                            title: subName,
+                            subcategory: isAll ? null : subName,
                             pillar: cat.id,
                             categoryId: cat.id,
-                            subcategories: cat.subcategories.isNotEmpty
-                                ? cat.subcategories
-                                : null,
-                          ),
-                          onSubcategoryTap: (subName) {
-                            final isAll = subName.startsWith('All');
-                            final matchedSub = isAll
-                                ? null
-                                : cat.subcategories
-                                      .where((s) => s.name == subName)
-                                      .firstOrNull;
-                            _navigateToCatalog(
-                              slug: _selectedDepartment,
-                              title: subName,
-                              subcategory: isAll ? null : subName,
-                              pillar: cat.id,
-                              categoryId: cat.id,
-                              subcategoryId: matchedSub?.id,
-                            );
-                          },
-                        );
-                      }).toList(),
-                    )
-                  else
-                    CategoryPillarsGrid(
-                      categories: categories,
-                      onCategoryTap: (cat) => _navigateToCatalog(
-                        slug: _selectedDepartment,
-                        title: '${_selectedDepartment.toUpperCase()} ${cat.title}',
-                        pillar: cat.id,
-                        categoryId: cat.id,
-                      ),
-                      onNewInTap: () => _navigateToCatalog(
-                        slug: _selectedDepartment,
-                        title: '${_selectedDepartment.toUpperCase()} New Arrivals',
-                        isNew: true,
-                      ),
-                    ),
-                  const SizedBox(height: 28),
-                  CategoryPromoBanner(
-                    onBrowse: () => _navigateToCatalog(
+                            subcategoryId: matchedSub?.id,
+                          );
+                        },
+                      );
+                    }).toList(),
+                  )
+                else
+                  CategoryPillarsGrid(
+                    categories: categories,
+                    onCategoryTap: (cat) => _navigateToCatalog(
                       slug: _selectedDepartment,
                       title:
-                          '${_selectedDepartment.toUpperCase()} - The Minimal Wardrobe Edit',
+                          '${_selectedDepartment.toUpperCase()} ${cat.title}',
+                      pillar: cat.id,
+                      categoryId: cat.id,
+                    ),
+                    onNewInTap: () => _navigateToCatalog(
+                      slug: _selectedDepartment,
+                      title:
+                          '${_selectedDepartment.toUpperCase()} New Arrivals',
+                      isNew: true,
                     ),
                   ),
-                ],
-              ),
-            );
-          },
-        ),
+                const SizedBox(height: 28),
+                CategoryPromoBanner(
+                  onBrowse: () => _navigateToCatalog(
+                    slug: _selectedDepartment,
+                    title:
+                        '${_selectedDepartment.toUpperCase()} - The Minimal Wardrobe Edit',
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
       ),
     );
   }
@@ -417,11 +411,23 @@ class _CategoryScreenState extends State<CategoryScreen> {
   Widget _buildWireframeContent() {
     return Column(
       children: [
-        AppWireframe.box(width: double.infinity, height: 110, borderRadius: AppRadius.md),
+        AppWireframe.box(
+          width: double.infinity,
+          height: 110,
+          borderRadius: AppRadius.md,
+        ),
         const SizedBox(height: 14),
-        AppWireframe.box(width: double.infinity, height: 110, borderRadius: AppRadius.md),
+        AppWireframe.box(
+          width: double.infinity,
+          height: 110,
+          borderRadius: AppRadius.md,
+        ),
         const SizedBox(height: 14),
-        AppWireframe.box(width: double.infinity, height: 110, borderRadius: AppRadius.md),
+        AppWireframe.box(
+          width: double.infinity,
+          height: 110,
+          borderRadius: AppRadius.md,
+        ),
       ],
     );
   }

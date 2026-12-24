@@ -12,20 +12,29 @@ import '../../widgets/policy_sheets.dart';
 import '../orders/order_history_screen.dart';
 import 'edit_profile_screen.dart';
 import 'saved_addresses_screen.dart';
+import '../wishlist/wishlist_screen.dart';
 import 'widgets/profile_header.dart';
 import 'widgets/profile_login_prompt.dart';
 import 'widgets/profile_menu_item.dart';
 
 class UserProfileScreen extends StatelessWidget {
-  final VoidCallback? onBack;
+  final VoidCallback? onNavigateToWishlist;
+  final bool showBackButton;
 
-  const UserProfileScreen({super.key, this.onBack});
+  const UserProfileScreen({
+    super.key,
+    this.onNavigateToWishlist,
+    this.showBackButton = true,
+  });
 
-  void _handleBack(BuildContext context) {
-    if (onBack != null) {
-      onBack!();
+  void _openWishlist(BuildContext context) {
+    if (onNavigateToWishlist != null) {
+      onNavigateToWishlist!();
     } else {
-      Navigator.maybePop(context);
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const WishlistScreen()),
+      );
     }
   }
 
@@ -314,152 +323,148 @@ class UserProfileScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final deps = AppScope.of(context);
 
-    return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, result) {
-        if (!didPop) {
-          _handleBack(context);
-        }
-      },
-      child: Scaffold(
-        backgroundColor: AppColors.surfaceLight,
-        appBar: AppBar(
-          backgroundColor: AppColors.white,
-          elevation: 0,
-          centerTitle: true,
-          leading: IconButton(
-            icon: const Icon(
-              Icons.arrow_back_ios_new,
-              color: AppColors.black,
-              size: 18,
+    return Scaffold(
+      backgroundColor: AppColors.surfaceLight,
+      appBar: AppBar(
+        backgroundColor: AppColors.white,
+        elevation: 0,
+        centerTitle: true,
+        automaticallyImplyLeading: false,
+        leading: showBackButton
+            ? IconButton(
+                icon: const Icon(
+                  Icons.arrow_back_ios_new,
+                  color: AppColors.black,
+                  size: 18,
+                ),
+                tooltip: 'Back',
+                onPressed: () => Navigator.maybePop(context),
+              )
+            : null,
+        title: Text(
+          'ACCOUNT',
+          style: AppTypography.headingSmall.copyWith(letterSpacing: 1.2),
+        ),
+      ),
+      body: ListenableBuilder(
+        listenable: Listenable.merge([
+          deps.authController,
+          deps.wishlistController,
+          deps.addressController,
+          deps.storefrontController,
+        ]),
+        builder: (context, _) {
+          if (!deps.authController.isLoggedIn) {
+            return const ProfileLoginPrompt();
+          }
+
+          final profile = deps.authController.userProfile;
+          final settings = deps.storefrontController.settings;
+          final ordersCount = profile?.ordersCount ?? 0;
+          final wishlistCount = deps.wishlistController.hasLoaded
+              ? deps.wishlistController.count
+              : (profile?.wishlistCount ?? 0);
+          final addressesCount = deps.addressController.hasLoaded
+              ? deps.addressController.addresses.length
+              : (profile?.addressesCount ?? profile?.addresses.length ?? 0);
+
+          return SingleChildScrollView(
+            child: Column(
+              children: [
+                ProfileHeader(
+                  profile: profile,
+                  ordersCount: ordersCount,
+                  wishlistCount: wishlistCount,
+                  addressesCount: addressesCount,
+                  onEditTap: () => _openEditProfile(context),
+                  onOrdersTap: () => _openOrderHistory(context),
+                  onWishlistTap: () => _openWishlist(context),
+                  onAddressesTap: () => _openSavedAddresses(context),
+                ),
+                const SizedBox(height: 12),
+                _sectionHeader('ORDERS & PURCHASES'),
+                ProfileMenuItem(
+                  icon: Icons.local_shipping_outlined,
+                  title: 'Order History',
+                  subtitle: 'View orders, pay pending, or request refund',
+                  onTap: () => _openOrderHistory(context),
+                ),
+                _divider(),
+                ProfileMenuItem(
+                  icon: Icons.receipt_long_outlined,
+                  title: 'Invoices & Receipts',
+                  subtitle: 'Paid orders and payment references',
+                  onTap: () => _openOrderHistory(
+                    context,
+                    initialStatusFilter: OrderStatus.paid,
+                    title: 'INVOICES & RECEIPTS',
+                  ),
+                ),
+                const SizedBox(height: 12),
+                _sectionHeader('ACCOUNT SETTINGS'),
+                ProfileMenuItem(
+                  icon: Icons.person_outline,
+                  title: 'Personal Information',
+                  subtitle: 'Name, email, phone number',
+                  onTap: () => _openEditProfile(context),
+                ),
+                _divider(),
+                ProfileMenuItem(
+                  icon: Icons.location_on_outlined,
+                  title: 'Saved Addresses',
+                  subtitle: '$addressesCount saved locations',
+                  onTap: () => _openSavedAddresses(context),
+                ),
+                const SizedBox(height: 12),
+                _sectionHeader('SERVICES & SUPPORT'),
+                ProfileMenuItem(
+                  icon: Icons.chat_bubble_outline,
+                  title: 'Customer Concierge',
+                  subtitle: settings.supportEmail,
+                  onTap: () => _showConciergeSheet(context, settings),
+                ),
+                _divider(),
+                ProfileMenuItem(
+                  icon: Icons.assignment_return_outlined,
+                  title: 'Refund Policy',
+                  subtitle: '${settings.refundWindowDays}-day refund window',
+                  onTap: () => _showRefundPolicySheet(context, settings),
+                ),
+                _divider(),
+                ProfileMenuItem(
+                  icon: Icons.verified_user_outlined,
+                  title: 'Privacy & Security',
+                  subtitle: 'Account security & store policies',
+                  onTap: () => showPrivacySheet(context, settings),
+                ),
+                const SizedBox(height: 24),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: OutlinedButton(
+                    onPressed: () => _showLogoutDialog(context),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(50),
+                      side: const BorderSide(
+                        color: AppColors.alertRed,
+                        width: 1.0,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                    ),
+                    child: Text(
+                      'LOG OUT',
+                      style: AppTypography.button.copyWith(
+                        color: AppColors.alertRed,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 110),
+              ],
             ),
-            tooltip: 'Back',
-            onPressed: () => _handleBack(context),
-          ),
-          title: Text(
-            'ACCOUNT',
-            style: AppTypography.headingSmall.copyWith(letterSpacing: 1.2),
-          ),
-        ),
-        body: ListenableBuilder(
-          listenable: Listenable.merge([
-            deps.authController,
-            deps.wishlistController,
-            deps.addressController,
-            deps.storefrontController,
-          ]),
-          builder: (context, _) {
-            if (!deps.authController.isLoggedIn) {
-              return const ProfileLoginPrompt();
-            }
-
-            final profile = deps.authController.userProfile;
-            final settings = deps.storefrontController.settings;
-            final ordersCount = profile?.ordersCount ?? 0;
-            final wishlistCount = deps.wishlistController.hasLoaded
-                ? deps.wishlistController.count
-                : (profile?.wishlistCount ?? 0);
-            final addressesCount = deps.addressController.hasLoaded
-                ? deps.addressController.addresses.length
-                : (profile?.addressesCount ?? profile?.addresses.length ?? 0);
-
-            return SingleChildScrollView(
-              child: Column(
-                children: [
-                  ProfileHeader(
-                    profile: profile,
-                    ordersCount: ordersCount,
-                    wishlistCount: wishlistCount,
-                    addressesCount: addressesCount,
-                    onEditTap: () => _openEditProfile(context),
-                    onOrdersTap: () => _openOrderHistory(context),
-                    onAddressesTap: () => _openSavedAddresses(context),
-                  ),
-                  const SizedBox(height: 12),
-                  _sectionHeader('ORDERS & PURCHASES'),
-                  ProfileMenuItem(
-                    icon: Icons.local_shipping_outlined,
-                    title: 'Order History',
-                    subtitle: 'View orders, pay pending, or request refund',
-                    onTap: () => _openOrderHistory(context),
-                  ),
-                  _divider(),
-                  ProfileMenuItem(
-                    icon: Icons.receipt_long_outlined,
-                    title: 'Invoices & Receipts',
-                    subtitle: 'Paid orders and payment references',
-                    onTap: () => _openOrderHistory(
-                      context,
-                      initialStatusFilter: OrderStatus.paid,
-                      title: 'INVOICES & RECEIPTS',
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  _sectionHeader('ACCOUNT SETTINGS'),
-                  ProfileMenuItem(
-                    icon: Icons.person_outline,
-                    title: 'Personal Information',
-                    subtitle: 'Name, email, phone number',
-                    onTap: () => _openEditProfile(context),
-                  ),
-                  _divider(),
-                  ProfileMenuItem(
-                    icon: Icons.location_on_outlined,
-                    title: 'Saved Addresses',
-                    subtitle: '$addressesCount saved locations',
-                    onTap: () => _openSavedAddresses(context),
-                  ),
-                  const SizedBox(height: 12),
-                  _sectionHeader('SERVICES & SUPPORT'),
-                  ProfileMenuItem(
-                    icon: Icons.chat_bubble_outline,
-                    title: 'Customer Concierge',
-                    subtitle: settings.supportEmail,
-                    onTap: () => _showConciergeSheet(context, settings),
-                  ),
-                  _divider(),
-                  ProfileMenuItem(
-                    icon: Icons.assignment_return_outlined,
-                    title: 'Refund Policy',
-                    subtitle: '${settings.refundWindowDays}-day refund window',
-                    onTap: () => _showRefundPolicySheet(context, settings),
-                  ),
-                  _divider(),
-                  ProfileMenuItem(
-                    icon: Icons.verified_user_outlined,
-                    title: 'Privacy & Security',
-                    subtitle: 'Account security & store policies',
-                    onTap: () => showPrivacySheet(context, settings),
-                  ),
-                  const SizedBox(height: 24),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: OutlinedButton(
-                      onPressed: () => _showLogoutDialog(context),
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: const Size.fromHeight(50),
-                        side: const BorderSide(
-                          color: AppColors.alertRed,
-                          width: 1.0,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                      ),
-                      child: Text(
-                        'LOG OUT',
-                        style: AppTypography.button.copyWith(
-                          color: AppColors.alertRed,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 110),
-                ],
-              ),
-            );
-          },
-        ),
+          );
+        },
       ),
     );
   }

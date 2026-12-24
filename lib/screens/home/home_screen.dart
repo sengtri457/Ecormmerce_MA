@@ -298,13 +298,32 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             actions: [
-              IconButton(
-                icon: const Icon(
-                  Icons.shopping_bag_outlined,
-                  color: AppColors.black,
-                  size: 22,
-                ),
-                onPressed: () => widget.onNavigateTab(4),
+              ListenableBuilder(
+                listenable: Listenable.merge([
+                  deps.authController,
+                  deps.cartController,
+                ]),
+                builder: (context, _) {
+                  final bagCount = deps.authController.isLoggedIn
+                      ? deps.cartController.totalQuantity
+                      : 0;
+                  return IconButton(
+                    icon: Badge.count(
+                      count: bagCount,
+                      maxCount: 99,
+                      isLabelVisible: bagCount > 0,
+                      backgroundColor: AppColors.saleRed,
+                      textColor: AppColors.white,
+                      child: const Icon(
+                        Icons.shopping_bag_outlined,
+                        color: AppColors.black,
+                        size: 22,
+                      ),
+                    ),
+                    tooltip: 'Shopping Bag',
+                    onPressed: () => widget.onNavigateTab(3),
+                  );
+                },
               ),
               const SizedBox(width: 8),
             ],
