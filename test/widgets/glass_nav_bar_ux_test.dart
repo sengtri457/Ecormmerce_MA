@@ -266,5 +266,45 @@ void main() {
       expect(find.text('WISH LIST'), findsOneWidget);
       expect(openScreens(), 1);
     });
+
+    testWidgets('GO TO BAG still opens a bag after leaving both screens', (
+      tester,
+    ) async {
+      await pumpApp(
+        tester,
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const ShoppingBagScreen()),
+            ),
+            child: const Text('OPEN BAG'),
+          ),
+        ),
+      );
+      await tester.tap(find.text('OPEN BAG'));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AppBar),
+          matching: find.byIcon(Icons.favorite_border),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('ADD TO BAG'));
+      await tester.pumpAndSettle();
+      final goToBag = tester.widget<SnackBarAction>(
+        find.byType(SnackBarAction),
+      );
+      for (var i = 0; i < 2; i++) {
+        await tester.tap(find.byIcon(Icons.arrow_back_ios_new));
+        await tester.pumpAndSettle();
+      }
+      expect(find.text('OPEN BAG'), findsOneWidget);
+
+      goToBag.onPressed();
+      await tester.pumpAndSettle();
+      expect(find.byType(ShoppingBagScreen), findsOneWidget);
+    });
   });
 }

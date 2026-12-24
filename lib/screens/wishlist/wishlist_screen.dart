@@ -98,8 +98,16 @@ class _WishlistScreenState extends State<WishlistScreen> {
       navigator.push(
         MaterialPageRoute(
           builder: (_) => ShoppingBagScreen(
-            onNavigateToWishlist: () =>
-                navigator.popUntil((r) => r == wishlistRoute),
+            onNavigateToWishlist: () {
+              // A SnackBar action can outlive that route.
+              if (wishlistRoute?.isActive ?? false) {
+                navigator.popUntil((r) => r == wishlistRoute);
+              } else {
+                navigator.push(
+                  MaterialPageRoute(builder: (_) => const WishlistScreen()),
+                );
+              }
+            },
           ),
         ),
       );

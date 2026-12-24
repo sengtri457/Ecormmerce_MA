@@ -80,7 +80,16 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
       navigator.push(
         MaterialPageRoute(
           builder: (_) => WishlistScreen(
-            onNavigateToBag: () => navigator.popUntil((r) => r == bagRoute),
+            onNavigateToBag: () {
+              // A SnackBar action can outlive that route.
+              if (bagRoute?.isActive ?? false) {
+                navigator.popUntil((r) => r == bagRoute);
+              } else {
+                navigator.push(
+                  MaterialPageRoute(builder: (_) => const ShoppingBagScreen()),
+                );
+              }
+            },
           ),
         ),
       );
