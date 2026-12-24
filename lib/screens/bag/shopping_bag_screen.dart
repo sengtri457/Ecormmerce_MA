@@ -23,8 +23,14 @@ import 'widgets/bag_promo_code_input.dart';
 class ShoppingBagScreen extends StatefulWidget {
   final VoidCallback? onNavigateToWishlist;
   final VoidCallback? onBack;
+  final bool showBackButton;
 
-  const ShoppingBagScreen({super.key, this.onNavigateToWishlist, this.onBack});
+  const ShoppingBagScreen({
+    super.key,
+    this.onNavigateToWishlist,
+    this.onBack,
+    this.showBackButton = true,
+  });
 
   @override
   State<ShoppingBagScreen> createState() => _ShoppingBagScreenState();
@@ -68,9 +74,24 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
     if (widget.onNavigateToWishlist != null) {
       widget.onNavigateToWishlist!();
     } else {
-      Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => const WishlistScreen()),
+      // Its bag icon returns here instead of stacking another bag.
+      final navigator = Navigator.of(context);
+      final bagRoute = ModalRoute.of(context);
+      navigator.push(
+        MaterialPageRoute(
+          builder: (_) => WishlistScreen(
+            onNavigateToBag: () {
+              // A SnackBar action can outlive that route.
+              if (bagRoute?.isActive ?? false) {
+                navigator.popUntil((r) => r == bagRoute);
+              } else {
+                navigator.push(
+                  MaterialPageRoute(builder: (_) => const ShoppingBagScreen()),
+                );
+              }
+            },
+          ),
+        ),
       );
     }
   }
@@ -224,14 +245,17 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
         backgroundColor: AppColors.background,
         elevation: 0,
         centerTitle: true,
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_ios_new,
-            color: AppColors.black,
-            size: 20,
-          ),
-          onPressed: _handleBack,
-        ),
+        automaticallyImplyLeading: false,
+        leading: widget.showBackButton
+            ? IconButton(
+                icon: const Icon(
+                  Icons.arrow_back_ios_new,
+                  color: AppColors.black,
+                  size: 20,
+                ),
+                onPressed: _handleBack,
+              )
+            : null,
         title: Text(
           'SHOPPING BAG',
           style: AppTypography.headingSmall.copyWith(
@@ -407,9 +431,8 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
                       selectedCount: cart.selectedLineItemCount,
                       freeShippingThreshold: cart.freeShippingThreshold,
                       pricingNote: cart.cart.pricingNote,
-                      onCheckout: () => _handleCheckout(
-                        promoCode: cart.appliedPromo?.code,
-                      ),
+                      onCheckout: () =>
+                          _handleCheckout(promoCode: cart.appliedPromo?.code),
                     ),
                   ),
                   if (crossSellFeed.isNotEmpty) ...[
@@ -585,10 +608,7 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
     );
   }
 
-  Widget _buildCrossSellSection(
-    AppDependencies deps,
-    RecommendationFeed feed,
-  ) {
+  Widget _buildCrossSellSection(AppDependencies deps, RecommendationFeed feed) {
     if (deps.canFetchRecommendations) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;

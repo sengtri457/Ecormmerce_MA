@@ -24,17 +24,22 @@ class _MainNavScreenState extends State<MainNavScreen> {
     _screens = [
       HomeScreen(onNavigateTab: _onTabTapped),
       CategoryScreen(
-        onNavigateToBag: () => _onTabTapped(4),
-        onBack: () => _onTabTapped(0),
+        showBackButton: false,
+        onNavigateToBag: () => _onTabTapped(3),
       ),
       WishlistScreen(
-        onNavigateToBag: () => _onTabTapped(4),
+        showBackButton: false,
+        onNavigateToBag: () => _onTabTapped(3),
         onBack: () => _onTabTapped(0),
       ),
-      UserProfileScreen(onBack: () => _onTabTapped(0)),
       ShoppingBagScreen(
+        showBackButton: false,
         onNavigateToWishlist: () => _onTabTapped(2),
         onBack: () => _onTabTapped(0),
+      ),
+      UserProfileScreen(
+        showBackButton: false,
+        onNavigateToWishlist: () => _onTabTapped(2),
       ),
     ];
   }

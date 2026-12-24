@@ -30,7 +30,7 @@ Future<FakeAppHarness> _pumpWishlistTab(WidgetTester tester) async {
     ),
   );
   await tester.pumpAndSettle();
-  await tester.tap(find.byTooltip('Favorite'));
+  await tester.tap(find.byTooltip('Wishlist'));
   await tester.pumpAndSettle();
   return harness;
 }
