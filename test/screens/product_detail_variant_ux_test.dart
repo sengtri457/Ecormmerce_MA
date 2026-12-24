@@ -5,6 +5,7 @@ import 'package:ecormmerce_ma/models/product.dart';
 import 'package:ecormmerce_ma/screens/product/product_detail_screen.dart';
 import 'package:ecormmerce_ma/screens/product/widgets/product_bottom_bar.dart';
 import 'package:ecormmerce_ma/screens/product/widgets/product_color_selector.dart';
+import 'package:ecormmerce_ma/screens/product/widgets/product_size_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -38,6 +39,7 @@ Future<void> _pumpScreen(
   WidgetTester tester,
   FakeAppHarness harness, {
   bool settle = true,
+  Product? initial,
 }) async {
   tester.view.physicalSize = const Size(1080, 2400);
   tester.view.devicePixelRatio = 2.0;
@@ -49,7 +51,9 @@ Future<void> _pumpScreen(
     AppScope(
       dependencies: harness.dependencies,
       child: MaterialApp(
-        home: ProductDetailScreen(product: harness.catalogRepo.products.first),
+        home: ProductDetailScreen(
+          product: initial ?? harness.catalogRepo.products.first,
+        ),
       ),
     ),
   );
@@ -147,6 +151,53 @@ void main() {
     harness.catalogRepo.detailGate!.complete();
     await tester.pumpAndSettle();
     expect(find.text('ADD TO BAG'), findsOneWidget);
+  });
+
+  // A list card: colors and sizes are known, variants are not yet.
+  Product listProduct() => Product.fromApiJson({
+    'id': 101,
+    'title': 'Structured Wool Blazer',
+    'colors': [
+      {'name': 'Black'},
+      {'name': 'Ivory'},
+    ],
+    'sizes': ['S', 'M', 'L'],
+  });
+
+  Future<FakeAppHarness> chooseWhileLoading(
+    WidgetTester tester,
+    String color,
+    String size,
+  ) async {
+    final harness = harnessFor();
+    harness.catalogRepo.detailGate = Completer<void>();
+    await _pumpScreen(tester, harness, settle: false, initial: listProduct());
+
+    _selectColor(tester, color);
+    tester
+        .widget<ProductSizeSelector>(find.byType(ProductSizeSelector))
+        .onSizeSelected(size);
+    await tester.pump();
+    harness.catalogRepo.detailGate!.complete();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('ADD TO BAG'));
+    await tester.pumpAndSettle();
+    return harness;
+  }
+
+  testWidgets('a choice made while details load is kept', (tester) async {
+    final harness = await chooseWhileLoading(tester, 'Ivory', 'L');
+
+    expect(harness.cartRepo.items.single.variantId, 'ivory-l');
+  });
+
+  testWidgets('a choice the fetched product lacks falls back to in stock', (
+    tester,
+  ) async {
+    final harness = await chooseWhileLoading(tester, 'Ivory', 'S');
+
+    expect(harness.cartRepo.items.single.variantId, 'black-m');
   });
 
   testWidgets('a failed detail request releases the lock', (tester) async {

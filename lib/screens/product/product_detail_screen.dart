@@ -165,7 +165,16 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         final hadVariants = _product.hasVariants;
         _product = detail;
         _isLoadingDetail = false;
-        if (!hadVariants || !_hasUserSelection) _selectFirstAvailableVariant();
+        // A choice made while loading stands if the fetched product has it.
+        final keepSelection =
+            _hasUserSelection &&
+            (hadVariants ||
+                detail.findVariant(
+                      colorName: _selectedColor,
+                      size: _selectedSize,
+                    ) !=
+                    null);
+        if (!keepSelection) _selectFirstAvailableVariant();
         _clampQuantityToVariantStock();
       });
 
