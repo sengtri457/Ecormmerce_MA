@@ -5,8 +5,8 @@ import '../../core/di/app_scope.dart';
 import '../../helpers/app_colors.dart';
 import '../../helpers/app_dimensions.dart';
 import '../../helpers/app_typography.dart';
-import '../../models/category_item.dart';
 import '../../models/department_content.dart';
+import '../../models/department_taxonomy.dart';
 import '../../models/product.dart';
 import '../../models/recommendation_models.dart';
 import '../../services/department_repository.dart';
@@ -96,17 +96,31 @@ class _HomeScreenState extends State<HomeScreen> {
     _triggerForYouLoad(deps, force: true);
   }
 
+  Future<void> _refresh() async {
+    final deps = AppScope.of(context);
+    final storefront = deps.storefrontController;
+    await storefront.bootstrap(force: true);
+    if (_selectedGender != 'home') {
+      await storefront.ensureDepartmentLoaded(_selectedGender, force: true);
+    }
+    if (mounted) _triggerForYouLoad(deps, force: true);
+  }
+
   void _navigateToCatalog({
     required String title,
     required String slug,
-    String? subcategory,
+    String? categoryId,
+    String? subcategoryId,
     bool? isNew,
     bool? isFeatured,
   }) {
     final storefront = AppScope.of(context).storefrontController;
     final dept = slug == 'all' ? null : storefront.findDepartmentBySlug(slug);
-    final deptCats = storefront.categoriesForDepartmentSlug(slug);
-    final subs = deptCats.expand((c) => c.subcategories).toList();
+    final subs = storefront
+        .categoriesForDepartmentSlug(slug)
+        .where((c) => categoryId == null || c.id == categoryId)
+        .expand((c) => c.subcategories)
+        .toList();
 
     Navigator.push(
       context,
@@ -114,8 +128,9 @@ class _HomeScreenState extends State<HomeScreen> {
         builder: (_) => ProductListScreen(
           categorySlug: slug,
           categoryTitle: title,
-          initialSubcategory: subcategory,
           departmentId: dept?.id,
+          categoryId: categoryId,
+          subcategoryId: subcategoryId,
           isNew: isNew,
           isFeatured: isFeatured,
           subcategories: subs.isNotEmpty ? subs : null,
@@ -193,6 +208,9 @@ class _HomeScreenState extends State<HomeScreen> {
                           : '',
                       cta: 'EXPLORE',
                       category: b.title,
+                      departmentSlug: b.linkType.toUpperCase() == 'DEPARTMENT'
+                          ? b.linkTarget
+                          : null,
                     ),
                   )
                   .toList()
@@ -222,41 +240,16 @@ class _HomeScreenState extends State<HomeScreen> {
           }
         }
 
-        final List<Subcategory> subcategories;
-        final String activeCategoryTitle;
+        final shortcuts = allCategories
+            .expand((c) => c.subcategories)
+            .where((s) => !s.id.endsWith('_all'))
+            .take(8)
+            .map(CategoryHorizontalList.itemFor)
+            .toList();
 
-        if (isHomeTab) {
-          activeCategoryTitle = 'FEATURED CATEGORIES';
-          final dynamicSubs = allCategories
-              .expand((c) => c.subcategories)
-              .where((s) => !s.id.endsWith('_all'))
-              .toList();
-          subcategories = dynamicSubs.isNotEmpty
-              ? dynamicSubs.take(8).toList()
-              : const [];
-        } else if (isAccessoryTab) {
-          activeCategoryTitle = 'ACCESSORY STYLES';
-          final cat = allCategories
-              .where(
-                (c) =>
-                    c.id == 'accessories' ||
-                    c.slug.contains('bag') ||
-                    c.slug.contains('women'),
-              )
-              .firstOrNull;
-          subcategories = cat?.subcategories ?? const [];
-        } else {
-          final cat = allCategories
-              .where(
-                (c) =>
-                    c.department.toLowerCase() ==
-                        _selectedGender.toLowerCase() ||
-                    c.slug.toLowerCase() == _selectedGender.toLowerCase(),
-              )
-              .firstOrNull;
-          activeCategoryTitle = cat?.name ?? _selectedGender.toUpperCase();
-          subcategories = cat?.subcategories ?? const [];
-        }
+        final tiles = isHomeTab
+            ? storefront.departments.map(_departmentTile).toList()
+            : allCategories.map(DepartmentCategoryGrid.bannerFor).toList();
 
         final String newArrivalsTitle = isHomeTab
             ? 'EXCLUSIVE OFFERS'
@@ -271,7 +264,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   : 'TRENDING IN ${_selectedGender.toUpperCase()}');
 
         final String categoriesTitle = isHomeTab
-            ? 'EXPLORE CATEGORIES'
+            ? 'SHOP BY DEPARTMENT'
             : (isAccessoryTab
                   ? 'ACCESSORY CATEGORIES'
                   : '${_selectedGender.toUpperCase()} CATEGORIES');
@@ -316,111 +309,142 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(width: 8),
             ],
           ),
-          body: SingleChildScrollView(
-            padding: const EdgeInsets.only(bottom: 110),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                DepartmentTabBar(
-                  selectedDepartmentId: _selectedGender,
-                  onDepartmentSelected: _onDepartmentSelected,
-                ),
-
-                const SizedBox(height: AppSpacing.md),
-                HomeHeroCarousel(
-                  controller: _carouselController,
-                  slides: heroSlides,
-                  currentIndex: _currentCarouselIndex,
-                  promoColor: department.promoBox.color,
-                  onPageChanged: (idx) =>
-                      setState(() => _currentCarouselIndex = idx),
-                  onSlideTap: (slide) => _navigateToCatalog(
-                    title: slide.category,
-                    slug: isHomeTab ? 'all' : _selectedGender,
+          body: RefreshIndicator(
+            color: AppColors.black,
+            onRefresh: _refresh,
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.only(bottom: 110),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  DepartmentTabBar(
+                    selectedDepartmentId: _selectedGender,
+                    onDepartmentSelected: _onDepartmentSelected,
                   ),
-                ),
 
-                if (subcategories.isNotEmpty) ...[
-                  const SizedBox(height: AppSpacing.lg),
-                  CategoryHorizontalList(
-                    department: _selectedGender,
-                    onItemTap: (pill) => _navigateToCatalog(
-                      title: pill.label,
-                      slug: isHomeTab ? 'all' : _selectedGender,
-                      subcategory: pill.id,
+                  const SizedBox(height: AppSpacing.md),
+                  HomeHeroCarousel(
+                    controller: _carouselController,
+                    slides: heroSlides,
+                    currentIndex: _currentCarouselIndex,
+                    promoColor: department.promoBox.color,
+                    onPageChanged: (idx) =>
+                        setState(() => _currentCarouselIndex = idx),
+                    onSlideTap: (slide) => _navigateToCatalog(
+                      title: slide.category,
+                      slug:
+                          slide.departmentSlug ??
+                          (isHomeTab ? 'all' : _selectedGender),
                     ),
                   ),
-                ],
 
-                if (forYouFeed.isNotEmpty)
-                  _buildForYouSection(
-                    deps: deps,
-                    feed: forYouFeed,
-                    isHomeTab: isHomeTab,
-                  ),
+                  if (shortcuts.isNotEmpty) ...[
+                    const SizedBox(height: AppSpacing.lg),
+                    CategoryHorizontalList(
+                      items: shortcuts,
+                      onItemTap: (pill) => _navigateToCatalog(
+                        title: pill.label,
+                        slug: isHomeTab ? 'all' : _selectedGender,
+                        subcategoryId: pill.id,
+                      ),
+                    ),
+                  ],
 
-                _buildProductSection(
-                  storefront: storefront,
-                  title: newArrivalsTitle,
-                  subtitle:
-                      'Handpicked daily from the world\'s finest ateliers and boutiques',
-                  actionText: 'VIEW ALL',
-                  products: displayProducts,
-                  onActionTap: () => _navigateToCatalog(
+                  if (forYouFeed.isNotEmpty)
+                    _buildForYouSection(
+                      deps: deps,
+                      feed: forYouFeed,
+                      isHomeTab: isHomeTab,
+                    ),
+
+                  _buildProductSection(
+                    storefront: storefront,
                     title: newArrivalsTitle,
-                    slug: isHomeTab ? 'all' : _selectedGender,
+                    subtitle:
+                        'Handpicked daily from the world\'s finest ateliers and boutiques',
+                    actionText: 'VIEW ALL',
+                    products: displayProducts,
+                    onActionTap: () => _navigateToCatalog(
+                      title: newArrivalsTitle,
+                      slug: isHomeTab ? 'all' : _selectedGender,
+                      isNew: isHomeTab ? null : true,
+                      isFeatured: isHomeTab ? true : null,
+                    ),
                   ),
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                DepartmentPromoBanner(
-                  promo: department.promoBox,
-                  onTap: () => _navigateToCatalog(
-                    title: isHomeTab
-                        ? 'Flagship Sale'
-                        : '${_selectedGender.toUpperCase()} Sale',
-                    slug: isHomeTab ? 'all' : _selectedGender,
+                  const SizedBox(height: AppSpacing.lg),
+                  DepartmentPromoBanner(
+                    promo: department.promoBox,
+                    onTap: () => _navigateToCatalog(
+                      title: isHomeTab
+                          ? 'Flagship Sale'
+                          : '${_selectedGender.toUpperCase()} Sale',
+                      slug: isHomeTab ? 'all' : _selectedGender,
+                    ),
                   ),
-                ),
-                _buildProductSection(
-                  storefront: storefront,
-                  title: trendingTitle,
-                  actionText: 'VIEW ALL',
-                  products: trendingProducts,
-                  onActionTap: () => _navigateToCatalog(
+                  _buildProductSection(
+                    storefront: storefront,
                     title: trendingTitle,
-                    slug: isHomeTab ? 'all' : _selectedGender,
+                    actionText: 'VIEW ALL',
+                    products: trendingProducts,
+                    onActionTap: () => _navigateToCatalog(
+                      title: trendingTitle,
+                      slug: isHomeTab ? 'all' : _selectedGender,
+                      // The backend has no best-selling filter for Home.
+                      isFeatured: isHomeTab ? null : true,
+                    ),
                   ),
-                ),
-                const SizedBox(height: AppSpacing.xxl),
-                HomeSectionHeader(
-                  title: categoriesTitle,
-                  actionText: 'EXPLORE',
-                  onActionTap: () => _navigateToCatalog(
-                    title: activeCategoryTitle,
-                    slug: isHomeTab ? 'all' : _selectedGender,
+                  if (tiles.isNotEmpty) ...[
+                    const SizedBox(height: AppSpacing.xxl),
+                    HomeSectionHeader(
+                      title: categoriesTitle,
+                      actionText: 'EXPLORE',
+                      onActionTap: () => _navigateToCatalog(
+                        title: isHomeTab ? 'All Products' : categoriesTitle,
+                        slug: isHomeTab ? 'all' : _selectedGender,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    DepartmentCategoryGrid(
+                      banners: tiles,
+                      onBannerTap: (tile) => _navigateToCatalog(
+                        title: tile.title,
+                        slug: isHomeTab ? tile.slug : _selectedGender,
+                        categoryId: isHomeTab ? null : tile.id,
+                      ),
+                    ),
+                  ] else
+                    const SizedBox(height: AppSpacing.xxl),
+                  EditorialLookbookCard(
+                    lookbook: department.lookbook,
+                    onViewLookbook: () => _navigateToCatalog(
+                      title: department.lookbook.categoryTitle,
+                      slug: isHomeTab ? 'all' : _selectedGender,
+                    ),
                   ),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                DepartmentCategoryGrid(
-                  onBannerTap: (banner) => _navigateToCatalog(
-                    title: banner.title,
-                    slug: banner.slug,
-                  ),
-                ),
-                EditorialLookbookCard(
-                  lookbook: department.lookbook,
-                  onViewLookbook: () => _navigateToCatalog(
-                    title: department.lookbook.categoryTitle,
-                    slug: isHomeTab ? 'all' : _selectedGender,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.xxxl),
-                TrustBadges(settings: storefront.settings),
-              ],
+                  const SizedBox(height: AppSpacing.xxxl),
+                  TrustBadges(settings: storefront.settings),
+                ],
+              ),
             ),
           ),
         );
       },
+    );
+  }
+
+  CategoryBannerItem _departmentTile(DepartmentTaxonomy department) {
+    final content = _deptRepo.getContent(department.slug);
+    // Unknown departments fall back to Home content; don't borrow its photo.
+    final slide = content.departmentId == 'home'
+        ? null
+        : content.slides.firstOrNull;
+    return CategoryBannerItem(
+      id: department.id,
+      title: department.name,
+      // The bundled banner assets don't show their department.
+      imagePath: slide?.fallback ?? '',
+      slug: department.slug,
     );
   }
 
@@ -485,7 +509,6 @@ class _HomeScreenState extends State<HomeScreen> {
     required String actionText,
     required List<Product> products,
     required VoidCallback onActionTap,
-    String buttonText = 'Shop Now',
   }) {
     if (products.isEmpty) {
       return Column(
@@ -499,7 +522,7 @@ class _HomeScreenState extends State<HomeScreen> {
             onActionTap: onActionTap,
           ),
           const SizedBox(height: 12),
-          if (storefront.isBootstrapping)
+          if (storefront.isLoadingDepartment(_selectedGender))
             SizedBox(
               height: 252,
               child: ListView.separated(
@@ -536,7 +559,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       const SizedBox(height: 12),
                       AppButton.outlined(
                         text: 'REFRESH',
-                        onPressed: () => storefront.bootstrap(force: true),
+                        onPressed: _refresh,
                         height: 40,
                       ),
                     ],
@@ -562,16 +585,6 @@ class _HomeScreenState extends State<HomeScreen> {
         ProductHorizontalList(
           products: products,
           onProductTap: _navigateToProductDetail,
-        ),
-        const SizedBox(height: 14),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: AppButton.outlined(
-            text: buttonText,
-            onPressed: onActionTap,
-            height: 44,
-            uppercase: false,
-          ),
         ),
       ],
     );

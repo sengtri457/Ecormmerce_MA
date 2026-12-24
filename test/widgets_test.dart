@@ -113,6 +113,26 @@ void main() {
           home: Scaffold(
             body: SingleChildScrollView(
               child: DepartmentCategoryGrid(
+                banners: const [
+                  CategoryBannerItem(
+                    id: 'accessories',
+                    title: 'ACCESSORIES',
+                    imagePath: 'assets/images/category/banner1.jpg',
+                    slug: 'accessories',
+                  ),
+                  CategoryBannerItem(
+                    id: 'clothing',
+                    title: 'CLOTHING',
+                    imagePath: 'assets/images/category/banner3.jpg',
+                    slug: 'clothing',
+                  ),
+                  CategoryBannerItem(
+                    id: 'shoes',
+                    title: 'SHOES',
+                    imagePath: 'assets/images/category/banner2.jpg',
+                    slug: 'shoes',
+                  ),
+                ],
                 onBannerTap: (banner) => tapped = banner,
               ),
             ),

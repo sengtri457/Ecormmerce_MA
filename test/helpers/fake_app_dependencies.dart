@@ -261,6 +261,25 @@ class FakeStorefrontRepository implements StorefrontRepository {
   bool failCategories = false;
   int categoryRequests = 0;
 
+  /// When set, every department returns these categories.
+  List<CategoryItem>? categories;
+
+  /// When set, [getDepartmentProducts] waits on it.
+  Completer<void>? departmentProductsGate;
+  int homeProductRequests = 0;
+  int departmentProductRequests = 0;
+
+  List<StoreBanner> banners = const [
+    StoreBanner(
+      id: 'banner-1',
+      title: 'AUTUMN ATELIER EDIT',
+      subtitle: 'Curated pieces for the season',
+      imageUrl: '',
+      displayOrder: 1,
+      isActive: true,
+    ),
+  ];
+
   List<CategoryItem> _embeddedCategories(String deptSlug) =>
       departmentsIncludeCategories ? _pillarsFor(deptSlug) : const [];
 
@@ -299,16 +318,7 @@ class FakeStorefrontRepository implements StorefrontRepository {
   ];
 
   @override
-  Future<List<StoreBanner>> getBanners() async => const [
-    StoreBanner(
-      id: 'banner-1',
-      title: 'AUTUMN ATELIER EDIT',
-      subtitle: 'Curated pieces for the season',
-      imageUrl: '',
-      displayOrder: 1,
-      isActive: true,
-    ),
-  ];
+  Future<List<StoreBanner>> getBanners() async => banners;
 
   @override
   Future<PublicStoreSettings> getSettings() async => settings;
@@ -361,24 +371,30 @@ class FakeStorefrontRepository implements StorefrontRepository {
     final slug = departmentSlug.isNotEmpty
         ? departmentSlug
         : departmentId.replaceFirst('dept-', '');
-    return _pillarsFor(slug);
+    return categories ?? _pillarsFor(slug);
   }
 
   @override
-  Future<HomePageProducts> getHomePageProducts({int size = 4}) async =>
-      HomePageProducts(
-        exclusiveProducts: products,
-        bestSellingProducts: products.reversed.toList(),
-      );
+  Future<HomePageProducts> getHomePageProducts({int size = 4}) async {
+    homeProductRequests++;
+    return HomePageProducts(
+      exclusiveProducts: products,
+      bestSellingProducts: products.reversed.toList(),
+    );
+  }
 
   @override
   Future<DepartmentProducts> getDepartmentProducts(
     String departmentId, {
     int size = 4,
-  }) async => DepartmentProducts(
-    newProducts: products,
-    trendingProducts: products.reversed.toList(),
-  );
+  }) async {
+    departmentProductRequests++;
+    await departmentProductsGate?.future;
+    return DepartmentProducts(
+      newProducts: products,
+      trendingProducts: products.reversed.toList(),
+    );
+  }
 }
 
 class FakeCatalogRepository implements CatalogRepository {
@@ -390,6 +406,7 @@ class FakeCatalogRepository implements CatalogRepository {
   /// When set, [getProductById] waits on it.
   Completer<void>? detailGate;
   bool failDetail = false;
+  CatalogProductQuery? lastQuery;
 
   @override
   Future<List<String>> getAvailableSizes() async =>
@@ -412,6 +429,7 @@ class FakeCatalogRepository implements CatalogRepository {
   Future<PaginationResponse<Product>> getProducts(
     CatalogProductQuery query,
   ) async {
+    lastQuery = query;
     Iterable<Product> filtered = products;
     final term = query.searchTerm?.trim().toLowerCase();
     if (term != null && term.isNotEmpty) {
