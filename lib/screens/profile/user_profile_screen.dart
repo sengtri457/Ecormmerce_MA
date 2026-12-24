@@ -8,6 +8,7 @@ import '../../helpers/app_typography.dart';
 import '../../models/order_models.dart';
 import '../../models/storefront_models.dart';
 import '../../widgets/app_button.dart';
+import '../../widgets/policy_sheets.dart';
 import '../orders/order_history_screen.dart';
 import 'edit_profile_screen.dart';
 import 'saved_addresses_screen.dart';
@@ -269,82 +270,6 @@ class UserProfileScreen extends StatelessWidget {
     );
   }
 
-  void _showPrivacySheet(BuildContext context, PublicStoreSettings settings) {
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: AppColors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
-      builder: (ctx) => SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                'PRIVACY & SECURITY',
-                style: AppTypography.headingSmall.copyWith(letterSpacing: 1.2),
-              ),
-              const SizedBox(height: 12),
-              _policyBullet(
-                'Session Security',
-                'Authentication tokens are managed securely through Supabase Auth and automatically refreshed.',
-              ),
-              const SizedBox(height: 10),
-              _policyBullet(
-                'Payment Privacy',
-                'All v1 orders are processed via Bakong KHQR. ${settings.storeName} does not store card numbers on file.',
-              ),
-              const SizedBox(height: 10),
-              _policyBullet(
-                'Account Data',
-                'Your shipping addresses, wishlist, and order history are scoped privately to your account.',
-              ),
-              const SizedBox(height: 18),
-              AppButton.outlined(
-                text: 'CLOSE',
-                onPressed: () => Navigator.pop(ctx),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _policyBullet(String title, String description) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceLight,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            style: AppTypography.headingSmall.copyWith(
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            description,
-            style: AppTypography.bodySmall.copyWith(
-              color: AppColors.textSecondary,
-              height: 1.4,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   void _showLogoutDialog(BuildContext context) {
     showDialog(
       context: context,
@@ -504,7 +429,7 @@ class UserProfileScreen extends StatelessWidget {
                     icon: Icons.verified_user_outlined,
                     title: 'Privacy & Security',
                     subtitle: 'Account security & store policies',
-                    onTap: () => _showPrivacySheet(context, settings),
+                    onTap: () => showPrivacySheet(context, settings),
                   ),
                   const SizedBox(height: 24),
                   Padding(

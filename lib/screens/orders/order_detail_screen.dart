@@ -15,6 +15,7 @@ import '../../widgets/app_button.dart';
 import '../../widgets/app_image.dart';
 import '../payment/khqr_payment_screen.dart';
 import '../refunds/refund_request_screen.dart';
+import 'widgets/cancel_order_dialog.dart';
 
 class OrderDetailScreen extends StatefulWidget {
   final String orderId;
@@ -124,7 +125,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   Future<void> _confirmCancelOrder(OrderDetail detail) async {
     final confirmedNote = await showDialog<String?>(
       context: context,
-      builder: (_) => _CancelOrderDialog(orderNumber: detail.orderNumber),
+      builder: (_) => CancelOrderDialog(orderNumber: detail.orderNumber),
     );
 
     if (confirmedNote == null || !mounted) return;
@@ -241,76 +242,79 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
             ),
           ),
         ),
-        body: ListenableBuilder(
-          listenable: Listenable.merge([orderController, refundController]),
-          builder: (context, _) {
-            final detail = orderController.selectedOrder;
-            final refund = refundController.currentRefund;
+        body: SafeArea(
+          top: false,
+          child: ListenableBuilder(
+            listenable: Listenable.merge([orderController, refundController]),
+            builder: (context, _) {
+              final detail = orderController.selectedOrder;
+              final refund = refundController.currentRefund;
 
-            if (orderController.isLoadingDetail && detail == null) {
-              return const Center(
-                child: CircularProgressIndicator(
-                  color: AppColors.black,
-                  strokeWidth: 2,
+              if (orderController.isLoadingDetail && detail == null) {
+                return const Center(
+                  child: CircularProgressIndicator(
+                    color: AppColors.black,
+                    strokeWidth: 2,
+                  ),
+                );
+              }
+
+              if (detail == null && orderController.detailError != null) {
+                return _buildErrorState(orderController.detailError!);
+              }
+
+              final now = (widget.clock ?? DateTime.now)();
+
+              return RefreshIndicator(
+                color: AppColors.black,
+                onRefresh: _refreshAll,
+                child: SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _buildSummaryCard(detail),
+                      if (refund != null) ...[
+                        const SizedBox(height: 14),
+                        _buildRefundBanner(detail, refund),
+                      ],
+                      if (detail != null) ...[
+                        _buildActionsSection(detail, refund, now),
+                      ],
+                      if (detail?.shippingAddress != null) ...[
+                        const SizedBox(height: 14),
+                        _buildShippingCard(detail!.shippingAddress!),
+                      ],
+                      if (detail != null && detail.items.isNotEmpty) ...[
+                        const SizedBox(height: 14),
+                        _buildItemsSection(detail.items),
+                      ],
+                      if (detail != null) ...[
+                        const SizedBox(height: 14),
+                        _buildPriceBreakdownCard(detail),
+                      ],
+                      if (detail != null && detail.statusHistory.isNotEmpty) ...[
+                        const SizedBox(height: 14),
+                        _buildStatusTimelineCard(detail.statusHistory),
+                      ],
+                      const SizedBox(height: 14),
+                      _buildRefundPolicyCard(
+                        settings.refundPolicySummary,
+                        detail,
+                      ),
+                      const SizedBox(height: 24),
+                      AppButton(
+                        text: 'CONTINUE SHOPPING',
+                        onPressed: () =>
+                            Navigator.popUntil(context, (route) => route.isFirst),
+                      ),
+                    ],
+                  ),
                 ),
               );
-            }
-
-            if (detail == null && orderController.detailError != null) {
-              return _buildErrorState(orderController.detailError!);
-            }
-
-            final now = (widget.clock ?? DateTime.now)();
-
-            return RefreshIndicator(
-              color: AppColors.black,
-              onRefresh: _refreshAll,
-              child: SingleChildScrollView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _buildSummaryCard(detail),
-                    if (refund != null) ...[
-                      const SizedBox(height: 14),
-                      _buildRefundBanner(detail, refund),
-                    ],
-                    if (detail != null) ...[
-                      _buildActionsSection(detail, refund, now),
-                    ],
-                    if (detail?.shippingAddress != null) ...[
-                      const SizedBox(height: 14),
-                      _buildShippingCard(detail!.shippingAddress!),
-                    ],
-                    if (detail != null && detail.items.isNotEmpty) ...[
-                      const SizedBox(height: 14),
-                      _buildItemsSection(detail.items),
-                    ],
-                    if (detail != null) ...[
-                      const SizedBox(height: 14),
-                      _buildPriceBreakdownCard(detail),
-                    ],
-                    if (detail != null && detail.statusHistory.isNotEmpty) ...[
-                      const SizedBox(height: 14),
-                      _buildStatusTimelineCard(detail.statusHistory),
-                    ],
-                    const SizedBox(height: 14),
-                    _buildRefundPolicyCard(
-                      settings.refundPolicySummary,
-                      detail,
-                    ),
-                    const SizedBox(height: 24),
-                    AppButton(
-                      text: 'CONTINUE SHOPPING',
-                      onPressed: () =>
-                          Navigator.popUntil(context, (route) => route.isFirst),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
+            },
+          ),
         ),
       ),
     );
@@ -371,13 +375,13 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
           ),
           if (detail != null) ...[
             const SizedBox(height: 12),
-            _row('Status', detail.status.apiValue),
+            _row('Status', detail.status.label),
             if (detail.createdAt != null) ...[
               const SizedBox(height: 8),
               _row('Order Date', _formatDate(detail.createdAt)),
             ],
             const SizedBox(height: 8),
-            _row('Payment Method', detail.paymentMethod),
+            _row('Payment Method', paymentMethodLabel(detail.paymentMethod)),
             if (detail.paymentTransactionId != null &&
                 detail.paymentTransactionId!.isNotEmpty) ...[
               const SizedBox(height: 8),
@@ -945,84 +949,6 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
               fontWeight: bold ? FontWeight.w800 : FontWeight.w600,
               color: AppColors.textPrimary,
             ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _CancelOrderDialog extends StatefulWidget {
-  final String orderNumber;
-
-  const _CancelOrderDialog({required this.orderNumber});
-
-  @override
-  State<_CancelOrderDialog> createState() => _CancelOrderDialogState();
-}
-
-class _CancelOrderDialogState extends State<_CancelOrderDialog> {
-  final _noteController = TextEditingController();
-
-  @override
-  void dispose() {
-    _noteController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      backgroundColor: AppColors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.card),
-      ),
-      title: Text('CANCEL ORDER', style: AppTypography.headingSmall),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Cancel order ${widget.orderNumber}? Reserved stock and pending payment sessions will be released.',
-              style: AppTypography.bodySmall,
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _noteController,
-              maxLength: 500,
-              maxLines: 2,
-              decoration: InputDecoration(
-                labelText: 'Reason (optional)',
-                hintText: 'Changed my mind',
-                labelStyle: AppTypography.bodySmall,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(6),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(
-            'KEEP ORDER',
-            style: AppTypography.badge.copyWith(
-              color: AppColors.textSecondary,
-            ),
-          ),
-        ),
-        ElevatedButton(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.alertRed,
-            elevation: 0,
-          ),
-          onPressed: () => Navigator.pop(context, _noteController.text.trim()),
-          child: Text(
-            'CONFIRM CANCEL',
-            style: AppTypography.badge.copyWith(color: AppColors.white),
           ),
         ),
       ],

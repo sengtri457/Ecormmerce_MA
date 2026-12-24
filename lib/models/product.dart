@@ -136,19 +136,14 @@ class Product {
         return v;
       }
     }
-    for (final v in variants) {
-      if (v.size.toLowerCase() == size.toLowerCase()) return v;
-    }
-    return variants.first;
+    return null;
   }
+
+  ProductVariant? get firstAvailableVariant =>
+      variants.where((v) => v.inStock).firstOrNull ?? variants.firstOrNull;
 
   double effectivePriceFor(ProductVariant? variant) {
     return variant?.priceOverride ?? price;
-  }
-
-  int stockFor({required String colorName, required String size}) {
-    final variant = findVariant(colorName: colorName, size: size);
-    return variant?.stockQuantity ?? 99;
   }
 
   Product copyWith({

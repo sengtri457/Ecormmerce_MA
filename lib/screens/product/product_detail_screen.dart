@@ -52,6 +52,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   late String _selectedColor;
   late String _selectedSize;
   int _quantity = 1;
+  bool _hasUserSelection = false;
+  bool _isLoadingDetail = false;
+  bool _isAddingToBag = false;
 
   bool _didInitRemote = false;
   bool _didRecordView = false;
@@ -71,6 +74,14 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         ? _product.colors.first.name
         : 'Default';
     _selectedSize = _product.sizes.isNotEmpty ? _product.sizes.first : 'M';
+    _selectFirstAvailableVariant();
+  }
+
+  void _selectFirstAvailableVariant() {
+    final variant = _product.firstAvailableVariant;
+    if (variant == null) return;
+    _selectedColor = variant.colorName;
+    _selectedSize = variant.size;
   }
 
   @override
@@ -99,6 +110,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
     if (shouldFetchRemote) {
       _isLoadingReviews = true;
+      _isLoadingDetail = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         _loadProductDetailAndReviews();
@@ -146,7 +158,26 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                 .catchError((_) => false)
           : Future<bool>.value(false);
 
+      // Applied first so slow reviews do not hold the buy button.
       final detail = await detailFuture;
+      if (!mounted) return;
+      setState(() {
+        final hadVariants = _product.hasVariants;
+        _product = detail;
+        _isLoadingDetail = false;
+        // A choice made while loading stands if the fetched product has it.
+        final keepSelection =
+            _hasUserSelection &&
+            (hadVariants ||
+                detail.findVariant(
+                      colorName: _selectedColor,
+                      size: _selectedSize,
+                    ) !=
+                    null);
+        if (!keepSelection) _selectFirstAvailableVariant();
+        _clampQuantityToVariantStock();
+      });
+
       final reviewsPage = await reviewsFuture;
       final summary = await summaryFuture;
       final similar = await similarFuture;
@@ -162,17 +193,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           : const <RecommendedProductItem>[];
 
       setState(() {
-        _product = detail;
-        if (_product.colors.isNotEmpty &&
-            !_product.colors.any(
-              (c) => c.name.toLowerCase() == _selectedColor.toLowerCase(),
-            )) {
-          _selectedColor = _product.colors.first.name;
-        }
-        if (_product.sizes.isNotEmpty &&
-            !_product.sizes.contains(_selectedSize)) {
-          _selectedSize = _product.sizes.first;
-        }
         if (reviewsPage != null) {
           _reviews = reviewsPage.payload;
           _reviewsHasNext = reviewsPage.hasNext;
@@ -257,19 +277,25 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   }
 
   void _openSizePicker() async {
-    final result = await SizePickerBottomSheet.show(
+    // List data has no variants yet, so the sheet would offer made-up sizes.
+    if (_isLoadingDetail) return;
+    final result = await SizePickerBottomSheet.showForVariant(
       context,
       product: _product,
       initialSize: _selectedSize,
-      addToBagOnConfirm: false,
+      initialColor: _selectedColor,
       confirmButtonText: 'SELECT SIZE',
     );
-    if (result != null) {
-      setState(() {
-        _selectedSize = result;
-        _clampQuantityToVariantStock();
-      });
-    }
+    if (result == null || !mounted) return;
+    setState(() {
+      _hasUserSelection = true;
+      _selectedSize = result.size;
+      // The sheet reports a placeholder color for colorless variants.
+      _selectedColor = result.variant?.colorName.isEmpty ?? false
+          ? ''
+          : result.color;
+      _clampQuantityToVariantStock();
+    });
   }
 
   void _clampQuantityToVariantStock() {
@@ -475,10 +501,18 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       if (signedIn != true || !mounted) return;
     }
 
-    final ok = await deps.cartController.addItem(
-      variantId: variant.id,
-      quantity: _quantity,
-    );
+    if (_isAddingToBag) return;
+    final quantity = _quantity;
+    setState(() => _isAddingToBag = true);
+    final bool ok;
+    try {
+      ok = await deps.cartController.addItem(
+        variantId: variant.id,
+        quantity: quantity,
+      );
+    } finally {
+      if (mounted) setState(() => _isAddingToBag = false);
+    }
     if (!mounted) return;
     if (!ok) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -492,7 +526,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       return;
     }
 
-    if (!mounted) return;
     if (widget.sourceSurface != null && deps.canFetchRecommendations) {
       unawaited(
         deps.recommendationController.trackAddToBag(
@@ -503,13 +536,19 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         ),
       );
     }
+    final options = [
+      variant.colorName,
+      variant.size,
+    ].where((s) => s.isNotEmpty).join(', ');
+    final label = options.isEmpty ? '' : ' ($options)';
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          'Added $_quantity x ${currentProduct.title} ($_selectedColor, $_selectedSize) to bag.',
+          'Added $quantity x ${currentProduct.title}$label to bag.',
         ),
         backgroundColor: AppColors.black,
         behavior: SnackBarBehavior.floating,
+        persist: false,
         action: SnackBarAction(
           label: 'VIEW BAG',
           textColor: AppColors.white,
@@ -609,6 +648,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     colors: _product.colors,
                     selectedColor: _selectedColor,
                     onColorSelected: (col) => setState(() {
+                      _hasUserSelection = true;
                       _selectedColor = col;
                       _clampQuantityToVariantStock();
                     }),
@@ -618,6 +658,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     selectedSize: _selectedSize,
                     isOneSize: isOneSize,
                     onSizeSelected: (size) => setState(() {
+                      _hasUserSelection = true;
                       _selectedSize = size;
                       _clampQuantityToVariantStock();
                     }),
@@ -626,6 +667,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   ),
                   ProductAccordionSection(
                     product: _product,
+                    settings: AppScope.of(context).storefrontController.settings,
                     onOpenSizeGuide: _openSizeGuide,
                     onContactSupport: _contactSupport,
                   ),
@@ -695,6 +737,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             selectedSize: _selectedSize,
             isOneSize: isOneSize,
             isOutOfStock: isOutOfStock,
+            isLoading: _isLoadingDetail || _isAddingToBag,
+            isUnavailable: _product.hasVariants && selectedVariant == null,
             maxQuantity: selectedVariant != null && selectedVariant.stockQuantity > 0
                 ? selectedVariant.stockQuantity
                 : null,

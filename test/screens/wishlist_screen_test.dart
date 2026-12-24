@@ -308,7 +308,7 @@ void main() {
     expect(find.text('\$310'), findsOneWidget);
 
     // Move to bag with real variant UUID
-    await tester.tap(find.text('MOVE TO BAG'));
+    await tester.tap(find.text('ADD TO BAG'));
     await tester.pumpAndSettle();
 
     expect(addedVariantIds, ['var-m-uuid']);
@@ -323,7 +323,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('OUT OF STOCK'), findsOneWidget);
-    await tester.tap(find.text('MOVE TO BAG'));
+    await tester.tap(find.text('ADD TO BAG'));
     await tester.pumpAndSettle();
 
     expect(

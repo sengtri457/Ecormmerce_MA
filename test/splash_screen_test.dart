@@ -18,7 +18,7 @@ void main() {
       ),
     );
 
-    expect(find.text('MA STUDIO'), findsOneWidget);
+    expect(find.text('MA ATELIER'), findsOneWidget);
     expect(find.text('CURATED FASHION & LIFESTYLE'), findsOneWidget);
     expect(find.text('LOADING COLLECTION'), findsOneWidget);
 

@@ -340,7 +340,7 @@ class WishlistItemCard extends StatelessWidget {
                                   const SizedBox(width: 5),
                                   Flexible(
                                     child: Text(
-                                      'MOVE TO BAG',
+                                      'ADD TO BAG',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: AppTypography.badge.copyWith(

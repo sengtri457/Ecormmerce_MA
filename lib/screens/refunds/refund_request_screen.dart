@@ -298,7 +298,7 @@ class _RefundRequestScreenState extends State<RefundRequestScreen> {
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: Text(
-                  refund.status.apiValue,
+                  refund.status.label.toUpperCase(),
                   style: AppTypography.badge.copyWith(
                     fontSize: 10,
                     fontWeight: FontWeight.w800,
@@ -460,7 +460,7 @@ class _RefundRequestScreenState extends State<RefundRequestScreen> {
         border: Border.all(color: AppColors.border),
       ),
       child: Text(
-        'This order is not currently eligible for a refund request. Refunds are available for PAID, PROCESSING, READY_FOR_PICKUP, or DELIVERED orders within the allowed refund window.',
+        'This order is not currently eligible for a refund request. Refunds are available for Paid, Processing, Ready for Pickup, or Delivered orders within the allowed refund window.',
         style: AppTypography.bodySmall.copyWith(
           color: AppColors.textSecondary,
           height: 1.4,

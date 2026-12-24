@@ -48,170 +48,173 @@ class PaymentSuccessScreen extends StatelessWidget {
           ),
         ),
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const SizedBox(height: 12),
-            Center(
-              child: Container(
-                width: 84,
-                height: 84,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF2E7D32).withValues(alpha: 0.12),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.check_circle_outline,
-                  color: Color(0xFF2E7D32),
-                  size: 48,
-                ),
-              ),
-            ),
-            const SizedBox(height: 20),
-            Text(
-              'PAYMENT SUCCESSFUL',
-              textAlign: TextAlign.center,
-              style: AppTypography.headingLarge.copyWith(
-                fontSize: 20,
-                letterSpacing: 1.4,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Thank you for shopping with ${settings.storeName}. Your Bakong KHQR payment has been verified.',
-              textAlign: TextAlign.center,
-              style: AppTypography.bodySmall.copyWith(
-                color: AppColors.textSecondary,
-                height: 1.4,
-              ),
-            ),
-            const SizedBox(height: 24),
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: AppColors.white,
-                borderRadius: BorderRadius.circular(AppRadius.card),
-                border: Border.all(color: AppColors.border),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _detailRow('Order Number', orderNumber),
-                  const SizedBox(height: 10),
-                  _detailRow(
-                    'Total Paid',
-                    '${payment.amount.toCurrency()} ${payment.currency}',
-                    emphasize: true,
+      body: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const SizedBox(height: 12),
+              Center(
+                child: Container(
+                  width: 84,
+                  height: 84,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF2E7D32).withValues(alpha: 0.12),
+                    shape: BoxShape.circle,
                   ),
-                  if (payment.providerTransactionId != null &&
-                      payment.providerTransactionId!.isNotEmpty) ...[
+                  child: const Icon(
+                    Icons.check_circle_outline,
+                    color: Color(0xFF2E7D32),
+                    size: 48,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
+              Text(
+                'PAYMENT SUCCESSFUL',
+                textAlign: TextAlign.center,
+                style: AppTypography.headingLarge.copyWith(
+                  fontSize: 20,
+                  letterSpacing: 1.4,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Thank you for shopping with ${settings.storeName}. Your Bakong KHQR payment has been verified.',
+                textAlign: TextAlign.center,
+                style: AppTypography.bodySmall.copyWith(
+                  color: AppColors.textSecondary,
+                  height: 1.4,
+                ),
+              ),
+              const SizedBox(height: 24),
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: AppColors.white,
+                  borderRadius: BorderRadius.circular(AppRadius.card),
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _detailRow('Order Number', orderNumber),
                     const SizedBox(height: 10),
-                    _detailRow('Reference ID', payment.providerTransactionId!),
-                  ],
-                  if (shipDate != null && shipDate.isNotEmpty) ...[
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 12),
-                      child: Divider(color: AppColors.border, height: 1),
+                    _detailRow(
+                      'Total Paid',
+                      '${payment.amount.toCurrency()} ${payment.currency}',
+                      emphasize: true,
                     ),
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.inventory_2_outlined,
-                          size: 18,
-                          color: AppColors.black,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            'Estimated Ship Date: $shipDate',
-                            style: AppTypography.bodyMedium.copyWith(
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.textPrimary,
+                    if (payment.providerTransactionId != null &&
+                        payment.providerTransactionId!.isNotEmpty) ...[
+                      const SizedBox(height: 10),
+                      _detailRow('Reference ID', payment.providerTransactionId!),
+                    ],
+                    if (shipDate != null && shipDate.isNotEmpty) ...[
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 12),
+                        child: Divider(color: AppColors.border, height: 1),
+                      ),
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.inventory_2_outlined,
+                            size: 18,
+                            color: AppColors.black,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              'Estimated Ship Date: $shipDate',
+                              style: AppTypography.bodyMedium.copyWith(
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.textPrimary,
+                              ),
                             ),
                           ),
-                        ),
-                      ],
-                    ),
+                        ],
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
-            ),
-            const SizedBox(height: 14),
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: AppColors.surfaceLight,
-                borderRadius: BorderRadius.circular(AppRadius.card),
-                border: Border.all(color: AppColors.border),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'REFUND POLICY',
-                    style: AppTypography.badge.copyWith(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 1.0,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    refundSummary,
-                    style: AppTypography.bodySmall.copyWith(
-                      color: AppColors.textSecondary,
-                      height: 1.4,
-                    ),
-                  ),
-                  if (order.refundWindowDays != null) ...[
-                    const SizedBox(height: 6),
+              const SizedBox(height: 14),
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceLight,
+                  borderRadius: BorderRadius.circular(AppRadius.card),
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                     Text(
-                      'Refund eligibility window: ${order.refundWindowDays} days from payment confirmation.',
-                      style: AppTypography.bodySmall.copyWith(
+                      'REFUND POLICY',
+                      style: AppTypography.badge.copyWith(
                         fontSize: 11,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 1.0,
                         color: AppColors.textPrimary,
                       ),
                     ),
-                  ],
-                ],
-              ),
-            ),
-            const SizedBox(height: 28),
-            AppButton(
-              text: 'VIEW ORDER DETAILS',
-              onPressed: () {
-                if (onViewOrderDetails != null) {
-                  onViewOrderDetails!();
-                } else {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => OrderDetailScreen(
-                        orderId: order.orderId,
-                        initialOrder: order,
+                    const SizedBox(height: 6),
+                    Text(
+                      refundSummary,
+                      style: AppTypography.bodySmall.copyWith(
+                        color: AppColors.textSecondary,
+                        height: 1.4,
                       ),
                     ),
-                  );
-                }
-              },
-            ),
-            const SizedBox(height: 12),
-            AppButton.outlined(
-              text: 'CONTINUE SHOPPING',
-              onPressed: () {
-                if (onContinueShopping != null) {
-                  onContinueShopping!();
-                } else {
-                  Navigator.popUntil(context, (route) => route.isFirst);
-                }
-              },
-            ),
-          ],
+                    if (order.refundWindowDays != null) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        'Refund eligibility window: ${order.refundWindowDays} days from payment confirmation.',
+                        style: AppTypography.bodySmall.copyWith(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(height: 28),
+              AppButton(
+                text: 'VIEW ORDER DETAILS',
+                onPressed: () {
+                  if (onViewOrderDetails != null) {
+                    onViewOrderDetails!();
+                  } else {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => OrderDetailScreen(
+                          orderId: order.orderId,
+                          initialOrder: order,
+                        ),
+                      ),
+                    );
+                  }
+                },
+              ),
+              const SizedBox(height: 12),
+              AppButton.outlined(
+                text: 'CONTINUE SHOPPING',
+                onPressed: () {
+                  if (onContinueShopping != null) {
+                    onContinueShopping!();
+                  } else {
+                    Navigator.popUntil(context, (route) => route.isFirst);
+                  }
+                },
+              ),
+            ],
+          ),
         ),
       ),
     );

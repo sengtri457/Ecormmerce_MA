@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/di/app_scope.dart';
 import '../../helpers/app_colors.dart';
+import '../../helpers/app_dimensions.dart';
 import '../../helpers/app_typography.dart';
 import '../../helpers/validators.dart';
 import '../../widgets/app_button.dart';
@@ -59,27 +60,34 @@ class _SignInScreenState extends State<SignInScreen> {
     );
   }
 
-  Future<void> _handleForgotPassword() async {
-    final emailError = Validators.email(_emailController.text);
-    if (emailError != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(emailError),
-          backgroundColor: AppColors.alertRed,
-        ),
-      );
-      return;
+  Future<void> _openSignUp() async {
+    final created = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => SignUpScreen(returnOnSuccess: widget.returnOnSuccess),
+      ),
+    );
+    if (created == true && widget.returnOnSuccess && mounted) {
+      Navigator.pop(context, true);
     }
+  }
+
+  Future<void> _handleForgotPassword() async {
+    final email = await showDialog<String>(
+      context: context,
+      builder: (_) => _ResetPasswordDialog(initialEmail: _emailController.text),
+    );
+    if (email == null || !mounted) return;
 
     final auth = AppScope.of(context).authController;
-    final sent = await auth.resetPassword(_emailController.text);
+    final sent = await auth.resetPassword(email);
     if (!mounted) return;
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
           sent
-              ? 'Password reset instructions sent to ${_emailController.text.trim()}.'
+              ? 'Password reset instructions sent to $email.'
               : (auth.errorMessage ?? 'Unable to send reset email.'),
         ),
         backgroundColor: sent ? AppColors.black : AppColors.alertRed,
@@ -192,14 +200,7 @@ class _SignInScreenState extends State<SignInScreen> {
                             style: AppTypography.bodyMedium,
                           ),
                           GestureDetector(
-                            onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => const SignUpScreen(),
-                                ),
-                              );
-                            },
+                            onTap: _openSignUp,
                             child: Text(
                               'Sign Up',
                               style: AppTypography.bodyMedium.copyWith(
@@ -220,6 +221,71 @@ class _SignInScreenState extends State<SignInScreen> {
           },
         ),
       ),
+    );
+  }
+}
+
+class _ResetPasswordDialog extends StatefulWidget {
+  final String initialEmail;
+
+  const _ResetPasswordDialog({required this.initialEmail});
+
+  @override
+  State<_ResetPasswordDialog> createState() => _ResetPasswordDialogState();
+}
+
+class _ResetPasswordDialogState extends State<_ResetPasswordDialog> {
+  final _formKey = GlobalKey<FormState>();
+  late final _emailController = TextEditingController(
+    text: widget.initialEmail,
+  );
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    Navigator.pop(context, _emailController.text.trim());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      scrollable: true,
+      backgroundColor: AppColors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.card),
+      ),
+      title: Text('RESET PASSWORD', style: AppTypography.headingSmall),
+      content: Form(
+        key: _formKey,
+        child: AppTextField(
+          label: 'Email Address',
+          hint: 'name@example.com',
+          controller: _emailController,
+          keyboardType: TextInputType.emailAddress,
+          validator: Validators.email,
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(
+            'CANCEL',
+            style: AppTypography.badge.copyWith(color: AppColors.textSecondary),
+          ),
+        ),
+        TextButton(
+          onPressed: _submit,
+          child: Text(
+            'SEND LINK',
+            style: AppTypography.badge.copyWith(color: AppColors.black),
+          ),
+        ),
+      ],
     );
   }
 }

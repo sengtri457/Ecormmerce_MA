@@ -37,6 +37,11 @@ import 'khqr_fixtures.dart';
 class FakeAuthRepository implements AuthRepository {
   AuthSessionUser? _user;
   final _ctrl = StreamController<AuthSessionUser?>.broadcast();
+  bool requireEmailConfirmation = false;
+  String? lastResetEmail;
+
+  /// When set, [signUp] waits on it.
+  Completer<void>? signUpGate;
 
   FakeAuthRepository({bool signedIn = false, AuthSessionUser? user})
     : _user = signedIn
@@ -80,6 +85,13 @@ class FakeAuthRepository implements AuthRepository {
     required String email,
     required String password,
   }) async {
+    await signUpGate?.future;
+    if (requireEmailConfirmation) {
+      return const AuthSignUpResult(
+        user: null,
+        requiresEmailConfirmation: true,
+      );
+    }
     _user = AuthSessionUser(
       id: 'user-fake-1',
       email: email.trim(),
@@ -90,7 +102,9 @@ class FakeAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<void> resetPasswordForEmail(String email) async {}
+  Future<void> resetPasswordForEmail(String email) async {
+    lastResetEmail = email;
+  }
 
   @override
   Future<void> signOut() async {
@@ -351,13 +365,26 @@ class FakeCatalogRepository implements CatalogRepository {
   FakeCatalogRepository({List<Product>? products})
     : products = products ?? defaultFakeProducts();
 
+  /// When set, [getProductById] waits on it.
+  Completer<void>? detailGate;
+  bool failDetail = false;
+
   @override
   Future<List<String>> getAvailableSizes() async =>
       const ['XS', 'S', 'M', 'L', 'XL'];
 
   @override
-  Future<Product> getProductById(int id) async =>
-      products.firstWhere((p) => p.id == id, orElse: () => products.first);
+  Future<Product> getProductById(int id) async {
+    await detailGate?.future;
+    if (failDetail) {
+      throw const ApiException(
+        statusCode: 503,
+        errorCode: 'SERVICE_UNAVAILABLE',
+        message: 'Service unavailable',
+      );
+    }
+    return products.firstWhere((p) => p.id == id, orElse: () => products.first);
+  }
 
   @override
   Future<PaginationResponse<Product>> getProducts(
@@ -565,6 +592,10 @@ class FakeCartRepository implements CartRepository {
   final List<Product> catalog;
   int _nextId = 1;
 
+  /// When set, [addItem] waits on it so tests can observe the in-flight state.
+  Completer<void>? addItemGate;
+  int addItemCalls = 0;
+
   FakeCartRepository({
     List<CartItem>? items,
     this.shippingFee = 2.5,
@@ -600,6 +631,8 @@ class FakeCartRepository implements CartRepository {
     required String variantId,
     required int quantity,
   }) async {
+    addItemCalls++;
+    await addItemGate?.future;
     final idx = items.indexWhere((i) => i.variantId == variantId);
     if (idx != -1) {
       items[idx] = items[idx].copyWith(quantity: items[idx].quantity + quantity);
@@ -799,6 +832,10 @@ class FakeAddressRepository implements AddressRepository {
 
 class FakeOrderRepository implements OrderRepository {
   final Map<String, OrderDetail> orders = {};
+  bool failCancel = false;
+
+  /// When set, cancelOrder waits for it before answering.
+  Completer<void>? cancelGate;
 
   FakeOrderRepository({List<OrderDetail>? initialOrders}) {
     for (final order in initialOrders ?? const <OrderDetail>[]) {
@@ -812,6 +849,15 @@ class FakeOrderRepository implements OrderRepository {
 
   @override
   Future<OrderDetail> cancelOrder(String orderId, {String? note}) async {
+    if (cancelGate != null) await cancelGate!.future;
+    if (failCancel) {
+      throw const ApiException(
+        statusCode: 409,
+        errorCode: 'CONFLICT',
+        message:
+            'Orders can only be cancelled by the customer while payment is pending.',
+      );
+    }
     final existing = orders[orderId];
     if (existing == null) {
       throw const ApiException(
@@ -1027,6 +1073,10 @@ class FakeCheckoutRepository implements CheckoutRepository {
 class FakePaymentRepository implements PaymentRepository {
   final FakeOrderRepository orderRepo;
   final List<String> nextQrPayloads = [];
+  bool startExpired = false;
+
+  /// When set, verifyPayment waits for it before answering.
+  Completer<void>? verifyGate;
 
   FakePaymentRepository({required this.orderRepo});
 
@@ -1057,7 +1107,7 @@ class FakePaymentRepository implements PaymentRepository {
       providerTransactionId: status == PaymentStatus.paid
           ? 'BAKONG-TXN-E2E'
           : null,
-      expiresAt: DateTime.now().add(const Duration(minutes: 15)),
+      expiresAt: DateTime.now().add(Duration(minutes: startExpired ? -1 : 15)),
     );
   }
 
@@ -1073,6 +1123,7 @@ class FakePaymentRepository implements PaymentRepository {
 
   @override
   Future<KhqrPayment> verifyPayment(String orderId) async {
+    if (verifyGate != null) await verifyGate!.future;
     final existing = orderRepo.orders[orderId];
     if (existing != null) {
       orderRepo.putOrder(

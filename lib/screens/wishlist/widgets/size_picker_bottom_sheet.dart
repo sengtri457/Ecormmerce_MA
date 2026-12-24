@@ -274,6 +274,7 @@ class _SizePickerBottomSheetState extends State<SizePickerBottomSheet> {
                   ),
                   backgroundColor: ok ? AppColors.black : AppColors.alertRed,
                   duration: const Duration(seconds: 2),
+                  persist: false,
                   action: ok && onGoToBag != null
                       ? SnackBarAction(
                           label: 'GO TO BAG',

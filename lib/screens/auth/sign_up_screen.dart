@@ -5,10 +5,13 @@ import '../../helpers/app_typography.dart';
 import '../../helpers/validators.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_text_field.dart';
+import '../../widgets/policy_sheets.dart';
 import '../main_nav_screen.dart';
 
 class SignUpScreen extends StatefulWidget {
-  const SignUpScreen({super.key});
+  final bool returnOnSuccess;
+
+  const SignUpScreen({super.key, this.returnOnSuccess = false});
 
   @override
   State<SignUpScreen> createState() => _SignUpScreenState();
@@ -20,7 +23,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
-  bool _agreeTerms = true;
+  bool _agreeTerms = false;
 
   @override
   void dispose() {
@@ -72,6 +75,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
       return;
     }
 
+    if (widget.returnOnSuccess && Navigator.canPop(context)) {
+      Navigator.pop(context, true);
+      return;
+    }
     Navigator.pushAndRemoveUntil(
       context,
       MaterialPageRoute(builder: (_) => const MainNavScreen()),
@@ -79,8 +86,26 @@ class _SignUpScreenState extends State<SignUpScreen> {
     );
   }
 
+  Widget _policyLink(String text, VoidCallback? onTap) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Text(
+        text,
+        style: AppTypography.bodySmall.copyWith(
+          fontWeight: FontWeight.w700,
+          color: AppColors.black,
+          decoration: TextDecoration.underline,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final storefront = AppScope.of(context).storefrontController;
+    final termsStyle = AppTypography.bodySmall.copyWith(
+      color: AppColors.textSecondary,
+    );
     final auth = AppScope.of(context).authController;
 
     return Scaffold(
@@ -133,7 +158,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            'Join MA STUDIO for exclusive privileges and curated edits',
+                            'Join ${AppScope.of(context).storefrontController.settings.storeName} for exclusive privileges and curated edits',
                             style: AppTypography.bodyMedium,
                             textAlign: TextAlign.center,
                           ),
@@ -162,6 +187,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       hint: '••••••••',
                       controller: _passwordController,
                       isPassword: true,
+                      helperText: 'At least 8 characters, no spaces',
                       validator: (v) => Validators.password(v),
                     ),
                     const SizedBox(height: 20),
@@ -195,11 +221,30 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         ),
                         const SizedBox(width: 10),
                         Expanded(
-                          child: Text(
-                            'I agree to the Terms of Service and Privacy Policy.',
-                            style: AppTypography.bodySmall.copyWith(
-                              color: AppColors.textSecondary,
-                            ),
+                          child: Wrap(
+                            children: [
+                              Text('I agree to the ', style: termsStyle),
+                              _policyLink(
+                                'Terms of Service',
+                                auth.isLoading
+                                    ? null
+                                    : () => showTermsSheet(
+                                        context,
+                                        storefront.settings,
+                                      ),
+                              ),
+                              Text(' and ', style: termsStyle),
+                              _policyLink(
+                                'Privacy Policy',
+                                auth.isLoading
+                                    ? null
+                                    : () => showPrivacySheet(
+                                        context,
+                                        storefront.settings,
+                                      ),
+                              ),
+                              Text('.', style: termsStyle),
+                            ],
                           ),
                         ),
                       ],
@@ -208,8 +253,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     AppButton(
                       text: 'CREATE ACCOUNT',
                       isLoading: auth.isLoading,
-                      onPressed:
-                          (_agreeTerms && !auth.isLoading) ? _handleSignUp : null,
+                      onPressed: auth.isLoading ? null : _handleSignUp,
                     ),
                     const SizedBox(height: 32),
                     Center(

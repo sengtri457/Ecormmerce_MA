@@ -9,6 +9,7 @@ import 'package:ecormmerce_ma/screens/home/widgets/home_section_header.dart';
 import 'package:ecormmerce_ma/screens/product/product_detail_screen.dart';
 import 'package:ecormmerce_ma/screens/wishlist/wishlist_screen.dart';
 import 'package:ecormmerce_ma/widgets/trust_badges.dart';
+import 'package:ecormmerce_ma/models/storefront_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'helpers/fake_app_dependencies.dart';
@@ -130,11 +131,13 @@ void main() {
 
     testWidgets('TrustBadges renders 3 guarantee columns', (tester) async {
       await tester.pumpWidget(
-        const MaterialApp(home: Scaffold(body: TrustBadges())),
+        const MaterialApp(
+          home: Scaffold(body: TrustBadges(settings: PublicStoreSettings())),
+        ),
       );
 
-      expect(find.text('GLOBAL EXPRESS'), findsOneWidget);
-      expect(find.text('14-DAY RETURNS'), findsOneWidget);
+      expect(find.text('DELIVERY'), findsOneWidget);
+      expect(find.text('7-DAY REFUNDS'), findsOneWidget);
       expect(find.text('AUTHENTIC & SECURE'), findsOneWidget);
     });
 

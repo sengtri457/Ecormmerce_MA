@@ -2,17 +2,21 @@ import 'package:flutter/material.dart';
 import '../../../helpers/app_colors.dart';
 import '../../../helpers/app_dimensions.dart';
 import '../../../helpers/app_typography.dart';
+import '../../../helpers/store_policy_copy.dart';
 import '../../../models/product.dart';
+import '../../../models/storefront_models.dart';
 
 /// Expansion accordion sections (Details, Size & Fit, Delivery & Returns).
 class ProductAccordionSection extends StatelessWidget {
   final Product product;
+  final PublicStoreSettings settings;
   final VoidCallback onOpenSizeGuide;
   final VoidCallback onContactSupport;
 
   const ProductAccordionSection({
     super.key,
     required this.product,
+    required this.settings,
     required this.onOpenSizeGuide,
     required this.onContactSupport,
   });
@@ -37,7 +41,7 @@ class ProductAccordionSection extends StatelessWidget {
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Text(
-                    'Complimentary express delivery & 14-day doorstep returns included.',
+                    'Delivery: ${settings.shippingSummary}. ${settings.refundPolicySummary}',
                     style: AppTypography.bodySmall.copyWith(
                       fontSize: 11,
                       color: AppColors.textSecondary,
@@ -95,11 +99,6 @@ class ProductAccordionSection extends StatelessWidget {
                 '• Designed for a modern relaxed silhouette.',
                 style: AppTypography.bodySmall,
               ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                '• Model is 188cm / 6\'2" and wears size Medium.',
-                style: AppTypography.bodySmall,
-              ),
               const SizedBox(height: AppSpacing.sm),
               GestureDetector(
                 onTap: onOpenSizeGuide,
@@ -123,12 +122,12 @@ class ProductAccordionSection extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                '• Express International Shipping: 2-4 business days.',
+                '• Delivery: ${settings.shippingSummary}.',
                 style: AppTypography.bodySmall,
               ),
               const SizedBox(height: AppSpacing.xs),
               Text(
-                '• Free 14-day doorstep return pickup included.',
+                '• ${settings.refundPolicySummary}',
                 style: AppTypography.bodySmall,
               ),
               const SizedBox(height: AppSpacing.xs),

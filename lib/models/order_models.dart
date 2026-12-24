@@ -42,6 +42,9 @@ enum OrderStatus {
   }
 }
 
+String paymentMethodLabel(String raw) =>
+    raw == 'BAKONG_KHQR' ? 'Bakong KHQR' : raw.replaceAll('_', ' ');
+
 class OrderStatusHistoryEntry {
   final String id;
   final String? fromStatus;

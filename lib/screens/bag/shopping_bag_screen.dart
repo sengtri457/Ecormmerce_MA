@@ -178,6 +178,7 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
             style: AppTypography.bodySmall.copyWith(color: AppColors.white),
           ),
           backgroundColor: ok ? AppColors.black : AppColors.alertRed,
+          persist: false,
           action: ok
               ? SnackBarAction(
                   label: 'VIEW WISHLIST',

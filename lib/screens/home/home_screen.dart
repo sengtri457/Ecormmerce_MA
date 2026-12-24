@@ -418,7 +418,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xxxl),
-                const TrustBadges(),
+                TrustBadges(settings: storefront.settings),
               ],
             ),
           ),
