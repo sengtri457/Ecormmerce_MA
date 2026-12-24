@@ -25,13 +25,15 @@ Each claim was checked against the code, the sibling backend repo and throwaway 
 
 ## Global Constraints
 
-- Branch `fix/ux-p0-blockers` from `origin/development`; PR against `development`, never `main`.
+- Follow `contribution.md`. Branch `fix/ux-p0-blockers` from the latest `origin/development`; PR against `development`. Never check out, pull, push or target `main`.
+- Commits: `<type>: <imperative summary>` with no scope, because none of the scopes listed in `contribution.md` covers app code. No AI attribution in the subject, body or trailers.
+- Stage files by name, never `git add .`. Never force-push.
 - Work in a separate worktree so uncommitted local changes in the main checkout stay out of these commits.
 - Imports use `package:ecormmerce_ma/...` (existing spelling).
 - No new dependencies.
 - Never send `currency` to KHQR initiate, and never poll verification faster than every 3.5 s.
 - Tests use `buildFakeAppHarness()`. New fake behaviour is an opt-in field on the existing fake, like `failReads`.
-- Before every commit: `flutter analyze` prints `No issues found!`. Before the PR: `flutter test` passes (baseline 228 passed, 6 skipped, about 4 minutes).
+- Before every commit: `flutter analyze` prints `No issues found!`. Before the PR: `flutter test` passes (baseline on clean `development`: 224 passed, 6 skipped, about 4 minutes).
 - `Closes #N` does not close issues on merge to `development`. Close #47–#52 by hand and tick #62.
 
 ## Review Focus
@@ -88,7 +90,7 @@ The callbacks stay as they are. `widget` and the state fields are still readable
 
 Expected: PASS.
 
-- [ ] **Step 5: Commit** — `fix(catalog): close filter sheet before opening results (#47)`
+- [ ] **Step 5: Commit** — `fix: close filter sheet before opening results (#47)`
 
 ---
 
@@ -170,7 +172,7 @@ Expected: the footer-position test PASSES (it guards against regressions); the o
 Run: `flutter test test/screens/wishlist_ux_test.dart test/screens/wishlist_screen_test.dart test/screens/shopping_bag_screen_test.dart`
 Expected: PASS.
 
-- [ ] **Step 5: Commit** — `fix(wishlist): dismiss action snackbars, lock bulk add, add undo (#48)`
+- [ ] **Step 5: Commit** — `fix: dismiss action snackbars, lock bulk add, add undo (#48)`
 
 ---
 
@@ -266,7 +268,7 @@ They assume the page opens on out-of-stock S.
 Run: `flutter test test/screens/product_detail_variant_ux_test.dart test/models/storefront_dto_test.dart test/screens/product_detail_screen_test.dart test/integration/customer_journey_e2e_test.dart test/screens/recommendations_ui_test.dart test/widgets_test.dart test/rating_feature_test.dart`
 Expected: PASS.
 
-- [ ] **Step 8: Commit** — `fix(product): match variants exactly and lock add to bag (#49)`
+- [ ] **Step 8: Commit** — `fix: match variants exactly and lock add to bag (#49)`
 
 ---
 
@@ -342,7 +344,7 @@ Expected: FAIL.
 Run: `flutter test test/screens/auth_flow_ux_test.dart test/screens/auth_screens_test.dart test/screens/orders_refunds_profile_screen_test.dart test/wireframe_and_checkout_test.dart`
 Expected: PASS.
 
-- [ ] **Step 5: Commit** — `fix(auth): return to the gated action after sign-up (#50)`
+- [ ] **Step 5: Commit** — `fix: return to the gated action after sign-up (#50)`
 
 ---
 
@@ -435,7 +437,7 @@ Expected: FAIL.
 Run: `flutter test test/screens/khqr_payment_ux_test.dart test/screens/khqr_payment_screen_test.dart test/screens/checkout_screen_test.dart test/screens/orders_refunds_profile_screen_test.dart test/integration/customer_journey_e2e_test.dart`
 Expected: PASS.
 
-- [ ] **Step 6: Commit** — `fix(payment): guard KHQR exit and make cancel real (#51)`
+- [ ] **Step 6: Commit** — `fix: guard KHQR exit and make cancel real (#51)`
 
 ---
 
@@ -521,14 +523,16 @@ Remove `TrustBadges.items` and `defaultBadges`; nothing passes them. Home passes
 Run: `flutter analyze` then `flutter test`
 Expected: `No issues found!`, all tests pass, 6 skipped. The overflow audit also covers the longer badge copy at 320 px and 1.3x text.
 
-- [ ] **Step 7: Commit** — `fix(copy): take policy, brand and status text from real data (#52)`
+- [ ] **Step 7: Commit** — `fix: take policy, brand and status text from real data (#52)`
 
 ---
 
 ### Before opening the PR
 
 - [ ] Run the app on a device with gesture navigation (`.\scripts\run-dev.ps1`). Check: Category filter → results; Wishlist add → SnackBar disappears → footer works; PDP double tap; guest sign-up from PDP; KHQR back, pay later and cancel; Checkout's last button is above the gesture bar.
-- [ ] Open the PR against `development`, listing #47–#52 and linking the departures table above.
+- [ ] Run the production build: `flutter build apk --release`. Expected: `Built build\app\outputs\flutter-apk\app-release.apk`.
+- [ ] Push `fix/ux-p0-blockers` and open the PR against `development`. The description needs: summary, main files changed, technical decisions (link the departures table above), testing results with the commands that were run, screenshots of the changed screens, and known limitations.
+- [ ] Post the completion report from section 7 of `contribution.md`. Do not approve or merge the PR; that needs review and authorization.
 
 ## Found but not planned
 
