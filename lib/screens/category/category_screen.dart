@@ -36,12 +36,10 @@ class _CategoryScreenState extends State<CategoryScreen> {
     if (!_didInitStorefront) {
       _didInitStorefront = true;
       final storefront = AppScope.of(context).storefrontController;
-      if (storefront.departments.isNotEmpty) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (!mounted) return;
-          storefront.ensureDepartmentLoaded(_selectedDepartment);
-        });
-      }
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        storefront.ensureDepartmentLoaded(_selectedDepartment);
+      });
     }
   }
 
@@ -256,9 +254,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
                     selectedDepartment: _selectedDepartment,
                     onDepartmentSelected: (dept) {
                       setState(() => _selectedDepartment = dept);
-                      if (storefront.departments.isNotEmpty) {
-                        storefront.ensureDepartmentLoaded(dept);
-                      }
+                      storefront.ensureDepartmentLoaded(dept);
                     },
                   ),
                   const SizedBox(height: 20),
@@ -344,7 +340,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
                   ),
                   const SizedBox(height: 18),
                   if (categories.isEmpty)
-                    storefront.isBootstrapping
+                    storefront.isLoadingDepartment(_selectedDepartment)
                         ? _buildWireframeContent()
                         : _buildEmptyCategoriesState(storefront)
                   else if (!_isGridView)
@@ -446,7 +442,8 @@ class _CategoryScreenState extends State<CategoryScreen> {
           const SizedBox(height: 12),
           AppButton.outlined(
             text: 'RETRY',
-            onPressed: () => storefront.bootstrap(force: true),
+            onPressed: () =>
+                storefront.ensureDepartmentLoaded(_selectedDepartment),
             height: 40,
           ),
         ],

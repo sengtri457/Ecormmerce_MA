@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import '../models/category_item.dart';
 import '../models/department_taxonomy.dart';
@@ -7,7 +9,7 @@ import '../repositories/storefront_repository.dart';
 class StorefrontController extends ChangeNotifier {
   final StorefrontRepository _repository;
 
-  bool _isBootstrapping = false;
+  Future<void>? _bootstrapInFlight;
   bool _hasLoaded = false;
   bool _isDisposed = false;
   String? _errorMessage;
@@ -18,10 +20,11 @@ class StorefrontController extends ChangeNotifier {
   HomePageProducts _homeProducts = const HomePageProducts();
   final Map<String, List<CategoryItem>> _categoriesByDeptId = {};
   final Map<String, DepartmentProducts> _productsByDeptId = {};
+  final Set<String> _loadingDeptIds = {};
 
   StorefrontController(this._repository);
 
-  bool get isBootstrapping => _isBootstrapping;
+  bool get isBootstrapping => _bootstrapInFlight != null;
   bool get hasLoaded => _hasLoaded;
   String? get errorMessage => _errorMessage;
   List<StoreBanner> get banners => _banners;
@@ -60,13 +63,25 @@ class StorefrontController extends ChangeNotifier {
     return _productsByDeptId[dept.id];
   }
 
+  bool isLoadingDepartment(String rawSlug) =>
+      isBootstrapping ||
+      _loadingDeptIds.contains(findDepartmentBySlug(rawSlug)?.id);
+
   void _safeNotify() {
     if (!_isDisposed) notifyListeners();
   }
 
-  Future<void> bootstrap({bool force = false}) async {
-    if (_isDisposed || _isBootstrapping || (_hasLoaded && !force)) return;
-    _isBootstrapping = true;
+  /// Callers that arrive while a bootstrap is running wait for that one.
+  Future<void> bootstrap({bool force = false}) {
+    final inFlight = _bootstrapInFlight;
+    if (inFlight != null) return inFlight;
+    if (_isDisposed || (_hasLoaded && !force)) return Future.value();
+    final done = Completer<void>();
+    _bootstrapInFlight = done.future;
+    return _runBootstrap().whenComplete(done.complete);
+  }
+
+  Future<void> _runBootstrap() async {
     _errorMessage = null;
     _safeNotify();
 
@@ -94,7 +109,7 @@ class StorefrontController extends ChangeNotifier {
         debugPrint('[StorefrontController] bootstrap failed: $e');
       }
     } finally {
-      _isBootstrapping = false;
+      _bootstrapInFlight = null;
       _safeNotify();
     }
   }
@@ -108,9 +123,13 @@ class StorefrontController extends ChangeNotifier {
     final dept = findDepartmentBySlug(rawSlug);
     if (dept == null) return;
 
-    final needsCats = !_categoriesByDeptId.containsKey(dept.id);
+    // An empty list is fetched again so RETRY can pick up new categories.
+    final needsCats = _categoriesByDeptId[dept.id]?.isEmpty ?? true;
     final needsProds = !_productsByDeptId.containsKey(dept.id);
     if (!needsCats && !needsProds) return;
+    if (!_loadingDeptIds.add(dept.id)) return;
+    _errorMessage = null;
+    _safeNotify();
 
     try {
       if (needsCats) {
@@ -126,13 +145,14 @@ class StorefrontController extends ChangeNotifier {
         if (_isDisposed) return;
         _productsByDeptId[dept.id] = prods;
       }
-      _safeNotify();
     } catch (e) {
       if (_isDisposed) return;
       _errorMessage = e.toString();
       if (kDebugMode) {
         debugPrint('[StorefrontController] ensureDepartmentLoaded($rawSlug) failed: $e');
       }
+    } finally {
+      _loadingDeptIds.remove(dept.id);
       _safeNotify();
     }
   }

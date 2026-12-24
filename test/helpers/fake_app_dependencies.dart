@@ -250,6 +250,20 @@ class FakeStorefrontRepository implements StorefrontRepository {
                  'Eligible for refund within 7 days of payment confirmation.',
            );
 
+  /// The real backend lists departments without their categories.
+  bool departmentsIncludeCategories = true;
+
+  /// When set, [getDepartments] waits on it.
+  Completer<void>? departmentsGate;
+
+  /// When set, [getCategoriesByDepartment] waits on it.
+  Completer<void>? categoriesGate;
+  bool failCategories = false;
+  int categoryRequests = 0;
+
+  List<CategoryItem> _embeddedCategories(String deptSlug) =>
+      departmentsIncludeCategories ? _pillarsFor(deptSlug) : const [];
+
   static List<CategoryItem> _pillarsFor(String deptSlug) => [
     CategoryItem(
       id: 'cat-$deptSlug-clothes',
@@ -300,34 +314,39 @@ class FakeStorefrontRepository implements StorefrontRepository {
   Future<PublicStoreSettings> getSettings() async => settings;
 
   @override
-  Future<List<DepartmentTaxonomy>> getDepartments() async => [
+  Future<List<DepartmentTaxonomy>> getDepartments() async {
+    await departmentsGate?.future;
+    return _departments;
+  }
+
+  List<DepartmentTaxonomy> get _departments => [
     DepartmentTaxonomy(
       id: 'dept-women',
       name: 'Women',
       slug: 'women',
       displayOrder: 1,
-      categories: _pillarsFor('women'),
+      categories: _embeddedCategories('women'),
     ),
     DepartmentTaxonomy(
       id: 'dept-men',
       name: 'Men',
       slug: 'men',
       displayOrder: 2,
-      categories: _pillarsFor('men'),
+      categories: _embeddedCategories('men'),
     ),
     DepartmentTaxonomy(
       id: 'dept-kids',
       name: 'Kids',
       slug: 'kids',
       displayOrder: 3,
-      categories: _pillarsFor('kids'),
+      categories: _embeddedCategories('kids'),
     ),
     DepartmentTaxonomy(
       id: 'dept-accessories',
       name: 'Accessories',
       slug: 'accessories',
       displayOrder: 4,
-      categories: _pillarsFor('accessories'),
+      categories: _embeddedCategories('accessories'),
     ),
   ];
 
@@ -336,6 +355,9 @@ class FakeStorefrontRepository implements StorefrontRepository {
     String departmentId, {
     String departmentSlug = '',
   }) async {
+    categoryRequests++;
+    await categoriesGate?.future;
+    if (failCategories) throw Exception('categories unavailable');
     final slug = departmentSlug.isNotEmpty
         ? departmentSlug
         : departmentId.replaceFirst('dept-', '');
