@@ -152,6 +152,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
             color: AppColors.black,
             size: 18,
           ),
+          tooltip: 'Back',
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(

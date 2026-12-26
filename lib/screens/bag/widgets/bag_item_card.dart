@@ -5,6 +5,7 @@ import '../../../helpers/app_typography.dart';
 import '../../../helpers/currency_helper.dart';
 import '../../../models/cart_item.dart';
 import '../../../widgets/app_image.dart';
+import '../../../widgets/min_tap_area.dart';
 
 class BagItemCard extends StatelessWidget {
   final CartItem item;
@@ -135,46 +136,48 @@ class BagItemCard extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          padding: const EdgeInsets.fromLTRB(12, 12, 16, 12),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Padding(
-                padding: const EdgeInsets.only(top: 42),
-                child: InkWell(
-                  onTap: () => onSelectedChanged?.call(!isSelected),
-                  borderRadius: BorderRadius.circular(4),
-                  child: Container(
-                    width: 36,
-                    height: 36,
-                    alignment: Alignment.center,
-                    child: Container(
-                      width: 22,
-                      height: 22,
-                      decoration: BoxDecoration(
-                        color: isSelected
-                            ? AppColors.black
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(4),
-                        border: Border.all(
+                padding: const EdgeInsets.only(top: 38),
+                child: Semantics(
+                  container: true,
+                  label: 'Select ${item.title}',
+                  checked: isSelected,
+                  child: InkWell(
+                    onTap: () => onSelectedChanged?.call(!isSelected),
+                    borderRadius: BorderRadius.circular(4),
+                    child: MinTapArea(
+                      child: Container(
+                        width: 22,
+                        height: 22,
+                        decoration: BoxDecoration(
                           color: isSelected
                               ? AppColors.black
-                              : AppColors.borderDark,
-                          width: 1.4,
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(4),
+                          border: Border.all(
+                            color: isSelected
+                                ? AppColors.black
+                                : AppColors.borderDark,
+                            width: 1.4,
+                          ),
                         ),
+                        child: isSelected
+                            ? const Icon(
+                                Icons.check,
+                                size: 15,
+                                color: AppColors.white,
+                              )
+                            : null,
                       ),
-                      child: isSelected
-                          ? const Icon(
-                              Icons.check,
-                              size: 15,
-                              color: AppColors.white,
-                            )
-                          : null,
                     ),
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 4),
 
               ClipRRect(
                 borderRadius: BorderRadius.circular(AppRadius.card),
@@ -287,19 +290,14 @@ class BagItemCard extends StatelessWidget {
                     _quantityStepper(),
 
                     if (onMoveToWishlist != null || onRemove != null) ...[
-                      const SizedBox(height: 10),
                       Wrap(
                         spacing: 16,
-                        runSpacing: 6,
                         children: [
                           if (onMoveToWishlist != null)
                             InkWell(
                               onTap: onMoveToWishlist,
                               borderRadius: BorderRadius.circular(4),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 2,
-                                ),
+                              child: MinTapArea(
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
@@ -330,10 +328,7 @@ class BagItemCard extends StatelessWidget {
                             InkWell(
                               onTap: onRemove,
                               borderRadius: BorderRadius.circular(4),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 2,
-                                ),
+                              child: MinTapArea(
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [

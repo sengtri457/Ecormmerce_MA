@@ -208,6 +208,7 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
             color: AppColors.black,
             size: 20,
           ),
+          tooltip: 'Back',
           onPressed: () => Navigator.maybePop(context),
         ),
         title: Text(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../../helpers/app_colors.dart';
 import '../../../helpers/app_typography.dart';
 import '../../../services/department_repository.dart';
@@ -25,7 +26,10 @@ class DepartmentTabBar extends StatelessWidget {
           final isSelected = selectedDepartmentId == dept.id;
           return Expanded(
             child: InkWell(
-              onTap: () => onDepartmentSelected(dept.id),
+              onTap: () {
+                HapticFeedback.selectionClick();
+                onDepartmentSelected(dept.id);
+              },
               child: Container(
                 padding: const EdgeInsets.symmetric(vertical: 11),
                 alignment: Alignment.center,
@@ -60,7 +64,9 @@ class DepartmentTabBar extends StatelessWidget {
                       height: 2.0,
                       width: isSelected ? 28.0 : 0.0,
                       decoration: BoxDecoration(
-                        color: isSelected ? AppColors.black : Colors.transparent,
+                        color: isSelected
+                            ? AppColors.black
+                            : Colors.transparent,
                         borderRadius: BorderRadius.circular(1.0),
                       ),
                     ),

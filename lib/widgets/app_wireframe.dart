@@ -231,6 +231,7 @@ class _AppWireframeState extends State<AppWireframe>
     with SingleTickerProviderStateMixin {
   late AnimationController _animController;
   late Animation<double> _opacityAnim;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -238,11 +239,22 @@ class _AppWireframeState extends State<AppWireframe>
     _animController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 900),
-    )..repeat(reverse: true);
+    );
 
     _opacityAnim = Tween<double>(begin: 0.45, end: 0.9).animate(
       CurvedAnimation(parent: _animController, curve: Curves.easeInOut),
     );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.disableAnimationsOf(context);
+    if (_reduceMotion) {
+      _animController.stop();
+    } else if (!_animController.isAnimating) {
+      _animController.repeat(reverse: true);
+    }
   }
 
   @override
@@ -257,7 +269,7 @@ class _AppWireframeState extends State<AppWireframe>
       animation: _opacityAnim,
       builder: (context, child) {
         return Opacity(
-          opacity: _opacityAnim.value,
+          opacity: _reduceMotion ? 0.65 : _opacityAnim.value,
           child: child,
         );
       },

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../helpers/app_colors.dart';
 import '../../../helpers/app_typography.dart';
+import '../../../widgets/min_tap_area.dart';
 
 class BagPromoCodeInput extends StatelessWidget {
   final TextEditingController controller;
@@ -101,7 +102,8 @@ class BagPromoCodeInput extends StatelessWidget {
         if (hasApplied) ...[
           const SizedBox(height: 8),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            constraints: const BoxConstraints(minHeight: 44),
+            padding: EdgeInsets.only(left: 10, right: onClear == null ? 10 : 0),
             decoration: BoxDecoration(
               color: AppColors.surfaceLight,
               borderRadius: BorderRadius.circular(4),
@@ -129,15 +131,19 @@ class BagPromoCodeInput extends StatelessWidget {
                   ),
                 ),
                 if (onClear != null) ...[
-                  const SizedBox(width: 10),
                   InkWell(
                     onTap: onClear,
-                    child: Text(
-                      'REMOVE',
-                      style: AppTypography.badge.copyWith(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.saleRed,
+                    child: MinTapArea(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        child: Text(
+                          'REMOVE',
+                          style: AppTypography.badge.copyWith(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.saleRed,
+                          ),
+                        ),
                       ),
                     ),
                   ),

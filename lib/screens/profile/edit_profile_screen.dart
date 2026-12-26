@@ -133,6 +133,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             color: AppColors.black,
             size: 18,
           ),
+          tooltip: 'Back',
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(

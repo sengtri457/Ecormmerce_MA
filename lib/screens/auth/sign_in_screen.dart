@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../core/di/app_scope.dart';
 import '../../helpers/app_colors.dart';
 import '../../helpers/app_dimensions.dart';
@@ -6,6 +7,7 @@ import '../../helpers/app_typography.dart';
 import '../../helpers/validators.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_text_field.dart';
+import '../../widgets/min_tap_area.dart';
 import '../main_nav_screen.dart';
 import 'sign_up_screen.dart';
 
@@ -22,11 +24,13 @@ class _SignInScreenState extends State<SignInScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _passwordFocus = FocusNode();
 
   @override
   void dispose() {
     _emailController.dispose();
     _passwordController.dispose();
+    _passwordFocus.dispose();
     super.dispose();
   }
 
@@ -50,6 +54,7 @@ class _SignInScreenState extends State<SignInScreen> {
       return;
     }
 
+    TextInput.finishAutofillContext();
     if (widget.returnOnSuccess && Navigator.canPop(context)) {
       Navigator.pop(context, true);
       return;
@@ -110,6 +115,7 @@ class _SignInScreenState extends State<SignInScreen> {
             size: 18,
             color: AppColors.black,
           ),
+          tooltip: 'Back',
           onPressed: () => Navigator.maybePop(context),
         ),
         centerTitle: true,
@@ -134,87 +140,108 @@ class _SignInScreenState extends State<SignInScreen> {
               ),
               child: Form(
                 key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const SizedBox(height: 16),
-                    Align(
-                      alignment: Alignment.center,
-                      child: Column(
-                        children: [
-                          Text(
-                            'Sign In',
-                            style: AppTypography.displayLarge,
-                            textAlign: TextAlign.center,
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'Enter your credentials to continue',
-                            style: AppTypography.bodyMedium,
-                            textAlign: TextAlign.center,
-                          ),
-                          const SizedBox(height: 36),
-                        ],
-                      ),
-                    ),
-                    AppTextField(
-                      label: 'Email Address',
-                      hint: 'name@example.com',
-                      controller: _emailController,
-                      keyboardType: TextInputType.emailAddress,
-                      validator: Validators.email,
-                    ),
-                    const SizedBox(height: 24),
-                    AppTextField(
-                      label: 'Password',
-                      hint: '••••••••',
-                      controller: _passwordController,
-                      isPassword: true,
-                      validator: (value) =>
-                          Validators.required(value, fieldName: 'Password'),
-                      rightAction: GestureDetector(
-                        onTap: auth.isLoading ? null : _handleForgotPassword,
-                        child: Text(
-                          'Forgot?',
-                          style: AppTypography.bodySmall.copyWith(
-                            color: AppColors.black,
-                            fontWeight: FontWeight.w600,
-                          ),
+                child: AutofillGroup(
+                  // Offer to save the password only after a real sign-in.
+                  onDisposeAction: AutofillContextAction.cancel,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(height: 16),
+                      Align(
+                        alignment: Alignment.center,
+                        child: Column(
+                          children: [
+                            Text(
+                              'Sign In',
+                              style: AppTypography.displayLarge,
+                              textAlign: TextAlign.center,
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              'Enter your credentials to continue',
+                              style: AppTypography.bodyMedium,
+                              textAlign: TextAlign.center,
+                            ),
+                            const SizedBox(height: 36),
+                          ],
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 32),
-                    AppButton(
-                      text: 'SIGN IN',
-                      isLoading: auth.isLoading,
-                      onPressed: auth.isLoading ? null : _handleSignIn,
-                    ),
-                    const SizedBox(height: 40),
-                    Center(
-                      child: Wrap(
-                        alignment: WrapAlignment.center,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          Text(
-                            "Don't have an account? ",
-                            style: AppTypography.bodyMedium,
-                          ),
-                          GestureDetector(
-                            onTap: _openSignUp,
+                      AppTextField(
+                        label: 'Email Address',
+                        hint: 'name@example.com',
+                        controller: _emailController,
+                        keyboardType: TextInputType.emailAddress,
+                        autofillHints: const [
+                          AutofillHints.username,
+                          AutofillHints.email,
+                        ],
+                        textInputAction: TextInputAction.next,
+                        // Skips the "Forgot?" link between the two fields.
+                        onFieldSubmitted: (_) => _passwordFocus.requestFocus(),
+                        validator: Validators.email,
+                      ),
+                      AppTextField(
+                        label: 'Password',
+                        hint: '••••••••',
+                        controller: _passwordController,
+                        focusNode: _passwordFocus,
+                        isPassword: true,
+                        autofillHints: const [AutofillHints.password],
+                        textInputAction: TextInputAction.done,
+                        onFieldSubmitted: (_) {
+                          if (!auth.isLoading) _handleSignIn();
+                        },
+                        validator: (value) =>
+                            Validators.required(value, fieldName: 'Password'),
+                        rightAction: InkWell(
+                          onTap: auth.isLoading ? null : _handleForgotPassword,
+                          child: MinTapArea(
+                            alignment: AlignmentDirectional.bottomEnd,
                             child: Text(
-                              'Sign Up',
-                              style: AppTypography.bodyMedium.copyWith(
-                                fontWeight: FontWeight.w700,
+                              'Forgot?',
+                              style: AppTypography.bodySmall.copyWith(
                                 color: AppColors.black,
-                                decoration: TextDecoration.underline,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ),
-                        ],
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 16),
-                  ],
+                      const SizedBox(height: 32),
+                      AppButton(
+                        text: 'SIGN IN',
+                        isLoading: auth.isLoading,
+                        onPressed: auth.isLoading ? null : _handleSignIn,
+                      ),
+                      const SizedBox(height: 28),
+                      Center(
+                        child: Wrap(
+                          alignment: WrapAlignment.center,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Text(
+                              "Don't have an account? ",
+                              style: AppTypography.bodyMedium,
+                            ),
+                            InkWell(
+                              onTap: _openSignUp,
+                              child: MinTapArea(
+                                child: Text(
+                                  'Sign Up',
+                                  style: AppTypography.bodyMedium.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.black,
+                                    decoration: TextDecoration.underline,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                    ],
+                  ),
                 ),
               ),
             );
@@ -267,6 +294,9 @@ class _ResetPasswordDialogState extends State<_ResetPasswordDialog> {
           hint: 'name@example.com',
           controller: _emailController,
           keyboardType: TextInputType.emailAddress,
+          autofillHints: const [AutofillHints.email],
+          textInputAction: TextInputAction.done,
+          onFieldSubmitted: (_) => _submit(),
           validator: Validators.email,
         ),
       ),

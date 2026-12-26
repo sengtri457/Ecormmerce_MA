@@ -22,9 +22,9 @@ class _SplashScreenState extends State<SplashScreen>
   late final Animation<double> _scaleAnimation;
   late final Animation<double> _progressAnimation;
 
-  bool _isDataReady = false;
   bool _hasNavigated = false;
   bool _didInitServices = false;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -33,6 +33,8 @@ class _SplashScreenState extends State<SplashScreen>
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 2200),
+      // Also the longest wait for the data, so reduced motion must not cut it.
+      animationBehavior: AnimationBehavior.preserve,
     );
 
     _fadeAnimation = CurvedAnimation(
@@ -64,6 +66,7 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _reduceMotion = MediaQuery.disableAnimationsOf(context);
     if (!_didInitServices) {
       _didInitServices = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -105,9 +108,7 @@ class _SplashScreenState extends State<SplashScreen>
       ]);
     } catch (_) {}
 
-    if (mounted) {
-      _isDataReady = true;
-    }
+    _proceed();
   }
 
   void _proceed() {
@@ -116,7 +117,9 @@ class _SplashScreenState extends State<SplashScreen>
 
     Navigator.of(context).pushReplacement(
       PageRouteBuilder(
-        transitionDuration: const Duration(milliseconds: 450),
+        transitionDuration: _reduceMotion
+            ? Duration.zero
+            : const Duration(milliseconds: 450),
         pageBuilder: (context, animation, secondaryAnimation) =>
             const MainNavScreen(),
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
@@ -137,137 +140,135 @@ class _SplashScreenState extends State<SplashScreen>
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: () {
-            if (_isDataReady) {
-              _proceed();
-            }
-          },
-          child: AnimatedBuilder(
-            animation: _controller,
-            builder: (context, _) {
-              return FadeTransition(
-                opacity: _fadeAnimation,
-                child: LayoutBuilder(
-                  builder: (context, constraints) => SingleChildScrollView(
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                        minHeight: constraints.maxHeight,
-                      ),
-                      child: IntrinsicHeight(
-                        child: Column(
-                          children: [
-                            const Spacer(flex: 3),
-                            Center(
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Transform.scale(
-                                    scale: _scaleAnimation.value,
-                                    child: Image.asset(
-                                      'assets/images/logoDevs.png',
-                                      height: 58,
-                                      fit: BoxFit.contain,
-                                      errorBuilder:
-                                          (context, error, stackTrace) => Text(
-                                            'MA',
-                                            style: AppTypography.displayLarge
-                                                .copyWith(
-                                                  fontSize: 44,
-                                                  fontWeight: FontWeight.w700,
-                                                  letterSpacing: 4.0,
-                                                  color: AppColors.textPrimary,
-                                                ),
-                                          ),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 18),
-                                  Text(
-                                    AppScope.of(
-                                      context,
-                                    ).storefrontController.settings.storeName.toUpperCase(),
-                                    style: AppTypography.headingSmall.copyWith(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w800,
-                                      letterSpacing: 5.0,
-                                      color: AppColors.textPrimary,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  Text(
-                                    'CURATED FASHION & LIFESTYLE',
-                                    textAlign: TextAlign.center,
-                                    style: AppTypography.badge.copyWith(
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w500,
-                                      letterSpacing: 2.4,
-                                      color: AppColors.textSecondary,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 40),
-                                  SizedBox(
-                                    width: 160,
-                                    child: Column(
-                                      children: [
-                                        ClipRRect(
-                                          borderRadius:
-                                              BorderRadius.circular(2),
-                                          child: Container(
-                                            height: 3,
-                                            width: 160,
-                                            color: AppColors.surfaceSubtle,
-                                            alignment: Alignment.centerLeft,
-                                            child: FractionallySizedBox(
-                                              widthFactor: _progressAnimation
-                                                  .value
-                                                  .clamp(0.0, 1.0),
-                                              child: Container(
-                                                height: 3,
-                                                color: AppColors.terracotta,
+        child: AnimatedBuilder(
+          animation: _controller,
+          builder: (context, _) {
+            return FadeTransition(
+              opacity: _reduceMotion
+                  ? kAlwaysCompleteAnimation
+                  : _fadeAnimation,
+              child: LayoutBuilder(
+                builder: (context, constraints) => SingleChildScrollView(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: constraints.maxHeight,
+                    ),
+                    child: IntrinsicHeight(
+                      child: Column(
+                        children: [
+                          const Spacer(flex: 3),
+                          Center(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Transform.scale(
+                                  scale: _reduceMotion
+                                      ? 1
+                                      : _scaleAnimation.value,
+                                  child: Image.asset(
+                                    'assets/images/logoDevs.png',
+                                    height: 58,
+                                    fit: BoxFit.contain,
+                                    errorBuilder:
+                                        (context, error, stackTrace) => Text(
+                                          'MA',
+                                          style: AppTypography.displayLarge
+                                              .copyWith(
+                                                fontSize: 44,
+                                                fontWeight: FontWeight.w700,
+                                                letterSpacing: 4.0,
+                                                color: AppColors.textPrimary,
                                               ),
+                                        ),
+                                  ),
+                                ),
+                                const SizedBox(height: 18),
+                                Text(
+                                  AppScope.of(context)
+                                      .storefrontController
+                                      .settings
+                                      .storeName
+                                      .toUpperCase(),
+                                  style: AppTypography.headingSmall.copyWith(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: 5.0,
+                                    color: AppColors.textPrimary,
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  'CURATED FASHION & LIFESTYLE',
+                                  textAlign: TextAlign.center,
+                                  style: AppTypography.badge.copyWith(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w500,
+                                    letterSpacing: 2.4,
+                                    color: AppColors.textSecondary,
+                                  ),
+                                ),
+                                const SizedBox(height: 40),
+                                SizedBox(
+                                  width: 160,
+                                  child: Column(
+                                    children: [
+                                      ClipRRect(
+                                        borderRadius: BorderRadius.circular(2),
+                                        child: Container(
+                                          height: 3,
+                                          width: 160,
+                                          color: AppColors.surfaceSubtle,
+                                          alignment: Alignment.centerLeft,
+                                          child: FractionallySizedBox(
+                                            widthFactor: _reduceMotion
+                                                ? 1
+                                                : _progressAnimation.value
+                                                      .clamp(0.0, 1.0),
+                                            child: Container(
+                                              height: 3,
+                                              color: AppColors.terracotta,
                                             ),
                                           ),
                                         ),
-                                        const SizedBox(height: 14),
-                                        Text(
-                                          'LOADING COLLECTION',
-                                          style: AppTypography.badge.copyWith(
-                                            fontSize: 9,
-                                            letterSpacing: 1.6,
-                                            fontWeight: FontWeight.w600,
-                                            color: AppColors.textMuted,
-                                          ),
+                                      ),
+                                      const SizedBox(height: 14),
+                                      Text(
+                                        'LOADING COLLECTION',
+                                        style: AppTypography.badge.copyWith(
+                                          fontSize: 9,
+                                          letterSpacing: 1.6,
+                                          fontWeight: FontWeight.w600,
+                                          color: AppColors.textMuted,
                                         ),
-                                      ],
-                                    ),
+                                      ),
+                                    ],
                                   ),
-                                ],
-                              ),
-                            ),
-                            const Spacer(flex: 3),
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 24),
-                              child: Text(
-                                'EST. 2026',
-                                textAlign: TextAlign.center,
-                                style: AppTypography.badge.copyWith(
-                                  fontSize: 9,
-                                  fontWeight: FontWeight.w500,
-                                  letterSpacing: 2.0,
-                                  color: AppColors.textMuted,
                                 ),
+                              ],
+                            ),
+                          ),
+                          const Spacer(flex: 3),
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 24),
+                            child: Text(
+                              'EST. 2026',
+                              textAlign: TextAlign.center,
+                              style: AppTypography.badge.copyWith(
+                                fontSize: 9,
+                                fontWeight: FontWeight.w500,
+                                letterSpacing: 2.0,
+                                color: AppColors.textMuted,
                               ),
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
                 ),
-              );
-            },
-          ),
+              ),
+            );
+          },
         ),
       ),
     );

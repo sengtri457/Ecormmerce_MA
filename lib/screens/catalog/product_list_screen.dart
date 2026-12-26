@@ -271,6 +271,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
             size: 18,
             color: AppColors.black,
           ),
+          tooltip: 'Back',
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(

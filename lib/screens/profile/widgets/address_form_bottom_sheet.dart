@@ -26,10 +26,8 @@ class AddressFormBottomSheet extends StatefulWidget {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => AddressFormBottomSheet(
-        existing: existing,
-        onSave: onSave,
-      ),
+      builder: (_) =>
+          AddressFormBottomSheet(existing: existing, onSave: onSave),
     );
   }
 
@@ -143,166 +141,183 @@ class _AddressFormBottomSheetState extends State<AddressFormBottomSheet> {
       child: SafeArea(
         top: false,
         child: SingleChildScrollView(
-          child: Form(
-            key: _formKey,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
+          child: AutofillGroup(
+            child: Form(
+              key: _formKey,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          isEditing ? 'EDIT ADDRESS' : 'ADD NEW ADDRESS',
+                          style: AppTypography.headingSmall.copyWith(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 1.2,
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: 'Close',
+                        icon: const Icon(Icons.close, color: AppColors.black),
+                        onPressed: _isSubmitting
+                            ? null
+                            : () => Navigator.pop(context),
+                      ),
+                    ],
+                  ),
+                  const Divider(color: AppColors.border, height: 1),
+                  const SizedBox(height: 16),
+                  if (_submitError != null) ...[
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      margin: const EdgeInsets.only(bottom: 14),
+                      decoration: BoxDecoration(
+                        color: AppColors.alertRed.withValues(alpha: 0.08),
+                        borderRadius: BorderRadius.circular(AppRadius.sm),
+                        border: Border.all(
+                          color: AppColors.alertRed.withValues(alpha: 0.35),
+                        ),
+                      ),
                       child: Text(
-                        isEditing ? 'EDIT ADDRESS' : 'ADD NEW ADDRESS',
-                        style: AppTypography.headingSmall.copyWith(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 1.2,
+                        _submitError!,
+                        style: AppTypography.bodySmall.copyWith(
+                          color: AppColors.alertRed,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     ),
-                    IconButton(
-                      icon: const Icon(Icons.close, color: AppColors.black),
-                      onPressed: _isSubmitting
-                          ? null
-                          : () => Navigator.pop(context),
-                    ),
                   ],
-                ),
-                const Divider(color: AppColors.border, height: 1),
-                const SizedBox(height: 16),
-                if (_submitError != null) ...[
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    margin: const EdgeInsets.only(bottom: 14),
-                    decoration: BoxDecoration(
-                      color: AppColors.alertRed.withValues(alpha: 0.08),
-                      borderRadius: BorderRadius.circular(AppRadius.sm),
-                      border: Border.all(
-                        color: AppColors.alertRed.withValues(alpha: 0.35),
-                      ),
+                  AppTextField(
+                    label: 'Label',
+                    hint: 'Home, Office, etc.',
+                    controller: _labelCtrl,
+                    textInputAction: TextInputAction.next,
+                    validator: (v) => _validateRequiredMax(
+                      v,
+                      fieldName: 'Label',
+                      maxLength: 50,
                     ),
-                    child: Text(
-                      _submitError!,
+                  ),
+                  const SizedBox(height: 14),
+                  AppTextField(
+                    label: 'Recipient Name',
+                    hint: 'Full name',
+                    controller: _recipientCtrl,
+                    autofillHints: const [AutofillHints.name],
+                    textInputAction: TextInputAction.next,
+                    validator: (v) => _validateRequiredMax(
+                      v,
+                      fieldName: 'Recipient name',
+                      maxLength: 100,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  AppTextField(
+                    label: 'Phone Number',
+                    hint: '+855 12 345 678',
+                    controller: _phoneCtrl,
+                    autofillHints: const [AutofillHints.telephoneNumber],
+                    textInputAction: TextInputAction.next,
+                    keyboardType: TextInputType.phone,
+                    validator: (v) {
+                      final err = Validators.phone(v, isRequired: true);
+                      if (err != null) return err;
+                      if (v!.trim().length > 30) {
+                        return 'Phone number must not exceed 30 characters';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 14),
+                  AppTextField(
+                    label: 'Street Address',
+                    hint: 'Street, building, apartment',
+                    controller: _streetCtrl,
+                    autofillHints: const [AutofillHints.fullStreetAddress],
+                    textInputAction: TextInputAction.next,
+                    validator: (v) =>
+                        _validateRequiredMax(v, fieldName: 'Street address'),
+                  ),
+                  const SizedBox(height: 14),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: AppTextField(
+                          label: 'City',
+                          hint: 'e.g. Phnom Penh',
+                          controller: _cityCtrl,
+                          autofillHints: const [AutofillHints.addressCity],
+                          textInputAction: TextInputAction.next,
+                          validator: (v) => _validateRequiredMax(
+                            v,
+                            fieldName: 'City',
+                            maxLength: 100,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: AppTextField(
+                          label: 'Country',
+                          hint: 'e.g. Cambodia',
+                          controller: _countryCtrl,
+                          autofillHints: const [AutofillHints.countryName],
+                          textInputAction: TextInputAction.next,
+                          validator: (v) => _validateRequiredMax(
+                            v,
+                            fieldName: 'Country',
+                            maxLength: 100,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  AppTextField(
+                    label: 'Postal Code (Optional)',
+                    hint: 'e.g. 12000',
+                    controller: _postalCodeCtrl,
+                    autofillHints: const [AutofillHints.postalCode],
+                    textInputAction: TextInputAction.done,
+                    onFieldSubmitted: (_) {
+                      if (!_isSubmitting) _handleSubmit();
+                    },
+                    validator: (v) {
+                      if (v != null && v.trim().length > 20) {
+                        return 'Postal code must not exceed 20 characters';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 8),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    activeThumbColor: AppColors.black,
+                    title: Text(
+                      'Set as default shipping address',
                       style: AppTypography.bodySmall.copyWith(
-                        color: AppColors.alertRed,
-                        fontWeight: FontWeight.w500,
+                        color: AppColors.textPrimary,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
+                    value: _isDefault,
+                    onChanged: _isSubmitting
+                        ? null
+                        : (val) => setState(() => _isDefault = val),
+                  ),
+                  const SizedBox(height: 12),
+                  AppButton(
+                    text: isEditing ? 'UPDATE ADDRESS' : 'SAVE ADDRESS',
+                    isLoading: _isSubmitting,
+                    onPressed: _isSubmitting ? null : _handleSubmit,
                   ),
                 ],
-                AppTextField(
-                  label: 'Label',
-                  hint: 'Home, Office, etc.',
-                  controller: _labelCtrl,
-                  validator: (v) => _validateRequiredMax(
-                    v,
-                    fieldName: 'Label',
-                    maxLength: 50,
-                  ),
-                ),
-                const SizedBox(height: 14),
-                AppTextField(
-                  label: 'Recipient Name',
-                  hint: 'Full name',
-                  controller: _recipientCtrl,
-                  validator: (v) => _validateRequiredMax(
-                    v,
-                    fieldName: 'Recipient name',
-                    maxLength: 100,
-                  ),
-                ),
-                const SizedBox(height: 14),
-                AppTextField(
-                  label: 'Phone Number',
-                  hint: '+855 12 345 678',
-                  controller: _phoneCtrl,
-                  keyboardType: TextInputType.phone,
-                  validator: (v) {
-                    final err = Validators.phone(v, isRequired: true);
-                    if (err != null) return err;
-                    if (v!.trim().length > 30) {
-                      return 'Phone number must not exceed 30 characters';
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 14),
-                AppTextField(
-                  label: 'Street Address',
-                  hint: 'Street, building, apartment',
-                  controller: _streetCtrl,
-                  validator: (v) => _validateRequiredMax(
-                    v,
-                    fieldName: 'Street address',
-                  ),
-                ),
-                const SizedBox(height: 14),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: AppTextField(
-                        label: 'City',
-                        hint: 'e.g. Phnom Penh',
-                        controller: _cityCtrl,
-                        validator: (v) => _validateRequiredMax(
-                          v,
-                          fieldName: 'City',
-                          maxLength: 100,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: AppTextField(
-                        label: 'Country',
-                        hint: 'e.g. Cambodia',
-                        controller: _countryCtrl,
-                        validator: (v) => _validateRequiredMax(
-                          v,
-                          fieldName: 'Country',
-                          maxLength: 100,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                AppTextField(
-                  label: 'Postal Code (Optional)',
-                  hint: 'e.g. 12000',
-                  controller: _postalCodeCtrl,
-                  validator: (v) {
-                    if (v != null && v.trim().length > 20) {
-                      return 'Postal code must not exceed 20 characters';
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 8),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  activeThumbColor: AppColors.black,
-                  title: Text(
-                    'Set as default shipping address',
-                    style: AppTypography.bodySmall.copyWith(
-                      color: AppColors.textPrimary,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  value: _isDefault,
-                  onChanged: _isSubmitting
-                      ? null
-                      : (val) => setState(() => _isDefault = val),
-                ),
-                const SizedBox(height: 12),
-                AppButton(
-                  text: isEditing ? 'UPDATE ADDRESS' : 'SAVE ADDRESS',
-                  isLoading: _isSubmitting,
-                  onPressed: _isSubmitting ? null : _handleSubmit,
-                ),
-              ],
+              ),
             ),
           ),
         ),

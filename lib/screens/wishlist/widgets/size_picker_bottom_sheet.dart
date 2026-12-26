@@ -1,5 +1,7 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../../core/di/app_scope.dart';
 import '../../../helpers/app_colors.dart';
 import '../../../helpers/app_typography.dart';
@@ -215,6 +217,7 @@ class _SizePickerBottomSheetState extends State<SizePickerBottomSheet> {
 
   void _onColorSelected(String colorName) {
     if (colorName.toLowerCase() == _selectedColor.toLowerCase()) return;
+    HapticFeedback.selectionClick();
     final previousSize =
         _sizes.isNotEmpty ? _sizes[_selectedIndex.clamp(0, _sizes.length - 1)] : null;
     final nextSizes = _computeSizesForColor(colorName);
@@ -253,6 +256,7 @@ class _SizePickerBottomSheetState extends State<SizePickerBottomSheet> {
       } else if (variant != null && variant.id.isNotEmpty) {
         final deps = AppScope.of(context);
         if (deps.authController.isLoggedIn) {
+          HapticFeedback.lightImpact();
           final messenger = ScaffoldMessenger.of(context);
           final title = widget.product.title;
           final onGoToBag = widget.onGoToBag;
@@ -312,7 +316,7 @@ class _SizePickerBottomSheetState extends State<SizePickerBottomSheet> {
         color: AppColors.white,
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+      padding: const EdgeInsets.fromLTRB(20, 6, 20, 24),
       child: SafeArea(
         top: false,
         child: SingleChildScrollView(
@@ -337,7 +341,12 @@ class _SizePickerBottomSheetState extends State<SizePickerBottomSheet> {
                   alignment: Alignment.centerRight,
                   child: IconButton(
                     padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
+                    constraints: const BoxConstraints(
+                      minWidth: 44,
+                      minHeight: 44,
+                    ),
+                    alignment: Alignment.centerRight,
+                    tooltip: 'Close',
                     icon: const Icon(
                       Icons.close,
                       size: 22,
@@ -394,6 +403,10 @@ class _SizePickerBottomSheetState extends State<SizePickerBottomSheet> {
                   ),
                 ),
                 onSelectedItemChanged: (index) {
+                  // The wheel already does this itself on iOS.
+                  if (defaultTargetPlatform != TargetPlatform.iOS) {
+                    HapticFeedback.selectionClick();
+                  }
                   setState(() {
                     _selectedIndex = index;
                   });

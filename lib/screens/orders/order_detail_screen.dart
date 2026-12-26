@@ -244,6 +244,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
               color: AppColors.black,
               size: 18,
             ),
+            tooltip: 'Back',
             onPressed: () => Navigator.pop(context, _didMutate),
           ),
           title: Text(

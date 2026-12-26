@@ -202,6 +202,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             color: AppColors.black,
             size: 20,
           ),
+          tooltip: 'Back',
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(

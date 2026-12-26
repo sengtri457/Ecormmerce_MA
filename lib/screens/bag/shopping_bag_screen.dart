@@ -11,6 +11,7 @@ import '../../models/recommendation_models.dart';
 import '../../repositories/cart_repository.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_image.dart';
+import '../../widgets/min_tap_area.dart';
 import '../../widgets/sticky_bottom_bar.dart';
 import '../auth/sign_in_screen.dart';
 import '../checkout/checkout_screen.dart';
@@ -254,6 +255,7 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
                   color: AppColors.black,
                   size: 20,
                 ),
+                tooltip: 'Back',
                 onPressed: _handleBack,
               )
             : null,
@@ -273,6 +275,7 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
               color: AppColors.black,
               size: 24,
             ),
+            tooltip: 'Wishlist',
             onPressed: _navigateToWishlist,
           ),
           const SizedBox(width: 8),
@@ -517,51 +520,54 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
     required VoidCallback onToggleSelectAll,
   }) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         children: [
-          InkWell(
-            onTap: onToggleSelectAll,
-            borderRadius: BorderRadius.circular(4),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 20,
-                    height: 20,
-                    decoration: BoxDecoration(
-                      color: isAllSelected
-                          ? AppColors.black
-                          : Colors.transparent,
-                      borderRadius: BorderRadius.circular(4),
-                      border: Border.all(
+          Semantics(
+            container: true,
+            checked: isAllSelected,
+            child: InkWell(
+              onTap: onToggleSelectAll,
+              borderRadius: BorderRadius.circular(4),
+              child: MinTapArea(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 20,
+                      height: 20,
+                      decoration: BoxDecoration(
                         color: isAllSelected
                             ? AppColors.black
-                            : AppColors.borderDark,
-                        width: 1.4,
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(4),
+                        border: Border.all(
+                          color: isAllSelected
+                              ? AppColors.black
+                              : AppColors.borderDark,
+                          width: 1.4,
+                        ),
+                      ),
+                      child: isAllSelected
+                          ? const Icon(
+                              Icons.check,
+                              size: 14,
+                              color: AppColors.white,
+                            )
+                          : null,
+                    ),
+                    const SizedBox(width: 10),
+                    Text(
+                      'SELECT ALL',
+                      style: AppTypography.badge.copyWith(
+                        fontSize: 11,
+                        letterSpacing: 1.0,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textPrimary,
                       ),
                     ),
-                    child: isAllSelected
-                        ? const Icon(
-                            Icons.check,
-                            size: 14,
-                            color: AppColors.white,
-                          )
-                        : null,
-                  ),
-                  const SizedBox(width: 10),
-                  Text(
-                    'SELECT ALL',
-                    style: AppTypography.badge.copyWith(
-                      fontSize: 11,
-                      letterSpacing: 1.0,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

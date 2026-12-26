@@ -112,36 +112,43 @@ class ProductCard extends StatelessWidget {
                       Positioned(
                         top: 2,
                         right: 2,
-                        child: Material(
-                          color: Colors.transparent,
-                          child: InkWell(
-                            onTap: () => WishlistActionHelper.toggleFavorite(
-                              context,
-                              product,
-                            ),
-                            customBorder: const CircleBorder(),
-                            child: Container(
-                              width: 44,
-                              height: 44,
-                              alignment: Alignment.center,
+                        child: Semantics(
+                          container: true,
+                          button: true,
+                          label: activeFav
+                              ? 'Remove from wishlist'
+                              : 'Add to wishlist',
+                          child: Material(
+                            color: Colors.transparent,
+                            child: InkWell(
+                              onTap: () => WishlistActionHelper.toggleFavorite(
+                                context,
+                                product,
+                              ),
+                              customBorder: const CircleBorder(),
                               child: Container(
-                                width: 32,
-                                height: 32,
-                                decoration: BoxDecoration(
-                                  color: AppColors.white.withValues(alpha: 0.92),
-                                  shape: BoxShape.circle,
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black.withValues(alpha: 0.08),
-                                      blurRadius: 6,
-                                      offset: const Offset(0, 2),
-                                    ),
-                                  ],
-                                ),
-                                child: Icon(
-                                  activeFav ? Icons.favorite : Icons.favorite_border,
-                                  size: 17,
-                                  color: activeFav ? AppColors.saleRed : AppColors.black,
+                                width: 44,
+                                height: 44,
+                                alignment: Alignment.center,
+                                child: Container(
+                                  width: 32,
+                                  height: 32,
+                                  decoration: BoxDecoration(
+                                    color: AppColors.white.withValues(alpha: 0.92),
+                                    shape: BoxShape.circle,
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black.withValues(alpha: 0.08),
+                                        blurRadius: 6,
+                                        offset: const Offset(0, 2),
+                                      ),
+                                    ],
+                                  ),
+                                  child: Icon(
+                                    activeFav ? Icons.favorite : Icons.favorite_border,
+                                    size: 17,
+                                    color: activeFav ? AppColors.saleRed : AppColors.black,
+                                  ),
                                 ),
                               ),
                             ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../helpers/app_colors.dart';
 import '../helpers/app_typography.dart';
+import 'min_tap_area.dart';
 
 class AppRatingStars extends StatelessWidget {
   final double rating;
@@ -132,12 +133,20 @@ class AppRatingStars extends StatelessWidget {
         );
       }
 
-      return GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: () => onRatingChanged?.call(starNumber.toDouble()),
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: starSpacing / 2),
-          child: starIcon,
+      return Semantics(
+        container: true,
+        button: true,
+        selected: rating == starNumber,
+        label: starNumber == 1 ? '1 star' : '$starNumber stars',
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => onRatingChanged?.call(starNumber.toDouble()),
+          child: MinTapArea(
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: starSpacing / 2),
+              child: starIcon,
+            ),
+          ),
         ),
       );
     });
