@@ -308,7 +308,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                         const SizedBox(height: 14),
                         _buildPriceBreakdownCard(detail),
                       ],
-                      if (detail != null && detail.statusHistory.isNotEmpty) ...[
+                      if (detail != null &&
+                          detail.statusHistory.isNotEmpty) ...[
                         const SizedBox(height: 14),
                         _buildStatusTimelineCard(detail.statusHistory),
                       ],
@@ -320,8 +321,10 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                       const SizedBox(height: 24),
                       AppButton(
                         text: 'CONTINUE SHOPPING',
-                        onPressed: () =>
-                            Navigator.popUntil(context, (route) => route.isFirst),
+                        onPressed: () => Navigator.popUntil(
+                          context,
+                          (route) => route.isFirst,
+                        ),
                       ),
                     ],
                   ),
@@ -349,11 +352,14 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Text(
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: 8,
+              runSpacing: 6,
+              children: [
+                Text(
                   detail != null && detail.orderNumber.isNotEmpty
                       ? 'Order ${detail.orderNumber}'
                       : 'Order ${widget.orderId}',
@@ -362,30 +368,28 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                     fontWeight: FontWeight.w800,
                   ),
                 ),
-              ),
-              if (detail != null) ...[
-                const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 3,
-                  ),
-                  decoration: BoxDecoration(
-                    color: badgeColor.withValues(alpha: 0.10),
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  child: Text(
-                    detail.status.label.toUpperCase(),
-                    style: AppTypography.badge.copyWith(
-                      fontSize: 9,
-                      fontWeight: FontWeight.w800,
-                      color: badgeColor,
-                      letterSpacing: 0.6,
+                if (detail != null)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: badgeColor.withValues(alpha: 0.10),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: Text(
+                      detail.status.label.toUpperCase(),
+                      style: AppTypography.badge.copyWith(
+                        fontSize: 9,
+                        fontWeight: FontWeight.w800,
+                        color: badgeColor,
+                        letterSpacing: 0.6,
+                      ),
                     ),
                   ),
-                ),
               ],
-            ],
+            ),
           ),
           if (detail != null) ...[
             const SizedBox(height: 12),
@@ -525,10 +529,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (canPay) ...[
-            AppButton(
-              text: 'PAY NOW',
-              onPressed: () => _openPayNow(detail),
-            ),
+            AppButton(text: 'PAY NOW', onPressed: () => _openPayNow(detail)),
             if (canCancel) const SizedBox(height: 10),
           ],
           if (canCancel)
@@ -755,7 +756,10 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
             ),
           ),
           const SizedBox(height: 10),
-          _row('Subtotal', '${detail.subtotal.toCurrency()} ${detail.currency}'),
+          _row(
+            'Subtotal',
+            '${detail.subtotal.toCurrency()} ${detail.currency}',
+          ),
           const SizedBox(height: 8),
           _row(
             'Shipping',

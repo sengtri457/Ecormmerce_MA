@@ -77,7 +77,7 @@ class ProductColorSelector extends StatelessWidget {
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           color: c.hex.toColor(),
-                          border: Border.all(color: AppColors.borderDark),
+                          border: Border.all(color: AppColors.placeholder),
                         ),
                       ),
                     ),

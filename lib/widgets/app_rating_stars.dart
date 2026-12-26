@@ -77,25 +77,29 @@ class AppRatingStars extends StatelessWidget {
           color: AppColors.textPrimary,
         );
 
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Icon(Icons.star_rounded, size: starSize, color: color),
-        SizedBox(width: starSpacing),
-        Text(formattedRating, style: effectiveTextStyle),
-        if (showLabel && reviewCount != null) ...[
-          const SizedBox(width: 2),
-          Text(
-            '($reviewCount)',
-            style: effectiveTextStyle.copyWith(
-              fontWeight: FontWeight.w400,
-              color: AppColors.textSecondary,
-              fontSize: (effectiveTextStyle.fontSize ?? 11) - 1,
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.centerLeft,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Icon(Icons.star_rounded, size: starSize, color: color),
+          SizedBox(width: starSpacing),
+          Text(formattedRating, style: effectiveTextStyle),
+          if (showLabel && reviewCount != null) ...[
+            const SizedBox(width: 2),
+            Text(
+              '($reviewCount)',
+              style: effectiveTextStyle.copyWith(
+                fontWeight: FontWeight.w400,
+                color: AppColors.textSecondary,
+                fontSize: (effectiveTextStyle.fontSize ?? 11) - 1,
+              ),
             ),
-          ),
+          ],
         ],
-      ],
+      ),
     );
   }
 

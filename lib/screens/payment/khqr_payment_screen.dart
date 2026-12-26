@@ -182,10 +182,8 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-          builder: (_) => PaymentSuccessScreen(
-            order: widget.order,
-            payment: payment,
-          ),
+          builder: (_) =>
+              PaymentSuccessScreen(order: widget.order, payment: payment),
         ),
       );
     });
@@ -307,23 +305,22 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 12,
+            runSpacing: 8,
             children: [
-              Expanded(
-                child: Text(
-                  'Order ${widget.order.orderNumber}',
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.badge.copyWith(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.8,
-                    color: AppColors.textSecondary,
-                  ),
+              Text(
+                'Order ${widget.order.orderNumber}',
+                style: AppTypography.badge.copyWith(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.8,
+                  color: AppColors.textSecondary,
                 ),
               ),
               if (payment.expiresAt != null) ...[
-                const SizedBox(width: 12),
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 12,

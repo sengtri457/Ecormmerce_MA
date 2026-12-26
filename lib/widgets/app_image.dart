@@ -1,5 +1,7 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import '../helpers/app_colors.dart';
+import 'app_wireframe.dart';
 
 class AppImage extends StatelessWidget {
   final String imagePath;
@@ -55,13 +57,13 @@ class AppImage extends StatelessWidget {
                 errorBuilder: (_, _, _) => errorWidget ?? _buildPlaceholder(),
               );
             }
-            return _buildNetworkImage(fallbackUrl!);
+            return _buildNetworkImage(context, fallbackUrl!);
           }
           return errorWidget ?? _buildPlaceholder();
         },
       );
     } else {
-      image = _buildNetworkImage(path);
+      image = _buildNetworkImage(context, path);
     }
 
     if (borderRadius != null) {
@@ -71,19 +73,21 @@ class AppImage extends StatelessWidget {
     return image;
   }
 
-  Widget _buildNetworkImage(String url) {
-    return Image.network(
-      url,
+  Widget _buildNetworkImage(BuildContext context, String url) {
+    final fade = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 200);
+    return CachedNetworkImage(
+      imageUrl: url,
       width: width,
       height: height,
       fit: fit,
-      loadingBuilder: (context, child, loadingProgress) {
-        if (loadingProgress == null) return child;
-        return placeholder ?? _buildPlaceholder();
-      },
-      errorBuilder: (context, error, stackTrace) {
-        return errorWidget ?? _buildPlaceholder();
-      },
+      fadeInDuration: fade,
+      fadeOutDuration: fade,
+      placeholder: (_, _) =>
+          placeholder ??
+          AppWireframe.box(width: width, height: height, borderRadius: 0),
+      errorWidget: (_, _, _) => errorWidget ?? _buildPlaceholder(),
     );
   }
 

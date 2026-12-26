@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import '../../../helpers/app_colors.dart';
 import '../../../helpers/app_typography.dart';
@@ -25,9 +27,11 @@ class HomeHeroCarousel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (slides.isEmpty) return const SizedBox.shrink();
+    final textScale = MediaQuery.textScalerOf(context).scale(10) / 10;
 
     return SizedBox(
-      height: 264,
+      // Grows with the text size so the banner copy always fits.
+      height: 264 + 70 * math.max(0, textScale - 1),
       child: Stack(
         children: [
           PageView.builder(
@@ -197,14 +201,7 @@ class HomeHeroCarousel extends StatelessWidget {
           Container(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(6),
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Colors.transparent,
-                  Colors.black.withValues(alpha: 0.85),
-                ],
-              ),
+              gradient: AppColors.photoScrim,
             ),
             padding: const EdgeInsets.all(16),
             child: Column(

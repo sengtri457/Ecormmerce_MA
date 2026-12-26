@@ -544,7 +544,7 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
                         border: Border.all(
                           color: isAllSelected
                               ? AppColors.black
-                              : AppColors.borderDark,
+                              : AppColors.placeholder,
                           width: 1.4,
                         ),
                       ),
@@ -571,9 +571,8 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
               ),
             ),
           ),
-          const Spacer(),
           const SizedBox(width: 8),
-          Flexible(
+          Expanded(
             child: Text(
               '$selectedCount OF $totalCount SELECTED',
               maxLines: 1,

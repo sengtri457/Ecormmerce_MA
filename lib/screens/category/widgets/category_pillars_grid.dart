@@ -75,16 +75,7 @@ class CategoryPillarsGrid extends StatelessWidget {
               fit: BoxFit.cover,
             ),
             Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Colors.transparent,
-                    Colors.black.withValues(alpha: 0.75),
-                  ],
-                ),
-              ),
+              decoration: const BoxDecoration(gradient: AppColors.photoScrim),
             ),
             if (badge != null)
               Positioned(

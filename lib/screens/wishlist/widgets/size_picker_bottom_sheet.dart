@@ -369,6 +369,8 @@ class _SizePickerBottomSheetState extends State<SizePickerBottomSheet> {
                   return ChoiceChip(
                     label: Text(
                       color.name,
+                      // A chip measures its label before the web font arrives.
+                      overflow: TextOverflow.visible,
                       style: AppTypography.badge.copyWith(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,

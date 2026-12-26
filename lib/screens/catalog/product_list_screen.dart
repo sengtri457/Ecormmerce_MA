@@ -329,6 +329,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
                           },
                           decoration: const InputDecoration(
                             hintText: 'Search collection, designer...',
+                            hintStyle: TextStyle(color: AppColors.placeholder),
                             border: InputBorder.none,
                             isDense: true,
                           ),
@@ -368,6 +369,8 @@ class _ProductListScreenState extends State<ProductListScreen> {
                       return ChoiceChip(
                         label: Text(
                           sub.name,
+                          // A chip measures its label before the web font arrives.
+                          overflow: TextOverflow.visible,
                           style: AppTypography.bodySmall.copyWith(
                             color: isSel
                                 ? AppColors.white
