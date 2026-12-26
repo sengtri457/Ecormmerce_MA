@@ -118,6 +118,8 @@ class AppDependencies {
       checkoutRepository: checkoutRepository,
       idempotency: idempotency,
       cartController: cartController,
+      initialPaymentMethods:
+          storefrontController.settings.availablePaymentMethods,
     );
   }
 
@@ -176,7 +178,8 @@ class AppDependencies {
     final resolved = config ?? AppConfig.fromEnvironment();
     final apiClient = ApiClient(config: resolved);
 
-    final resolvedAuthRepo = authRepository ?? _resolveSupabaseAuthRepo(resolved);
+    final resolvedAuthRepo =
+        authRepository ?? _resolveSupabaseAuthRepo(resolved);
     final resolvedUserRepo = userRepository ?? RemoteUserRepository(apiClient);
     final resolvedStorefrontRepo =
         storefrontRepository ?? RemoteStorefrontRepository(apiClient);
@@ -282,11 +285,7 @@ class AppDependencies {
 class AppScope extends InheritedWidget {
   final AppDependencies dependencies;
 
-  const AppScope({
-    super.key,
-    required this.dependencies,
-    required super.child,
-  });
+  const AppScope({super.key, required this.dependencies, required super.child});
 
   static AppDependencies of(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<AppScope>();

@@ -187,6 +187,7 @@ class _FakeCheckoutRepo implements CheckoutRepository {
     required String idempotencyKey,
     String? promoCode,
     String? notes,
+    String? paymentMethod,
   }) async {
     placedKeys.add(idempotencyKey);
     if (failNextPlaceOrderConflict) {

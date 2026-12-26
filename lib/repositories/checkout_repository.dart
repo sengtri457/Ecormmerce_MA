@@ -14,6 +14,7 @@ abstract class CheckoutRepository {
     required String idempotencyKey,
     String? promoCode,
     String? notes,
+    String? paymentMethod,
   });
 }
 
@@ -52,6 +53,7 @@ class RemoteCheckoutRepository implements CheckoutRepository {
     required String idempotencyKey,
     String? promoCode,
     String? notes,
+    String? paymentMethod,
   }) async {
     final cleanPromo = _normalizeOptional(promoCode, uppercase: true);
     final cleanNotes = _normalizeOptional(notes);
@@ -64,6 +66,7 @@ class RemoteCheckoutRepository implements CheckoutRepository {
         'idempotencyKey': idempotencyKey,
         'promoCode': ?cleanPromo,
         'notes': ?cleanNotes,
+        'paymentMethod': ?paymentMethod,
       },
     );
     final envelope = SuccessResponse<CheckoutOrder>.fromJson(

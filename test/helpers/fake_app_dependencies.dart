@@ -7,6 +7,7 @@ import 'package:ecormmerce_ma/models/category_item.dart';
 import 'package:ecormmerce_ma/models/checkout_models.dart';
 import 'package:ecormmerce_ma/models/department_taxonomy.dart';
 import 'package:ecormmerce_ma/models/order_models.dart';
+import 'package:ecormmerce_ma/models/payment_method.dart';
 import 'package:ecormmerce_ma/models/payment_models.dart';
 import 'package:ecormmerce_ma/models/product.dart';
 import 'package:ecormmerce_ma/models/promotion_validation.dart';
@@ -301,9 +302,7 @@ class FakeStorefrontRepository implements StorefrontRepository {
       name: 'SHOES',
       slug: 'shoes',
       image: '',
-      subcategories: [
-        Subcategory(id: 'sub-$deptSlug-boots', name: 'Boots'),
-      ],
+      subcategories: [Subcategory(id: 'sub-$deptSlug-boots', name: 'Boots')],
     ),
     CategoryItem(
       id: 'cat-$deptSlug-accessories',
@@ -311,9 +310,7 @@ class FakeStorefrontRepository implements StorefrontRepository {
       name: 'ACCESSORIES',
       slug: 'accessories',
       image: '',
-      subcategories: [
-        Subcategory(id: 'sub-$deptSlug-bags', name: 'Bags'),
-      ],
+      subcategories: [Subcategory(id: 'sub-$deptSlug-bags', name: 'Bags')],
     ),
   ];
 
@@ -412,8 +409,13 @@ class FakeCatalogRepository implements CatalogRepository {
   CatalogProductQuery? lastQuery;
 
   @override
-  Future<List<String>> getAvailableSizes() async =>
-      const ['XS', 'S', 'M', 'L', 'XL'];
+  Future<List<String>> getAvailableSizes() async => const [
+    'XS',
+    'S',
+    'M',
+    'L',
+    'XL',
+  ];
 
   @override
   Future<Product> getProductById(int id) async {
@@ -550,8 +552,7 @@ class FakeReviewRepository implements ReviewRepository {
         ratingDistribution: const {},
       );
     }
-    final avg =
-        list.fold<double>(0, (sum, r) => sum + r.rating) / list.length;
+    final avg = list.fold<double>(0, (sum, r) => sum + r.rating) / list.length;
     return ProductRatingSummary(
       productId: productId,
       averageRating: double.parse(avg.toStringAsFixed(1)),
@@ -602,10 +603,7 @@ class FakeWishlistRepository implements WishlistRepository {
   @override
   Future<WishlistCheckResult> checkWishlist(int productId) async {
     final exists = items.any((i) => i.productId == productId);
-    return WishlistCheckResult(
-      productId: productId,
-      inWishlist: exists,
-    );
+    return WishlistCheckResult(productId: productId, inWishlist: exists);
   }
 
   @override
@@ -691,7 +689,9 @@ class FakeCartRepository implements CartRepository {
     await addItemGate?.future;
     final idx = items.indexWhere((i) => i.variantId == variantId);
     if (idx != -1) {
-      items[idx] = items[idx].copyWith(quantity: items[idx].quantity + quantity);
+      items[idx] = items[idx].copyWith(
+        quantity: items[idx].quantity + quantity,
+      );
       return buildModel();
     }
     Product? foundProduct;
@@ -879,7 +879,10 @@ class FakeAddressRepository implements AddressRepository {
   }
 
   @override
-  Future<UserAddress> updateAddress(String addressId, UserAddress address) async {
+  Future<UserAddress> updateAddress(
+    String addressId,
+    UserAddress address,
+  ) async {
     final idx = addresses.indexWhere((a) => a.id == addressId);
     if (idx != -1) {
       addresses[idx] = address.copyWith(id: addressId);
@@ -1015,6 +1018,9 @@ class FakeCheckoutRepository implements CheckoutRepository {
   final Map<String, CheckoutOrder> _ordersByIdemKey = {};
   int _nextOrderSeq = 1;
 
+  /// Empty means a backend that does not send payment methods yet.
+  List<PaymentMethodOption> paymentMethods = const [];
+
   /// When set, previewing and placing an order both fail with it.
   ApiException? previewError;
 
@@ -1031,6 +1037,7 @@ class FakeCheckoutRepository implements CheckoutRepository {
     required String idempotencyKey,
     String? promoCode,
     String? notes,
+    String? paymentMethod,
   }) async {
     final existing = _ordersByIdemKey[idempotencyKey];
     if (existing != null) return existing;
@@ -1041,10 +1048,13 @@ class FakeCheckoutRepository implements CheckoutRepository {
       notes: notes,
     );
     final seq = (_nextOrderSeq++).toString().padLeft(3, '0');
+    final isCash = paymentMethod == PaymentMethod.cashOnDelivery.apiValue;
     final order = CheckoutOrder(
       orderId: 'ord-fake-$seq',
       orderNumber: 'MA-20261221-$seq',
-      status: 'PAYMENT_PENDING',
+      status: isCash ? 'PROCESSING' : 'PAYMENT_PENDING',
+      paymentMethod: paymentMethod ?? PaymentMethod.bakongKhqr.apiValue,
+      exchangeRate: 4100,
       currency: preview.currency,
       subtotal: preview.subtotal,
       shippingFee: preview.shippingFee,
@@ -1056,7 +1066,9 @@ class FakeCheckoutRepository implements CheckoutRepository {
       notes: notes,
       estimatedShipDate: preview.estimatedShipDate,
       refundWindowDays: preview.refundWindowDays,
-      paymentExpiresAt: DateTime.now().add(const Duration(minutes: 15)),
+      paymentExpiresAt: isCash
+          ? null
+          : DateTime.now().add(const Duration(minutes: 15)),
       createdAt: DateTime.now(),
     );
     _ordersByIdemKey[idempotencyKey] = order;
@@ -1089,8 +1101,11 @@ class FakeCheckoutRepository implements CheckoutRepository {
         appliedCode = promo.code;
       }
     }
-    final total = (cart.estimatedSubtotal + cart.estimatedShippingFee - discount)
-        .clamp(0.0, double.infinity);
+    final total =
+        (cart.estimatedSubtotal + cart.estimatedShippingFee - discount).clamp(
+          0.0,
+          double.infinity,
+        );
 
     return CheckoutPreview(
       items: selected
@@ -1127,6 +1142,7 @@ class FakeCheckoutRepository implements CheckoutRepository {
       totalAmount: total,
       appliedPromoCode: appliedCode,
       currency: 'USD',
+      availablePaymentMethods: paymentMethods,
       estimatedShipDate: '2026-12-23',
       refundWindowDays: 7,
     );

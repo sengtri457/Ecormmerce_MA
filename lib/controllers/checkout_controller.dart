@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import '../core/network/api_envelope.dart';
 import '../core/network/idempotency.dart';
 import '../models/checkout_models.dart';
+import '../models/payment_method.dart';
 import '../repositories/checkout_repository.dart';
 import 'cart_controller.dart';
 
@@ -11,7 +12,9 @@ class CheckoutController extends ChangeNotifier {
   final CheckoutRepository _checkoutRepository;
   final IdempotencyKeyGenerator _idempotency;
   final CartController? _cartController;
+  final List<PaymentMethodOption> _initialPaymentMethods;
 
+  PaymentMethod? _chosenPaymentMethod;
   CheckoutPreview? _preview;
   CheckoutOrder? _placedOrder;
   bool _isLoadingPreview = false;
@@ -29,9 +32,11 @@ class CheckoutController extends ChangeNotifier {
     required CheckoutRepository checkoutRepository,
     IdempotencyKeyGenerator idempotency = const IdempotencyKeyGenerator(),
     CartController? cartController,
+    List<PaymentMethodOption> initialPaymentMethods = const [],
   }) : _checkoutRepository = checkoutRepository,
        _idempotency = idempotency,
-       _cartController = cartController;
+       _cartController = cartController,
+       _initialPaymentMethods = initialPaymentMethods;
 
   CheckoutPreview? get preview => _preview;
   CheckoutOrder? get placedOrder => _placedOrder;
@@ -43,6 +48,22 @@ class CheckoutController extends ChangeNotifier {
   bool get isConflictError => _lastErrorStatusCode == 409;
   String? get currentIdempotencyKey => _activeIdempotencyKey;
 
+  /// Empty when the backend does not send payment methods yet.
+  List<PaymentMethodOption> get paymentMethods =>
+      _preview?.availablePaymentMethods ?? _initialPaymentMethods;
+
+  /// Null when the shopper has to choose before ordering.
+  PaymentMethod? get selectedPaymentMethod =>
+      resolvePaymentMethod(paymentMethods, _chosenPaymentMethod);
+
+  void selectPaymentMethod(PaymentMethod method) {
+    if (_isPlacingOrder || _isDisposed) return;
+    _chosenPaymentMethod = method;
+    _placeOrderError = null;
+    _lastErrorStatusCode = null;
+    _safeNotify();
+  }
+
   String buildInputSignature({
     required String shippingAddressId,
     String? promoCode,
@@ -53,7 +74,8 @@ class CheckoutController extends ChangeNotifier {
     final normalizedPromo = (promoCode ?? '').trim().toUpperCase();
     final normalizedNotes = (notes ?? '').trim();
     final normalizedCart = cartSignature ?? _currentCartSignature();
-    return '$normalizedAddr|$normalizedPromo|$normalizedNotes|$normalizedCart';
+    final method = selectedPaymentMethod?.apiValue ?? '';
+    return '$normalizedAddr|$normalizedPromo|$normalizedNotes|$normalizedCart|$method';
   }
 
   String resolveIdempotencyKey({
@@ -151,6 +173,11 @@ class CheckoutController extends ChangeNotifier {
     String? cartSignature,
   }) async {
     if (_isPlacingOrder || _isDisposed) return null;
+    final paymentMethod = selectedPaymentMethod;
+    if (paymentMethod == null) return null;
+    // Once tried, a default counts as the shopper's choice, so losing it asks
+    // them to choose again instead of switching how they pay.
+    _chosenPaymentMethod = paymentMethod;
 
     final idempotencyKey = resolveIdempotencyKey(
       shippingAddressId: shippingAddressId,
@@ -170,6 +197,7 @@ class CheckoutController extends ChangeNotifier {
         idempotencyKey: idempotencyKey,
         promoCode: promoCode,
         notes: notes,
+        paymentMethod: paymentMethods.isEmpty ? null : paymentMethod.apiValue,
       );
       if (_isDisposed) return order;
       _placedOrder = order;
