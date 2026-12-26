@@ -3,6 +3,33 @@ import 'package:google_fonts/google_fonts.dart';
 import 'app_colors.dart';
 
 class AppTypography {
+  /// Every font the app uses. Each needs its file in assets/google_fonts/,
+  /// otherwise it is downloaded while the app runs.
+  static List<TextStyle> get all => [
+    displayLarge,
+    displayMedium,
+    displaySmall,
+    headingLarge,
+    headingMedium,
+    headingSmall,
+    bodyLarge,
+    bodyMedium,
+    bodySmall,
+    formLabel,
+    button,
+    badge,
+    GoogleFonts.inter(fontWeight: FontWeight.w500), // Material's own labels
+  ];
+
+  /// Loads the fonts before the first screen, so text does not shift later.
+  static Future<void> loadFonts() async {
+    try {
+      await GoogleFonts.pendingFonts(all).timeout(const Duration(seconds: 3));
+    } catch (_) {
+      // Start with the system font rather than not at all.
+    }
+  }
+
   // header
   static TextStyle displayLarge = GoogleFonts.playfairDisplay(
     fontSize: 32,
