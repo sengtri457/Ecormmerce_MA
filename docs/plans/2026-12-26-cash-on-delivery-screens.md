@@ -12,7 +12,7 @@
 
 ## Status of the backend (26 Dec 2026)
 
-Backend Tasks 1 to 6 are merged into its `development` branch, including cash checkout, cancel, delivery and refund. The screens were built and tested with fake data, then checked against that code. No real cash order has been placed from the app yet.
+All 7 backend tasks are merged into its `development` branch. The app was tested against that code (`1b73c13`) running with a throwaway database: see `test/live/cash_on_delivery_live_test.dart`.
 
 ## Design
 
@@ -378,11 +378,11 @@ Take screenshots of checkout (both methods; KHQR unavailable), the order placed 
 
 List what was not tested against the real backend.
 
-## Still to check with the running backend
+## Checked with the running backend
 
-- [ ] Compare the real `/storefront/settings` and `/checkout/preview` replies with "Backend contract".
-- [ ] In Chrome, place one cash order, check the slip, cancel it, and confirm the stock returns.
-- [ ] Turn KHQR off in the admin settings while checkout is open, then place a KHQR order. Expect the banner, then a new choice.
+- [x] Compare the real `/storefront/settings` and `/checkout/preview` replies with "Backend contract".
+- [x] In Chrome, place one cash order and check the slip. In the live test, cancel one and confirm the stock returns.
+- [x] In the live test, turn KHQR off in the admin settings while checkout is open, then place a KHQR order. Expect the banner, then a new choice.
 
 ## Not included
 

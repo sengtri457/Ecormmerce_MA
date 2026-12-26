@@ -6,6 +6,7 @@ import '../../helpers/app_colors.dart';
 import '../../helpers/app_dimensions.dart';
 import '../../helpers/app_typography.dart';
 import '../../helpers/currency_helper.dart';
+import '../../helpers/store_policy_copy.dart';
 import '../../models/checkout_models.dart';
 import '../../models/order_models.dart';
 import '../../models/refund_models.dart';
@@ -328,7 +329,9 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                       ],
                       const SizedBox(height: 14),
                       _buildRefundPolicyCard(
-                        settings.refundPolicySummary,
+                        settings.refundSummaryFor(
+                          isCashOnDelivery: detail?.isCashOnDelivery ?? false,
+                        ),
                         detail,
                       ),
                       const SizedBox(height: 24),

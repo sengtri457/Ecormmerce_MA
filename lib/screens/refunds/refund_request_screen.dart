@@ -5,6 +5,7 @@ import '../../helpers/app_colors.dart';
 import '../../helpers/app_dimensions.dart';
 import '../../helpers/app_typography.dart';
 import '../../helpers/currency_helper.dart';
+import '../../helpers/store_policy_copy.dart';
 import '../../models/order_models.dart';
 import '../../models/refund_models.dart';
 import '../../repositories/refund_repository.dart';
@@ -178,7 +179,11 @@ class _RefundRequestScreenState extends State<RefundRequestScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _buildOrderHeader(settings.refundPolicySummary),
+                  _buildOrderHeader(
+                    settings.refundSummaryFor(
+                      isCashOnDelivery: widget.order.isCashOnDelivery,
+                    ),
+                  ),
                   if (refund != null) ...[
                     const SizedBox(height: 14),
                     _buildRefundStatusCard(refund, controller),

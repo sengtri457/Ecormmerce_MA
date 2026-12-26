@@ -493,7 +493,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                   Text(
                                     'Refund window: ${preview.refundWindowDays} days from '
                                     '${paymentMethod == PaymentMethod.cashOnDelivery ? 'delivery' : 'payment'}.'
-                                    '${refundSummary.isNotEmpty ? ' $refundSummary' : ''}',
+                                    '${paymentMethod != PaymentMethod.cashOnDelivery && refundSummary.isNotEmpty ? ' $refundSummary' : ''}',
                                     style: AppTypography.bodySmall.copyWith(
                                       fontSize: 11,
                                       color: AppColors.textSecondary,

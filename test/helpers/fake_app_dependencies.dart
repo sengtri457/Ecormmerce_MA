@@ -44,18 +44,24 @@ class FakeAuthRepository implements AuthRepository {
   /// When set, [signUp] waits on it.
   Completer<void>? signUpGate;
 
-  FakeAuthRepository({bool signedIn = false, AuthSessionUser? user})
-    : _user = signedIn
-          ? (user ??
-                const AuthSessionUser(
-                  id: 'user-fake-1',
-                  email: 'customer@ma-atelier.test',
-                  fullName: 'Chan Lina',
-                ))
-          : null;
+  /// A real token lets the live tests sign in without Supabase.
+  final String accessToken;
+
+  FakeAuthRepository({
+    bool signedIn = false,
+    AuthSessionUser? user,
+    this.accessToken = 'fake-jwt-token',
+  }) : _user = signedIn
+           ? (user ??
+                 const AuthSessionUser(
+                   id: 'user-fake-1',
+                   email: 'customer@ma-atelier.test',
+                   fullName: 'Chan Lina',
+                 ))
+           : null;
 
   @override
-  String? get currentAccessToken => _user != null ? 'fake-jwt-token' : null;
+  String? get currentAccessToken => _user != null ? accessToken : null;
 
   @override
   AuthSessionUser? get currentUser => _user;

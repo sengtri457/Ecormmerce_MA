@@ -360,6 +360,7 @@ void main() {
       );
       expect(find.text('Bakong is temporarily unavailable.'), findsOneWidget);
       expect(find.textContaining('7 days from delivery.'), findsOneWidget);
+      expect(find.textContaining('payment confirmation'), findsNothing);
 
       await tester.tap(find.text('Bakong KHQR'));
       await tester.pumpAndSettle();

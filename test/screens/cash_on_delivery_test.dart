@@ -195,6 +195,13 @@ void main() {
       expect(find.byType(CashDueSlip), findsNothing);
       expect(find.text('Transaction ID'), findsNothing);
       expect(find.text('REQUEST REFUND'), findsOneWidget);
+      expect(find.textContaining('7 days of delivery'), findsOneWidget);
+      expect(find.textContaining('payment confirmation'), findsNothing);
+
+      await tester.tap(find.text('REQUEST REFUND'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('7 days of delivery'), findsOneWidget);
+      expect(find.textContaining('payment confirmation'), findsNothing);
     });
 
     testWidgets('cancelling a cash order does not mention paying', (
