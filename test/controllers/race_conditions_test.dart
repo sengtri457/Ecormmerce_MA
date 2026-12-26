@@ -197,8 +197,8 @@ void main() {
       final repo = _ControlledOrderRepo();
       final controller = OrderController(orderRepository: repo);
 
-      unawaited(controller.setStatusFilter(OrderStatus.paid));
-      unawaited(controller.setStatusFilter(OrderStatus.cancelled));
+      unawaited(controller.setFilter(OrderFilter.pending));
+      unawaited(controller.setFilter(OrderFilter.closed));
       expect(repo.listCalls, hasLength(2));
 
       repo.listCalls[1].$3.complete(
@@ -208,7 +208,7 @@ void main() {
       repo.listCalls[0].$3.complete(_page([_summary('p1', OrderStatus.paid)]));
       await pumpEventQueue();
 
-      expect(controller.statusFilter, OrderStatus.cancelled);
+      expect(controller.filter, OrderFilter.closed);
       expect(controller.orders.map((o) => o.orderId), ['c1']);
       expect(controller.isLoading, isFalse);
     });

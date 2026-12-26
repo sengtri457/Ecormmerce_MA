@@ -137,12 +137,12 @@ class AppDependencies {
   }
 
   OrderController createOrderController({
-    OrderStatus? initialStatusFilter,
+    OrderFilter initialFilter = OrderFilter.all,
     int pageSize = 20,
   }) {
     return OrderController(
       orderRepository: orderRepository,
-      initialStatusFilter: initialStatusFilter,
+      initialFilter: initialFilter,
       pageSize: pageSize,
     );
   }

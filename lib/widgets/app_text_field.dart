@@ -8,6 +8,8 @@ class AppTextField extends StatefulWidget {
   final TextEditingController? controller;
   final bool isPassword;
   final TextInputType keyboardType;
+  final TextCapitalization textCapitalization;
+  final int? maxLength;
   final Widget? rightAction;
   final Widget? prefixIcon;
   final String? helperText;
@@ -20,6 +22,8 @@ class AppTextField extends StatefulWidget {
     this.controller,
     this.isPassword = false,
     this.keyboardType = TextInputType.text,
+    this.textCapitalization = TextCapitalization.none,
+    this.maxLength,
     this.rightAction,
     this.prefixIcon,
     this.helperText,
@@ -60,10 +64,13 @@ class _AppTextFieldState extends State<AppTextField> {
           controller: widget.controller,
           obscureText: widget.isPassword ? _obscureText : false,
           keyboardType: widget.keyboardType,
+          textCapitalization: widget.textCapitalization,
+          maxLength: widget.maxLength,
           style: AppTypography.bodyLarge,
           validator: widget.validator,
           decoration: InputDecoration(
             hintText: widget.hint,
+            counterText: '',
             hintStyle: AppTypography.bodyMedium.copyWith(color: AppColors.placeholder),
             prefixIcon: widget.prefixIcon,
             helperText: widget.helperText,

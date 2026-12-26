@@ -8,12 +8,11 @@ class OrderController extends ChangeNotifier {
   final int pageSize;
 
   List<OrderSummary> _orders = const [];
-  OrderStatus? _statusFilter;
+  OrderFilter _filter;
   bool _isLoading = false;
   bool _isLoadingMore = false;
   bool _hasNext = false;
   int _nextPage = 0;
-  int _totalElements = 0;
   String? _errorMessage;
   bool _hasLoaded = false;
   // Incremented on every list (re)load; stale responses are discarded so a
@@ -31,18 +30,17 @@ class OrderController extends ChangeNotifier {
 
   OrderController({
     required OrderRepository orderRepository,
-    OrderStatus? initialStatusFilter,
+    OrderFilter initialFilter = OrderFilter.all,
     this.pageSize = 20,
   }) : _orderRepository = orderRepository,
-       _statusFilter = initialStatusFilter;
+       _filter = initialFilter;
 
   List<OrderSummary> get orders => _orders;
-  OrderStatus? get statusFilter => _statusFilter;
+  OrderFilter get filter => _filter;
   bool get isLoading => _isLoading;
   bool get isLoadingMore => _isLoadingMore;
   bool get hasNext => _hasNext;
   int get nextPage => _nextPage;
-  int get totalElements => _totalElements;
   String? get errorMessage => _errorMessage;
   bool get hasLoaded => _hasLoaded;
 
@@ -56,16 +54,7 @@ class OrderController extends ChangeNotifier {
     _selectedOrder ??= detail;
   }
 
-  Future<void> loadOrders({
-    OrderStatus? status,
-    bool clearStatusFilter = false,
-  }) async {
-    if (clearStatusFilter) {
-      _statusFilter = null;
-    } else if (status != null) {
-      _statusFilter = status;
-    }
-
+  Future<void> loadOrders() async {
     final generation = ++_listGeneration;
     _isLoading = true;
     _isLoadingMore = false;
@@ -74,16 +63,11 @@ class OrderController extends ChangeNotifier {
     _safeNotify();
 
     try {
-      final response = await _orderRepository.getOrders(
-        status: _statusFilter,
-        page: 0,
-        size: pageSize,
-      );
-      if (_isDisposed || generation != _listGeneration) return;
-      _orders = List<OrderSummary>.from(response.payload);
-      _hasNext = response.hasNext;
-      _nextPage = 1;
-      _totalElements = response.totalElements;
+      final result = await _fetchMatching(0, generation);
+      if (result == null) return;
+      _orders = result.orders;
+      _hasNext = result.hasNext;
+      _nextPage = result.nextPage;
       _hasLoaded = true;
     } catch (e) {
       if (_isDisposed || generation != _listGeneration) return;
@@ -96,9 +80,39 @@ class OrderController extends ChangeNotifier {
     }
   }
 
-  Future<void> setStatusFilter(OrderStatus? status) async {
-    _statusFilter = status;
-    await loadOrders(clearStatusFilter: status == null, status: status);
+  Future<void> setFilter(OrderFilter filter) async {
+    if (filter != _filter) {
+      _filter = filter;
+      // Orders of the previous filter must not show under the new one.
+      _orders = const [];
+      _hasNext = false;
+    }
+    await loadOrders();
+  }
+
+  /// Loads from [page] until a page has orders for the current filter.
+  ///
+  /// The backend filters by one status at most, so a filter that groups
+  /// several is applied here to the unfiltered list. Returns null once a newer
+  /// load has started.
+  Future<({List<OrderSummary> orders, bool hasNext, int nextPage})?>
+  _fetchMatching(int page, int generation) async {
+    final statuses = _filter.statuses;
+    while (true) {
+      final response = await _orderRepository.getOrders(
+        status: statuses.length == 1 ? statuses.first : null,
+        page: page,
+        size: pageSize,
+      );
+      if (_isDisposed || generation != _listGeneration) return null;
+      page += 1;
+      final matches = response.payload
+          .where((o) => statuses.isEmpty || statuses.contains(o.status))
+          .toList();
+      if (matches.isNotEmpty || !response.hasNext) {
+        return (orders: matches, hasNext: response.hasNext, nextPage: page);
+      }
+    }
   }
 
   Future<void> loadMore() async {
@@ -109,20 +123,15 @@ class OrderController extends ChangeNotifier {
     _safeNotify();
 
     try {
-      final response = await _orderRepository.getOrders(
-        status: _statusFilter,
-        page: _nextPage,
-        size: pageSize,
-      );
-      if (_isDisposed || generation != _listGeneration) return;
+      final result = await _fetchMatching(_nextPage, generation);
+      if (result == null) return;
       final existingIds = _orders.map((o) => o.orderId).toSet();
-      final nextItems = response.payload
-          .where((o) => !existingIds.contains(o.orderId))
-          .toList();
+      final nextItems = result.orders.where(
+        (o) => !existingIds.contains(o.orderId),
+      );
       _orders = [..._orders, ...nextItems];
-      _hasNext = response.hasNext;
-      _nextPage += 1;
-      _totalElements = response.totalElements;
+      _hasNext = result.hasNext;
+      _nextPage = result.nextPage;
     } catch (e) {
       if (_isDisposed || generation != _listGeneration) return;
       _errorMessage = _formatError(e);

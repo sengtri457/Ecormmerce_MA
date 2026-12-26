@@ -14,6 +14,7 @@ import '../../repositories/refund_repository.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_image.dart';
 import '../payment/khqr_payment_screen.dart';
+import '../product/product_detail_screen.dart';
 import '../refunds/refund_request_screen.dart';
 import 'widgets/cancel_order_dialog.dart';
 
@@ -100,6 +101,18 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     if (!mounted) return;
     _didMutate = true;
     await _refreshAll();
+  }
+
+  void _openProduct(CheckoutItemSnapshot item, {bool openReview = false}) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ProductDetailScreen(
+          product: item.toProduct(),
+          openReview: openReview,
+        ),
+      ),
+    );
   }
 
   Future<void> _openRefundScreen(
@@ -288,7 +301,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                       ],
                       if (detail != null && detail.items.isNotEmpty) ...[
                         const SizedBox(height: 14),
-                        _buildItemsSection(detail.items),
+                        _buildItemsSection(detail),
                       ],
                       if (detail != null) ...[
                         const SizedBox(height: 14),
@@ -618,7 +631,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     );
   }
 
-  Widget _buildItemsSection(List<CheckoutItemSnapshot> items) {
+  Widget _buildItemsSection(OrderDetail detail) {
+    final items = detail.items;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -632,66 +646,90 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
           ),
         ),
         const SizedBox(height: 8),
-        ...items.map(
-          (item) => Container(
-            margin: const EdgeInsets.only(bottom: 10),
+        ...items.map((item) => _buildItemCard(item, detail.status)),
+      ],
+    );
+  }
+
+  Widget _buildItemCard(CheckoutItemSnapshot item, OrderStatus status) {
+    final canOpen = item.productId > 0;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Material(
+        color: AppColors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.card),
+          side: const BorderSide(color: AppColors.border),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: canOpen ? () => _openProduct(item) : null,
+          child: Padding(
             padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: AppColors.white,
-              borderRadius: BorderRadius.circular(AppRadius.card),
-              border: Border.all(color: AppColors.border),
-            ),
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(AppRadius.sm),
-                  child: SizedBox(
-                    width: 52,
-                    height: 68,
-                    child: AppImage(
-                      imagePath: item.imageUrl ?? '',
-                      fit: BoxFit.cover,
+                Row(
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
+                      child: SizedBox(
+                        width: 52,
+                        height: 68,
+                        child: AppImage(
+                          imagePath: item.imageUrl ?? '',
+                          fit: BoxFit.cover,
+                        ),
+                      ),
                     ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        item.title,
-                        style: AppTypography.headingSmall.copyWith(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            item.title,
+                            style: AppTypography.headingSmall.copyWith(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            '${item.colorName.isNotEmpty ? '${item.colorName} · ' : ''}Size ${item.size} · Qty ${item.quantity}',
+                            style: AppTypography.bodySmall.copyWith(
+                              fontSize: 11,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        '${item.colorName.isNotEmpty ? '${item.colorName} · ' : ''}Size ${item.size} · Qty ${item.quantity}',
-                        style: AppTypography.bodySmall.copyWith(
-                          fontSize: 11,
-                          color: AppColors.textSecondary,
-                        ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      item.lineTotal.toCurrency(),
+                      style: AppTypography.headingSmall.copyWith(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 8),
-                Text(
-                  item.lineTotal.toCurrency(),
-                  style: AppTypography.headingSmall.copyWith(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
+                if (canOpen && status == OrderStatus.delivered) ...[
+                  const SizedBox(height: 10),
+                  AppButton.outlined(
+                    text: 'WRITE A REVIEW',
+                    height: 44,
+                    onPressed: () => _openProduct(item, openReview: true),
                   ),
-                ),
+                ],
               ],
             ),
           ),
         ),
-      ],
+      ),
     );
   }
 
@@ -770,10 +808,10 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
             final index = entry.key;
             final item = entry.value;
             final isLast = index == history.length - 1;
-            return Padding(
-              padding: EdgeInsets.only(bottom: isLast ? 0 : 12),
+            // Lets the line stretch to the height of the text beside it.
+            return IntrinsicHeight(
               child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Column(
                     children: [
@@ -789,58 +827,59 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                         ),
                       ),
                       if (!isLast)
-                        Container(
-                          width: 1,
-                          height: 28,
-                          color: AppColors.border,
+                        Expanded(
+                          child: Container(width: 1, color: AppColors.border),
                         ),
                     ],
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        SizedBox(
-                          width: double.infinity,
-                          child: Wrap(
-                            alignment: WrapAlignment.spaceBetween,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            spacing: 8,
-                            runSpacing: 2,
-                            children: [
-                              Text(
-                                OrderStatus.fromApiValue(item.toStatus).label,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppTypography.bodySmall.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.textPrimary,
-                                ),
-                              ),
-                              if (item.changedAt != null)
+                    child: Padding(
+                      padding: EdgeInsets.only(bottom: isLast ? 0 : 12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SizedBox(
+                            width: double.infinity,
+                            child: Wrap(
+                              alignment: WrapAlignment.spaceBetween,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              spacing: 8,
+                              runSpacing: 2,
+                              children: [
                                 Text(
-                                  _formatDateTime(item.changedAt),
+                                  OrderStatus.fromApiValue(item.toStatus).label,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                   style: AppTypography.bodySmall.copyWith(
-                                    fontSize: 11,
-                                    color: AppColors.textSecondary,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.textPrimary,
                                   ),
                                 ),
-                            ],
-                          ),
-                        ),
-                        if (item.note != null &&
-                            item.note!.trim().isNotEmpty) ...[
-                          const SizedBox(height: 2),
-                          Text(
-                            item.note!,
-                            style: AppTypography.bodySmall.copyWith(
-                              fontSize: 12,
-                              color: AppColors.textSecondary,
+                                if (item.changedAt != null)
+                                  Text(
+                                    _formatDateTime(item.changedAt),
+                                    style: AppTypography.bodySmall.copyWith(
+                                      fontSize: 11,
+                                      color: AppColors.textSecondary,
+                                    ),
+                                  ),
+                              ],
                             ),
                           ),
+                          if (item.note != null &&
+                              item.note!.trim().isNotEmpty) ...[
+                            const SizedBox(height: 2),
+                            Text(
+                              item.note!,
+                              style: AppTypography.bodySmall.copyWith(
+                                fontSize: 12,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
                   ),
                 ],
