@@ -3,6 +3,7 @@ import '../../../helpers/app_colors.dart';
 import '../../../helpers/app_dimensions.dart';
 import '../../../helpers/app_typography.dart';
 import '../../../widgets/app_button.dart';
+import '../../../widgets/min_tap_area.dart';
 
 /// Bottom bar with size selector, quantity stepper and Add to Bag button.
 class ProductBottomBar extends StatelessWidget {
@@ -32,6 +33,34 @@ class ProductBottomBar extends StatelessWidget {
     required this.onAddToBag,
     required this.onOpenSizePicker,
   });
+
+  Widget _stepButton({
+    required IconData icon,
+    required String label,
+    required BorderRadius borderRadius,
+    required VoidCallback? onTap,
+  }) {
+    return Semantics(
+      container: true,
+      button: true,
+      enabled: onTap != null,
+      label: label,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: borderRadius,
+          onTap: onTap,
+          child: MinTapArea(
+            child: Icon(
+              icon,
+              size: 16,
+              color: onTap != null ? AppColors.black : AppColors.placeholder,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -107,58 +136,35 @@ class ProductBottomBar extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  Material(
-                    color: Colors.transparent,
-                    child: InkWell(
-                      borderRadius: const BorderRadius.horizontal(
-                        left: Radius.circular(AppRadius.sm),
-                      ),
-                      onTap: canDecrement ? onDecrement : null,
-                      child: Container(
-                        width: 34,
-                        height: 48,
-                        alignment: Alignment.center,
-                        child: Icon(
-                          Icons.remove,
-                          size: 16,
-                          color: canDecrement
-                              ? AppColors.black
-                              : AppColors.placeholder,
+                  _stepButton(
+                    icon: Icons.remove,
+                    label: 'Decrease quantity',
+                    borderRadius: const BorderRadius.horizontal(
+                      left: Radius.circular(AppRadius.sm),
+                    ),
+                    onTap: canDecrement ? onDecrement : null,
+                  ),
+                  SizedBox(
+                    width: 20,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        '$quantity',
+                        semanticsLabel: 'Quantity $quantity',
+                        style: AppTypography.headingSmall.copyWith(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ),
                   ),
-                  Container(
-                    width: 28,
-                    alignment: Alignment.center,
-                    child: Text(
-                      '$quantity',
-                      style: AppTypography.headingSmall.copyWith(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                      ),
+                  _stepButton(
+                    icon: Icons.add,
+                    label: 'Increase quantity',
+                    borderRadius: const BorderRadius.horizontal(
+                      right: Radius.circular(AppRadius.sm),
                     ),
-                  ),
-                  Material(
-                    color: Colors.transparent,
-                    child: InkWell(
-                      borderRadius: const BorderRadius.horizontal(
-                        right: Radius.circular(AppRadius.sm),
-                      ),
-                      onTap: canIncrement ? onIncrement : null,
-                      child: Container(
-                        width: 34,
-                        height: 48,
-                        alignment: Alignment.center,
-                        child: Icon(
-                          Icons.add,
-                          size: 16,
-                          color: canIncrement
-                              ? AppColors.black
-                              : AppColors.placeholder,
-                        ),
-                      ),
-                    ),
+                    onTap: canIncrement ? onIncrement : null,
                   ),
                 ],
               ),
@@ -170,7 +176,8 @@ class ProductBottomBar extends StatelessWidget {
                     ? 'UNAVAILABLE'
                     : (isOutOfStock ? 'OUT OF STOCK' : 'ADD TO BAG'),
                 isLoading: isLoading,
-                icon: isBlocked
+                // Narrow phones need the room for the label.
+                icon: isBlocked || MediaQuery.sizeOf(context).width < 360
                     ? null
                     : const Icon(
                         Icons.shopping_bag_outlined,

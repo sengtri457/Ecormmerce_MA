@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../helpers/app_colors.dart';
 import '../../../helpers/app_typography.dart';
+import '../../../widgets/min_tap_area.dart';
 import '../../auth/sign_in_screen.dart';
 import '../../auth/sign_up_screen.dart';
 
@@ -68,7 +69,7 @@ class ProfileLoginPrompt extends StatelessWidget {
                 style: AppTypography.button.copyWith(color: AppColors.white),
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 4),
             Wrap(
               alignment: WrapAlignment.center,
               crossAxisAlignment: WrapCrossAlignment.center,
@@ -79,7 +80,7 @@ class ProfileLoginPrompt extends StatelessWidget {
                     color: AppColors.textSecondary,
                   ),
                 ),
-                GestureDetector(
+                InkWell(
                   onTap: () {
                     Navigator.push(
                       context,
@@ -89,12 +90,14 @@ class ProfileLoginPrompt extends StatelessWidget {
                       ),
                     );
                   },
-                  child: Text(
-                    'Sign Up',
-                    style: AppTypography.bodySmall.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
-                      decoration: TextDecoration.underline,
+                  child: MinTapArea(
+                    child: Text(
+                      'Sign Up',
+                      style: AppTypography.bodySmall.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textPrimary,
+                        decoration: TextDecoration.underline,
+                      ),
                     ),
                   ),
                 ),

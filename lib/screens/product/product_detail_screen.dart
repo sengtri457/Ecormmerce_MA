@@ -559,6 +559,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     }
 
     if (_isAddingToBag) return;
+    HapticFeedback.lightImpact();
     final quantity = _quantity;
     setState(() => _isAddingToBag = true);
     final bool ok;
@@ -665,6 +666,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             size: 28,
             color: AppColors.black,
           ),
+          tooltip: 'Back',
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
@@ -681,6 +683,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.ios_share, size: 20, color: AppColors.black),
+            tooltip: 'Share',
             onPressed: () => _shareProduct(effectivePrice),
           ),
           const SizedBox(width: 6),

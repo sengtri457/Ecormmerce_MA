@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../../helpers/app_colors.dart';
 import '../../../helpers/app_typography.dart';
 
@@ -25,7 +26,10 @@ class CategoryDepartmentSwitcher extends StatelessWidget {
           final isSelected = selectedDepartment == dept.toLowerCase();
           return Expanded(
             child: InkWell(
-              onTap: () => onDepartmentSelected(dept.toLowerCase()),
+              onTap: () {
+                HapticFeedback.selectionClick();
+                onDepartmentSelected(dept.toLowerCase());
+              },
               child: Container(
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 decoration: BoxDecoration(

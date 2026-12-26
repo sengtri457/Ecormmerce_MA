@@ -14,6 +14,10 @@ class AppTextField extends StatefulWidget {
   final Widget? prefixIcon;
   final String? helperText;
   final String? Function(String?)? validator;
+  final Iterable<String>? autofillHints;
+  final TextInputAction? textInputAction;
+  final ValueChanged<String>? onFieldSubmitted;
+  final FocusNode? focusNode;
 
   const AppTextField({
     super.key,
@@ -28,6 +32,10 @@ class AppTextField extends StatefulWidget {
     this.prefixIcon,
     this.helperText,
     this.validator,
+    this.autofillHints,
+    this.textInputAction,
+    this.onFieldSubmitted,
+    this.focusNode,
   });
 
   @override
@@ -44,13 +52,17 @@ class _AppTextFieldState extends State<AppTextField> {
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Expanded(
-              child: Text(
-                widget.label.toUpperCase(),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTypography.formLabel,
+              // The field below announces the label itself.
+              child: ExcludeSemantics(
+                child: Text(
+                  widget.label.toUpperCase(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.formLabel,
+                ),
               ),
             ),
             if (widget.rightAction != null) ...[
@@ -60,53 +72,80 @@ class _AppTextFieldState extends State<AppTextField> {
           ],
         ),
         const SizedBox(height: 8),
-        TextFormField(
-          controller: widget.controller,
-          obscureText: widget.isPassword ? _obscureText : false,
-          keyboardType: widget.keyboardType,
-          textCapitalization: widget.textCapitalization,
-          maxLength: widget.maxLength,
-          style: AppTypography.bodyLarge,
-          validator: widget.validator,
-          decoration: InputDecoration(
-            hintText: widget.hint,
-            counterText: '',
-            hintStyle: AppTypography.bodyMedium.copyWith(color: AppColors.placeholder),
-            prefixIcon: widget.prefixIcon,
-            helperText: widget.helperText,
-            helperMaxLines: 2,
-            suffixIcon: widget.isPassword
-                ? IconButton(
-                    icon: Icon(
-                      _obscureText ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                      size: 20,
-                      color: AppColors.textSecondary,
-                    ),
-                    onPressed: () {
-                      setState(() {
-                        _obscureText = !_obscureText;
-                      });
-                    },
-                  )
-                : null,
-            filled: true,
-            fillColor: AppColors.white,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(6.0),
-              borderSide: const BorderSide(color: AppColors.border, width: 1.0),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(6.0),
-              borderSide: const BorderSide(color: AppColors.black, width: 1.2),
-            ),
-            errorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(6.0),
-              borderSide: const BorderSide(color: AppColors.alertRed, width: 1.0),
-            ),
-            focusedErrorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(6.0),
-              borderSide: const BorderSide(color: AppColors.alertRed, width: 1.2),
+        Semantics(
+          label: widget.label,
+          child: TextFormField(
+            controller: widget.controller,
+            focusNode: widget.focusNode,
+            autofillHints: widget.autofillHints,
+            textInputAction: widget.textInputAction,
+            onFieldSubmitted: widget.onFieldSubmitted,
+            obscureText: widget.isPassword ? _obscureText : false,
+            keyboardType: widget.keyboardType,
+            textCapitalization: widget.textCapitalization,
+            maxLength: widget.maxLength,
+            style: AppTypography.bodyLarge,
+            validator: widget.validator,
+            decoration: InputDecoration(
+              hintText: widget.hint,
+              counterText: '',
+              hintStyle: AppTypography.bodyMedium.copyWith(
+                color: AppColors.placeholder,
+              ),
+              prefixIcon: widget.prefixIcon,
+              helperText: widget.helperText,
+              helperMaxLines: 2,
+              suffixIcon: widget.isPassword
+                  ? IconButton(
+                      icon: Icon(
+                        _obscureText
+                            ? Icons.visibility_off_outlined
+                            : Icons.visibility_outlined,
+                        size: 20,
+                        color: AppColors.textSecondary,
+                      ),
+                      tooltip: _obscureText ? 'Show password' : 'Hide password',
+                      onPressed: () {
+                        setState(() {
+                          _obscureText = !_obscureText;
+                        });
+                      },
+                    )
+                  : null,
+              filled: true,
+              fillColor: AppColors.white,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 15,
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(6.0),
+                borderSide: const BorderSide(
+                  color: AppColors.border,
+                  width: 1.0,
+                ),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(6.0),
+                borderSide: const BorderSide(
+                  color: AppColors.black,
+                  width: 1.2,
+                ),
+              ),
+              errorBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(6.0),
+                borderSide: const BorderSide(
+                  color: AppColors.alertRed,
+                  width: 1.0,
+                ),
+              ),
+              focusedErrorBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(6.0),
+                borderSide: const BorderSide(
+                  color: AppColors.alertRed,
+                  width: 1.2,
+                ),
+              ),
             ),
           ),
         ),

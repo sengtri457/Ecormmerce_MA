@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../controllers/wishlist_controller.dart';
 import '../../core/di/app_scope.dart';
 import '../../helpers/app_colors.dart';
@@ -7,6 +8,7 @@ import '../../models/product.dart';
 import '../../models/wishlist_item.dart';
 import '../../repositories/wishlist_repository.dart';
 import '../../widgets/app_button.dart';
+import '../../widgets/min_tap_area.dart';
 import '../auth/sign_in_screen.dart';
 import '../bag/shopping_bag_screen.dart';
 import '../product/product_detail_screen.dart';
@@ -176,6 +178,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
   }
 
   Future<void> _moveToBag(WishlistItem item) async {
+    HapticFeedback.lightImpact();
     final deps = AppScope.of(context);
     final added = await _dispatchAddToBag(item);
     if (!mounted) return;
@@ -227,6 +230,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
 
   Future<void> _addSelectedToBag(List<WishlistItem> items) async {
     if (_isBulkAdding) return;
+    HapticFeedback.lightImpact();
     final selected = items
         .where((item) => _selectedItemIds.contains(item.productId))
         .toList();
@@ -335,6 +339,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
                   color: AppColors.black,
                   size: 20,
                 ),
+                tooltip: 'Back',
                 onPressed: _handleBack,
               )
             : null,
@@ -366,6 +371,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
                       color: AppColors.black,
                       size: 24,
                     ),
+                    tooltip: 'Shopping Bag',
                     onPressed: _navigateToBag,
                   ),
                   if (bagCount > 0)
@@ -446,54 +452,54 @@ class _WishlistScreenState extends State<WishlistScreen> {
           return Column(
             children: [
               Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 8,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Row(
                   children: [
-                    InkWell(
-                      onTap: () => _toggleSelectAll(items),
-                      borderRadius: BorderRadius.circular(4),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 4),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              width: 20,
-                              height: 20,
-                              decoration: BoxDecoration(
-                                color: isAllSelected
-                                    ? AppColors.black
-                                    : Colors.transparent,
-                                borderRadius: BorderRadius.circular(4),
-                                border: Border.all(
+                    Semantics(
+                      container: true,
+                      checked: isAllSelected,
+                      child: InkWell(
+                        onTap: () => _toggleSelectAll(items),
+                        borderRadius: BorderRadius.circular(4),
+                        child: MinTapArea(
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                width: 20,
+                                height: 20,
+                                decoration: BoxDecoration(
                                   color: isAllSelected
                                       ? AppColors.black
-                                      : AppColors.borderDark,
-                                  width: 1.4,
+                                      : Colors.transparent,
+                                  borderRadius: BorderRadius.circular(4),
+                                  border: Border.all(
+                                    color: isAllSelected
+                                        ? AppColors.black
+                                        : AppColors.borderDark,
+                                    width: 1.4,
+                                  ),
+                                ),
+                                child: isAllSelected
+                                    ? const Icon(
+                                        Icons.check,
+                                        size: 14,
+                                        color: AppColors.white,
+                                      )
+                                    : null,
+                              ),
+                              const SizedBox(width: 10),
+                              Text(
+                                'SELECT ALL',
+                                style: AppTypography.badge.copyWith(
+                                  fontSize: 11,
+                                  letterSpacing: 1.0,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.textPrimary,
                                 ),
                               ),
-                              child: isAllSelected
-                                  ? const Icon(
-                                      Icons.check,
-                                      size: 14,
-                                      color: AppColors.white,
-                                    )
-                                  : null,
-                            ),
-                            const SizedBox(width: 10),
-                            Text(
-                              'SELECT ALL',
-                              style: AppTypography.badge.copyWith(
-                                fontSize: 11,
-                                letterSpacing: 1.0,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.textPrimary,
-                              ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),

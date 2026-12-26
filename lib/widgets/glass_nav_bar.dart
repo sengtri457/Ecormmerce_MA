@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../helpers/app_colors.dart';
 import '../helpers/app_dimensions.dart';
 import '../helpers/app_typography.dart';
@@ -102,7 +103,10 @@ class GlassFloatingNavBar extends StatelessWidget {
         message: label,
         excludeFromSemantics: true,
         child: InkWell(
-          onTap: () => onTap(index),
+          onTap: () {
+            HapticFeedback.selectionClick();
+            onTap(index);
+          },
           borderRadius: radius,
           child: ExcludeSemantics(
             child: AnimatedContainer(

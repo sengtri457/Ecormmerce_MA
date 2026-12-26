@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../core/di/app_scope.dart';
 import '../models/product.dart';
 import '../screens/auth/sign_in_screen.dart';
@@ -24,6 +25,7 @@ class WishlistActionHelper {
       }
     }
 
+    HapticFeedback.lightImpact();
     final ok = await deps.wishlistController.toggleFavorite(product);
     if (!ok && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(

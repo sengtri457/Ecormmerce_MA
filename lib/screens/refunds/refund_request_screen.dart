@@ -145,6 +145,7 @@ class _RefundRequestScreenState extends State<RefundRequestScreen> {
               color: AppColors.black,
               size: 18,
             ),
+            tooltip: 'Back',
             onPressed: () => Navigator.pop(context, _didMutate),
           ),
           title: Text(

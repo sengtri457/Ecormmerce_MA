@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../../helpers/app_colors.dart';
 import '../../../helpers/app_dimensions.dart';
 import '../../../helpers/app_typography.dart';
@@ -105,7 +106,10 @@ class ProductSizeSelector extends StatelessWidget {
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: () => onSizeSelected(size),
+          onTap: () {
+            HapticFeedback.selectionClick();
+            onSizeSelected(size);
+          },
           child: ConstrainedBox(
             constraints: const BoxConstraints(
               minWidth: _chipSize,

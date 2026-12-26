@@ -9,6 +9,7 @@ import '../../../models/product.dart';
 import '../../../models/recommendation_models.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/app_image.dart';
+import '../../../widgets/min_tap_area.dart';
 import '../../catalog/product_list_screen.dart';
 import '../product_detail_screen.dart';
 
@@ -146,35 +147,45 @@ class ProductRecommendations extends StatelessWidget {
                                     ),
                                   ),
                                   Positioned(
-                                    top: 8,
-                                    right: 8,
-                                    child: GestureDetector(
-                                      onTap: () {
-                                        if (onToggleFavorite != null) {
-                                          onToggleFavorite!(rec);
-                                        } else {
-                                          WishlistActionHelper.toggleFavorite(
-                                            context,
-                                            rec,
-                                          );
-                                        }
-                                      },
-                                      child: Container(
-                                        padding: const EdgeInsets.all(6),
-                                        decoration: BoxDecoration(
-                                          color: AppColors.white.withValues(
-                                            alpha: 0.9,
+                                    top: 0,
+                                    right: 0,
+                                    child: Semantics(
+                                      container: true,
+                                      button: true,
+                                      label: isFav
+                                          ? 'Remove from wishlist'
+                                          : 'Add to wishlist',
+                                      child: GestureDetector(
+                                        behavior: HitTestBehavior.opaque,
+                                        onTap: () {
+                                          if (onToggleFavorite != null) {
+                                            onToggleFavorite!(rec);
+                                          } else {
+                                            WishlistActionHelper.toggleFavorite(
+                                              context,
+                                              rec,
+                                            );
+                                          }
+                                        },
+                                        child: MinTapArea(
+                                          child: Container(
+                                            padding: const EdgeInsets.all(6),
+                                            decoration: BoxDecoration(
+                                              color: AppColors.white.withValues(
+                                                alpha: 0.9,
+                                              ),
+                                              shape: BoxShape.circle,
+                                            ),
+                                            child: Icon(
+                                              isFav
+                                                  ? Icons.favorite
+                                                  : Icons.favorite_border,
+                                              size: 16,
+                                              color: isFav
+                                                  ? AppColors.alertRed
+                                                  : AppColors.black,
+                                            ),
                                           ),
-                                          shape: BoxShape.circle,
-                                        ),
-                                        child: Icon(
-                                          isFav
-                                              ? Icons.favorite
-                                              : Icons.favorite_border,
-                                          size: 16,
-                                          color: isFav
-                                              ? AppColors.alertRed
-                                              : AppColors.black,
                                         ),
                                       ),
                                     ),

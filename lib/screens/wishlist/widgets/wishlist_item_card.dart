@@ -5,6 +5,7 @@ import '../../../helpers/currency_helper.dart';
 import '../../../models/product.dart';
 import '../../../models/wishlist_item.dart';
 import '../../../widgets/app_image.dart';
+import '../../../widgets/min_tap_area.dart';
 import 'size_picker_bottom_sheet.dart';
 
 class WishlistItemCard extends StatelessWidget {
@@ -54,7 +55,8 @@ class WishlistItemCard extends StatelessWidget {
     final effectiveVariant = selectedVariant ?? item.resolveVariant();
     final effectivePrice = item.effectivePriceFor(effectiveVariant);
     final isVariantOutOfStock =
-        !item.inStock || (effectiveVariant != null && !effectiveVariant.inStock);
+        !item.inStock ||
+        (effectiveVariant != null && !effectiveVariant.inStock);
     final hasMultipleColors = item.availableColors.length > 1;
     final pickerLabel = _buildVariantLabel(effectiveVariant, hasMultipleColors);
 
@@ -80,291 +82,325 @@ class WishlistItemCard extends StatelessWidget {
       },
       child: InkWell(
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(top: 50, right: 12),
-                child: InkWell(
-                  onTap: () => onSelectedChanged?.call(!isSelected),
-                  borderRadius: BorderRadius.circular(4),
-                  child: Container(
-                    width: 22,
-                    height: 22,
-                    decoration: BoxDecoration(
-                      color: isSelected ? AppColors.black : Colors.transparent,
-                      borderRadius: BorderRadius.circular(4),
-                      border: Border.all(
-                        color: isSelected
-                            ? AppColors.black
-                            : AppColors.borderDark,
-                        width: 1.4,
+        child: Stack(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(5, 12, 16, 12),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(top: 39, right: 1),
+                    child: Semantics(
+                      container: true,
+                      label: 'Select ${item.title}',
+                      checked: isSelected,
+                      child: InkWell(
+                        onTap: () => onSelectedChanged?.call(!isSelected),
+                        borderRadius: BorderRadius.circular(4),
+                        child: MinTapArea(
+                          child: Container(
+                            width: 22,
+                            height: 22,
+                            decoration: BoxDecoration(
+                              color: isSelected
+                                  ? AppColors.black
+                                  : Colors.transparent,
+                              borderRadius: BorderRadius.circular(4),
+                              border: Border.all(
+                                color: isSelected
+                                    ? AppColors.black
+                                    : AppColors.borderDark,
+                                width: 1.4,
+                              ),
+                            ),
+                            child: isSelected
+                                ? const Icon(
+                                    Icons.check,
+                                    size: 14,
+                                    color: AppColors.white,
+                                  )
+                                : null,
+                          ),
+                        ),
                       ),
                     ),
-                    child: isSelected
-                        ? const Icon(
-                            Icons.check,
-                            size: 14,
-                            color: AppColors.white,
-                          )
-                        : null,
                   ),
-                ),
-              ),
 
-              ClipRRect(
-                borderRadius: BorderRadius.circular(6),
-                child: SizedBox(
-                  width: 95,
-                  height: 130,
-                  child: AppImage(
-                    imagePath: item.primaryImageUrl ?? '',
-                    fallbackUrl:
-                        'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=800&auto=format&fit=crop&q=80',
-                    fit: BoxFit.cover,
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(6),
+                    child: SizedBox(
+                      width: 95,
+                      height: 130,
+                      child: AppImage(
+                        imagePath: item.primaryImageUrl ?? '',
+                        fallbackUrl:
+                            'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=800&auto=format&fit=crop&q=80',
+                        fit: BoxFit.cover,
+                      ),
+                    ),
                   ),
-                ),
-              ),
-              const SizedBox(width: 14),
+                  const SizedBox(width: 14),
 
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
+                  Expanded(
+                    child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Expanded(
-                          child: Text(
-                            item.brand.toUpperCase(),
-                            style: AppTypography.badge.copyWith(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 1.0,
-                              color: AppColors.textSecondary,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        if (onRemove != null)
-                          InkWell(
-                            onTap: onRemove,
-                            borderRadius: BorderRadius.circular(12),
-                            child: const Padding(
-                              padding: EdgeInsets.all(4),
-                              child: Icon(
-                                Icons.close,
-                                size: 16,
-                                color: AppColors.placeholder,
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                item.brand.toUpperCase(),
+                                style: AppTypography.badge.copyWith(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 1.0,
+                                  color: AppColors.textSecondary,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 3),
+                            if (onRemove != null)
+                              // Room for the remove button drawn on top.
+                              const SizedBox(width: 24, height: 24),
+                          ],
+                        ),
+                        const SizedBox(height: 3),
 
-                    Text(
-                      item.title,
-                      style: AppTypography.headingSmall.copyWith(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textPrimary,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 6),
-
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 4,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
                         Text(
-                          effectivePrice.toCurrency(),
+                          item.title,
                           style: AppTypography.headingSmall.copyWith(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w800,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
                             color: AppColors.textPrimary,
                           ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        if (item.originalPrice > effectivePrice) ...[
-                          Text(
-                            item.originalPrice.toCurrency(),
-                            style: AppTypography.bodySmall.copyWith(
-                              fontSize: 12,
-                              decoration: TextDecoration.lineThrough,
-                              color: AppColors.placeholder,
+                        const SizedBox(height: 6),
+
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 4,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Text(
+                              effectivePrice.toCurrency(),
+                              style: AppTypography.headingSmall.copyWith(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.textPrimary,
+                              ),
                             ),
-                          ),
-                          if (item.discountPercent > 0)
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 5,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.tagBg,
-                                borderRadius: BorderRadius.circular(2),
-                              ),
-                              child: Text(
-                                '-${item.discountPercent}%',
-                                style: AppTypography.badge.copyWith(
-                                  fontSize: 9,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.saleRed,
+                            if (item.originalPrice > effectivePrice) ...[
+                              Text(
+                                item.originalPrice.toCurrency(),
+                                style: AppTypography.bodySmall.copyWith(
+                                  fontSize: 12,
+                                  decoration: TextDecoration.lineThrough,
+                                  color: AppColors.placeholder,
                                 ),
                               ),
+                              if (item.discountPercent > 0)
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 5,
+                                    vertical: 2,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.tagBg,
+                                    borderRadius: BorderRadius.circular(2),
+                                  ),
+                                  child: Text(
+                                    '-${item.discountPercent}%',
+                                    style: AppTypography.badge.copyWith(
+                                      fontSize: 9,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.saleRed,
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ],
+                        ),
+
+                        if (isVariantOutOfStock ||
+                            (effectiveVariant != null &&
+                                effectiveVariant.stockQuantity > 0 &&
+                                effectiveVariant.stockQuantity <= 5)) ...[
+                          const SizedBox(height: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
                             ),
+                            decoration: BoxDecoration(
+                              color: isVariantOutOfStock
+                                  ? AppColors.alertRed.withValues(alpha: 0.1)
+                                  : AppColors.terracotta.withValues(
+                                      alpha: 0.12,
+                                    ),
+                              borderRadius: BorderRadius.circular(3),
+                            ),
+                            child: Text(
+                              isVariantOutOfStock
+                                  ? 'OUT OF STOCK'
+                                  : 'ONLY ${effectiveVariant!.stockQuantity} LEFT',
+                              style: AppTypography.badge.copyWith(
+                                fontSize: 9,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 0.6,
+                                color: isVariantOutOfStock
+                                    ? AppColors.alertRed
+                                    : AppColors.terracotta,
+                              ),
+                            ),
+                          ),
                         ],
-                      ],
-                    ),
+                        const SizedBox(height: 4),
 
-                    if (isVariantOutOfStock ||
-                        (effectiveVariant != null &&
-                            effectiveVariant.stockQuantity > 0 &&
-                            effectiveVariant.stockQuantity <= 5)) ...[
-                      const SizedBox(height: 6),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: isVariantOutOfStock
-                              ? AppColors.alertRed.withValues(alpha: 0.1)
-                              : AppColors.terracotta.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(3),
-                        ),
-                        child: Text(
-                          isVariantOutOfStock
-                              ? 'OUT OF STOCK'
-                              : 'ONLY ${effectiveVariant!.stockQuantity} LEFT',
-                          style: AppTypography.badge.copyWith(
-                            fontSize: 9,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 0.6,
-                            color: isVariantOutOfStock
-                                ? AppColors.alertRed
-                                : AppColors.terracotta,
-                          ),
-                        ),
-                      ),
-                    ],
-                    const SizedBox(height: 12),
-
-                    SizedBox(
-                      width: double.infinity,
-                      child: Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        alignment: WrapAlignment.spaceBetween,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 165),
-                            child: InkWell(
-                              onTap: () =>
-                                  _openSizePicker(context, effectiveVariant),
-                              borderRadius: BorderRadius.circular(4),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 6,
+                        SizedBox(
+                          width: double.infinity,
+                          child: Wrap(
+                            spacing: 8,
+                            alignment: WrapAlignment.spaceBetween,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  maxWidth: 165,
                                 ),
-                                decoration: BoxDecoration(
-                                  color: AppColors.surfaceLight,
+                                child: InkWell(
+                                  onTap: () => _openSizePicker(
+                                    context,
+                                    effectiveVariant,
+                                  ),
                                   borderRadius: BorderRadius.circular(4),
-                                  border: Border.all(color: AppColors.border),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Flexible(
-                                      child: Text(
-                                        pickerLabel,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: AppTypography.badge.copyWith(
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w700,
-                                          color: AppColors.textPrimary,
-                                          letterSpacing: 0.5,
+                                  child: MinTapArea(
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 6,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.surfaceLight,
+                                        borderRadius: BorderRadius.circular(4),
+                                        border: Border.all(
+                                          color: AppColors.border,
                                         ),
                                       ),
-                                    ),
-                                    const SizedBox(width: 4),
-                                    const Icon(
-                                      Icons.keyboard_arrow_down,
-                                      size: 14,
-                                      color: AppColors.textSecondary,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                          InkWell(
-                            onTap: () {
-                              if (onMoveToBag != null) {
-                                onMoveToBag!();
-                              } else {
-                                _openSizePicker(context, effectiveVariant);
-                              }
-                            },
-                            borderRadius: BorderRadius.circular(4),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 6,
-                              ),
-                              decoration: BoxDecoration(
-                                color: isVariantOutOfStock
-                                    ? AppColors.surfaceSubtle
-                                    : AppColors.black,
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    Icons.shopping_bag_outlined,
-                                    size: 13,
-                                    color: isVariantOutOfStock
-                                        ? AppColors.placeholder
-                                        : AppColors.white,
-                                  ),
-                                  const SizedBox(width: 5),
-                                  Flexible(
-                                    child: Text(
-                                      'ADD TO BAG',
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: AppTypography.badge.copyWith(
-                                        fontSize: 10,
-                                        fontWeight: FontWeight.w700,
-                                        color: isVariantOutOfStock
-                                            ? AppColors.placeholder
-                                            : AppColors.white,
-                                        letterSpacing: 0.8,
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Flexible(
+                                            child: Text(
+                                              pickerLabel,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: AppTypography.badge
+                                                  .copyWith(
+                                                    fontSize: 11,
+                                                    fontWeight: FontWeight.w700,
+                                                    color:
+                                                        AppColors.textPrimary,
+                                                    letterSpacing: 0.5,
+                                                  ),
+                                            ),
+                                          ),
+                                          const SizedBox(width: 4),
+                                          const Icon(
+                                            Icons.keyboard_arrow_down,
+                                            size: 14,
+                                            color: AppColors.textSecondary,
+                                          ),
+                                        ],
                                       ),
                                     ),
                                   ),
-                                ],
+                                ),
                               ),
-                            ),
+                              InkWell(
+                                onTap: () {
+                                  if (onMoveToBag != null) {
+                                    onMoveToBag!();
+                                  } else {
+                                    _openSizePicker(context, effectiveVariant);
+                                  }
+                                },
+                                borderRadius: BorderRadius.circular(4),
+                                child: MinTapArea(
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 6,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: isVariantOutOfStock
+                                          ? AppColors.surfaceSubtle
+                                          : AppColors.black,
+                                      borderRadius: BorderRadius.circular(4),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          Icons.shopping_bag_outlined,
+                                          size: 13,
+                                          color: isVariantOutOfStock
+                                              ? AppColors.placeholder
+                                              : AppColors.white,
+                                        ),
+                                        const SizedBox(width: 5),
+                                        Flexible(
+                                          child: Text(
+                                            'ADD TO BAG',
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: AppTypography.badge.copyWith(
+                                              fontSize: 10,
+                                              fontWeight: FontWeight.w700,
+                                              color: isVariantOutOfStock
+                                                  ? AppColors.placeholder
+                                                  : AppColors.white,
+                                              letterSpacing: 0.8,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
+                ],
+              ),
+            ),
+            if (onRemove != null)
+              Positioned(
+                top: 2,
+                right: 6,
+                child: IconButton(
+                  tooltip: 'Remove from wishlist',
+                  style: IconButton.styleFrom(
+                    minimumSize: const Size.square(44),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  icon: const Icon(
+                    Icons.close,
+                    size: 16,
+                    color: AppColors.placeholder,
+                  ),
+                  onPressed: onRemove,
                 ),
               ),
-            ],
-          ),
+          ],
         ),
       ),
     );

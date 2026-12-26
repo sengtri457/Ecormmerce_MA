@@ -7,6 +7,7 @@ import '../../../helpers/app_typography.dart';
 import '../../../models/user_profile.dart';
 import '../../../repositories/address_repository.dart';
 import '../../../widgets/app_button.dart';
+import '../../../widgets/min_tap_area.dart';
 import '../auth/sign_in_screen.dart';
 import 'widgets/address_form_bottom_sheet.dart';
 
@@ -198,6 +199,7 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
             color: AppColors.black,
             size: 18,
           ),
+          tooltip: 'Back',
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
@@ -293,10 +295,7 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
     );
   }
 
-  Widget _buildAddressCard(
-    AddressController controller,
-    UserAddress address,
-  ) {
+  Widget _buildAddressCard(AddressController controller, UserAddress address) {
     final isSelected =
         widget.selectionMode && widget.selectedAddressId == address.id;
 
@@ -309,7 +308,7 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
             ? () => Navigator.pop(context, address)
             : null,
         child: Container(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppRadius.card),
             border: Border.all(
@@ -395,10 +394,7 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
               ),
               const SizedBox(height: 12),
               const Divider(color: AppColors.border, height: 1),
-              const SizedBox(height: 8),
               Wrap(
-                spacing: 16,
-                runSpacing: 6,
                 children: [
                   if (widget.selectionMode)
                     _actionLink(
@@ -442,15 +438,18 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(4),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
-        child: Text(
-          label,
-          style: AppTypography.badge.copyWith(
-            fontSize: 11,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0.6,
-            color: color,
+      child: MinTapArea(
+        alignment: AlignmentDirectional.centerStart,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.only(end: 16),
+          child: Text(
+            label,
+            style: AppTypography.badge.copyWith(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.6,
+              color: color,
+            ),
           ),
         ),
       ),

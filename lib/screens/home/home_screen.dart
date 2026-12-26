@@ -279,6 +279,7 @@ class _HomeScreenState extends State<HomeScreen> {
             centerTitle: true,
             leading: IconButton(
               icon: const Icon(Icons.search, color: AppColors.black, size: 22),
+              tooltip: 'Search',
               onPressed: () => _navigateToCatalog(
                 title: isHomeTab
                     ? 'Search Store'

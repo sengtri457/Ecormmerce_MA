@@ -152,6 +152,9 @@ class HorizontalProductCard extends StatelessWidget {
                     ),
                   ),
                   IconButton(
+                    tooltip: activeFav
+                        ? 'Remove from wishlist'
+                        : 'Add to wishlist',
                     icon: Icon(
                       activeFav ? Icons.favorite : Icons.favorite_border,
                       size: 20,

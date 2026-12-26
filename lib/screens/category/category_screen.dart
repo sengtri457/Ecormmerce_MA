@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../controllers/storefront_controller.dart';
 import '../../core/di/app_scope.dart';
 import '../../helpers/app_colors.dart';
@@ -7,6 +8,7 @@ import '../../helpers/app_typography.dart';
 import '../../models/subcategory.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_wireframe.dart';
+import '../../widgets/min_tap_area.dart';
 import '../catalog/filter_bottom_sheet.dart';
 import '../catalog/product_list_screen.dart';
 import 'widgets/category_department_switcher.dart';
@@ -125,6 +127,42 @@ class _CategoryScreenState extends State<CategoryScreen> {
             categoryId: matchedCat?.id,
           );
         },
+      ),
+    );
+  }
+
+  Widget _viewToggle({
+    required IconData icon,
+    required double size,
+    required String label,
+    required bool gridView,
+  }) {
+    final isSelected = _isGridView == gridView;
+    return Semantics(
+      container: true,
+      button: true,
+      selected: isSelected,
+      label: label,
+      child: InkWell(
+        onTap: () {
+          HapticFeedback.selectionClick();
+          setState(() => _isGridView = gridView);
+        },
+        borderRadius: BorderRadius.circular(4),
+        child: MinTapArea(
+          child: Container(
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: isSelected ? AppColors.surfaceLight : Colors.transparent,
+              borderRadius: BorderRadius.circular(4),
+            ),
+            child: Icon(
+              icon,
+              size: size,
+              color: isSelected ? AppColors.black : AppColors.placeholder,
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -292,46 +330,17 @@ class _CategoryScreenState extends State<CategoryScreen> {
                     const SizedBox(width: 8),
                     Row(
                       children: [
-                        InkWell(
-                          onTap: () => setState(() => _isGridView = false),
-                          borderRadius: BorderRadius.circular(4),
-                          child: Container(
-                            padding: const EdgeInsets.all(6),
-                            decoration: BoxDecoration(
-                              color: !_isGridView
-                                  ? AppColors.surfaceLight
-                                  : Colors.transparent,
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                            child: Icon(
-                              Icons.crop_16_9_outlined,
-                              size: 22,
-                              color: !_isGridView
-                                  ? AppColors.black
-                                  : AppColors.placeholder,
-                            ),
-                          ),
+                        _viewToggle(
+                          icon: Icons.crop_16_9_outlined,
+                          size: 22,
+                          label: 'List view',
+                          gridView: false,
                         ),
-                        const SizedBox(width: 4),
-                        InkWell(
-                          onTap: () => setState(() => _isGridView = true),
-                          borderRadius: BorderRadius.circular(4),
-                          child: Container(
-                            padding: const EdgeInsets.all(6),
-                            decoration: BoxDecoration(
-                              color: _isGridView
-                                  ? AppColors.surfaceLight
-                                  : Colors.transparent,
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                            child: Icon(
-                              Icons.grid_view_sharp,
-                              size: 20,
-                              color: _isGridView
-                                  ? AppColors.black
-                                  : AppColors.placeholder,
-                            ),
-                          ),
+                        _viewToggle(
+                          icon: Icons.grid_view_sharp,
+                          size: 20,
+                          label: 'Grid view',
+                          gridView: true,
                         ),
                       ],
                     ),
