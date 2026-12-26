@@ -51,7 +51,7 @@ void main() {
 
   test('payment method label', () {
     expect(paymentMethodLabel('BAKONG_KHQR'), 'Bakong KHQR');
-    expect(paymentMethodLabel('CASH_ON_DELIVERY'), 'CASH ON DELIVERY');
+    expect(paymentMethodLabel('CASH_ON_DELIVERY'), 'Cash on delivery');
   });
 
   testWidgets('TrustBadges shows the store shipping and refund terms', (

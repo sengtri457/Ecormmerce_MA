@@ -154,6 +154,48 @@ void main() {
       expect(expired.canPayNow(now: now), isFalse);
       expect(expired.canCancel, isTrue);
     });
+
+    test('a cash order is paid, refunded and cancelled by its own rules', () {
+      OrderDetail order(OrderStatus status, String method) => OrderDetail(
+        orderId: 'o',
+        orderNumber: 'MA-O',
+        status: status,
+        paymentMethod: method,
+        subtotal: 50,
+        shippingFee: 0,
+        discountAmount: 0,
+        totalAmount: 50,
+      );
+
+      const due = {
+        OrderStatus.processing,
+        OrderStatus.readyForPickup,
+        OrderStatus.dispatched,
+        OrderStatus.outForDelivery,
+      };
+      for (final status in OrderStatus.values) {
+        if (status == OrderStatus.paymentPending) continue;
+        final cash = order(status, 'CASH_ON_DELIVERY');
+        expect(cash.isCashOnDelivery, isTrue);
+        expect(cash.isCashDue, due.contains(status), reason: status.name);
+        expect(
+          cash.canCancel,
+          status == OrderStatus.processing,
+          reason: status.name,
+        );
+        expect(
+          cash.isRefundEligible(),
+          status == OrderStatus.delivered,
+          reason: status.name,
+        );
+        expect(cash.canPayNow(), isFalse, reason: status.name);
+      }
+
+      final khqr = order(OrderStatus.processing, 'BAKONG_KHQR');
+      expect(khqr.isCashDue, isFalse);
+      expect(khqr.canCancel, isFalse);
+      expect(khqr.isRefundEligible(), isTrue);
+    });
   });
 
   group('RefundModel parsing', () {

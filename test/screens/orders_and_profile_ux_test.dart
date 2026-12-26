@@ -165,11 +165,26 @@ void main() {
   testWidgets('receipts list every order that was paid for', (tester) async {
     await pump(
       tester,
-      harnessWith(OrderStatus.values.map(_order)),
+      harnessWith([
+        ...OrderStatus.values.map(_order),
+        const OrderDetail(
+          orderId: 'cash-1',
+          orderNumber: 'MA-CASH-DUE',
+          status: OrderStatus.outForDelivery,
+          paymentMethod: 'CASH_ON_DELIVERY',
+          subtotal: 50,
+          shippingFee: 0,
+          discountAmount: 0,
+          totalAmount: 50,
+        ),
+      ]),
       const UserProfileScreen(),
     );
     await tester.tap(find.text('Invoices & Receipts'));
     await tester.pumpAndSettle();
+
+    // Nothing has been paid for it yet.
+    expect(find.text('MA-CASH-DUE'), findsNothing);
 
     expect(
       shownStatuses(),

@@ -1,3 +1,4 @@
+import 'payment_method.dart';
 import 'product.dart';
 
 class StoreBanner {
@@ -57,6 +58,7 @@ class PublicStoreSettings {
   final int estimatedShipBusinessDays;
   final int refundWindowDays;
   final String refundPolicySummary;
+  final List<PaymentMethodOption> availablePaymentMethods;
 
   const PublicStoreSettings({
     this.storeName = 'MA Atelier',
@@ -70,6 +72,7 @@ class PublicStoreSettings {
     this.refundWindowDays = 7,
     this.refundPolicySummary =
         'Orders are eligible for a refund request within 7 days of payment confirmation.',
+    this.availablePaymentMethods = const [],
   });
 
   factory PublicStoreSettings.fromJson(Map<String, dynamic> json) {
@@ -90,6 +93,9 @@ class PublicStoreSettings {
       refundPolicySummary:
           json['refundPolicySummary'] as String? ??
           'Orders are eligible for a refund request within 7 days of payment confirmation.',
+      availablePaymentMethods: PaymentMethodOption.listFromJson(
+        json['availablePaymentMethods'],
+      ),
     );
   }
 }
