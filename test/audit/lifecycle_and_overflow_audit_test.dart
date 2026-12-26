@@ -23,6 +23,7 @@ import 'package:ecormmerce_ma/screens/home/widgets/department_tab_bar.dart';
 import 'package:ecormmerce_ma/screens/main_nav_screen.dart';
 import 'package:ecormmerce_ma/screens/orders/order_detail_screen.dart';
 import 'package:ecormmerce_ma/screens/orders/order_history_screen.dart';
+import 'package:ecormmerce_ma/screens/payment/cash_order_placed_screen.dart';
 import 'package:ecormmerce_ma/screens/payment/khqr_payment_screen.dart';
 import 'package:ecormmerce_ma/screens/product/product_detail_screen.dart';
 import 'package:ecormmerce_ma/screens/product/size_guide_sheet.dart';
@@ -93,9 +94,9 @@ Future<List<String>> pumpAndCollectFlutterErrors(
         dependencies: deps,
         child: MaterialApp(
           builder: (context, widget) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(
-              textScaler: TextScaler.linear(textScale),
-            ),
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: TextScaler.linear(textScale)),
             child: widget!,
           ),
           home: child,
@@ -337,9 +338,9 @@ void main() {
                 dependencies: deps,
                 child: MaterialApp(
                   builder: (context, widget) => MediaQuery(
-                    data: MediaQuery.of(context).copyWith(
-                      textScaler: TextScaler.linear(scale),
-                    ),
+                    data: MediaQuery.of(
+                      context,
+                    ).copyWith(textScaler: TextScaler.linear(scale)),
                     child: widget!,
                   ),
                   home: HomeScreen(onNavigateTab: (_) {}),
@@ -457,60 +458,61 @@ void main() {
         expect(errors, isEmpty, reason: errors.join('\n'));
       });
 
-      testWidgets('CategoryScreen & ProductListScreen have no overflow ($tag)', (
-        tester,
-      ) async {
-        final product = _stressProduct();
-        final harness = buildFakeAppHarness(
-          signedIn: false,
-          products: [product, ...defaultFakeProducts()],
-        );
-        await harness.dependencies.storefrontController.bootstrap();
+      testWidgets(
+        'CategoryScreen & ProductListScreen have no overflow ($tag)',
+        (tester) async {
+          final product = _stressProduct();
+          final harness = buildFakeAppHarness(
+            signedIn: false,
+            products: [product, ...defaultFakeProducts()],
+          );
+          await harness.dependencies.storefrontController.bootstrap();
 
-        final catErrors = await pumpAndCollectFlutterErrors(
-          tester,
-          const CategoryScreen(),
-          deps: harness.dependencies,
-          size: size,
-          textScale: scale,
-        );
-        await tester.pumpWidget(const SizedBox.shrink());
-        await tester.pump();
-        expect(catErrors, isEmpty, reason: catErrors.join('\n'));
+          final catErrors = await pumpAndCollectFlutterErrors(
+            tester,
+            const CategoryScreen(),
+            deps: harness.dependencies,
+            size: size,
+            textScale: scale,
+          );
+          await tester.pumpWidget(const SizedBox.shrink());
+          await tester.pump();
+          expect(catErrors, isEmpty, reason: catErrors.join('\n'));
 
-        final listErrors = await pumpAndCollectFlutterErrors(
-          tester,
-          const ProductListScreen(
-            categorySlug: 'women',
-            categoryTitle: 'Architectural Tailoring Collection',
-          ),
-          deps: harness.dependencies,
-          size: size,
-          textScale: scale,
-        );
-        await tester.pumpWidget(const SizedBox.shrink());
-        await tester.pump();
-        expect(listErrors, isEmpty, reason: listErrors.join('\n'));
+          final listErrors = await pumpAndCollectFlutterErrors(
+            tester,
+            const ProductListScreen(
+              categorySlug: 'women',
+              categoryTitle: 'Architectural Tailoring Collection',
+            ),
+            deps: harness.dependencies,
+            size: size,
+            textScale: scale,
+          );
+          await tester.pumpWidget(const SizedBox.shrink());
+          await tester.pump();
+          expect(listErrors, isEmpty, reason: listErrors.join('\n'));
 
-        final emptyErrors = await pumpAndCollectFlutterErrors(
-          tester,
-          const ProductListScreen(
-            categoryTitle: 'Architectural Tailoring Collection',
-            subcategories: [Subcategory(id: 'sub-1', name: 'Dresses')],
-            subcategoryId: 'sub-1',
-            initialPriceRange: RangeValues(50, 1500),
-            initialSize: 'M',
-            initialSort: CatalogSortOption.priceLowToHigh,
-          ),
-          deps: buildFakeAppDependencies(products: const []),
-          size: size,
-          textScale: scale,
-        );
-        expect(find.text('RESET FILTERS'), findsOneWidget);
-        await tester.pumpWidget(const SizedBox.shrink());
-        await tester.pump();
-        expect(emptyErrors, isEmpty, reason: emptyErrors.join('\n'));
-      });
+          final emptyErrors = await pumpAndCollectFlutterErrors(
+            tester,
+            const ProductListScreen(
+              categoryTitle: 'Architectural Tailoring Collection',
+              subcategories: [Subcategory(id: 'sub-1', name: 'Dresses')],
+              subcategoryId: 'sub-1',
+              initialPriceRange: RangeValues(50, 1500),
+              initialSize: 'M',
+              initialSort: CatalogSortOption.priceLowToHigh,
+            ),
+            deps: buildFakeAppDependencies(products: const []),
+            size: size,
+            textScale: scale,
+          );
+          expect(find.text('RESET FILTERS'), findsOneWidget);
+          await tester.pumpWidget(const SizedBox.shrink());
+          await tester.pump();
+          expect(emptyErrors, isEmpty, reason: emptyErrors.join('\n'));
+        },
+      );
 
       testWidgets('Checkout, Orders & KHQR screens have no overflow ($tag)', (
         tester,
@@ -572,6 +574,38 @@ void main() {
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pump();
         expect(khqrErrors, isEmpty, reason: khqrErrors.join('\n'));
+
+        final address = _stressAddress();
+        final cashErrors = await pumpAndCollectFlutterErrors(
+          tester,
+          CashOrderPlacedScreen(
+            order: CheckoutOrder(
+              orderId: 'ord-cod-stress',
+              orderNumber: 'MA-20261226-000001',
+              status: 'PROCESSING',
+              paymentMethod: 'CASH_ON_DELIVERY',
+              exchangeRate: 4100,
+              subtotal: 1149,
+              shippingFee: 0,
+              discountAmount: 0,
+              totalAmount: 1149,
+              estimatedShipDate: '2026-12-29',
+              shippingAddress: ShippingAddressSnapshot(
+                recipientName: address.recipientName,
+                recipientPhone: address.phone,
+                street: address.street,
+                city: address.city,
+                country: address.country,
+              ),
+            ),
+          ),
+          deps: harness.dependencies,
+          size: size,
+          textScale: scale,
+        );
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump();
+        expect(cashErrors, isEmpty, reason: cashErrors.join('\n'));
       });
 
       testWidgets('Auth, Profile & SavedAddresses have no overflow ($tag)', (

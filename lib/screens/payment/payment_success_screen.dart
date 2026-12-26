@@ -111,7 +111,10 @@ class PaymentSuccessScreen extends StatelessWidget {
                     if (payment.providerTransactionId != null &&
                         payment.providerTransactionId!.isNotEmpty) ...[
                       const SizedBox(height: 10),
-                      _detailRow('Reference ID', payment.providerTransactionId!),
+                      _detailRow(
+                        'Reference ID',
+                        payment.providerTransactionId!,
+                      ),
                     ],
                     if (shipDate != null && shipDate.isNotEmpty) ...[
                       const Padding(

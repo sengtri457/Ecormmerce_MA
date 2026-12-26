@@ -12,6 +12,7 @@ import '../../repositories/checkout_repository.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_image.dart';
 import '../../widgets/sticky_bottom_bar.dart';
+import '../payment/cash_order_placed_screen.dart';
 import '../payment/khqr_payment_screen.dart';
 import '../profile/saved_addresses_screen.dart';
 import 'widgets/payment_method_selector.dart';
@@ -182,7 +183,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(builder: (_) => KhqrPaymentScreen(order: order)),
+      MaterialPageRoute(
+        builder: (_) => order.isCashOnDelivery
+            ? CashOrderPlacedScreen(order: order)
+            : KhqrPaymentScreen(order: order),
+      ),
     );
   }
 
