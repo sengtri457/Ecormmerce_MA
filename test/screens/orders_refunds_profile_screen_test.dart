@@ -330,11 +330,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('MA-PAGE2'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Paid'));
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Active'));
     await tester.pumpAndSettle();
     expect(find.text('MA-PAID'), findsOneWidget);
     expect(find.text('MA-CANCELLED'), findsNothing);
-    expect(orderRepo.requestedFilters.last, OrderStatus.paid);
   });
 
   testWidgets('OrderDetailScreen allows cancelling PAYMENT_PENDING and hides ship date afterwards', (
@@ -568,13 +567,13 @@ void main() {
     await tester.tap(find.text('CLOSE'));
     await tester.pumpAndSettle();
 
-    // Invoices & Receipts pre-filtered to PAID
+    // Invoices & Receipts
     await tester.ensureVisible(find.text('Invoices & Receipts'));
     await tester.tap(find.text('Invoices & Receipts'));
     await tester.pumpAndSettle();
     expect(find.byType(OrderHistoryScreen), findsOneWidget);
     expect(find.text('INVOICES & RECEIPTS'), findsOneWidget);
-    expect(orderRepo.requestedFilters.last, OrderStatus.paid);
+    expect(find.text('MA-001'), findsOneWidget);
     await tester.tap(find.byIcon(Icons.arrow_back_ios_new));
     await tester.pumpAndSettle();
 

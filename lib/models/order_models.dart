@@ -42,6 +42,37 @@ enum OrderStatus {
   }
 }
 
+/// Shopper-facing groups of [OrderStatus]. Empty [statuses] means every order.
+enum OrderFilter {
+  all('All', {}),
+  pending('Pending', {OrderStatus.paymentPending}),
+  active('Active', {
+    OrderStatus.paid,
+    OrderStatus.processing,
+    OrderStatus.readyForPickup,
+    OrderStatus.dispatched,
+    OrderStatus.outForDelivery,
+  }),
+  delivered('Delivered', {OrderStatus.delivered}),
+  closed('Closed', {OrderStatus.cancelled, OrderStatus.refunded}),
+
+  /// Every order that was paid for, including those refunded later.
+  receipts('Receipts', {
+    OrderStatus.paid,
+    OrderStatus.processing,
+    OrderStatus.readyForPickup,
+    OrderStatus.dispatched,
+    OrderStatus.outForDelivery,
+    OrderStatus.delivered,
+    OrderStatus.refunded,
+  });
+
+  final String label;
+  final Set<OrderStatus> statuses;
+
+  const OrderFilter(this.label, this.statuses);
+}
+
 String paymentMethodLabel(String raw) =>
     raw == 'BAKONG_KHQR' ? 'Bakong KHQR' : raw.replaceAll('_', ' ');
 

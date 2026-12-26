@@ -4,6 +4,7 @@ import '../../helpers/app_colors.dart';
 import '../../helpers/app_dimensions.dart';
 import '../../helpers/app_typography.dart';
 import '../../widgets/app_button.dart';
+import '../../widgets/app_text_field.dart';
 
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key});
@@ -18,6 +19,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   final _phoneController = TextEditingController();
   final _avatarController = TextEditingController();
   bool _didInit = false;
+  bool _showAvatarField = false;
+  String _previewUrl = '';
   String? _errorMessage;
 
   @override
@@ -29,7 +32,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     final profile = AppScope.of(context).authController.userProfile;
     _nameController.text = profile?.fullName ?? '';
     _phoneController.text = profile?.phoneNumber ?? '';
-    _avatarController.text = profile?.avatarUrl ?? '';
+    _avatarController.text = _previewUrl = profile?.avatarUrl ?? '';
   }
 
   @override
@@ -47,6 +50,26 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       return NetworkImage(clean);
     }
     return null;
+  }
+
+  String? _validateAvatarUrl(String? value) {
+    final trimmed = value?.trim() ?? '';
+    if (trimmed.isEmpty) return null;
+    final uri = Uri.tryParse(trimmed);
+    if (uri == null ||
+        (uri.scheme != 'http' && uri.scheme != 'https') ||
+        uri.host.isEmpty) {
+      return 'Enter a valid http or https URL.';
+    }
+    return null;
+  }
+
+  void _previewAvatar() {
+    if (_validateAvatarUrl(_avatarController.text) != null) {
+      _formKey.currentState?.validate();
+      return;
+    }
+    setState(() => _previewUrl = _avatarController.text);
   }
 
   Future<void> _save() async {
@@ -125,7 +148,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         listenable: authController,
         builder: (context, _) {
           final profile = authController.userProfile;
-          final avatarProvider = _avatarProvider(_avatarController.text);
+          final avatarProvider = _avatarProvider(_previewUrl);
 
           return SingleChildScrollView(
             padding: const EdgeInsets.all(AppSpacing.lg),
@@ -181,16 +204,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     ),
                     child: Column(
                       children: [
-                        TextFormField(
+                        AppTextField(
+                          label: 'Full Name *',
+                          hint: 'Your full name',
                           controller: _nameController,
                           maxLength: 100,
                           textCapitalization: TextCapitalization.words,
-                          decoration: InputDecoration(
-                            labelText: 'Full Name *',
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                          ),
                           validator: (value) {
                             final trimmed = value?.trim() ?? '';
                             if (trimmed.isEmpty) {
@@ -202,45 +221,45 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             return null;
                           },
                         ),
-                        const SizedBox(height: 12),
-                        TextFormField(
+                        const SizedBox(height: 16),
+                        AppTextField(
+                          label: 'Phone Number',
+                          hint: '+855 12 345 678',
                           controller: _phoneController,
                           maxLength: 30,
                           keyboardType: TextInputType.phone,
-                          decoration: InputDecoration(
-                            labelText: 'Phone Number',
-                            hintText: '+855 12 345 678',
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                          ),
                         ),
-                        const SizedBox(height: 12),
-                        TextFormField(
-                          controller: _avatarController,
-                          maxLength: 500,
-                          keyboardType: TextInputType.url,
-                          onChanged: (_) => setState(() {}),
-                          decoration: InputDecoration(
-                            labelText: 'Avatar URL',
-                            hintText: 'https://example.com/avatar.jpg',
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(6),
+                        const SizedBox(height: 8),
+                        if (!_showAvatarField)
+                          TextButton(
+                            onPressed: () =>
+                                setState(() => _showAvatarField = true),
+                            child: Text(
+                              'Use Custom Avatar URL',
+                              style: AppTypography.bodySmall.copyWith(
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.black,
+                                decoration: TextDecoration.underline,
+                              ),
                             ),
+                          )
+                        else ...[
+                          const SizedBox(height: 8),
+                          AppTextField(
+                            label: 'Avatar URL',
+                            hint: 'https://example.com/avatar.jpg',
+                            controller: _avatarController,
+                            maxLength: 500,
+                            keyboardType: TextInputType.url,
+                            validator: _validateAvatarUrl,
                           ),
-                          validator: (value) {
-                            final trimmed = value?.trim() ?? '';
-                            if (trimmed.isEmpty) return null;
-                            final uri = Uri.tryParse(trimmed);
-                            if (uri == null ||
-                                (uri.scheme != 'http' &&
-                                    uri.scheme != 'https') ||
-                                uri.host.isEmpty) {
-                              return 'Enter a valid http or https URL.';
-                            }
-                            return null;
-                          },
-                        ),
+                          const SizedBox(height: 8),
+                          AppButton.outlined(
+                            text: 'PREVIEW',
+                            height: 44,
+                            onPressed: _previewAvatar,
+                          ),
+                        ],
                       ],
                     ),
                   ),

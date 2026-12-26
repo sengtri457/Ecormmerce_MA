@@ -1,3 +1,5 @@
+import 'product.dart';
+
 class CheckoutItemSnapshot {
   final String variantId;
   final int productId;
@@ -24,6 +26,28 @@ class CheckoutItemSnapshot {
     required this.quantity,
     required this.lineTotal,
   });
+
+  /// Enough of the product to open its page, which loads the rest.
+  Product toProduct() => Product(
+    id: productId,
+    title: title,
+    brand: brand,
+    category: '',
+    subcategory: '',
+    price: unitPrice,
+    originalPrice: unitPrice,
+    discountPercent: 0,
+    rating: 0,
+    reviewCount: 0,
+    isNew: false,
+    isFeatured: false,
+    description: '',
+    material: '',
+    care: '',
+    colors: const [],
+    sizes: const [],
+    images: [if (imageUrl?.isNotEmpty ?? false) imageUrl!],
+  );
 
   factory CheckoutItemSnapshot.fromJson(Map<String, dynamic> json) {
     final price = (json['unitPrice'] as num?)?.toDouble() ?? 0.0;

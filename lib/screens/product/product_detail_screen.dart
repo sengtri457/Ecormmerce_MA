@@ -38,6 +38,9 @@ class ProductDetailScreen extends StatefulWidget {
   /// Keeps the first color and size of [product] once the details load.
   final bool keepInitialSelection;
 
+  /// Opens the review form once the page has loaded.
+  final bool openReview;
+
   const ProductDetailScreen({
     super.key,
     required this.product,
@@ -45,6 +48,7 @@ class ProductDetailScreen extends StatefulWidget {
     this.sourceProductId,
     this.sourceStrategy,
     this.keepInitialSelection = false,
+    this.openReview = false,
   });
 
   @override
@@ -58,6 +62,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   int _quantity = 1;
   bool _hasUserSelection = false;
   bool _isLoadingDetail = false;
+  bool _detailFailed = false;
   bool _isAddingToBag = false;
 
   bool _didInitRemote = false;
@@ -131,9 +136,13 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     }
 
     try {
+      Object? detailError;
       final detailFuture = deps.catalogRepository
           .getProductById(_product.id)
-          .catchError((_) => _product);
+          .catchError((Object e) {
+            detailError = e;
+            return _product;
+          });
       final reviewsFuture = deps.reviewRepository
           .getProductReviews(_product.id, page: 0, size: 10)
           .then<PaginationResponse<ProductReview>?>((v) => v)
@@ -170,6 +179,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         final hadVariants = _product.hasVariants;
         _product = detail;
         _isLoadingDetail = false;
+        _detailFailed = detailError != null;
         // A choice made while loading stands if the fetched product has it.
         final keepSelection =
             _hasUserSelection &&
@@ -182,6 +192,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         if (!keepSelection) _selectFirstAvailableVariant();
         _clampQuantityToVariantStock();
       });
+      // Without variants there is nothing on the page that can be bought.
+      if (detailError != null && !detail.hasVariants) {
+        _showDetailError(detailError!);
+      }
 
       final reviewsPage = await reviewsFuture;
       final summary = await summaryFuture;
@@ -212,6 +226,14 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         _myReviewStatus = myStatus;
       });
 
+      // Not without a known review status, and not on top of something the
+      // shopper opened in the meantime.
+      if (widget.openReview &&
+          myStatus != null &&
+          (ModalRoute.of(context)?.isCurrent ?? false)) {
+        unawaited(_openRateBottomSheet(_product));
+      }
+
       if (deps.canFetchRecommendations && nextSimilarItems.isNotEmpty) {
         for (var i = 0; i < nextSimilarItems.length; i++) {
           unawaited(
@@ -229,6 +251,32 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         setState(() => _isLoadingReviews = false);
       }
     }
+  }
+
+  void _showDetailError(Object error) {
+    final isGone = error is ApiException && error.statusCode == 404;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          isGone
+              ? 'This product is no longer available.'
+              : 'Unable to load this product.',
+        ),
+        backgroundColor: AppColors.alertRed,
+        persist: false,
+        action: isGone
+            ? null
+            : SnackBarAction(
+                label: 'RETRY',
+                textColor: AppColors.white,
+                onPressed: () {
+                  if (!mounted || _isLoadingDetail) return;
+                  setState(() => _isLoadingDetail = true);
+                  _loadProductDetailAndReviews();
+                },
+              ),
+      ),
+    );
   }
 
   Future<void> _refreshReviews() async {
@@ -754,7 +802,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             isOneSize: isOneSize,
             isOutOfStock: isOutOfStock,
             isLoading: _isLoadingDetail || _isAddingToBag,
-            isUnavailable: _product.hasVariants && selectedVariant == null,
+            isUnavailable:
+                (_product.hasVariants || _detailFailed) &&
+                selectedVariant == null,
             maxQuantity: selectedVariant != null && selectedVariant.stockQuantity > 0
                 ? selectedVariant.stockQuantity
                 : null,

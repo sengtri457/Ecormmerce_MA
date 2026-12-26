@@ -265,6 +265,9 @@ void main() {
     harness.catalogRepo.failDetail = true;
     harness.catalogRepo.detailGate!.complete();
     await tester.pumpAndSettle();
+    // The error message covers the bar until it times out.
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
 
     await tester.tap(sizePill);
     await tester.pumpAndSettle();

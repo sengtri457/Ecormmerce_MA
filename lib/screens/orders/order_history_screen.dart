@@ -12,12 +12,12 @@ import '../auth/sign_in_screen.dart';
 import 'order_detail_screen.dart';
 
 class OrderHistoryScreen extends StatefulWidget {
-  final OrderStatus? initialStatusFilter;
+  final OrderFilter initialFilter;
   final String title;
 
   const OrderHistoryScreen({
     super.key,
-    this.initialStatusFilter,
+    this.initialFilter = OrderFilter.all,
     this.title = 'ORDER HISTORY',
   });
 
@@ -30,17 +30,12 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
   OrderController? _controller;
   bool _didInit = false;
 
-  static const List<OrderStatus?> _filterOptions = [
-    null,
-    OrderStatus.paymentPending,
-    OrderStatus.paid,
-    OrderStatus.processing,
-    OrderStatus.readyForPickup,
-    OrderStatus.dispatched,
-    OrderStatus.outForDelivery,
-    OrderStatus.delivered,
-    OrderStatus.cancelled,
-    OrderStatus.refunded,
+  static const _filterOptions = [
+    OrderFilter.all,
+    OrderFilter.pending,
+    OrderFilter.active,
+    OrderFilter.delivered,
+    OrderFilter.closed,
   ];
 
   @override
@@ -57,7 +52,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
 
     final deps = AppScope.of(context);
     _controller = deps.createOrderController(
-      initialStatusFilter: widget.initialStatusFilter,
+      initialFilter: widget.initialFilter,
     );
 
     final canAutoLoad =
@@ -177,7 +172,9 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
 
           return Column(
             children: [
-              _buildFilterBar(controller),
+              // Receipts is its own list, with nothing to filter.
+              if (widget.initialFilter != OrderFilter.receipts)
+                _buildFilterBar(controller),
               Expanded(child: _buildBody(controller)),
             ],
           );
@@ -196,13 +193,12 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Row(
           children: _filterOptions.map((option) {
-            final isSelected = controller.statusFilter == option;
-            final label = option?.label ?? 'All';
+            final isSelected = controller.filter == option;
             return Padding(
               padding: const EdgeInsets.only(right: 8),
               child: ChoiceChip(
                 label: Text(
-                  label,
+                  option.label,
                   style: AppTypography.badge.copyWith(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
@@ -219,7 +215,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
                   ),
                 ),
                 showCheckmark: false,
-                onSelected: (_) => controller.setStatusFilter(option),
+                onSelected: (_) => controller.setFilter(option),
               ),
             );
           }).toList(),
@@ -487,7 +483,21 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
   }
 
   Widget _buildEmptyState(OrderController controller) {
-    final filter = controller.statusFilter;
+    final filter = controller.filter;
+    final (title, message) = switch (filter) {
+      OrderFilter.all => (
+        'NO ORDERS YET',
+        'Your completed and pending orders will appear here.',
+      ),
+      OrderFilter.receipts => (
+        'NO RECEIPTS YET',
+        'Orders you have paid for will appear here.',
+      ),
+      _ => (
+        'NO ${filter.label.toUpperCase()} ORDERS',
+        'Try another filter to view your other orders.',
+      ),
+    };
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(32),
@@ -509,25 +519,22 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
             ),
             const SizedBox(height: 20),
             Text(
-              filter == null
-                  ? 'NO ORDERS YET'
-                  : 'NO ${filter.label.toUpperCase()} ORDERS',
+              title,
               textAlign: TextAlign.center,
               style: AppTypography.headingMedium.copyWith(letterSpacing: 1.0),
             ),
             const SizedBox(height: 8),
             Text(
-              filter == null
-                  ? 'Your completed and pending orders will appear here.'
-                  : 'Try another filter to view your other orders.',
+              message,
               textAlign: TextAlign.center,
               style: AppTypography.bodySmall,
             ),
-            if (filter != null) ...[
+            if (filter != OrderFilter.all &&
+                filter != OrderFilter.receipts) ...[
               const SizedBox(height: 24),
               AppButton.outlined(
                 text: 'SHOW ALL ORDERS',
-                onPressed: () => controller.setStatusFilter(null),
+                onPressed: () => controller.setFilter(OrderFilter.all),
               ),
             ],
           ],

@@ -40,14 +40,14 @@ class UserProfileScreen extends StatelessWidget {
 
   void _openOrderHistory(
     BuildContext context, {
-    OrderStatus? initialStatusFilter,
+    OrderFilter initialFilter = OrderFilter.all,
     String title = 'ORDER HISTORY',
   }) {
     Navigator.push(
       context,
       MaterialPageRoute(
         builder: (_) => OrderHistoryScreen(
-          initialStatusFilter: initialStatusFilter,
+          initialFilter: initialFilter,
           title: title,
         ),
       ),
@@ -396,7 +396,7 @@ class UserProfileScreen extends StatelessWidget {
                   subtitle: 'Paid orders and payment references',
                   onTap: () => _openOrderHistory(
                     context,
-                    initialStatusFilter: OrderStatus.paid,
+                    initialFilter: OrderFilter.receipts,
                     title: 'INVOICES & RECEIPTS',
                   ),
                 ),

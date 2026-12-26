@@ -179,8 +179,8 @@ void main() {
       expect(controller.orders.first.status, OrderStatus.cancelled);
       expect(controller.orders.first.hasVisibleEstimatedShipDate, isFalse);
 
-      await controller.setStatusFilter(OrderStatus.paid);
-      expect(repo.statusCalls.last, OrderStatus.paid);
+      await controller.setFilter(OrderFilter.delivered);
+      expect(repo.statusCalls.last, OrderStatus.delivered);
     });
   });
 
