@@ -6,6 +6,7 @@ import 'package:ecormmerce_ma/core/network/api_envelope.dart';
 import 'package:ecormmerce_ma/core/network/idempotency.dart';
 import 'package:ecormmerce_ma/models/cart_item.dart';
 import 'package:ecormmerce_ma/models/checkout_models.dart';
+import 'package:ecormmerce_ma/models/payment_method.dart';
 import 'package:ecormmerce_ma/models/promotion_validation.dart';
 import 'package:ecormmerce_ma/models/user_profile.dart';
 import 'package:ecormmerce_ma/repositories/auth_repository.dart';
@@ -125,6 +126,8 @@ class _FakePromoRepo implements PromotionRepository {
 
 class _FakeCheckoutRepo implements CheckoutRepository {
   final List<String> capturedKeys = [];
+  final List<String?> capturedMethods = [];
+  List<PaymentMethodOption> paymentMethods = const [];
   ApiException? nextPlaceOrderError;
 
   @override
@@ -132,8 +135,9 @@ class _FakeCheckoutRepo implements CheckoutRepository {
     required String shippingAddressId,
     String? promoCode,
     String? notes,
-  }) async => const CheckoutPreview(
-    items: [],
+  }) async => CheckoutPreview(
+    items: const [],
+    availablePaymentMethods: paymentMethods,
     totalQuantity: 1,
     subtotal: 120.0,
     shippingFee: 0.0,
@@ -150,8 +154,10 @@ class _FakeCheckoutRepo implements CheckoutRepository {
     required String idempotencyKey,
     String? promoCode,
     String? notes,
+    String? paymentMethod,
   }) async {
     capturedKeys.add(idempotencyKey);
+    capturedMethods.add(paymentMethod);
     if (nextPlaceOrderError != null) {
       final err = nextPlaceOrderError!;
       nextPlaceOrderError = null;
@@ -173,74 +179,165 @@ class _FakeCheckoutRepo implements CheckoutRepository {
 
 void main() {
   group('CheckoutController', () {
-    test('reuses Idempotency-Key on retry for identical inputs and regenerates on input change or new checkout', () async {
-      final auth = AuthController(
-        authRepository: _FakeAuthRepo(),
-        userRepository: _FakeUserRepo(),
-      );
-      final cartRepo = _FakeCartRepo();
-      final cartController = CartController(
-        cartRepository: cartRepo,
-        promotionRepository: _FakePromoRepo(),
-        authController: auth,
-        autoLoadOnAuth: false,
-      );
-      final checkoutRepo = _FakeCheckoutRepo();
-      final controller = CheckoutController(
-        checkoutRepository: checkoutRepo,
-        idempotency: _SequentialIdempotency(),
-        cartController: cartController,
-      );
+    test(
+      'reuses Idempotency-Key on retry for identical inputs and regenerates on input change or new checkout',
+      () async {
+        final auth = AuthController(
+          authRepository: _FakeAuthRepo(),
+          userRepository: _FakeUserRepo(),
+        );
+        final cartRepo = _FakeCartRepo();
+        final cartController = CartController(
+          cartRepository: cartRepo,
+          promotionRepository: _FakePromoRepo(),
+          authController: auth,
+          autoLoadOnAuth: false,
+        );
+        final checkoutRepo = _FakeCheckoutRepo();
+        final controller = CheckoutController(
+          checkoutRepository: checkoutRepo,
+          idempotency: _SequentialIdempotency(),
+          cartController: cartController,
+        );
 
-      // 1. First attempt fails with network error -> key-1
-      checkoutRepo.nextPlaceOrderError = const ApiException(
+        // 1. First attempt fails with network error -> key-1
+        checkoutRepo.nextPlaceOrderError = const ApiException(
+          statusCode: 0,
+          errorCode: 'NETWORK_ERROR',
+          message: 'Connection timed out',
+        );
+        final failed = await controller.placeOrder(
+          shippingAddressId: 'addr-1',
+          promoCode: 'FIRST20',
+          notes: 'Leave at desk',
+        );
+        expect(failed, isNull);
+        expect(checkoutRepo.capturedKeys.last, 'key-1');
+        expect(cartRepo.loadCalls, 0);
+
+        // 2. Retry with identical inputs -> REUSES key-1
+        checkoutRepo.nextPlaceOrderError = const ApiException(
+          statusCode: 409,
+          errorCode: 'CONFLICT',
+          message: 'Insufficient stock',
+        );
+        final conflict = await controller.placeOrder(
+          shippingAddressId: 'addr-1',
+          promoCode: ' first20 ',
+          notes: 'Leave at desk',
+        );
+        expect(conflict, isNull);
+        expect(controller.isConflictError, isTrue);
+        expect(checkoutRepo.capturedKeys.last, 'key-1');
+        // The bag is fetched again because its stock was out of date.
+        expect(cartRepo.loadCalls, 1);
+
+        // 3. Input changes -> REGENERATES key-2
+        final ok = await controller.placeOrder(
+          shippingAddressId: 'addr-2',
+          promoCode: 'FIRST20',
+          notes: 'Leave at desk',
+        );
+        expect(ok, isNotNull);
+        expect(checkoutRepo.capturedKeys.last, 'key-2');
+        expect(cartRepo.loadCalls, 2);
+
+        // 4. Subsequent checkout after success -> fresh key-3
+        await controller.placeOrder(
+          shippingAddressId: 'addr-2',
+          promoCode: 'FIRST20',
+          notes: 'Leave at desk',
+        );
+        expect(checkoutRepo.capturedKeys.last, 'key-3');
+      },
+    );
+
+    group('payment method', () {
+      const khqr = PaymentMethodOption(
+        method: PaymentMethod.bakongKhqr,
+        isDefault: true,
+      );
+      const khqrOff = PaymentMethodOption(
+        method: PaymentMethod.bakongKhqr,
+        enabled: false,
+      );
+      const cash = PaymentMethodOption(method: PaymentMethod.cashOnDelivery);
+      const timeout = ApiException(
         statusCode: 0,
         errorCode: 'NETWORK_ERROR',
         message: 'Connection timed out',
       );
-      final failed = await controller.placeOrder(
-        shippingAddressId: 'addr-1',
-        promoCode: 'FIRST20',
-        notes: 'Leave at desk',
-      );
-      expect(failed, isNull);
-      expect(checkoutRepo.capturedKeys.last, 'key-1');
-      expect(cartRepo.loadCalls, 0);
-
-      // 2. Retry with identical inputs -> REUSES key-1
-      checkoutRepo.nextPlaceOrderError = const ApiException(
+      const unavailable = ApiException(
         statusCode: 409,
-        errorCode: 'CONFLICT',
-        message: 'Insufficient stock',
+        errorCode: 'PAYMENT_METHOD_UNAVAILABLE',
+        message: 'Bakong KHQR is unavailable.',
       );
-      final conflict = await controller.placeOrder(
-        shippingAddressId: 'addr-1',
-        promoCode: ' first20 ',
-        notes: 'Leave at desk',
-      );
-      expect(conflict, isNull);
-      expect(controller.isConflictError, isTrue);
-      expect(checkoutRepo.capturedKeys.last, 'key-1');
-      // The bag is fetched again because its stock was out of date.
-      expect(cartRepo.loadCalls, 1);
 
-      // 3. Input changes -> REGENERATES key-2
-      final ok = await controller.placeOrder(
-        shippingAddressId: 'addr-2',
-        promoCode: 'FIRST20',
-        notes: 'Leave at desk',
-      );
-      expect(ok, isNotNull);
-      expect(checkoutRepo.capturedKeys.last, 'key-2');
-      expect(cartRepo.loadCalls, 2);
+      late _FakeCheckoutRepo repo;
+      late CheckoutController controller;
 
-      // 4. Subsequent checkout after success -> fresh key-3
-      await controller.placeOrder(
-        shippingAddressId: 'addr-2',
-        promoCode: 'FIRST20',
-        notes: 'Leave at desk',
-      );
-      expect(checkoutRepo.capturedKeys.last, 'key-3');
+      setUp(() {
+        repo = _FakeCheckoutRepo()..paymentMethods = const [khqr, cash];
+        controller = CheckoutController(
+          checkoutRepository: repo,
+          idempotency: _SequentialIdempotency(),
+        );
+      });
+
+      Future<void> fail(ApiException error) async {
+        repo.nextPlaceOrderError = error;
+        expect(await controller.placeOrder(shippingAddressId: 'a'), isNull);
+      }
+
+      test('the same method keeps the key, another gets a new one', () async {
+        await controller.loadPreview(shippingAddressId: 'a');
+        await fail(timeout);
+        await controller.loadPreview(shippingAddressId: 'a');
+        await fail(timeout);
+        expect(repo.capturedKeys, ['key-1', 'key-1']);
+
+        controller.selectPaymentMethod(PaymentMethod.cashOnDelivery);
+        expect(controller.placeOrderError, isNull);
+        await controller.placeOrder(shippingAddressId: 'a');
+        expect(repo.capturedKeys.last, 'key-2');
+        expect(repo.capturedMethods.last, 'CASH_ON_DELIVERY');
+      });
+
+      test('a method that was tried and lost must be chosen again', () async {
+        await controller.loadPreview(shippingAddressId: 'a');
+        await fail(unavailable);
+        repo.paymentMethods = const [khqrOff, cash];
+        await controller.loadPreview(shippingAddressId: 'a');
+
+        expect(controller.selectedPaymentMethod, isNull);
+        final calls = repo.capturedKeys.length;
+        expect(await controller.placeOrder(shippingAddressId: 'a'), isNull);
+        expect(repo.capturedKeys, hasLength(calls));
+      });
+
+      test('a new preview never changes a method already shown', () async {
+        await controller.loadPreview(shippingAddressId: 'a');
+        expect(controller.selectedPaymentMethod, PaymentMethod.bakongKhqr);
+        repo.paymentMethods = const [khqrOff, cash];
+        await controller.loadPreview(shippingAddressId: 'a', promoCode: 'X');
+        expect(controller.selectedPaymentMethod, isNull);
+      });
+
+      test('an older backend gets no payment method', () async {
+        repo.paymentMethods = const [];
+        await controller.loadPreview(shippingAddressId: 'a');
+        await controller.placeOrder(shippingAddressId: 'a');
+        expect(repo.capturedMethods, [null]);
+      });
+
+      test('uses the store list until the preview arrives', () {
+        final early = CheckoutController(
+          checkoutRepository: repo,
+          initialPaymentMethods: const [cash],
+        );
+        expect(early.paymentMethods, const [cash]);
+        expect(early.selectedPaymentMethod, PaymentMethod.cashOnDelivery);
+      });
     });
   });
 }

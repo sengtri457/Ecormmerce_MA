@@ -106,9 +106,7 @@ class OrderController extends ChangeNotifier {
       );
       if (_isDisposed || generation != _listGeneration) return null;
       page += 1;
-      final matches = response.payload
-          .where((o) => statuses.isEmpty || statuses.contains(o.status))
-          .toList();
+      final matches = response.payload.where(_filter.matches).toList();
       if (matches.isNotEmpty || !response.hasNext) {
         return (orders: matches, hasNext: response.hasNext, nextPage: page);
       }

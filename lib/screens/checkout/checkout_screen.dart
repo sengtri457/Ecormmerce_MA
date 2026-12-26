@@ -5,14 +5,17 @@ import '../../helpers/app_colors.dart';
 import '../../helpers/app_dimensions.dart';
 import '../../helpers/app_typography.dart';
 import '../../helpers/currency_helper.dart';
+import '../../models/payment_method.dart';
 import '../../models/user_profile.dart';
 import '../../repositories/address_repository.dart';
 import '../../repositories/checkout_repository.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_image.dart';
 import '../../widgets/sticky_bottom_bar.dart';
+import '../payment/cash_order_placed_screen.dart';
 import '../payment/khqr_payment_screen.dart';
 import '../profile/saved_addresses_screen.dart';
+import 'widgets/payment_method_selector.dart';
 
 class CheckoutScreen extends StatefulWidget {
   final String? initialPromoCode;
@@ -180,7 +183,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(builder: (_) => KhqrPaymentScreen(order: order)),
+      MaterialPageRoute(
+        builder: (_) => order.isCashOnDelivery
+            ? CashOrderPlacedScreen(order: order)
+            : KhqrPaymentScreen(order: order),
+      ),
     );
   }
 
@@ -285,8 +292,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             final refundSummary =
                 deps.storefrontController.settings.refundPolicySummary;
 
+            final paymentMethod = checkoutController.selectedPaymentMethod;
             final canPlaceOrder =
                 activeAddress != null &&
+                paymentMethod != null &&
                 !checkoutController.isPlacingOrder &&
                 !checkoutController.isLoadingPreview &&
                 (!useBackend ||
@@ -321,7 +330,14 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         const SizedBox(height: 20),
                         _sectionTitle('PAYMENT METHOD'),
                         const SizedBox(height: 10),
-                        _buildPaymentMethodCard(),
+                        PaymentMethodSelector(
+                          options: checkoutController.paymentMethods,
+                          selected: paymentMethod,
+                          total: total,
+                          onChanged: checkoutController.isPlacingOrder
+                              ? null
+                              : checkoutController.selectPaymentMethod,
+                        ),
                         const SizedBox(height: 20),
                         _sectionTitle('PROMO CODE'),
                         const SizedBox(height: 10),
@@ -475,8 +491,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                 if (preview.refundWindowDays != null) ...[
                                   const SizedBox(height: 8),
                                   Text(
-                                    'Refund window: ${preview.refundWindowDays} days from payment.'
-                                    '${refundSummary.isNotEmpty ? ' $refundSummary' : ''}',
+                                    'Refund window: ${preview.refundWindowDays} days from '
+                                    '${paymentMethod == PaymentMethod.cashOnDelivery ? 'delivery' : 'payment'}.'
+                                    '${paymentMethod != PaymentMethod.cashOnDelivery && refundSummary.isNotEmpty ? ' $refundSummary' : ''}',
                                     style: AppTypography.bodySmall.copyWith(
                                       fontSize: 11,
                                       color: AppColors.textSecondary,
@@ -527,6 +544,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       AppButton(
                         text: activeAddress == null
                             ? 'SELECT SHIPPING ADDRESS'
+                            : paymentMethod == null
+                            ? 'CHOOSE A PAYMENT METHOD'
                             : 'PLACE ORDER • ${total.toCurrency()}',
                         isLoading: checkoutController.isPlacingOrder,
                         onPressed: (activeAddress == null || canPlaceOrder)
@@ -551,42 +570,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         fontWeight: FontWeight.w700,
         letterSpacing: 1.0,
         color: AppColors.textSecondary,
-      ),
-    );
-  }
-
-  Widget _buildPaymentMethodCard() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.qr_code_2, size: 24, color: AppColors.black),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Bakong KHQR',
-                  style: AppTypography.headingSmall.copyWith(fontSize: 13),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  'You get a QR code to scan after placing the order.',
-                  style: AppTypography.bodySmall.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }

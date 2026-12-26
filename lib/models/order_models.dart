@@ -1,4 +1,5 @@
 import 'checkout_models.dart';
+import 'payment_method.dart';
 
 enum OrderStatus {
   paymentPending('PAYMENT_PENDING', 'Pending Payment'),
@@ -75,10 +76,25 @@ enum OrderFilter {
   final Set<OrderStatus> statuses;
 
   const OrderFilter(this.label, this.statuses);
+
+  bool matches(OrderSummary order) {
+    if (this == OrderFilter.receipts && order.isCashDue) return false;
+    return statuses.isEmpty || statuses.contains(order.status);
+  }
 }
 
 String paymentMethodLabel(String raw) =>
-    raw == 'BAKONG_KHQR' ? 'Bakong KHQR' : raw.replaceAll('_', ' ');
+    PaymentMethod.tryParse(raw)?.label ?? raw.replaceAll('_', ' ');
+
+bool _isCash(String paymentMethod) =>
+    paymentMethod == PaymentMethod.cashOnDelivery.apiValue;
+
+bool _isCashDue(String paymentMethod, OrderStatus status) =>
+    _isCash(paymentMethod) &&
+    (status == OrderStatus.processing ||
+        status == OrderStatus.readyForPickup ||
+        status == OrderStatus.dispatched ||
+        status == OrderStatus.outForDelivery);
 
 class OrderStatusHistoryEntry {
   final String id;
@@ -142,6 +158,11 @@ class OrderSummary {
       status.isShipDateApplicable &&
       estimatedShipDate != null &&
       estimatedShipDate!.trim().isNotEmpty;
+
+  bool get isCashOnDelivery => _isCash(paymentMethod);
+
+  /// The courier still has to collect the money.
+  bool get isCashDue => _isCashDue(paymentMethod, status);
 
   OrderSummary copyWith({
     OrderStatus? status,
@@ -247,6 +268,16 @@ class OrderDetail {
       estimatedShipDate != null &&
       estimatedShipDate!.trim().isNotEmpty;
 
+  bool get isCashOnDelivery => _isCash(paymentMethod);
+
+  /// The courier still has to collect the money.
+  bool get isCashDue => _isCashDue(paymentMethod, status);
+
+  /// A cash order is only paid once it is delivered.
+  bool get isRefundableStatus => isCashOnDelivery
+      ? status == OrderStatus.delivered
+      : status.isRefundEligibleStatus;
+
   bool canPayNow({DateTime? now}) {
     if (status != OrderStatus.paymentPending) return false;
     final expiresAt = paymentExpiresAt;
@@ -254,7 +285,9 @@ class OrderDetail {
     return expiresAt.isAfter(now ?? DateTime.now());
   }
 
-  bool get canCancel => status == OrderStatus.paymentPending;
+  bool get canCancel =>
+      status == OrderStatus.paymentPending ||
+      (isCashOnDelivery && status == OrderStatus.processing);
 
   bool isRefundWindowExpired({DateTime? now}) {
     final until = refundEligibleUntil;
@@ -263,7 +296,7 @@ class OrderDetail {
   }
 
   bool isRefundEligible({DateTime? now}) {
-    return status.isRefundEligibleStatus && !isRefundWindowExpired(now: now);
+    return isRefundableStatus && !isRefundWindowExpired(now: now);
   }
 
   factory OrderDetail.fromJson(Map<String, dynamic> json) {

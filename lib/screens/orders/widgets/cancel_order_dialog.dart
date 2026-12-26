@@ -6,8 +6,13 @@ import '../../../helpers/app_typography.dart';
 /// Pops the trimmed note (may be empty), or null when the order is kept.
 class CancelOrderDialog extends StatefulWidget {
   final String orderNumber;
+  final bool isCashOnDelivery;
 
-  const CancelOrderDialog({super.key, required this.orderNumber});
+  const CancelOrderDialog({
+    super.key,
+    required this.orderNumber,
+    this.isCashOnDelivery = false,
+  });
 
   @override
   State<CancelOrderDialog> createState() => _CancelOrderDialogState();
@@ -36,7 +41,9 @@ class _CancelOrderDialogState extends State<CancelOrderDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Cancel order ${widget.orderNumber}? Reserved stock and pending payment sessions will be released. If you have already paid, keep the order and check the payment status instead.',
+              widget.isCashOnDelivery
+                  ? 'Cancel order ${widget.orderNumber}? You have not paid anything, so there is nothing to refund.'
+                  : 'Cancel order ${widget.orderNumber}? Reserved stock and pending payment sessions will be released. If you have already paid, keep the order and check the payment status instead.',
               style: AppTypography.bodySmall,
             ),
             const SizedBox(height: 12),

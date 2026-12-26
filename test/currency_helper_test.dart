@@ -22,6 +22,14 @@ void main() {
       expect(CurrencyHelper.formatDiscount(0), '\$0');
     });
 
+    test('shows riel rounded to 100, only when it can be calculated', () {
+      expect(CurrencyHelper.formatRiel(84.5, 4100), '346,500 riel');
+      expect(CurrencyHelper.formatRiel(1149, 4100), '4,710,900 riel');
+      expect(CurrencyHelper.formatRiel(84.5, null), isNull);
+      expect(CurrencyHelper.formatRiel(84.5, 0), isNull);
+      expect(CurrencyHelper.formatRiel(84.5, 4100, currency: 'KHR'), isNull);
+    });
+
     test('CurrencyExtension works seamlessly on num', () {
       expect(160.toCurrency(), '\$160');
       expect(289.5.toCurrency(), '\$289.50');

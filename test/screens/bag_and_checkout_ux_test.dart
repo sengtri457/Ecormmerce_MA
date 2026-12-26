@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:ecormmerce_ma/core/di/app_scope.dart';
 import 'package:ecormmerce_ma/core/network/api_envelope.dart';
 import 'package:ecormmerce_ma/models/cart_item.dart';
+import 'package:ecormmerce_ma/models/payment_method.dart';
 import 'package:ecormmerce_ma/models/user_profile.dart';
 import 'package:ecormmerce_ma/screens/bag/shopping_bag_screen.dart';
 import 'package:ecormmerce_ma/screens/bag/widgets/bag_item_card.dart';
@@ -326,6 +327,86 @@ void main() {
       expect(find.text('PAYMENT METHOD'), findsOneWidget);
       expect(find.text('Bakong KHQR'), findsOneWidget);
       expect(find.text('BACK TO SHOPPING BAG'), findsNothing);
+    });
+
+    const khqrOff = PaymentMethodOption(
+      method: PaymentMethod.bakongKhqr,
+      enabled: false,
+      unavailableReason: 'Bakong is temporarily unavailable.',
+    );
+    const cash = PaymentMethodOption(
+      method: PaymentMethod.cashOnDelivery,
+      isDefault: true,
+    );
+
+    PaymentMethod? selected(WidgetTester tester) => tester
+        .widget<RadioGroup<PaymentMethod>>(
+          find.byType(RadioGroup<PaymentMethod>),
+        )
+        .groupValue;
+
+    testWidgets('shows both methods and explains the unavailable one', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        const CheckoutScreen(),
+        configure: (h) => h.checkoutRepo.paymentMethods = const [khqrOff, cash],
+      );
+      expect(find.text('Cash on delivery'), findsOneWidget);
+      expect(
+        find.text('Pay \$240 in cash when your order arrives.'),
+        findsOneWidget,
+      );
+      expect(find.text('Bakong is temporarily unavailable.'), findsOneWidget);
+      expect(find.textContaining('7 days from delivery.'), findsOneWidget);
+      expect(find.textContaining('payment confirmation'), findsNothing);
+
+      await tester.tap(find.text('Bakong KHQR'));
+      await tester.pumpAndSettle();
+      expect(selected(tester), PaymentMethod.cashOnDelivery);
+    });
+
+    testWidgets('tapping a method selects it', (tester) async {
+      await pump(
+        tester,
+        const CheckoutScreen(),
+        configure: (h) => h.checkoutRepo.paymentMethods = const [
+          PaymentMethodOption(method: PaymentMethod.bakongKhqr),
+          cash,
+        ],
+      );
+      expect(selected(tester), PaymentMethod.cashOnDelivery);
+      await tester.tap(find.text('Bakong KHQR'));
+      await tester.pumpAndSettle();
+      expect(selected(tester), PaymentMethod.bakongKhqr);
+      expect(find.textContaining('7 days from payment.'), findsOneWidget);
+    });
+
+    testWidgets('an older backend shows KHQR only', (tester) async {
+      await pump(tester, const CheckoutScreen());
+      expect(find.text('Cash on delivery'), findsNothing);
+      expect(
+        find.text('You get a QR code to scan after placing the order.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('no method left blocks the order', (tester) async {
+      await pump(
+        tester,
+        const CheckoutScreen(),
+        configure: (h) => h.checkoutRepo.paymentMethods = const [
+          khqrOff,
+          PaymentMethodOption(
+            method: PaymentMethod.cashOnDelivery,
+            enabled: false,
+          ),
+        ],
+      );
+      expect(find.text('Not available right now.'), findsOneWidget);
+      final button = buttonStartingWith('CHOOSE A PAYMENT METHOD');
+      expect(tester.widget<AppButton>(button).onPressed, isNull);
     });
 
     Future<double> errorTop(

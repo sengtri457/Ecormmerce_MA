@@ -1,3 +1,4 @@
+import 'payment_method.dart';
 import 'product.dart';
 
 class CheckoutItemSnapshot {
@@ -120,6 +121,7 @@ class CheckoutPreview {
   final String currency;
   final double? exchangeRate;
   final String paymentMethod;
+  final List<PaymentMethodOption> availablePaymentMethods;
   final String? estimatedShipDate;
   final int? refundWindowDays;
 
@@ -135,6 +137,7 @@ class CheckoutPreview {
     this.currency = 'USD',
     this.exchangeRate,
     this.paymentMethod = 'BAKONG_KHQR',
+    this.availablePaymentMethods = const [],
     this.estimatedShipDate,
     this.refundWindowDays,
   });
@@ -167,6 +170,9 @@ class CheckoutPreview {
       currency: json['currency'] as String? ?? 'USD',
       exchangeRate: (json['exchangeRate'] as num?)?.toDouble(),
       paymentMethod: json['paymentMethod'] as String? ?? 'BAKONG_KHQR',
+      availablePaymentMethods: PaymentMethodOption.listFromJson(
+        json['availablePaymentMethods'],
+      ),
       estimatedShipDate: json['estimatedShipDate']?.toString(),
       refundWindowDays: (json['refundWindowDays'] as num?)?.toInt(),
     );
@@ -213,6 +219,9 @@ class CheckoutOrder {
     this.refundWindowDays,
     this.createdAt,
   });
+
+  bool get isCashOnDelivery =>
+      paymentMethod == PaymentMethod.cashOnDelivery.apiValue;
 
   factory CheckoutOrder.fromJson(Map<String, dynamic> json) {
     final rawItems = json['items'] as List? ?? const [];

@@ -2,8 +2,13 @@ import 'package:flutter/material.dart';
 import '../helpers/app_colors.dart';
 import '../helpers/app_dimensions.dart';
 import '../helpers/app_typography.dart';
+import '../models/payment_method.dart';
 import '../models/storefront_models.dart';
 import 'app_button.dart';
+
+bool _offersCash(PublicStoreSettings settings) => settings
+    .availablePaymentMethods
+    .any((o) => o.enabled && o.method == PaymentMethod.cashOnDelivery);
 
 void showPrivacySheet(BuildContext context, PublicStoreSettings settings) {
   _showPolicySheet(context, 'PRIVACY & SECURITY', [
@@ -13,7 +18,7 @@ void showPrivacySheet(BuildContext context, PublicStoreSettings settings) {
     ),
     (
       'Payment Privacy',
-      'All orders are processed via Bakong KHQR. ${settings.storeName} does not store card numbers on file.',
+      '${_offersCash(settings) ? 'Pay with Bakong KHQR or cash on delivery.' : 'All orders are processed via Bakong KHQR.'} ${settings.storeName} does not store card numbers on file.',
     ),
     (
       'Account Data',
@@ -26,7 +31,9 @@ void showTermsSheet(BuildContext context, PublicStoreSettings settings) {
   _showPolicySheet(context, 'TERMS OF SERVICE', [
     (
       'Orders & Payment',
-      'Orders are paid with Bakong KHQR and reserved until the payment window shown at checkout closes. Unpaid orders are cancelled automatically.',
+      _offersCash(settings)
+          ? 'Pay with Bakong KHQR when you order, or in cash when it arrives. Unpaid KHQR orders are cancelled automatically when the payment window closes.'
+          : 'Orders are paid with Bakong KHQR and reserved until the payment window shown at checkout closes. Unpaid orders are cancelled automatically.',
     ),
     ('Refunds', settings.refundPolicySummary),
     (

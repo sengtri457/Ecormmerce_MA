@@ -322,6 +322,7 @@ class _ControlledCheckoutRepo implements CheckoutRepository {
     required String idempotencyKey,
     String? promoCode,
     String? notes,
+    String? paymentMethod,
   }) => throw UnimplementedError();
 }
 

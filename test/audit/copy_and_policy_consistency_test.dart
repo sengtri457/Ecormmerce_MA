@@ -1,12 +1,14 @@
 import 'package:ecormmerce_ma/core/di/app_scope.dart';
 import 'package:ecormmerce_ma/helpers/store_policy_copy.dart';
 import 'package:ecormmerce_ma/models/order_models.dart';
+import 'package:ecormmerce_ma/models/payment_method.dart';
 import 'package:ecormmerce_ma/models/product.dart';
 import 'package:ecormmerce_ma/models/storefront_models.dart';
 import 'package:ecormmerce_ma/screens/orders/order_detail_screen.dart';
 import 'package:ecormmerce_ma/screens/product/widgets/product_accordion_section.dart';
 import 'package:ecormmerce_ma/screens/refunds/refund_request_screen.dart';
 import 'package:ecormmerce_ma/screens/splash/splash_screen.dart';
+import 'package:ecormmerce_ma/widgets/policy_sheets.dart';
 import 'package:ecormmerce_ma/widgets/trust_badges.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -51,7 +53,51 @@ void main() {
 
   test('payment method label', () {
     expect(paymentMethodLabel('BAKONG_KHQR'), 'Bakong KHQR');
-    expect(paymentMethodLabel('CASH_ON_DELIVERY'), 'CASH ON DELIVERY');
+    expect(paymentMethodLabel('CASH_ON_DELIVERY'), 'Cash on delivery');
+  });
+
+  testWidgets('policy text mentions cash only when the store offers it', (
+    tester,
+  ) async {
+    Future<void> open(List<PaymentMethodOption> methods) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showPrivacySheet(
+                context,
+                PublicStoreSettings(
+                  storeName: 'MA Atelier',
+                  availablePaymentMethods: methods,
+                ),
+              ),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+    }
+
+    await open(const []);
+    expect(
+      find.text(
+        'All orders are processed via Bakong KHQR. MA Atelier does not store card numbers on file.',
+      ),
+      findsOneWidget,
+    );
+    await tester.pumpWidget(const SizedBox.shrink());
+
+    await open(const [
+      PaymentMethodOption(method: PaymentMethod.cashOnDelivery),
+    ]);
+    expect(
+      find.text(
+        'Pay with Bakong KHQR or cash on delivery. MA Atelier does not store card numbers on file.',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('TrustBadges shows the store shipping and refund terms', (
