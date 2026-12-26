@@ -44,20 +44,32 @@ class ProductColorSelector extends StatelessWidget {
             spacing: 10,
             children: colors.map((c) {
               final isSelected = selectedColor == c.name;
-              return GestureDetector(
-                onTap: () => onColorSelected(c.name),
-                child: Container(
-                  padding: const EdgeInsets.all(3),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: isSelected ? AppColors.black : Colors.transparent,
-                      width: 1.8,
+              return Semantics(
+                label: c.name,
+                button: true,
+                selected: isSelected,
+                child: GestureDetector(
+                  onTap: () => onColorSelected(c.name),
+                  child: Container(
+                    padding: const EdgeInsets.all(3),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: isSelected
+                            ? AppColors.black
+                            : Colors.transparent,
+                        width: 1.8,
+                      ),
                     ),
-                  ),
-                  child: CircleAvatar(
-                    radius: 13,
-                    backgroundColor: c.hex.toColor(),
+                    child: Container(
+                      width: 26,
+                      height: 26,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: c.hex.toColor(),
+                        border: Border.all(color: AppColors.borderDark),
+                      ),
+                    ),
                   ),
                 ),
               );

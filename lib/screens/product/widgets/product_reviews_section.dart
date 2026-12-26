@@ -100,7 +100,7 @@ class ProductReviewsSection extends StatelessWidget {
               ),
             )
           else ...[
-            ...reviews.map(_buildReviewCard),
+            ...reviews.map((review) => _buildReviewCard(context, review)),
             if (hasNext && onLoadMore != null)
               Padding(
                 padding: const EdgeInsets.only(top: AppSpacing.sm),
@@ -213,7 +213,7 @@ class ProductReviewsSection extends StatelessWidget {
     );
   }
 
-  Widget _buildReviewCard(ProductReview review) {
+  Widget _buildReviewCard(BuildContext context, ProductReview review) {
     return Container(
       margin: const EdgeInsets.only(bottom: AppSpacing.sm),
       padding: const EdgeInsets.all(AppSpacing.md),
@@ -262,12 +262,21 @@ class ProductReviewsSection extends StatelessWidget {
                   ],
                 ),
               ),
-              AppRatingStars.compact(
-                rating: review.rating,
-                reviewCount: 0,
-              ),
+              AppRatingStars.compact(rating: review.rating),
             ],
           ),
+          if (review.createdAt != null) ...[
+            const SizedBox(height: 2),
+            Text(
+              MaterialLocalizations.of(
+                context,
+              ).formatShortDate(review.createdAt!.toLocal()),
+              style: AppTypography.bodySmall.copyWith(
+                color: AppColors.textSecondary,
+                fontSize: 11,
+              ),
+            ),
+          ],
           if (review.title != null && review.title!.trim().isNotEmpty) ...[
             const SizedBox(height: 6),
             Text(

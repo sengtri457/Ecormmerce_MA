@@ -71,6 +71,11 @@ void _selectColor(WidgetTester tester, String color) => tester
     .onColorSelected(color);
 
 void main() {
+  final sizePill = find.descendant(
+    of: find.byType(ProductBottomBar),
+    matching: find.byIcon(Icons.keyboard_arrow_down),
+  );
+
   FakeAppHarness harnessFor([Product? product]) =>
       buildFakeAppHarness(signedIn: true, products: [product ?? _product()]);
 
@@ -101,8 +106,7 @@ void main() {
     final harness = harnessFor();
     await _pumpScreen(tester, harness);
 
-    await tester.ensureVisible(find.text('SIZE:'));
-    await tester.tap(find.text('M').first);
+    await tester.tap(sizePill);
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(ChoiceChip, 'Ivory'));
     await tester.pumpAndSettle();
@@ -210,11 +214,6 @@ void main() {
     expect(find.text('ADD TO BAG'), findsOneWidget);
   });
 
-  Finder sizePill(Type host) => find.descendant(
-    of: find.byType(host),
-    matching: find.byIcon(Icons.keyboard_arrow_down),
-  );
-
   // A real list response: no variants, colors or sizes.
   Future<FakeAppHarness> openBareProduct(WidgetTester tester) async {
     final harness = harnessFor(
@@ -239,15 +238,15 @@ void main() {
   testWidgets('the size sheet stays closed while details load', (tester) async {
     final harness = await openBareProduct(tester);
 
-    for (final host in [ProductSizeSelector, ProductBottomBar]) {
-      await tester.tap(sizePill(host));
-      await tester.pump(const Duration(seconds: 1));
-      expect(find.byType(SizePickerBottomSheet), findsNothing);
-    }
+    // Sizes are unknown, so none may be offered.
+    expect(find.text('XS'), findsNothing);
+    await tester.tap(sizePill);
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(SizePickerBottomSheet), findsNothing);
 
     harness.catalogRepo.detailGate!.complete();
     await tester.pumpAndSettle();
-    await tester.tap(sizePill(ProductSizeSelector));
+    await tester.tap(sizePill);
     await tester.pumpAndSettle();
     await tester.drag(find.byType(CupertinoPicker), const Offset(0, -44));
     await tester.pumpAndSettle();
@@ -267,7 +266,7 @@ void main() {
     harness.catalogRepo.detailGate!.complete();
     await tester.pumpAndSettle();
 
-    await tester.tap(sizePill(ProductSizeSelector));
+    await tester.tap(sizePill);
     await tester.pumpAndSettle();
 
     expect(find.byType(SizePickerBottomSheet), findsOneWidget);
@@ -280,8 +279,7 @@ void main() {
     await _pumpScreen(tester, harness);
 
     // Confirming the size sheet must not pick a placeholder color.
-    await tester.ensureVisible(find.text('SIZE:'));
-    await tester.tap(find.text('M').first);
+    await tester.tap(sizePill);
     await tester.pumpAndSettle();
     await tester.tap(find.text('SELECT SIZE'));
     await tester.pumpAndSettle();

@@ -339,6 +339,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       return;
     }
 
+    var deleted = false;
     final result = await RateProductBottomSheet.show(
       context,
       product: currentProduct,
@@ -370,6 +371,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                 currentProduct.id,
                 existingReview.id,
               );
+              deleted = true;
               await _refreshReviews();
             }
           : null,
@@ -379,7 +381,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            existingReview != null
+            deleted
+                ? 'Your review for ${currentProduct.title} has been deleted.'
+                : existingReview != null
                 ? 'Your review for ${currentProduct.title} has been updated.'
                 : 'Thank you for rating ${currentProduct.title}!',
           ),
@@ -578,15 +582,21 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
     final List<String> images = _product.images.isNotEmpty
         ? _product.images
-        : ['assets/images/bannerMen.gif'];
+        : const [''];
 
     final bool isOneSize =
         _product.sizes.length == 1 &&
         _product.sizes.first.toLowerCase() == 'one size';
 
-    final List<String> availableSizes = _product.sizes.isNotEmpty
-        ? _product.sizes
-        : ['XS', 'S', 'M', 'L', 'XL'];
+    final unavailableSizes = {
+      if (_product.hasVariants)
+        for (final size in _product.sizes)
+          if (!(_product
+                  .findVariant(colorName: _selectedColor, size: size)
+                  ?.inStock ??
+              false))
+            size,
+    };
 
     final selectedVariant = _product.findVariant(
       colorName: _selectedColor,
@@ -659,16 +669,17 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     }),
                   ),
                   ProductSizeSelector(
-                    sizes: availableSizes,
+                    sizes: _product.sizes,
+                    unavailableSizes: unavailableSizes,
                     selectedSize: _selectedSize,
                     isOneSize: isOneSize,
+                    isLoading: _isLoadingDetail,
                     onSizeSelected: (size) => setState(() {
                       _hasUserSelection = true;
                       _selectedSize = size;
                       _clampQuantityToVariantStock();
                     }),
                     onOpenSizeGuide: _openSizeGuide,
-                    onOpenSizeSheet: _openSizePicker,
                   ),
                   ProductAccordionSection(
                     product: _product,
