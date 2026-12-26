@@ -1,13 +1,16 @@
 import 'package:ecormmerce_ma/core/di/app_scope.dart';
 import 'package:ecormmerce_ma/models/cart_item.dart';
 import 'package:ecormmerce_ma/models/checkout_models.dart';
+import 'package:ecormmerce_ma/models/order_models.dart';
 import 'package:ecormmerce_ma/models/payment_method.dart';
 import 'package:ecormmerce_ma/models/user_profile.dart';
 import 'package:ecormmerce_ma/screens/checkout/checkout_screen.dart';
 import 'package:ecormmerce_ma/screens/orders/order_detail_screen.dart';
+import 'package:ecormmerce_ma/screens/orders/order_history_screen.dart';
 import 'package:ecormmerce_ma/screens/payment/cash_order_placed_screen.dart';
 import 'package:ecormmerce_ma/screens/payment/khqr_payment_screen.dart';
 import 'package:ecormmerce_ma/widgets/app_button.dart';
+import 'package:ecormmerce_ma/widgets/cash_due_slip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -31,6 +34,19 @@ CheckoutOrder _placed({double? exchangeRate = 4100}) => CheckoutOrder(
     city: 'Phnom Penh',
     country: 'Cambodia',
   ),
+);
+
+OrderDetail _order(OrderStatus status) => OrderDetail(
+  orderId: 'ord-cod-1',
+  orderNumber: 'MA-COD-1',
+  status: status,
+  paymentMethod: 'CASH_ON_DELIVERY',
+  paymentTransactionId: 'COD-MA-COD-1',
+  exchangeRate: 4100,
+  subtotal: 84.5,
+  shippingFee: 0,
+  discountAmount: 0,
+  totalAmount: 84.5,
 );
 
 void main() {
@@ -142,6 +158,71 @@ void main() {
       await tester.tap(find.text('VIEW ORDER DETAILS'));
       await tester.pumpAndSettle();
       expect(find.byType(OrderDetailScreen), findsOneWidget);
+    });
+  });
+
+  group('Order details and history', () {
+    Future<void> openOrder(
+      WidgetTester tester,
+      OrderStatus status, [
+      Widget screen = const OrderDetailScreen(orderId: 'ord-cod-1'),
+    ]) => pump(
+      tester,
+      screen,
+      harness: buildFakeAppHarness(
+        signedIn: true,
+        initialOrders: [_order(status)],
+      ),
+    );
+
+    testWidgets('a cash order being prepared shows the slip', (tester) async {
+      await openOrder(tester, OrderStatus.processing);
+      expect(find.byType(CashDueSlip), findsOneWidget);
+      expect(find.text('CANCEL ORDER'), findsOneWidget);
+      expect(find.text('PAY NOW'), findsNothing);
+      expect(find.text('REQUEST REFUND'), findsNothing);
+    });
+
+    testWidgets('a delivered cash order has no slip and can be refunded', (
+      tester,
+    ) async {
+      await openOrder(tester, OrderStatus.delivered);
+      expect(find.byType(CashDueSlip), findsNothing);
+      expect(find.text('Transaction ID'), findsNothing);
+      expect(find.text('REQUEST REFUND'), findsOneWidget);
+    });
+
+    testWidgets('cancelling a cash order does not mention paying', (
+      tester,
+    ) async {
+      await openOrder(tester, OrderStatus.processing);
+      await tester.ensureVisible(find.text('CANCEL ORDER'));
+      await tester.tap(find.text('CANCEL ORDER'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(
+          'Cancel order MA-COD-1? You have not paid anything, so there is nothing to refund.',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('history says how a cash order is paid', (tester) async {
+      const chip = r'Pay $84.50 in cash on delivery';
+      await openOrder(
+        tester,
+        OrderStatus.processing,
+        const OrderHistoryScreen(),
+      );
+      expect(find.text(chip), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await openOrder(
+        tester,
+        OrderStatus.delivered,
+        const OrderHistoryScreen(),
+      );
+      expect(find.textContaining('MA-COD-1'), findsOneWidget);
+      expect(find.text(chip), findsNothing);
     });
   });
 }

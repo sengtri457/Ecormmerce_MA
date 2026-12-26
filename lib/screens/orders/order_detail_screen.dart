@@ -12,6 +12,7 @@ import '../../models/refund_models.dart';
 import '../../repositories/order_repository.dart';
 import '../../repositories/refund_repository.dart';
 import '../../widgets/app_button.dart';
+import '../../widgets/cash_due_slip.dart';
 import '../../widgets/app_image.dart';
 import '../payment/khqr_payment_screen.dart';
 import '../product/product_detail_screen.dart';
@@ -138,7 +139,10 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   Future<void> _confirmCancelOrder(OrderDetail detail) async {
     final confirmedNote = await showDialog<String?>(
       context: context,
-      builder: (_) => CancelOrderDialog(orderNumber: detail.orderNumber),
+      builder: (_) => CancelOrderDialog(
+        orderNumber: detail.orderNumber,
+        isCashOnDelivery: detail.isCashOnDelivery,
+      ),
     );
 
     if (confirmedNote == null || !mounted) return;
@@ -289,6 +293,15 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       _buildSummaryCard(detail),
+                      if (detail != null && detail.isCashDue) ...[
+                        const SizedBox(height: 14),
+                        CashDueSlip(
+                          amount: detail.totalAmount,
+                          currency: detail.currency,
+                          exchangeRate: detail.exchangeRate,
+                          orderNumber: detail.orderNumber,
+                        ),
+                      ],
                       if (refund != null) ...[
                         const SizedBox(height: 14),
                         _buildRefundBanner(detail, refund),
@@ -400,7 +413,9 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
             ],
             const SizedBox(height: 8),
             _row('Payment Method', paymentMethodLabel(detail.paymentMethod)),
-            if (detail.paymentTransactionId != null &&
+            // For cash it only repeats the order number.
+            if (!detail.isCashOnDelivery &&
+                detail.paymentTransactionId != null &&
                 detail.paymentTransactionId!.isNotEmpty) ...[
               const SizedBox(height: 8),
               _row('Transaction ID', detail.paymentTransactionId!),
@@ -512,7 +527,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
         refund == null && detail.isRefundEligible(now: now);
     final windowExpired =
         refund == null &&
-        detail.status.isRefundEligibleStatus &&
+        detail.isRefundableStatus &&
         detail.isRefundWindowExpired(now: now);
 
     if (!canPay &&
@@ -925,7 +940,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
             ),
           ),
           if (detail?.refundEligibleUntil != null &&
-              detail!.status.isRefundEligibleStatus) ...[
+              detail!.isRefundableStatus) ...[
             const SizedBox(height: 6),
             Text(
               'Refund eligible until ${_formatDate(detail.refundEligibleUntil!)}',

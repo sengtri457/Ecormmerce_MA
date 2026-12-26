@@ -519,12 +519,23 @@ void main() {
       ) async {
         final product = _stressProduct();
         final order = _stressOrder();
+        const cashOrder = OrderDetail(
+          orderId: 'ord-cod-stress',
+          orderNumber: 'MA-20261226-000001',
+          status: OrderStatus.outForDelivery,
+          paymentMethod: 'CASH_ON_DELIVERY',
+          exchangeRate: 4100,
+          subtotal: 1149,
+          shippingFee: 0,
+          discountAmount: 0,
+          totalAmount: 1149,
+        );
         final harness = buildFakeAppHarness(
           signedIn: true,
           products: [product],
           initialCartItems: [_stressCartItem(product)],
           initialAddresses: [_stressAddress()],
-          initialOrders: [order],
+          initialOrders: [order, cashOrder],
         );
         await harness.dependencies.addressController.loadAddresses(
           refresh: true,
@@ -563,6 +574,17 @@ void main() {
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pump();
         expect(detailErrors, isEmpty, reason: detailErrors.join('\n'));
+
+        final cashDetailErrors = await pumpAndCollectFlutterErrors(
+          tester,
+          OrderDetailScreen(orderId: cashOrder.orderId),
+          deps: harness.dependencies,
+          size: size,
+          textScale: scale,
+        );
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump();
+        expect(cashDetailErrors, isEmpty, reason: cashDetailErrors.join('\n'));
 
         final khqrErrors = await pumpAndCollectFlutterErrors(
           tester,
