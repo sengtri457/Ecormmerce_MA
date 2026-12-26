@@ -470,7 +470,7 @@ class _SizePickerBottomSheetState extends State<SizePickerBottomSheet> {
       color = AppColors.terracotta;
     } else {
       label = 'IN STOCK';
-      color = const Color(0xFF2E7D32);
+      color = AppColors.success;
     }
 
     return Text(

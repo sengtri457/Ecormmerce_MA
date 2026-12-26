@@ -122,7 +122,7 @@ class DepartmentRepository {
       promoBox: PromoBoxConfig(
         title: 'MEN\nSALE 50%',
         subtitle: 'On radical graphic tees, denim & loopback hoodies',
-        color: Color(0xFFE53935),
+        color: Color(0xFFD32F2F),
         image: 'assets/images/products/image1.jpg',
         isAsset: true,
         fallback:

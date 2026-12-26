@@ -15,20 +15,28 @@ class AppColors {
   static const Color borderLight = Color(0xFFF0F0F0);
   static const Color borderDark = Color(0xFFD9D9D9);
 
+  // Text colors below are at least 4.5:1 on white, surfaceLight, surfaceSubtle
+  // and tagBg. See test/audit/accessibility_contrast_test.dart.
+
   // Muted & Placeholder Text
   static const Color textPrimary = Color(0xFF000000);
-  static const Color textSecondary = Color(0xFF6B7280);
-  static const Color textMuted = Color(0xFF959595);
-  static const Color placeholder = Color(0xFF9CA3AF);
+  static const Color textSecondary = Color(0xFF52525B);
+  static const Color textMuted = Color(0xFF595959);
+  static const Color placeholder = Color(0xFF69707E);
 
   // Accents & Badges
   static const Color terracotta = Color(0xFF864433);
-  static const Color alertRed = Color(0xFFE74C3C);
+  static const Color alertRed = Color(0xFFC62828);
+  static const Color success = Color(0xFF1F6F4A);
   static const Color saleRed = Color(
     0xFFB43B2A,
   );
   static const Color softRose = Color(0xFFF9B8B8);
   static const Color tagBg = Color(0xFFFDF2F0);
+
+  // Rating Stars
+  static const Color starGold = Color(0xFFE5A93C);
+  static const Color starUnrated = Color(0xFFD1D5DB);
 
   // Social Brands
   static const Color googleBlue = Color(0xFF4285F4);

@@ -96,7 +96,7 @@ class HomeHeroCarousel extends StatelessWidget {
                       vertical: 3,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.white.withValues(alpha: 0.25),
+                      color: AppColors.black.withValues(alpha: 0.6),
                       borderRadius: BorderRadius.circular(3),
                     ),
                     child: Text(
