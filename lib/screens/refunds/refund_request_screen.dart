@@ -113,7 +113,7 @@ class _RefundRequestScreenState extends State<RefundRequestScreen> {
         return AppColors.terracotta;
       case RefundStatus.approved:
       case RefundStatus.completed:
-        return const Color(0xFF1F6F4A);
+        return AppColors.success;
       case RefundStatus.rejected:
         return AppColors.alertRed;
     }

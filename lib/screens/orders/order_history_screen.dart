@@ -123,7 +123,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
         return AppColors.terracotta;
       case OrderStatus.paid:
       case OrderStatus.delivered:
-        return const Color(0xFF1F6F4A);
+        return AppColors.success;
       case OrderStatus.processing:
       case OrderStatus.readyForPickup:
       case OrderStatus.dispatched:

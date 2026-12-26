@@ -52,7 +52,7 @@ class DepartmentPromoBanner extends StatelessWidget {
                           maxLines: 3,
                           overflow: TextOverflow.ellipsis,
                           style: AppTypography.bodySmall.copyWith(
-                            color: AppColors.white.withValues(alpha: 0.9),
+                            color: AppColors.white,
                           ),
                         ),
                       ],

@@ -61,12 +61,12 @@ class PaymentSuccessScreen extends StatelessWidget {
                   width: 84,
                   height: 84,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF2E7D32).withValues(alpha: 0.12),
+                    color: AppColors.success.withValues(alpha: 0.12),
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(
                     Icons.check_circle_outline,
-                    color: Color(0xFF2E7D32),
+                    color: AppColors.success,
                     size: 48,
                   ),
                 ),

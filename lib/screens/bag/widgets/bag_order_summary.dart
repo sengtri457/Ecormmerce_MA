@@ -50,7 +50,7 @@ class BagOrderSummary extends StatelessWidget {
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                     color: subtotal >= threshold
-                        ? const Color(0xFF2E7D32)
+                        ? AppColors.success
                         : AppColors.textPrimary,
                   ),
                 ),
@@ -63,7 +63,7 @@ class BagOrderSummary extends StatelessWidget {
                     backgroundColor: AppColors.border,
                     valueColor: AlwaysStoppedAnimation<Color>(
                       subtotal >= threshold
-                          ? const Color(0xFF2E7D32)
+                          ? AppColors.success
                           : AppColors.black,
                     ),
                   ),
@@ -77,7 +77,7 @@ class BagOrderSummary extends StatelessWidget {
         _priceRow(
           'Delivery Fee',
           isFreeShipping ? 'FREE' : shippingFee.toCurrency(),
-          valueColor: isFreeShipping ? const Color(0xFF2E7D32) : null,
+          valueColor: isFreeShipping ? AppColors.success : null,
         ),
         const SizedBox(height: 10),
         _priceRow(

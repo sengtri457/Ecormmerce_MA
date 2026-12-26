@@ -207,7 +207,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
         return AppColors.terracotta;
       case OrderStatus.paid:
       case OrderStatus.delivered:
-        return const Color(0xFF1F6F4A);
+        return AppColors.success;
       case OrderStatus.processing:
       case OrderStatus.readyForPickup:
       case OrderStatus.dispatched:
@@ -420,7 +420,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     final color = refund.status == RefundStatus.rejected
         ? AppColors.alertRed
         : (refund.status == RefundStatus.completed
-              ? const Color(0xFF1F6F4A)
+              ? AppColors.success
               : AppColors.terracotta);
 
     return Container(

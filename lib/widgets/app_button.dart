@@ -92,6 +92,12 @@ class AppButton extends StatelessWidget {
         break;
     }
 
+    // The label sets its own color, so the disabled one has to be set here too.
+    if (onPressed == null && !isLoading) {
+      bgColor = AppColors.surfaceSubtle;
+      textColor = AppColors.textMuted;
+    }
+
     final displayText = uppercase ? text.toUpperCase() : text;
 
     return SizedBox(
@@ -102,8 +108,8 @@ class AppButton extends StatelessWidget {
         style: ElevatedButton.styleFrom(
           backgroundColor: bgColor,
           foregroundColor: textColor,
-          // Loading disables the button; keep the fill so the spinner shows.
-          disabledBackgroundColor: isLoading ? bgColor : null,
+          disabledBackgroundColor: bgColor,
+          disabledForegroundColor: textColor,
           elevation: 0,
           shadowColor: Colors.transparent,
           overlayColor: overlayColor,

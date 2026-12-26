@@ -152,7 +152,7 @@ class BagPromoCodeInput extends StatelessWidget {
             feedbackMessage!,
             style: AppTypography.bodySmall.copyWith(
               fontSize: 12,
-              color: isError ? AppColors.saleRed : const Color(0xFF2E7D32),
+              color: isError ? AppColors.saleRed : AppColors.success,
               fontWeight: FontWeight.w500,
             ),
           ),
