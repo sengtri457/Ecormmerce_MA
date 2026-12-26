@@ -10,7 +10,6 @@ import 'package:ecormmerce_ma/repositories/catalog_repository.dart';
 import 'package:ecormmerce_ma/repositories/review_repository.dart';
 import 'package:ecormmerce_ma/repositories/user_repository.dart';
 import 'package:ecormmerce_ma/screens/product/product_detail_screen.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -245,22 +244,15 @@ void main() {
     // Opens on 'M', the first in-stock variant
     expect(find.text('ONLY 3 LEFT'), findsOneWidget);
 
-    // Open SizePickerBottomSheet via the size selector pill and pick sold-out 'S'
-    await tester.ensureVisible(find.text('SIZE:'));
-    await tester.tap(find.text('M').first);
+    // One tap on the sold-out 'S' chip
+    await tester.ensureVisible(find.text('S'));
     await tester.pumpAndSettle();
-    await tester.drag(find.byType(CupertinoPicker), const Offset(0, 44));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('SELECT SIZE'));
+    await tester.tap(find.text('S'));
     await tester.pumpAndSettle();
     expect(find.text('OUT OF STOCK'), findsNWidgets(2));
 
     // Back to 'M'
-    await tester.tap(find.text('S').first);
-    await tester.pumpAndSettle();
-    await tester.drag(find.byType(CupertinoPicker), const Offset(0, -44));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('SELECT SIZE'));
+    await tester.tap(find.text('M'));
     await tester.pumpAndSettle();
 
     expect(find.text('ONLY 3 LEFT'), findsOneWidget);

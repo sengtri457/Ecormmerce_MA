@@ -128,6 +128,43 @@ class _RateProductBottomSheetState extends State<RateProductBottomSheet> {
 
   Future<void> _deleteReview() async {
     if (widget.onDeleteReview == null) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.card),
+        ),
+        title: Text('DELETE REVIEW?', style: AppTypography.headingSmall),
+        content: Text(
+          'Your rating and comments will be removed. This cannot be undone.',
+          style: AppTypography.bodySmall,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(
+              'CANCEL',
+              style: AppTypography.badge.copyWith(
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.alertRed,
+              elevation: 0,
+            ),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(
+              'DELETE',
+              style: AppTypography.badge.copyWith(color: AppColors.white),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
     setState(() {
       _isSubmitting = true;
       _errorMessage = null;
