@@ -6,6 +6,7 @@ import '../../../helpers/app_dimensions.dart';
 import '../../../helpers/app_typography.dart';
 import '../../../models/category_item.dart';
 import '../../../widgets/app_image.dart';
+import '../../../widgets/min_tap_area.dart';
 
 class CategoryPillarCard extends StatelessWidget {
   final CategoryItem category;
@@ -132,34 +133,43 @@ class CategoryPillarCard extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.all(12),
+            // The touch areas already leave space above and below the buttons.
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             child: Wrap(
               spacing: 8,
-              runSpacing: 8,
+              runSpacing: 4,
               children: category.subcategories.map((sub) {
                 final subName = sub.name;
                 final isAll = subName.startsWith('All');
-                return InkWell(
-                  onTap: () => onSubcategoryTap(subName),
-                  borderRadius: BorderRadius.circular(4),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: isAll ? AppColors.black : AppColors.white,
-                      borderRadius: BorderRadius.circular(4),
-                      border: Border.all(
-                        color: isAll ? AppColors.black : AppColors.border,
-                      ),
-                    ),
-                    child: Text(
-                      subName,
-                      style: AppTypography.bodySmall.copyWith(
-                        fontSize: 11,
-                        fontWeight: isAll ? FontWeight.w700 : FontWeight.w500,
-                        color: isAll ? AppColors.white : AppColors.textPrimary,
+                return Semantics(
+                  button: true,
+                  child: InkWell(
+                    onTap: () => onSubcategoryTap(subName),
+                    borderRadius: BorderRadius.circular(4),
+                    child: MinTapArea(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 9,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isAll ? AppColors.black : AppColors.white,
+                          borderRadius: BorderRadius.circular(4),
+                          border: Border.all(
+                            color: isAll ? AppColors.black : AppColors.border,
+                          ),
+                        ),
+                        child: Text(
+                          subName,
+                          style: AppTypography.bodySmall.copyWith(
+                            fontWeight: isAll
+                                ? FontWeight.w700
+                                : FontWeight.w500,
+                            color: isAll
+                                ? AppColors.white
+                                : AppColors.textPrimary,
+                          ),
+                        ),
                       ),
                     ),
                   ),

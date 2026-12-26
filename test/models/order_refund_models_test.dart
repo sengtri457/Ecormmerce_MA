@@ -36,6 +36,24 @@ void main() {
       expect(cancelled.hasVisibleEstimatedShipDate, isFalse);
       expect(refunded.hasVisibleEstimatedShipDate, isFalse);
     });
+
+    test('hides estimatedShipDate once the order has shipped', () {
+      bool visible(OrderStatus status) => OrderSummary(
+        orderId: 'ord-1',
+        orderNumber: 'MA-001',
+        status: status,
+        itemCount: 1,
+        totalAmount: 10,
+        estimatedShipDate: '2026-12-23',
+      ).hasVisibleEstimatedShipDate;
+
+      expect(OrderStatus.values.where(visible), [
+        OrderStatus.paymentPending,
+        OrderStatus.paid,
+        OrderStatus.processing,
+        OrderStatus.readyForPickup,
+      ]);
+    });
   });
 
   group('OrderDetail eligibility & CheckoutOrder mapping', () {
@@ -97,10 +115,7 @@ void main() {
       expect(detail.canPayNow(now: now), isFalse);
       expect(detail.canCancel, isFalse);
       expect(detail.isRefundEligible(now: now), isTrue);
-      expect(
-        detail.isRefundEligible(now: DateTime.utc(2026, 12, 29)),
-        isFalse,
-      );
+      expect(detail.isRefundEligible(now: DateTime.utc(2026, 12, 29)), isFalse);
 
       final checkout = detail.toCheckoutOrder();
       expect(checkout.orderId, 'ord-10');

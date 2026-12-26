@@ -7,10 +7,12 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'core/config/app_config.dart';
 import 'core/di/app_scope.dart';
 import 'helpers/app_colors.dart';
+import 'helpers/app_typography.dart';
 import 'screens/splash/splash_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await AppTypography.loadFonts();
 
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(

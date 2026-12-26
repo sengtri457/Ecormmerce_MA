@@ -16,8 +16,12 @@ enum OrderStatus {
 
   const OrderStatus(this.apiValue, this.label);
 
+  /// Only until the order leaves the shop.
   bool get isShipDateApplicable =>
-      this != OrderStatus.cancelled && this != OrderStatus.refunded;
+      this == OrderStatus.paymentPending ||
+      this == OrderStatus.paid ||
+      this == OrderStatus.processing ||
+      this == OrderStatus.readyForPickup;
 
   bool get isRefundEligibleStatus =>
       this == OrderStatus.paid ||

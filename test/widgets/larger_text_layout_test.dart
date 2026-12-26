@@ -46,4 +46,34 @@ void main() {
       greaterThanOrEqualTo(tester.getRect(find.byType(InkWell).first).top),
     );
   });
+
+  testWidgets('category buttons take taps on at least 44x44', (tester) async {
+    String? tapped;
+    await pump(
+      tester,
+      CategoryPillarCard(
+        category: CategoryItem.fromJson(const {
+          'id': 'c1',
+          'name': 'Clothes',
+          'subcategories': [
+            {'id': 's1', 'name': 'Coats'},
+          ],
+        }),
+        onTap: () {},
+        onSubcategoryTap: (name) => tapped = name,
+      ),
+      1.0,
+    );
+
+    final button = find.ancestor(
+      of: find.text('Coats'),
+      matching: find.byType(InkWell),
+    );
+    final size = tester.getSize(button);
+    expect(size.height, greaterThanOrEqualTo(44));
+    expect(size.width, greaterThanOrEqualTo(44));
+
+    await tester.tapAt(tester.getTopLeft(button) + const Offset(4, 2));
+    expect(tapped, 'Coats');
+  });
 }

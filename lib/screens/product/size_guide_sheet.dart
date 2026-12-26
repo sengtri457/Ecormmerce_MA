@@ -57,7 +57,7 @@ class SizeGuideSheet extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              'Measurements are in inches. Garments are tailored with modern relaxed proportions.',
+              'Measurements are in inches, with centimeters below. Garments are tailored with modern relaxed proportions.',
               style: AppTypography.bodySmall,
             ),
             const SizedBox(height: 20),
@@ -110,6 +110,9 @@ class SizeGuideSheet extends StatelessWidget {
 
             Table(
               border: TableBorder.all(color: AppColors.border, width: 1),
+              // Leaves more room for the measurements.
+              columnWidths: const {0: FlexColumnWidth(0.8)},
+              defaultVerticalAlignment: TableCellVerticalAlignment.middle,
               children: [
                 TableRow(
                   decoration: const BoxDecoration(color: AppColors.surfaceLight),
@@ -120,11 +123,11 @@ class SizeGuideSheet extends StatelessWidget {
                     _headerCell('HIPS'),
                   ],
                 ),
-                _dataRow('S (36)', '36 - 38"', '28 - 30"', '36 - 38"'),
-                _dataRow('M (38)', '39 - 41"', '31 - 33"', '39 - 41"'),
-                _dataRow('L (40)', '42 - 44"', '34 - 36"', '42 - 44"'),
-                _dataRow('XL (42)', '45 - 47"', '37 - 39"', '45 - 47"'),
-                _dataRow('XXL (44)', '48 - 50"', '40 - 42"', '48 - 50"'),
+                _dataRow('S (36)', (36, 38), (28, 30), (36, 38)),
+                _dataRow('M (38)', (39, 41), (31, 33), (39, 41)),
+                _dataRow('L (40)', (42, 44), (34, 36), (42, 44)),
+                _dataRow('XL (42)', (45, 47), (37, 39), (45, 47)),
+                _dataRow('XXL (44)', (48, 50), (40, 42), (48, 50)),
               ],
             ),
             const SizedBox(height: 28),
@@ -162,14 +165,44 @@ class SizeGuideSheet extends StatelessWidget {
     );
   }
 
-  TableRow _dataRow(String size, String chest, String waist, String hips) {
+  /// Measurements are (from, to) in inches.
+  TableRow _dataRow(
+    String size,
+    (int, int) chest,
+    (int, int) waist,
+    (int, int) hips,
+  ) {
     return TableRow(
       children: [
         _cell(size, isBold: true),
-        _cell(chest),
-        _cell(waist),
-        _cell(hips),
+        _measureCell(chest),
+        _measureCell(waist),
+        _measureCell(hips),
       ],
+    );
+  }
+
+  Widget _measureCell((int, int) inches) {
+    final (from, to) = inches;
+    int cm(int inch) => (inch * 2.54).round();
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
+      child: Column(
+        children: [
+          Text(
+            '$from - $to"',
+            textAlign: TextAlign.center,
+            style: AppTypography.bodySmall.copyWith(
+              color: AppColors.textPrimary,
+            ),
+          ),
+          Text(
+            '${cm(from)} - ${cm(to)} cm',
+            textAlign: TextAlign.center,
+            style: AppTypography.bodySmall.copyWith(fontSize: 11),
+          ),
+        ],
+      ),
     );
   }
 
