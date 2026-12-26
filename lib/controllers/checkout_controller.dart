@@ -143,6 +143,10 @@ class CheckoutController extends ChangeNotifier {
         notes: notes,
       );
       if (_isDisposed || generation != _previewGeneration) return null;
+      // The shopper has seen this method, so a new preview may not swap it.
+      if (paymentMethods.isNotEmpty) {
+        _chosenPaymentMethod ??= selectedPaymentMethod;
+      }
       _preview = nextPreview;
       final previewSig = buildInputSignature(
         shippingAddressId: shippingAddressId,

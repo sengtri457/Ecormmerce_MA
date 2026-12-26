@@ -15,14 +15,14 @@ const _khqrOff = PaymentMethodOption(
 void main() {
   test('parses options, both boolean spellings, and skips unknown methods', () {
     final options = PaymentMethodOption.listFromJson([
-      {'method': 'CASH_ON_DELIVERY', 'enabled': true, 'default': true},
+      {'code': 'CASH_ON_DELIVERY', 'enabled': true, 'default': true},
       {
-        'method': 'BAKONG_KHQR',
+        'code': 'BAKONG_KHQR',
         'enabled': false,
         'isDefault': false,
         'unavailableReason': 'Down',
       },
-      {'method': 'CREDIT_CARD', 'enabled': true},
+      {'code': 'CREDIT_CARD', 'enabled': true},
     ]);
     expect(options.map((o) => o.method), [
       PaymentMethod.cashOnDelivery,

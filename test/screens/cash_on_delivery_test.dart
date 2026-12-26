@@ -158,6 +158,11 @@ void main() {
       await tester.tap(find.text('VIEW ORDER DETAILS'));
       await tester.pumpAndSettle();
       expect(find.byType(OrderDetailScreen), findsOneWidget);
+      // The order can be cancelled there, so Back must not ask for cash again.
+      expect(
+        find.byType(CashOrderPlacedScreen, skipOffstage: false),
+        findsNothing,
+      );
     });
   });
 

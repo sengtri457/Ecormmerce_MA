@@ -35,8 +35,7 @@ class PaymentMethodOption {
     if (raw is! List) return const [];
     return [
       for (final item in raw.whereType<Map>())
-        if (PaymentMethod.tryParse(item['method']?.toString())
-            case final method?)
+        if (PaymentMethod.tryParse(item['code']?.toString()) case final method?)
           PaymentMethodOption(
             method: method,
             enabled: item['enabled'] as bool? ?? false,

@@ -12,7 +12,7 @@
 
 ## Status of the backend (26 Dec 2026)
 
-Only Task 1 of 7 in the backend plan is written, and it is not committed. It adds the method names and settings, but no API returns or accepts them yet. The screens can be built and tested now with fake data. **Cash orders cannot work for real until backend Tasks 2 to 5 are merged and running.** Until then this app version keeps working as today, with KHQR only.
+Backend Tasks 1 to 6 are merged into its `development` branch, including cash checkout, cancel, delivery and refund. The screens were built and tested with fake data, then checked against that code. No real cash order has been placed from the app yet.
 
 ## Design
 
@@ -88,12 +88,12 @@ The steps are numbered because they really happen in this order.
 
 ## Backend contract
 
-Field names inside each method are not fixed in the backend plan, so this plan fixes them. The backend must match this:
+Checked against the merged backend code (`PaymentMethodOptionResponse`):
 
 ```json
 "availablePaymentMethods": [
-  { "method": "CASH_ON_DELIVERY", "enabled": true,  "isDefault": true,  "unavailableReason": null },
-  { "method": "BAKONG_KHQR",      "enabled": false, "isDefault": false, "unavailableReason": "Bakong is temporarily unavailable." }
+  { "code": "CASH_ON_DELIVERY", "enabled": true,  "isDefault": true,  "unavailableReason": null },
+  { "code": "BAKONG_KHQR",      "enabled": false, "isDefault": false, "unavailableReason": "Bakong is temporarily unavailable." }
 ]
 ```
 
@@ -378,7 +378,7 @@ Take screenshots of checkout (both methods; KHQR unavailable), the order placed 
 
 List what was not tested against the real backend.
 
-## After backend Tasks 2 to 5 are merged
+## Still to check with the running backend
 
 - [ ] Compare the real `/storefront/settings` and `/checkout/preview` replies with "Backend contract".
 - [ ] In Chrome, place one cash order, check the slip, cancel it, and confirm the stock returns.

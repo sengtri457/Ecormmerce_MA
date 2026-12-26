@@ -315,6 +315,14 @@ void main() {
         expect(repo.capturedKeys, hasLength(calls));
       });
 
+      test('a new preview never changes a method already shown', () async {
+        await controller.loadPreview(shippingAddressId: 'a');
+        expect(controller.selectedPaymentMethod, PaymentMethod.bakongKhqr);
+        repo.paymentMethods = const [khqrOff, cash];
+        await controller.loadPreview(shippingAddressId: 'a', promoCode: 'X');
+        expect(controller.selectedPaymentMethod, isNull);
+      });
+
       test('an older backend gets no payment method', () async {
         repo.paymentMethods = const [];
         await controller.loadPreview(shippingAddressId: 'a');

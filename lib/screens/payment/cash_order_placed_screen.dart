@@ -81,7 +81,8 @@ class CashOrderPlacedScreen extends StatelessWidget {
               const SizedBox(height: 24),
               AppButton(
                 text: 'VIEW ORDER DETAILS',
-                onPressed: () => Navigator.push(
+                // Replaced, because the order can be cancelled from its details.
+                onPressed: () => Navigator.pushReplacement(
                   context,
                   MaterialPageRoute(
                     builder: (_) => OrderDetailScreen(
