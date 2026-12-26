@@ -30,52 +30,56 @@ class GlassFloatingNavBar extends StatelessWidget {
       ('Account', Icons.person_outline, Icons.person, 0),
     ];
 
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.only(
-          left: AppSpacing.lg,
-          right: AppSpacing.lg,
-          bottom: AppSpacing.md,
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(AppRadius.circular),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-            child: Container(
-              height: 68,
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.sm,
-                vertical: 6,
-              ),
-              decoration: BoxDecoration(
-                color: AppColors.white.withValues(alpha: 0.90),
-                borderRadius: BorderRadius.circular(AppRadius.circular),
-                border: Border.all(
-                  color: AppColors.white.withValues(alpha: 0.8),
-                  width: 1.0,
+    // Five labels share one row, so they stop growing before they collide.
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.3,
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.only(
+            left: AppSpacing.lg,
+            right: AppSpacing.lg,
+            bottom: AppSpacing.md,
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(AppRadius.circular),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+              child: Container(
+                height: 68,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.sm,
+                  vertical: 6,
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.07),
-                    blurRadius: 20,
-                    spreadRadius: 1,
-                    offset: const Offset(0, 6),
+                decoration: BoxDecoration(
+                  color: AppColors.white.withValues(alpha: 0.90),
+                  borderRadius: BorderRadius.circular(AppRadius.circular),
+                  border: Border.all(
+                    color: AppColors.white.withValues(alpha: 0.8),
+                    width: 1.0,
                   ),
-                ],
-              ),
-              child: Row(
-                children: [
-                  for (final (index, (label, icon, activeIcon, count))
-                      in items.indexed)
-                    Expanded(
-                      child: _navItem(
-                        index: index,
-                        label: label,
-                        icon: index == currentIndex ? activeIcon : icon,
-                        badgeCount: count,
-                      ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.07),
+                      blurRadius: 20,
+                      spreadRadius: 1,
+                      offset: const Offset(0, 6),
                     ),
-                ],
+                  ],
+                ),
+                child: Row(
+                  children: [
+                    for (final (index, (label, icon, activeIcon, count))
+                        in items.indexed)
+                      Expanded(
+                        child: _navItem(
+                          index: index,
+                          label: label,
+                          icon: index == currentIndex ? activeIcon : icon,
+                          badgeCount: count,
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -113,6 +117,7 @@ class GlassFloatingNavBar extends StatelessWidget {
               duration: const Duration(milliseconds: 200),
               curve: Curves.easeOutCubic,
               alignment: Alignment.center,
+              padding: const EdgeInsets.symmetric(horizontal: 4),
               decoration: BoxDecoration(
                 color: isSelected ? AppColors.activeNav : Colors.transparent,
                 borderRadius: radius,

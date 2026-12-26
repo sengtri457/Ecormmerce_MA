@@ -200,6 +200,8 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
               child: ChoiceChip(
                 label: Text(
                   option.label,
+                  // A chip measures its label before the web font arrives.
+                  overflow: TextOverflow.visible,
                   style: AppTypography.badge.copyWith(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
@@ -289,10 +291,16 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
+              // The status moves below the number when both do not fit.
+              SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    Text(
                       order.orderNumber.isNotEmpty
                           ? order.orderNumber
                           : 'Order ${order.orderId}',
@@ -304,28 +312,27 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 3,
-                    ),
-                    decoration: BoxDecoration(
-                      color: badgeColor.withValues(alpha: 0.10),
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    child: Text(
-                      order.status.label.toUpperCase(),
-                      style: AppTypography.badge.copyWith(
-                        fontSize: 9,
-                        fontWeight: FontWeight.w800,
-                        color: badgeColor,
-                        letterSpacing: 0.6,
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: badgeColor.withValues(alpha: 0.10),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: Text(
+                        order.status.label.toUpperCase(),
+                        style: AppTypography.badge.copyWith(
+                          fontSize: 9,
+                          fontWeight: FontWeight.w800,
+                          color: badgeColor,
+                          letterSpacing: 0.6,
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
               const SizedBox(height: 10),
               Row(
@@ -334,7 +341,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
                   Expanded(
                     child: Text(
                       created.isNotEmpty ? '$created · $itemLabel' : itemLabel,
-                      maxLines: 1,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.bodySmall.copyWith(
                         color: AppColors.textSecondary,
@@ -375,8 +382,6 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
                       Flexible(
                         child: Text(
                           'Estimated Ship Date: ${order.estimatedShipDate}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                           style: AppTypography.badge.copyWith(
                             fontSize: 10,
                             fontWeight: FontWeight.w600,

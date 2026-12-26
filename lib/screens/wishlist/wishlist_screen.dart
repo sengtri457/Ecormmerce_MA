@@ -476,7 +476,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
                                   border: Border.all(
                                     color: isAllSelected
                                         ? AppColors.black
-                                        : AppColors.borderDark,
+                                        : AppColors.placeholder,
                                     width: 1.4,
                                   ),
                                 ),
@@ -503,9 +503,8 @@ class _WishlistScreenState extends State<WishlistScreen> {
                         ),
                       ),
                     ),
-                    const Spacer(),
                     const SizedBox(width: 8),
-                    Flexible(
+                    Expanded(
                       child: Text(
                         '${selectedIds.length} OF ${items.length} SELECTED',
                         maxLines: 1,

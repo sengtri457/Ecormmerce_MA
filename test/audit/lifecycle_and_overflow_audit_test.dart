@@ -315,7 +315,7 @@ void main() {
   );
 
   for (final size in const [Size(320, 568), Size(360, 640)]) {
-    for (final scale in const [1.0, 1.3]) {
+    for (final scale in const [1.0, 1.3, 1.6]) {
       testWidgets(
         'HomeScreen has no overflow across all 5 tabs at ${size.width.toInt()}x${size.height.toInt()} @ ${scale}x',
         (tester) async {
@@ -356,12 +356,12 @@ void main() {
               'ACCESSORY',
               'HOME',
             ]) {
-              await tester.tap(
-                find.descendant(
-                  of: find.byType(DepartmentTabBar),
-                  matching: find.text(tab),
-                ),
+              final label = find.descendant(
+                of: find.byType(DepartmentTabBar),
+                matching: find.text(tab),
               );
+              await tester.ensureVisible(label);
+              await tester.tap(label);
               await tester.pump();
               await tester.pump(const Duration(milliseconds: 50));
             }
@@ -385,7 +385,7 @@ void main() {
   }
 
   for (final size in const [Size(320, 568), Size(360, 640)]) {
-    for (final scale in const [1.0, 1.3]) {
+    for (final scale in const [1.0, 1.3, 1.6]) {
       final tag = '${size.width.toInt()}x${size.height.toInt()} @ ${scale}x';
 
       testWidgets('WishlistScreen stress data has no overflow ($tag)', (

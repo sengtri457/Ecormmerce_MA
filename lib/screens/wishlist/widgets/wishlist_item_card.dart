@@ -110,7 +110,7 @@ class WishlistItemCard extends StatelessWidget {
                               border: Border.all(
                                 color: isSelected
                                     ? AppColors.black
-                                    : AppColors.borderDark,
+                                    : AppColors.placeholder,
                                 width: 1.4,
                               ),
                             ),
@@ -134,8 +134,6 @@ class WishlistItemCard extends StatelessWidget {
                       height: 130,
                       child: AppImage(
                         imagePath: item.primaryImageUrl ?? '',
-                        fallbackUrl:
-                            'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=800&auto=format&fit=crop&q=80',
                         fit: BoxFit.cover,
                       ),
                     ),

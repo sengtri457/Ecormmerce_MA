@@ -148,6 +148,8 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                 return ChoiceChip(
                   label: Text(
                     option.label,
+                    // A chip measures its label before the web font arrives.
+                    overflow: TextOverflow.visible,
                     style: AppTypography.bodySmall.copyWith(
                       color: isSel ? AppColors.white : AppColors.textPrimary,
                       fontWeight: isSel ? FontWeight.w600 : FontWeight.w400,
@@ -211,6 +213,8 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                 return ChoiceChip(
                   label: Text(
                     cat,
+                    // A chip measures its label before the web font arrives.
+                    overflow: TextOverflow.visible,
                     style: AppTypography.bodySmall.copyWith(
                       color: isSel ? AppColors.white : AppColors.textPrimary,
                       fontWeight: isSel ? FontWeight.w600 : FontWeight.w400,
@@ -244,6 +248,8 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                 return ChoiceChip(
                   label: Text(
                     sz,
+                    // A chip measures its label before the web font arrives.
+                    overflow: TextOverflow.visible,
                     style: AppTypography.bodySmall.copyWith(
                       color: isSel ? AppColors.white : AppColors.textPrimary,
                       fontWeight: isSel ? FontWeight.w600 : FontWeight.w400,

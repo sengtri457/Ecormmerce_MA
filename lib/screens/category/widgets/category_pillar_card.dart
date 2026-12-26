@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import '../../../helpers/app_colors.dart';
 import '../../../helpers/app_dimensions.dart';
@@ -19,6 +21,7 @@ class CategoryPillarCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textScale = MediaQuery.textScalerOf(context).scale(10) / 10;
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
@@ -33,73 +36,67 @@ class CategoryPillarCard extends StatelessWidget {
           InkWell(
             onTap: onTap,
             child: SizedBox(
-              height: 140,
+              // Room for a two-line title at larger text sizes.
+              height: 140 + 100 * math.max(0, textScale - 1),
               width: double.infinity,
               child: Stack(
                 fit: StackFit.expand,
                 children: [
                   AppImage(imagePath: category.image, fit: BoxFit.cover),
                   Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          Colors.transparent,
-                          Colors.black.withValues(alpha: 0.70),
-                        ],
-                      ),
+                    decoration: const BoxDecoration(
+                      gradient: AppColors.photoScrim,
                     ),
                   ),
                   Positioned(
                     left: 16,
                     bottom: 14,
                     right: 16,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      crossAxisAlignment: CrossAxisAlignment.end,
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.end,
+                      spacing: 8,
+                      runSpacing: 4,
                       children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
+                        Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              category.title,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.headingLarge.copyWith(
+                                color: AppColors.white,
+                                fontSize: 18,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 2.0,
+                              ),
+                            ),
+                            if (category.itemCount > 0) ...[
+                              const SizedBox(height: 2),
                               Text(
-                                category.title,
-                                maxLines: 2,
+                                '${category.itemCount} ${category.itemCount == 1 ? 'ITEM' : 'ITEMS'}',
+                                maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: AppTypography.headingLarge.copyWith(
-                                  color: AppColors.white,
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: 2.0,
+                                style: AppTypography.badge.copyWith(
+                                  color: AppColors.white.withValues(
+                                    alpha: 0.85,
+                                  ),
+                                  fontSize: 10,
+                                  letterSpacing: 1.0,
                                 ),
                               ),
-                              if (category.itemCount > 0) ...[
-                                const SizedBox(height: 2),
-                                Text(
-                                  '${category.itemCount} ${category.itemCount == 1 ? 'ITEM' : 'ITEMS'}',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: AppTypography.badge.copyWith(
-                                    color: AppColors.white.withValues(
-                                      alpha: 0.85,
-                                    ),
-                                    fontSize: 10,
-                                    letterSpacing: 1.0,
-                                  ),
-                                ),
-                              ],
                             ],
-                          ),
+                          ],
                         ),
-                        const SizedBox(width: 8),
                         Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 10,
                             vertical: 6,
                           ),
                           decoration: BoxDecoration(
-                            color: AppColors.white.withValues(alpha: 0.2),
+                            color: AppColors.black.withValues(alpha: 0.6),
                             borderRadius: BorderRadius.circular(20),
                             border: Border.all(
                               color: AppColors.white.withValues(alpha: 0.5),

@@ -28,9 +28,7 @@ class AppColors {
   static const Color terracotta = Color(0xFF864433);
   static const Color alertRed = Color(0xFFC62828);
   static const Color success = Color(0xFF1F6F4A);
-  static const Color saleRed = Color(
-    0xFFB43B2A,
-  );
+  static const Color saleRed = Color(0xFFB43B2A);
   static const Color softRose = Color(0xFFF9B8B8);
   static const Color tagBg = Color(0xFFFDF2F0);
 
@@ -40,4 +38,12 @@ class AppColors {
 
   // Social Brands
   static const Color googleBlue = Color(0xFF4285F4);
+
+  // Darkens photos behind white text
+  static const LinearGradient photoScrim = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [Color(0x26000000), Color(0x8C000000), Color(0xCC000000)],
+    stops: [0, 0.4, 1],
+  );
 }
