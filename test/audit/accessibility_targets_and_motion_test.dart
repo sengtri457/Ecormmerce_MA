@@ -21,6 +21,7 @@ import 'package:ecormmerce_ma/widgets/app_rating_stars.dart';
 import 'package:ecormmerce_ma/widgets/app_text_field.dart';
 import 'package:ecormmerce_ma/widgets/app_wireframe.dart';
 import 'package:ecormmerce_ma/widgets/product_card.dart';
+import 'package:ecormmerce_ma/widgets/wishlist_heart_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -130,6 +131,7 @@ void main() {
       Column(
         children: [
           ProductGalleryCarousel(product: _product, images: _product.images),
+          WishlistHeartButton(product: _product),
           ProductColorSelector(
             colors: [
               ProductColor(name: 'Ivory', hex: '#FFFFF0'),
@@ -141,9 +143,6 @@ void main() {
           ProductBottomBar(
             selectedSize: 'M',
             isOneSize: false,
-            quantity: 1,
-            onIncrement: () {},
-            onDecrement: () {},
             onAddToBag: () {},
             onOpenSizePicker: () {},
           ),
@@ -152,8 +151,7 @@ void main() {
     );
 
     _expectLargeEnough(tester, find.byIcon(Icons.favorite_border));
-    _expectLargeEnough(tester, find.byIcon(Icons.remove));
-    _expectLargeEnough(tester, find.byIcon(Icons.add));
+    _expectLargeEnough(tester, find.byIcon(Icons.keyboard_arrow_down));
     for (final name in ['Ivory', 'Black']) {
       final swatch = find.bySemanticsLabel(name);
       expect(tester.getSize(swatch).shortestSide, greaterThanOrEqualTo(44));
@@ -162,14 +160,6 @@ void main() {
         isSemantics(isButton: true, isSelected: name == 'Ivory'),
       );
     }
-    expect(
-      tester.getSemantics(find.bySemanticsLabel('Decrease quantity')),
-      isSemantics(isButton: true, isEnabled: false),
-    );
-    expect(
-      tester.getSemantics(find.bySemanticsLabel('Increase quantity')),
-      isSemantics(isButton: true, isEnabled: true, hasTapAction: true),
-    );
   });
 
   testWidgets('toolbar, promo code and rating stars are easy to hit', (
@@ -451,6 +441,7 @@ void main() {
       Column(
         children: [
           ProductGalleryCarousel(product: _product, images: _product.images),
+          WishlistHeartButton(product: _product),
           ProductColorSelector(
             colors: [ProductColor(name: 'Ivory', hex: '#FFFFF0')],
             selectedColor: '',

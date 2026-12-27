@@ -82,7 +82,7 @@ void main() {
   testWidgets('opens on the first in-stock variant', (tester) async {
     await _pumpScreen(tester, harnessFor());
 
-    expect(find.text('ADD TO BAG'), findsOneWidget);
+    expect(find.textContaining('ADD TO BAG'), findsOneWidget);
     expect(find.text('ONLY 5 LEFT'), findsOneWidget);
   });
 
@@ -114,7 +114,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('COLOR: IVORY'), findsOneWidget);
-    await tester.tap(find.text('ADD TO BAG'));
+    await tester.tap(find.textContaining('ADD TO BAG'));
     await tester.pumpAndSettle();
     expect(harness.cartRepo.items.single.variantId, 'ivory-l');
   });
@@ -126,7 +126,7 @@ void main() {
     harness.cartRepo.addItemGate = Completer<void>();
     await _pumpScreen(tester, harness);
 
-    final button = tester.getCenter(find.text('ADD TO BAG'));
+    final button = tester.getCenter(find.textContaining('ADD TO BAG'));
     await tester.tapAt(button);
     await tester.pump();
     await tester.tapAt(button);
@@ -152,11 +152,11 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.text('ADD TO BAG'), findsNothing);
+    expect(find.textContaining('ADD TO BAG'), findsNothing);
 
     harness.catalogRepo.detailGate!.complete();
     await tester.pumpAndSettle();
-    expect(find.text('ADD TO BAG'), findsOneWidget);
+    expect(find.textContaining('ADD TO BAG'), findsOneWidget);
   });
 
   // A list card: colors and sizes are known, variants are not yet.
@@ -187,7 +187,7 @@ void main() {
     harness.catalogRepo.detailGate!.complete();
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('ADD TO BAG'));
+    await tester.tap(find.textContaining('ADD TO BAG'));
     await tester.pumpAndSettle();
     return harness;
   }
@@ -211,7 +211,7 @@ void main() {
     harness.catalogRepo.failDetail = true;
     await _pumpScreen(tester, harness);
 
-    expect(find.text('ADD TO BAG'), findsOneWidget);
+    expect(find.textContaining('ADD TO BAG'), findsOneWidget);
   });
 
   // A real list response: no variants, colors or sizes.
@@ -252,7 +252,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('SELECT SIZE'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('ADD TO BAG'));
+    await tester.tap(find.textContaining('ADD TO BAG'));
     await tester.pumpAndSettle();
 
     expect(harness.cartRepo.items.single.variantId, 'black-l');
@@ -287,7 +287,7 @@ void main() {
     await tester.tap(find.text('SELECT SIZE'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('ADD TO BAG'));
+    await tester.tap(find.textContaining('ADD TO BAG'));
     await tester.pumpAndSettle();
 
     expect(harness.cartRepo.addItemCalls, 1);

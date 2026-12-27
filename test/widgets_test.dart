@@ -320,11 +320,11 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('MA STUDIO'), findsWidgets);
-      expect(find.text('ADD TO BAG'), findsOneWidget);
+      expect(find.textContaining('ADD TO BAG'), findsOneWidget);
       expect(find.text('THE DETAIL'), findsOneWidget);
       expect(find.text('SIZE & FIT'), findsOneWidget);
 
-      await tester.tap(find.text('ADD TO BAG'));
+      await tester.tap(find.textContaining('ADD TO BAG'));
       await tester.pumpAndSettle();
       expect(deps.cartController.totalQuantity, 1);
     });

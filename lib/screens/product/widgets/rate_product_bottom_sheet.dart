@@ -212,167 +212,171 @@ class _RateProductBottomSheetState extends State<RateProductBottomSheet> {
       child: SafeArea(
         top: false,
         child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Center(
-              child: Container(
-                width: 36,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: AppColors.borderDark,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            Row(
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(AppRadius.sm),
-                  child: SizedBox(
-                    width: 52,
-                    height: 52,
-                    child: AppImage(imagePath: imagePath, fit: BoxFit.cover),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Center(
+                child: Container(
+                  width: 36,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.borderDark,
+                    borderRadius: BorderRadius.circular(2),
                   ),
                 ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        widget.product.brand.toUpperCase(),
-                        style: AppTypography.bodySmall.copyWith(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.textSecondary,
-                          letterSpacing: 0.8,
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              Row(
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
+                    child: SizedBox(
+                      width: 52,
+                      height: 52,
+                      child: AppImage(imagePath: imagePath, fit: BoxFit.cover),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          widget.product.brand.toUpperCase(),
+                          style: AppTypography.bodySmall.copyWith(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textSecondary,
+                            letterSpacing: 0.8,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        widget.product.title,
-                        style: AppTypography.headingSmall.copyWith(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
+                        const SizedBox(height: 2),
+                        Text(
+                          widget.product.title,
+                          style: AppTypography.headingSmall.copyWith(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.xl),
+              Text(
+                isEditing ? 'EDIT YOUR REVIEW' : 'RATE THIS PRODUCT',
+                style: AppTypography.headingMedium.copyWith(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 1.0,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Tap a star to give your score',
+                style: AppTypography.bodySmall.copyWith(
+                  color: AppColors.textSecondary,
+                  fontSize: 12,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: AppRatingStars.interactive(
+                  rating: _currentRating,
+                  starSize: 36.0,
+                  starSpacing: 10.0,
+                  onRatingChanged: (val) {
+                    setState(() => _currentRating = val);
+                  },
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 200),
+                child: Text(
+                  _getRatingFeedback(_currentRating),
+                  key: ValueKey<double>(_currentRating),
+                  style: AppTypography.headingSmall.copyWith(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.terracotta,
+                  ),
+                ),
+              ),
+              if (widget.onSubmitReview != null) ...[
+                const SizedBox(height: AppSpacing.lg),
+                TextField(
+                  controller: _titleController,
+                  maxLength: 255,
+                  style: AppTypography.bodyMedium.copyWith(
+                    color: AppColors.black,
+                  ),
+                  decoration: InputDecoration(
+                    labelText: 'Headline (optional)',
+                    hintText: 'Summarize your experience',
+                    counterText: '',
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                TextField(
+                  controller: _commentController,
+                  maxLines: 3,
+                  maxLength: 2000,
+                  style: AppTypography.bodyMedium.copyWith(
+                    color: AppColors.black,
+                  ),
+                  decoration: InputDecoration(
+                    labelText: 'Review (optional)',
+                    hintText: 'Share fit, fabric, and craftsmanship notes',
+                    counterText: '',
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
+                    ),
                   ),
                 ),
               ],
-            ),
-            const SizedBox(height: AppSpacing.xl),
-            Text(
-              isEditing ? 'EDIT YOUR REVIEW' : 'RATE THIS PRODUCT',
-              style: AppTypography.headingMedium.copyWith(
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 1.0,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              'Tap a star to give your score',
-              style: AppTypography.bodySmall.copyWith(
-                color: AppColors.textSecondary,
-                fontSize: 12,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: AppRatingStars.interactive(
-                rating: _currentRating,
-                starSize: 36.0,
-                starSpacing: 10.0,
-                onRatingChanged: (val) {
-                  setState(() => _currentRating = val);
-                },
-              ),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            AnimatedSwitcher(
-              duration: const Duration(milliseconds: 200),
-              child: Text(
-                _getRatingFeedback(_currentRating),
-                key: ValueKey<double>(_currentRating),
-                style: AppTypography.headingSmall.copyWith(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.terracotta,
-                ),
-              ),
-            ),
-            if (widget.onSubmitReview != null) ...[
-              const SizedBox(height: AppSpacing.lg),
-              TextField(
-                controller: _titleController,
-                maxLength: 255,
-                style: AppTypography.bodyMedium.copyWith(color: AppColors.black),
-                decoration: InputDecoration(
-                  labelText: 'Headline (optional)',
-                  hintText: 'Summarize your experience',
-                  counterText: '',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(AppRadius.sm),
-                  ),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              TextField(
-                controller: _commentController,
-                maxLines: 3,
-                maxLength: 2000,
-                style: AppTypography.bodyMedium.copyWith(color: AppColors.black),
-                decoration: InputDecoration(
-                  labelText: 'Review (optional)',
-                  hintText: 'Share fit, fabric, and craftsmanship notes',
-                  counterText: '',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(AppRadius.sm),
-                  ),
-                ),
-              ),
-            ],
-            if (_errorMessage != null) ...[
-              const SizedBox(height: AppSpacing.md),
-              Text(
-                _errorMessage!,
-                textAlign: TextAlign.center,
-                style: AppTypography.bodySmall.copyWith(
-                  color: AppColors.alertRed,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-            const SizedBox(height: AppSpacing.xl),
-            AppButton(
-              text: isEditing ? 'UPDATE REVIEW' : 'SUBMIT RATING',
-              isLoading: _isSubmitting,
-              onPressed: _isSubmitting ? null : _submitRating,
-              width: double.infinity,
-            ),
-            if (isEditing && widget.onDeleteReview != null) ...[
-              const SizedBox(height: AppSpacing.sm),
-              TextButton(
-                onPressed: _isSubmitting ? null : _deleteReview,
-                child: Text(
-                  'DELETE REVIEW',
-                  style: AppTypography.badge.copyWith(
+              if (_errorMessage != null) ...[
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  _errorMessage!,
+                  textAlign: TextAlign.center,
+                  style: AppTypography.bodySmall.copyWith(
                     color: AppColors.alertRed,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
+              ],
+              const SizedBox(height: AppSpacing.xl),
+              AppButton(
+                text: isEditing ? 'UPDATE REVIEW' : 'SUBMIT RATING',
+                isLoading: _isSubmitting,
+                onPressed: _isSubmitting ? null : _submitRating,
+                width: double.infinity,
               ),
+              if (isEditing && widget.onDeleteReview != null) ...[
+                const SizedBox(height: AppSpacing.sm),
+                TextButton(
+                  onPressed: _isSubmitting ? null : _deleteReview,
+                  child: Text(
+                    'DELETE REVIEW',
+                    style: AppTypography.badge.copyWith(
+                      color: AppColors.alertRed,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
-      ),
       ),
     );
   }
