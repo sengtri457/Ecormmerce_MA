@@ -26,12 +26,14 @@ class ShoppingBagScreen extends StatefulWidget {
   final VoidCallback? onNavigateToWishlist;
   final VoidCallback? onBack;
   final bool showBackButton;
+  final ScrollController? scrollController;
 
   const ShoppingBagScreen({
     super.key,
     this.onNavigateToWishlist,
     this.onBack,
     this.showBackButton = true,
+    this.scrollController,
   });
 
   @override
@@ -269,15 +271,16 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
           ),
         ),
         actions: [
-          IconButton(
-            icon: const Icon(
-              Icons.favorite_border,
-              color: AppColors.black,
-              size: 24,
+          if (widget.showBackButton)
+            IconButton(
+              icon: const Icon(
+                Icons.favorite_border,
+                color: AppColors.black,
+                size: 24,
+              ),
+              tooltip: 'Wishlist',
+              onPressed: _navigateToWishlist,
             ),
-            tooltip: 'Wishlist',
-            onPressed: _navigateToWishlist,
-          ),
           const SizedBox(width: 8),
         ],
       ),
@@ -342,6 +345,7 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
                   color: AppColors.black,
                   onRefresh: () => cart.loadCart(refresh: true),
                   child: SingleChildScrollView(
+                    controller: widget.scrollController,
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.only(bottom: 24),
                     child: Column(
@@ -594,7 +598,7 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
   Widget _buildGuestPrompt() {
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(32, 24, 32, 110),
+        padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -643,7 +647,7 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
   Widget _buildErrorState(String message, VoidCallback onRetry) {
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(32, 24, 32, 110),
+        padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [

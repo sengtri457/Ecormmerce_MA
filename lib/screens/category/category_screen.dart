@@ -19,11 +19,13 @@ import 'widgets/category_promo_banner.dart';
 class CategoryScreen extends StatefulWidget {
   final VoidCallback? onNavigateToBag;
   final bool showBackButton;
+  final ScrollController? scrollController;
 
   const CategoryScreen({
     super.key,
     this.onNavigateToBag,
     this.showBackButton = true,
+    this.scrollController,
   });
 
   @override
@@ -213,57 +215,58 @@ class _CategoryScreenState extends State<CategoryScreen> {
             tooltip: 'Filter',
             onPressed: _openFilter,
           ),
-          ListenableBuilder(
-            listenable: Listenable.merge([
-              deps.authController,
-              deps.cartController,
-            ]),
-            builder: (context, _) {
-              final bagCount = deps.authController.isLoggedIn
-                  ? deps.cartController.totalQuantity
-                  : 0;
-              return Stack(
-                alignment: Alignment.center,
-                children: [
-                  IconButton(
-                    icon: const Icon(
-                      Icons.shopping_bag_outlined,
-                      color: AppColors.black,
-                      size: 22,
+          if (widget.showBackButton)
+            ListenableBuilder(
+              listenable: Listenable.merge([
+                deps.authController,
+                deps.cartController,
+              ]),
+              builder: (context, _) {
+                final bagCount = deps.authController.isLoggedIn
+                    ? deps.cartController.totalQuantity
+                    : 0;
+                return Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    IconButton(
+                      icon: const Icon(
+                        Icons.shopping_bag_outlined,
+                        color: AppColors.black,
+                        size: 22,
+                      ),
+                      tooltip: 'Shopping Bag',
+                      onPressed: widget.onNavigateToBag,
                     ),
-                    tooltip: 'Shopping Bag',
-                    onPressed: widget.onNavigateToBag,
-                  ),
-                  if (bagCount > 0)
-                    Positioned(
-                      top: 10,
-                      right: 8,
-                      child: Container(
-                        padding: const EdgeInsets.all(3),
-                        decoration: const BoxDecoration(
-                          color: AppColors.alertRed,
-                          shape: BoxShape.circle,
-                        ),
-                        constraints: const BoxConstraints(
-                          minWidth: 14,
-                          minHeight: 14,
-                        ),
-                        child: Center(
-                          child: Text(
-                            '$bagCount',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 10,
-                              fontWeight: FontWeight.w700,
+                    if (bagCount > 0)
+                      Positioned(
+                        top: 10,
+                        right: 8,
+                        child: Container(
+                          padding: const EdgeInsets.all(3),
+                          decoration: const BoxDecoration(
+                            color: AppColors.saleRed,
+                            shape: BoxShape.circle,
+                          ),
+                          constraints: const BoxConstraints(
+                            minWidth: 14,
+                            minHeight: 14,
+                          ),
+                          child: Center(
+                            child: Text(
+                              '$bagCount',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                ],
-              );
-            },
-          ),
+                  ],
+                );
+              },
+            ),
           const SizedBox(width: 8),
         ],
       ),
@@ -278,7 +281,8 @@ class _CategoryScreenState extends State<CategoryScreen> {
           );
 
           return SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
+            controller: widget.scrollController,
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
