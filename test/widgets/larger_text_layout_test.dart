@@ -42,7 +42,7 @@ void main() {
 
     // Positioned content that is too tall is clipped without an overflow error.
     expect(
-      tester.getRect(find.text('BAGS & LEATHER')).top,
+      tester.getRect(find.text('Bags & Leather')).top,
       greaterThanOrEqualTo(tester.getRect(find.byType(InkWell).first).top),
     );
   });

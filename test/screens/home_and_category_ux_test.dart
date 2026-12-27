@@ -323,7 +323,7 @@ void main() {
       await tester.tap(find.byIcon(Icons.grid_view_sharp));
       await tester.pumpAndSettle();
 
-      expect(find.text('TYPE 5'), findsOneWidget);
+      expect(find.text('Type 5'), findsOneWidget);
     });
 
     testWidgets('grid NEW IN opens new products', (tester) async {
@@ -331,7 +331,7 @@ void main() {
       await tester.tap(find.byIcon(Icons.grid_view_sharp));
       await tester.pumpAndSettle();
 
-      await tapVisible(tester, find.text('NEW IN'));
+      await tapVisible(tester, find.text('New In'));
 
       expect(harness.catalogRepo.lastQuery?.isNew, isTrue);
       expect(harness.catalogRepo.lastQuery?.departmentId, 'dept-women');

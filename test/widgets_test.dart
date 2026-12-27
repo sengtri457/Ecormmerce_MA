@@ -175,7 +175,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('CATEGORY'), findsOneWidget);
+      expect(find.text('Category'), findsOneWidget);
       expect(find.text('WOMEN'), findsOneWidget);
       expect(find.text('MEN'), findsOneWidget);
       expect(find.text('KIDS'), findsOneWidget);

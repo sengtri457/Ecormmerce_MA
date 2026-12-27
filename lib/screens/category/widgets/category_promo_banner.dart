@@ -7,10 +7,7 @@ import '../../../widgets/app_button.dart';
 class CategoryPromoBanner extends StatelessWidget {
   final VoidCallback onBrowse;
 
-  const CategoryPromoBanner({
-    super.key,
-    required this.onBrowse,
-  });
+  const CategoryPromoBanner({super.key, required this.onBrowse});
 
   @override
   Widget build(BuildContext context) {

@@ -22,7 +22,7 @@ class CategoryPillarsGrid extends StatelessWidget {
     final cards = <Widget>[
       ...categories.map((cat) {
         return _buildGridCard(
-          title: cat.title,
+          title: cat.name,
           subtitle: cat.itemCount > 0
               ? '${cat.itemCount} ${cat.itemCount == 1 ? 'Item' : 'Items'}'
               : null,
@@ -31,7 +31,7 @@ class CategoryPillarsGrid extends StatelessWidget {
         );
       }),
       _buildGridCard(
-        title: 'NEW IN',
+        title: 'New In',
         subtitle: 'Curated SS26 Edit',
         image: 'assets/images/products/image1.jpg',
         badge: 'LIMITED',
@@ -87,8 +87,8 @@ class CategoryPillarsGrid extends StatelessWidget {
                     vertical: 3,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.alertRed,
-                    borderRadius: BorderRadius.circular(2),
+                    color: AppColors.black,
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
                   ),
                   child: Text(
                     badge,
@@ -113,11 +113,8 @@ class CategoryPillarsGrid extends StatelessWidget {
                     title,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTypography.headingSmall.copyWith(
+                    style: AppTypography.displaySmall.copyWith(
                       color: AppColors.white,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 1.5,
                     ),
                   ),
                   if (subtitle != null) ...[

@@ -12,6 +12,7 @@ import '../../widgets/min_tap_area.dart';
 import '../catalog/filter_bottom_sheet.dart';
 import '../catalog/product_list_screen.dart';
 import 'widgets/category_department_switcher.dart';
+import '../../widgets/atelier_wordmark.dart';
 import 'widgets/category_pillar_card.dart';
 import 'widgets/category_pillars_grid.dart';
 import 'widgets/category_promo_banner.dart';
@@ -192,19 +193,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
                 onPressed: () => Navigator.maybePop(context),
               )
             : null,
-        title: Image.asset(
-          'assets/images/logoDevs.png',
-          height: 32,
-          fit: BoxFit.contain,
-          errorBuilder: (context, error, stackTrace) => Text(
-            'MA STUDIO',
-            style: AppTypography.headingLarge.copyWith(
-              fontSize: 22,
-              letterSpacing: 3.5,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ),
+        title: const AtelierWordmark(),
         actions: [
           IconButton(
             icon: const Icon(
@@ -303,14 +292,10 @@ class _CategoryScreenState extends State<CategoryScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'CATEGORY',
+                            'Category',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: AppTypography.headingLarge.copyWith(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 1.2,
-                            ),
+                            style: AppTypography.displayMedium,
                           ),
                           const SizedBox(height: 2),
                           Text(

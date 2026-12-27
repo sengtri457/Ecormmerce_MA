@@ -373,4 +373,70 @@ void main() {
     await pump(tester, const ProductListScreen(), products: const []);
     await expectPullReloads(find.byType(CatalogEmptyState));
   });
+
+  testWidgets('an empty focused search offers recent and trending terms', (
+    tester,
+  ) async {
+    await pump(tester, const HomeScreen());
+    await harness.dependencies.storefrontController.bootstrap();
+    harness.dependencies.recentSearchesStore.record('Linen');
+    await tester.pumpWidget(
+      AppScope(
+        dependencies: harness.dependencies,
+        child: const MaterialApp(
+          home: ProductListScreen(autofocusSearch: true),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Trending'), findsOneWidget);
+
+    await tester.tap(find.text('Linen'));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(find.text('Trending'), findsNothing);
+    expect(harness.catalogRepo.lastQuery?.searchTerm, 'Linen');
+
+    await tester.tap(find.byTooltip('Clear search'));
+    await tester.tap(find.byType(TextField));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Remove Linen'));
+    await tester.pumpAndSettle();
+    expect(find.text('Recent searches'), findsNothing);
+  });
+
+  testWidgets('APPLY FILTERS needs no scrolling on a short screen', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 480);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    var applied = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => showModalBottomSheet<void>(
+              context: context,
+              isScrollControlled: true,
+              builder: (_) => FilterBottomSheet(
+                initialPrice: FilterBottomSheet.fullPriceRange,
+                onApply: (_, _, _) => applied = true,
+              ),
+            ),
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('APPLY FILTERS'));
+    await tester.pumpAndSettle();
+    expect(applied, isTrue);
+    expect(tester.takeException(), isNull);
+  });
 }
