@@ -271,7 +271,7 @@ class _RateProductBottomSheetState extends State<RateProductBottomSheet> {
               isEditing ? 'EDIT YOUR REVIEW' : 'RATE THIS PRODUCT',
               style: AppTypography.headingMedium.copyWith(
                 fontSize: 15,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 letterSpacing: 1.0,
               ),
             ),

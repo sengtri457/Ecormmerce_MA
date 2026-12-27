@@ -190,7 +190,7 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
     return Scaffold(
       backgroundColor: AppColors.surfaceLight,
       appBar: AppBar(
-        backgroundColor: AppColors.white,
+        backgroundColor: AppColors.background,
         elevation: 0,
         centerTitle: true,
         leading: IconButton(
@@ -206,7 +206,7 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
           widget.selectionMode ? 'SELECT ADDRESS' : 'SAVED ADDRESSES',
           style: AppTypography.headingSmall.copyWith(
             letterSpacing: 1.4,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
             fontSize: 15,
           ),
         ),
@@ -331,7 +331,7 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
                           address.label.toUpperCase(),
                           style: AppTypography.headingSmall.copyWith(
                             fontSize: 13,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                             letterSpacing: 0.8,
                           ),
                         ),
@@ -343,12 +343,12 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
                             ),
                             decoration: BoxDecoration(
                               color: AppColors.black,
-                              borderRadius: BorderRadius.circular(3),
+                              borderRadius: BorderRadius.circular(AppRadius.sm),
                             ),
                             child: Text(
                               'DEFAULT',
                               style: AppTypography.badge.copyWith(
-                                fontSize: 9,
+                                fontSize: 10,
                                 fontWeight: FontWeight.w700,
                                 color: AppColors.white,
                                 letterSpacing: 0.6,
@@ -437,7 +437,7 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
   }) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(4),
+      borderRadius: BorderRadius.circular(AppRadius.sm),
       child: MinTapArea(
         alignment: AlignmentDirectional.centerStart,
         child: Padding(

@@ -94,7 +94,7 @@ class CategoryPillarsGrid extends StatelessWidget {
                     badge,
                     style: const TextStyle(
                       color: Colors.white,
-                      fontSize: 8,
+                      fontSize: 10,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 0.6,
                     ),
@@ -116,7 +116,7 @@ class CategoryPillarsGrid extends StatelessWidget {
                     style: AppTypography.headingSmall.copyWith(
                       color: AppColors.white,
                       fontSize: 14,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       letterSpacing: 1.5,
                     ),
                   ),

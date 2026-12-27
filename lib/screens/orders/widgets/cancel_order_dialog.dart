@@ -56,7 +56,7 @@ class _CancelOrderDialogState extends State<CancelOrderDialog> {
                 hintText: 'Changed my mind',
                 labelStyle: AppTypography.bodySmall,
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(6),
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
               ),
             ),

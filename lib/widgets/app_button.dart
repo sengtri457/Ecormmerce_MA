@@ -18,6 +18,10 @@ class AppButton extends StatelessWidget {
   final bool uppercase;
   final double? fontSize;
 
+  /// Shows [successText] in green for as long as it is true.
+  final bool isSuccess;
+  final String successText;
+
   const AppButton({
     super.key,
     required this.text,
@@ -31,6 +35,8 @@ class AppButton extends StatelessWidget {
     this.borderColor,
     this.uppercase = true,
     this.fontSize,
+    this.isSuccess = false,
+    this.successText = 'ADDED ✓',
   });
 
   factory AppButton.outlined({
@@ -98,13 +104,19 @@ class AppButton extends StatelessWidget {
       textColor = AppColors.textMuted;
     }
 
-    final displayText = uppercase ? text.toUpperCase() : text;
+    if (isSuccess) {
+      bgColor = AppColors.success;
+      textColor = AppColors.white;
+    }
+
+    final label = isSuccess ? successText : text;
+    final displayText = uppercase ? label.toUpperCase() : label;
 
     return SizedBox(
       width: width ?? double.infinity,
       height: height,
       child: ElevatedButton(
-        onPressed: isLoading ? null : onPressed,
+        onPressed: isLoading || isSuccess ? null : onPressed,
         style: ElevatedButton.styleFrom(
           backgroundColor: bgColor,
           foregroundColor: textColor,
@@ -119,37 +131,46 @@ class AppButton extends StatelessWidget {
           ),
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
         ),
-        child: isLoading
-            ? SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  valueColor: AlwaysStoppedAnimation<Color>(textColor),
-                ),
-              )
-            : FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (icon != null) ...[
-                      icon!,
-                      const SizedBox(width: AppSpacing.sm),
-                    ],
-                    Text(
-                      displayText,
-                      style: AppTypography.button.copyWith(
-                        color: textColor,
-                        fontSize: fontSize ?? (uppercase ? 13 : 14),
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: uppercase ? 1.2 : 0.4,
-                      ),
+        child: AnimatedSwitcher(
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 300),
+          switchInCurve: Curves.easeOutCubic,
+          child: KeyedSubtree(
+            key: ValueKey(isSuccess),
+            child: isLoading
+                ? SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      valueColor: AlwaysStoppedAnimation<Color>(textColor),
                     ),
-                  ],
-                ),
-              ),
+                  )
+                : FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (icon != null && !isSuccess) ...[
+                          icon!,
+                          const SizedBox(width: AppSpacing.sm),
+                        ],
+                        Text(
+                          displayText,
+                          style: AppTypography.button.copyWith(
+                            color: textColor,
+                            fontSize: fontSize ?? (uppercase ? 13 : 14),
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: uppercase ? 1.2 : 0.4,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+          ),
+        ),
       ),
     );
   }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../helpers/app_colors.dart';
+import '../../../helpers/app_dimensions.dart';
 import '../../../helpers/app_typography.dart';
 import '../../../helpers/currency_helper.dart';
 
@@ -36,7 +37,7 @@ class BagOrderSummary extends StatelessWidget {
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: AppColors.surfaceLight,
-              borderRadius: BorderRadius.circular(4),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
               border: Border.all(color: AppColors.border),
             ),
             child: Column(
@@ -138,7 +139,7 @@ class BagOrderSummary extends StatelessWidget {
           style: isTotal
               ? AppTypography.headingSmall.copyWith(
                   fontSize: 16,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   color: AppColors.textPrimary,
                 )
               : AppTypography.bodySmall.copyWith(

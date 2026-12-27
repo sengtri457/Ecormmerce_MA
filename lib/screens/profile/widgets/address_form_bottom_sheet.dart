@@ -135,7 +135,7 @@ class _AddressFormBottomSheetState extends State<AddressFormBottomSheet> {
       ),
       decoration: const BoxDecoration(
         color: AppColors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
       ),
       padding: EdgeInsets.fromLTRB(20, 16, 20, 20 + bottomInset),
       child: SafeArea(
@@ -155,7 +155,7 @@ class _AddressFormBottomSheetState extends State<AddressFormBottomSheet> {
                           isEditing ? 'EDIT ADDRESS' : 'ADD NEW ADDRESS',
                           style: AppTypography.headingSmall.copyWith(
                             fontSize: 15,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                             letterSpacing: 1.2,
                           ),
                         ),

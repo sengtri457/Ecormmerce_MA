@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../helpers/app_colors.dart';
+import '../../helpers/app_dimensions.dart';
 import '../../helpers/app_typography.dart';
 import '../../widgets/app_button.dart';
 
@@ -14,7 +15,7 @@ class SizeGuideSheet extends StatelessWidget {
       ),
       decoration: const BoxDecoration(
         color: AppColors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
       child: SafeArea(
@@ -66,7 +67,7 @@ class SizeGuideSheet extends StatelessWidget {
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: AppColors.surfaceLight,
-                borderRadius: BorderRadius.circular(6),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
                 border: Border.all(color: AppColors.border),
               ),
               child: Row(
@@ -77,16 +78,16 @@ class SizeGuideSheet extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     decoration: BoxDecoration(
                       color: AppColors.white,
-                      borderRadius: BorderRadius.circular(4),
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
                       border: Border.all(color: AppColors.border),
                     ),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
                         const Icon(Icons.accessibility_new, size: 40, color: AppColors.textSecondary),
-                        Text('CHEST', style: AppTypography.badge.copyWith(fontSize: 8, color: AppColors.terracotta)),
-                        Text('WAIST', style: AppTypography.badge.copyWith(fontSize: 8, color: AppColors.terracotta)),
-                        Text('HIPS', style: AppTypography.badge.copyWith(fontSize: 8, color: AppColors.terracotta)),
+                        Text('CHEST', style: AppTypography.badge.copyWith(fontSize: 10, color: AppColors.terracotta)),
+                        Text('WAIST', style: AppTypography.badge.copyWith(fontSize: 10, color: AppColors.terracotta)),
+                        Text('HIPS', style: AppTypography.badge.copyWith(fontSize: 10, color: AppColors.terracotta)),
                       ],
                     ),
                   ),

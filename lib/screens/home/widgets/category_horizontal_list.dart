@@ -66,7 +66,7 @@ class CategoryHorizontalList extends StatelessWidget {
               color: Colors.transparent,
               child: InkWell(
                 onTap: () => onItemTap(item),
-                borderRadius: BorderRadius.circular(AppRadius.lg),
+                borderRadius: BorderRadius.circular(AppRadius.md),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -75,7 +75,7 @@ class CategoryHorizontalList extends StatelessWidget {
                       height: 58,
                       decoration: BoxDecoration(
                         color: AppColors.white,
-                        borderRadius: BorderRadius.circular(AppRadius.lg),
+                        borderRadius: BorderRadius.circular(AppRadius.md),
                         border: Border.all(
                           color: AppColors.borderLight,
                           width: 1.2,

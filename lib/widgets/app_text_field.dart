@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../helpers/app_colors.dart';
+import '../helpers/app_dimensions.dart';
 import '../helpers/app_typography.dart';
 
 class AppTextField extends StatefulWidget {
@@ -119,28 +120,28 @@ class _AppTextFieldState extends State<AppTextField> {
                 vertical: 15,
               ),
               enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(6.0),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
                 borderSide: const BorderSide(
                   color: AppColors.border,
                   width: 1.0,
                 ),
               ),
               focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(6.0),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
                 borderSide: const BorderSide(
                   color: AppColors.black,
                   width: 1.2,
                 ),
               ),
               errorBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(6.0),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
                 borderSide: const BorderSide(
                   color: AppColors.alertRed,
                   width: 1.0,
                 ),
               ),
               focusedErrorBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(6.0),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
                 borderSide: const BorderSide(
                   color: AppColors.alertRed,
                   width: 1.2,

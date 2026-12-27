@@ -80,7 +80,7 @@ class HorizontalProductCard extends StatelessWidget {
                                   '-${product.discountPercent}%',
                                   style: AppTypography.badge.copyWith(
                                     color: AppColors.white,
-                                    fontSize: 9,
+                                    fontSize: 10,
                                   ),
                                 ),
                               ),

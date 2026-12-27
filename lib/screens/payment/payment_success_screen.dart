@@ -43,7 +43,7 @@ class PaymentSuccessScreen extends StatelessWidget {
           'ORDER CONFIRMED',
           style: AppTypography.headingSmall.copyWith(
             letterSpacing: 1.8,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
             fontSize: 15,
           ),
         ),
@@ -78,7 +78,7 @@ class PaymentSuccessScreen extends StatelessWidget {
                 style: AppTypography.headingLarge.copyWith(
                   fontSize: 20,
                   letterSpacing: 1.4,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(height: 8),
@@ -242,7 +242,7 @@ class PaymentSuccessScreen extends StatelessWidget {
             style: emphasize
                 ? AppTypography.headingSmall.copyWith(
                     fontSize: 16,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     color: AppColors.textPrimary,
                   )
                 : AppTypography.bodySmall.copyWith(

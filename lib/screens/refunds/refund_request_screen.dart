@@ -137,7 +137,7 @@ class _RefundRequestScreenState extends State<RefundRequestScreen> {
       child: Scaffold(
         backgroundColor: AppColors.surfaceLight,
         appBar: AppBar(
-          backgroundColor: AppColors.white,
+          backgroundColor: AppColors.background,
           elevation: 0,
           centerTitle: true,
           leading: IconButton(
@@ -153,7 +153,7 @@ class _RefundRequestScreenState extends State<RefundRequestScreen> {
             'REFUND REQUEST',
             style: AppTypography.headingSmall.copyWith(
               letterSpacing: 1.4,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               fontSize: 15,
             ),
           ),
@@ -241,7 +241,7 @@ class _RefundRequestScreenState extends State<RefundRequestScreen> {
                 : 'Order ${order.orderId}',
             style: AppTypography.headingMedium.copyWith(
               fontSize: 16,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: 10),
@@ -301,13 +301,13 @@ class _RefundRequestScreenState extends State<RefundRequestScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
                   color: color.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(4),
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
                 child: Text(
                   refund.status.label.toUpperCase(),
                   style: AppTypography.badge.copyWith(
                     fontSize: 10,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     color: color,
                     letterSpacing: 0.6,
                   ),
@@ -361,8 +361,8 @@ class _RefundRequestScreenState extends State<RefundRequestScreen> {
                   Text(
                     'REVIEW NOTE',
                     style: AppTypography.badge.copyWith(
-                      fontSize: 9,
-                      fontWeight: FontWeight.w800,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
                       color: color,
                       letterSpacing: 0.7,
                     ),
@@ -423,7 +423,7 @@ class _RefundRequestScreenState extends State<RefundRequestScreen> {
                 hintText: 'Explain the issue with your order...',
                 alignLabelWithHint: true,
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(6),
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
               ),
               validator: (value) {
@@ -441,7 +441,7 @@ class _RefundRequestScreenState extends State<RefundRequestScreen> {
                 labelText: 'Refund Account (Optional)',
                 hintText: 'Bakong ID or bank account for payout',
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(6),
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
               ),
             ),
@@ -492,7 +492,7 @@ class _RefundRequestScreenState extends State<RefundRequestScreen> {
             value,
             textAlign: TextAlign.right,
             style: AppTypography.bodySmall.copyWith(
-              fontWeight: bold ? FontWeight.w800 : FontWeight.w600,
+              fontWeight: bold ? FontWeight.w700 : FontWeight.w600,
               color: AppColors.textPrimary,
             ),
           ),

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../helpers/app_colors.dart';
 import '../helpers/app_dimensions.dart';
 
-/// A luxury skeleton wireframe system for MA Studio.
+/// A luxury skeleton wireframe system for MA Atelier.
 /// Displays animated placeholder layouts while content is loading,
 /// eliminating perceived wait times and providing immediate visual feedback.
 class AppWireframe extends StatefulWidget {
@@ -72,7 +72,7 @@ class AppWireframe extends StatefulWidget {
     return AppWireframe.box(
       width: double.infinity,
       height: height,
-      borderRadius: AppRadius.lg,
+      borderRadius: AppRadius.md,
       margin: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
     );
   }
@@ -102,7 +102,7 @@ class AppWireframe extends StatefulWidget {
       padding: const EdgeInsets.all(AppSpacing.sm),
       decoration: BoxDecoration(
         color: AppColors.white,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: AppColors.border, width: 1.0),
       ),
       child: LayoutBuilder(
@@ -169,7 +169,10 @@ class AppWireframe extends StatefulWidget {
   /// Horizontal List Item Wireframe (for Bag, Wishlist, or Category lists)
   static Widget listTile() {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xs),
+      margin: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.xs,
+      ),
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
         color: AppColors.white,
@@ -230,7 +233,6 @@ class AppWireframe extends StatefulWidget {
 class _AppWireframeState extends State<AppWireframe>
     with SingleTickerProviderStateMixin {
   late AnimationController _animController;
-  late Animation<double> _opacityAnim;
   bool _reduceMotion = false;
 
   @override
@@ -238,11 +240,7 @@ class _AppWireframeState extends State<AppWireframe>
     super.initState();
     _animController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 900),
-    );
-
-    _opacityAnim = Tween<double>(begin: 0.45, end: 0.9).animate(
-      CurvedAnimation(parent: _animController, curve: Curves.easeInOut),
+      duration: const Duration(milliseconds: 1400),
     );
   }
 
@@ -253,7 +251,7 @@ class _AppWireframeState extends State<AppWireframe>
     if (_reduceMotion) {
       _animController.stop();
     } else if (!_animController.isAnimating) {
-      _animController.repeat(reverse: true);
+      _animController.repeat();
     }
   }
 
@@ -265,11 +263,24 @@ class _AppWireframeState extends State<AppWireframe>
 
   @override
   Widget build(BuildContext context) {
+    if (_reduceMotion) return Opacity(opacity: 0.65, child: widget.child);
+
+    // A soft light band that crosses the shape from left to right.
     return AnimatedBuilder(
-      animation: _opacityAnim,
+      animation: _animController,
       builder: (context, child) {
-        return Opacity(
-          opacity: _reduceMotion ? 0.65 : _opacityAnim.value,
+        final x = -2 + 4 * _animController.value;
+        return ShaderMask(
+          blendMode: BlendMode.srcATop,
+          shaderCallback: LinearGradient(
+            begin: Alignment(x - 1, 0),
+            end: Alignment(x + 1, 0),
+            colors: [
+              AppColors.white.withValues(alpha: 0),
+              AppColors.white.withValues(alpha: 0.7),
+              AppColors.white.withValues(alpha: 0),
+            ],
+          ).createShader,
           child: child,
         );
       },

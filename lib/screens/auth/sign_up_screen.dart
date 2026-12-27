@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../core/di/app_scope.dart';
 import '../../helpers/app_colors.dart';
+import '../../helpers/app_dimensions.dart';
 import '../../helpers/app_typography.dart';
 import '../../helpers/validators.dart';
 import '../../widgets/app_button.dart';
+import '../../widgets/atelier_wordmark.dart';
 import '../../widgets/app_text_field.dart';
 import '../../widgets/min_tap_area.dart';
 import '../../widgets/policy_sheets.dart';
@@ -131,15 +133,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
           onPressed: () => Navigator.pop(context),
         ),
         centerTitle: true,
-        title: Image.asset(
-          'assets/images/logoDevs.png',
-          height: 40,
-          fit: BoxFit.contain,
-          errorBuilder: (context, error, stackTrace) => Text(
-            'MA STUDIO',
-            style: AppTypography.headingSmall.copyWith(letterSpacing: 2.0),
-          ),
-        ),
+        title: const AtelierWordmark(),
       ),
       body: SafeArea(
         child: ListenableBuilder(
@@ -244,7 +238,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
                                   'I agree to the Terms of Service and Privacy Policy',
                               activeColor: AppColors.black,
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(3),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.sm,
+                                ),
                               ),
                               onChanged: (val) {
                                 setState(() => _agreeTerms = val ?? false);

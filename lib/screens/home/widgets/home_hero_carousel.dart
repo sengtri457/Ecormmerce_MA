@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import '../../../helpers/app_colors.dart';
+import '../../../helpers/app_dimensions.dart';
 import '../../../helpers/app_typography.dart';
 import '../../../models/department_content.dart';
 import '../../../widgets/app_image.dart';
@@ -67,7 +68,7 @@ class HomeHeroCarousel extends StatelessWidget {
                     color: isActive
                         ? AppColors.white
                         : AppColors.white.withValues(alpha: 0.45),
-                    borderRadius: BorderRadius.circular(3),
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
                   ),
                 );
               }),
@@ -81,7 +82,7 @@ class HomeHeroCarousel extends StatelessWidget {
   Widget _buildSplitSlide(HeroBannerSlide slide) {
     return Container(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
         color: promoColor,
       ),
       child: Row(
@@ -101,7 +102,7 @@ class HomeHeroCarousel extends StatelessWidget {
                     ),
                     decoration: BoxDecoration(
                       color: AppColors.black.withValues(alpha: 0.6),
-                      borderRadius: BorderRadius.circular(3),
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
                     ),
                     child: Text(
                       slide.tag,
@@ -124,7 +125,7 @@ class HomeHeroCarousel extends StatelessWidget {
                         color: AppColors.white,
                         fontSize: 24,
                         height: 1.05,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
@@ -169,7 +170,7 @@ class HomeHeroCarousel extends StatelessWidget {
             flex: 10,
             child: ClipRRect(
               borderRadius: const BorderRadius.horizontal(
-                right: Radius.circular(6),
+                right: Radius.circular(AppRadius.sm),
               ),
               child: AppImage(
                 imagePath: slide.image,
@@ -186,12 +187,12 @@ class HomeHeroCarousel extends StatelessWidget {
 
   Widget _buildFullBleedSlide(HeroBannerSlide slide) {
     return Container(
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(6)),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(AppRadius.sm)),
       child: Stack(
         fit: StackFit.expand,
         children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(6),
+            borderRadius: BorderRadius.circular(AppRadius.sm),
             child: AppImage(
               imagePath: slide.image,
               fallbackUrl: slide.fallback,
@@ -200,7 +201,7 @@ class HomeHeroCarousel extends StatelessWidget {
           ),
           Container(
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(6),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
               gradient: AppColors.photoScrim,
             ),
             padding: const EdgeInsets.all(16),
@@ -215,7 +216,7 @@ class HomeHeroCarousel extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     color: AppColors.black.withValues(alpha: 0.6),
-                    borderRadius: BorderRadius.circular(3),
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
                   ),
                   child: Text(
                     slide.tag,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../controllers/catalog_controller.dart';
 import '../../core/di/app_scope.dart';
 import '../../helpers/app_colors.dart';
+import '../../helpers/app_dimensions.dart';
 import '../../helpers/app_typography.dart';
 import '../../models/subcategory.dart';
 import '../../repositories/catalog_repository.dart';
@@ -302,7 +303,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
                   constraints: const BoxConstraints(minHeight: 46),
                   decoration: BoxDecoration(
                     color: AppColors.surfaceLight,
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
                     border: Border.all(color: AppColors.border),
                   ),
                   child: Row(
@@ -385,7 +386,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
                         checkmarkColor: AppColors.white,
                         backgroundColor: AppColors.surfaceLight,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(4),
+                          borderRadius: BorderRadius.circular(AppRadius.sm),
                           side: BorderSide(
                             color: isSel ? AppColors.black : AppColors.border,
                           ),
@@ -419,7 +420,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
                             label: Text(label, style: AppTypography.bodySmall),
                             backgroundColor: AppColors.surfaceLight,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(4),
+                              borderRadius: BorderRadius.circular(AppRadius.sm),
                               side: const BorderSide(color: AppColors.border),
                             ),
                             deleteIcon: const Icon(Icons.close, size: 16),

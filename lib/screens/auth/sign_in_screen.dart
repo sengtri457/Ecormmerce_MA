@@ -6,6 +6,7 @@ import '../../helpers/app_dimensions.dart';
 import '../../helpers/app_typography.dart';
 import '../../helpers/validators.dart';
 import '../../widgets/app_button.dart';
+import '../../widgets/atelier_wordmark.dart';
 import '../../widgets/app_text_field.dart';
 import '../../widgets/min_tap_area.dart';
 import '../main_nav_screen.dart';
@@ -119,15 +120,7 @@ class _SignInScreenState extends State<SignInScreen> {
           onPressed: () => Navigator.maybePop(context),
         ),
         centerTitle: true,
-        title: Image.asset(
-          'assets/images/logoDevs.png',
-          height: 40,
-          fit: BoxFit.contain,
-          errorBuilder: (context, error, stackTrace) => Text(
-            'MA STUDIO',
-            style: AppTypography.headingSmall.copyWith(letterSpacing: 2.0),
-          ),
-        ),
+        title: const AtelierWordmark(),
       ),
       body: SafeArea(
         child: ListenableBuilder(

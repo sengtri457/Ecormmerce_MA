@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../helpers/app_colors.dart';
+import '../../../helpers/app_dimensions.dart';
 import '../../../helpers/app_typography.dart';
 import '../../../models/department_content.dart';
 import '../../../widgets/app_image.dart';
@@ -16,11 +17,11 @@ class DepartmentPromoBanner extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
         child: Container(
           constraints: const BoxConstraints(minHeight: 170),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(6),
+            borderRadius: BorderRadius.circular(AppRadius.sm),
             color: promo.color,
           ),
           child: IntrinsicHeight(
@@ -41,7 +42,7 @@ class DepartmentPromoBanner extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: AppTypography.displayMedium.copyWith(
                             color: AppColors.white,
-                            fontWeight: FontWeight.w900,
+                            fontWeight: FontWeight.w700,
                             fontSize: 24,
                             height: 1.1,
                           ),
@@ -63,7 +64,7 @@ class DepartmentPromoBanner extends StatelessWidget {
                   flex: 10,
                   child: ClipRRect(
                     borderRadius: const BorderRadius.horizontal(
-                      right: Radius.circular(6),
+                      right: Radius.circular(AppRadius.sm),
                     ),
                     child: Stack(
                       children: [
