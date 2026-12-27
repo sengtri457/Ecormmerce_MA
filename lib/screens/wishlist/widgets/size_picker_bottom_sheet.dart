@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../core/di/app_scope.dart';
 import '../../../helpers/app_colors.dart';
+import '../../../helpers/app_dimensions.dart';
 import '../../../helpers/app_typography.dart';
 import '../../../helpers/currency_helper.dart';
 import '../../../models/product.dart';
@@ -314,7 +315,7 @@ class _SizePickerBottomSheetState extends State<SizePickerBottomSheet> {
       ),
       decoration: const BoxDecoration(
         color: AppColors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
       ),
       padding: const EdgeInsets.fromLTRB(20, 6, 20, 24),
       child: SafeArea(

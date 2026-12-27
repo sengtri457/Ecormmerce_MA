@@ -70,7 +70,7 @@ class CategoryPillarCard extends StatelessWidget {
                               style: AppTypography.headingLarge.copyWith(
                                 color: AppColors.white,
                                 fontSize: 18,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w700,
                                 letterSpacing: 2.0,
                               ),
                             ),
@@ -111,7 +111,7 @@ class CategoryPillarCard extends StatelessWidget {
                                 'VIEW ALL',
                                 style: AppTypography.badge.copyWith(
                                   color: AppColors.white,
-                                  fontSize: 9,
+                                  fontSize: 10,
                                   fontWeight: FontWeight.w700,
                                   letterSpacing: 0.8,
                                 ),
@@ -145,7 +145,7 @@ class CategoryPillarCard extends StatelessWidget {
                   button: true,
                   child: InkWell(
                     onTap: () => onSubcategoryTap(subName),
-                    borderRadius: BorderRadius.circular(4),
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
                     child: MinTapArea(
                       child: Container(
                         padding: const EdgeInsets.symmetric(
@@ -154,7 +154,7 @@ class CategoryPillarCard extends StatelessWidget {
                         ),
                         decoration: BoxDecoration(
                           color: isAll ? AppColors.black : AppColors.white,
-                          borderRadius: BorderRadius.circular(4),
+                          borderRadius: BorderRadius.circular(AppRadius.sm),
                           border: Border.all(
                             color: isAll ? AppColors.black : AppColors.border,
                           ),

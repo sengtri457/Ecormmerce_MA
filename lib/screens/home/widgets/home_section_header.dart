@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../helpers/app_colors.dart';
+import '../../../helpers/app_dimensions.dart';
 import '../../../helpers/app_typography.dart';
 
 class HomeSectionHeader extends StatelessWidget {
@@ -33,7 +34,7 @@ class HomeSectionHeader extends StatelessWidget {
                   title,
                   style: AppTypography.headingSmall.copyWith(
                     letterSpacing: 1.0,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -44,7 +45,7 @@ class HomeSectionHeader extends StatelessWidget {
                   color: Colors.transparent,
                   child: InkWell(
                     onTap: onActionTap,
-                    borderRadius: BorderRadius.circular(4),
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
                       child: Row(

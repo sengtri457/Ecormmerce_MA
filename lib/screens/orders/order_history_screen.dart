@@ -143,7 +143,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
     return Scaffold(
       backgroundColor: AppColors.surfaceLight,
       appBar: AppBar(
-        backgroundColor: AppColors.white,
+        backgroundColor: AppColors.background,
         elevation: 0,
         centerTitle: true,
         leading: IconButton(
@@ -159,7 +159,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
           widget.title,
           style: AppTypography.headingSmall.copyWith(
             letterSpacing: 1.4,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
             fontSize: 15,
           ),
         ),
@@ -306,7 +306,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
                           : 'Order ${order.orderId}',
                       style: AppTypography.headingSmall.copyWith(
                         fontSize: 13,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         letterSpacing: 0.4,
                       ),
                       maxLines: 1,
@@ -319,13 +319,13 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
                       ),
                       decoration: BoxDecoration(
                         color: badgeColor.withValues(alpha: 0.10),
-                        borderRadius: BorderRadius.circular(4),
+                        borderRadius: BorderRadius.circular(AppRadius.sm),
                       ),
                       child: Text(
                         order.status.label.toUpperCase(),
                         style: AppTypography.badge.copyWith(
-                          fontSize: 9,
-                          fontWeight: FontWeight.w800,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
                           color: badgeColor,
                           letterSpacing: 0.6,
                         ),
@@ -353,7 +353,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
                     '${order.totalAmount.toCurrency()} ${order.currency}',
                     style: AppTypography.headingSmall.copyWith(
                       fontSize: 14,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ],
@@ -389,7 +389,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         color: AppColors.surfaceLight,
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
         border: Border.all(color: AppColors.border),
       ),
       child: Row(

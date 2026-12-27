@@ -82,7 +82,7 @@ class ProductHeaderInfo extends StatelessWidget {
             product.title.toUpperCase(),
             style: AppTypography.headingLarge.copyWith(
               fontSize: 18,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               letterSpacing: 0.5,
               color: AppColors.textPrimary,
             ),
@@ -97,7 +97,7 @@ class ProductHeaderInfo extends StatelessWidget {
                 effectivePrice.toCurrency(),
                 style: AppTypography.headingLarge.copyWith(
                   fontSize: 18,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   color: AppColors.textPrimary,
                 ),
               ),

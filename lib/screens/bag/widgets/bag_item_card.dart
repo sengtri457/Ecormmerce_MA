@@ -57,7 +57,7 @@ class BagItemCard extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           color: AppColors.surfaceSubtle,
-          borderRadius: BorderRadius.circular(4),
+          borderRadius: BorderRadius.circular(AppRadius.sm),
           border: Border.all(color: AppColors.border),
         ),
         child: Row(
@@ -148,7 +148,7 @@ class BagItemCard extends StatelessWidget {
                   checked: isSelected,
                   child: InkWell(
                     onTap: () => onSelectedChanged?.call(!isSelected),
-                    borderRadius: BorderRadius.circular(4),
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
                     child: MinTapArea(
                       child: Container(
                         width: 22,
@@ -157,7 +157,7 @@ class BagItemCard extends StatelessWidget {
                           color: isSelected
                               ? AppColors.black
                               : Colors.transparent,
-                          borderRadius: BorderRadius.circular(4),
+                          borderRadius: BorderRadius.circular(AppRadius.sm),
                           border: Border.all(
                             color: isSelected
                                 ? AppColors.black
@@ -200,7 +200,7 @@ class BagItemCard extends StatelessWidget {
                       item.title.toUpperCase(),
                       style: AppTypography.headingSmall.copyWith(
                         fontSize: 13,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         letterSpacing: 0.8,
                         color: AppColors.textPrimary,
                       ),
@@ -230,7 +230,7 @@ class BagItemCard extends StatelessWidget {
                           displayPrice,
                           style: AppTypography.headingSmall.copyWith(
                             fontSize: 16,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                             color: AppColors.textPrimary,
                           ),
                         ),
@@ -266,7 +266,7 @@ class BagItemCard extends StatelessWidget {
                         ),
                         decoration: BoxDecoration(
                           color: AppColors.alertRed.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(3),
+                          borderRadius: BorderRadius.circular(AppRadius.sm),
                         ),
                         child: Text(
                           item.availableStock <= 0
@@ -275,7 +275,7 @@ class BagItemCard extends StatelessWidget {
                                     ? 'ONLY ${item.availableStock} IN STOCK'
                                     : 'UNAVAILABLE'),
                           style: AppTypography.badge.copyWith(
-                            fontSize: 9,
+                            fontSize: 10,
                             fontWeight: FontWeight.w700,
                             letterSpacing: 0.6,
                             color: AppColors.alertRed,
@@ -294,7 +294,7 @@ class BagItemCard extends StatelessWidget {
                           if (onMoveToWishlist != null)
                             InkWell(
                               onTap: onMoveToWishlist,
-                              borderRadius: BorderRadius.circular(4),
+                              borderRadius: BorderRadius.circular(AppRadius.sm),
                               child: MinTapArea(
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
@@ -325,7 +325,7 @@ class BagItemCard extends StatelessWidget {
                           if (onRemove != null)
                             InkWell(
                               onTap: onRemove,
-                              borderRadius: BorderRadius.circular(4),
+                              borderRadius: BorderRadius.circular(AppRadius.sm),
                               child: MinTapArea(
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,

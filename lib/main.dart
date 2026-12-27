@@ -8,6 +8,7 @@ import 'core/config/app_config.dart';
 import 'core/di/app_scope.dart';
 import 'helpers/app_colors.dart';
 import 'helpers/app_typography.dart';
+import 'helpers/atelier_theme.dart';
 import 'screens/splash/splash_screen.dart';
 
 Future<void> main() async {
@@ -49,10 +50,7 @@ Future<void> main() async {
               useDevicePreview: true,
             ),
           )
-        : EcormmerceApp(
-            dependencies: dependencies,
-            useDevicePreview: false,
-          ),
+        : EcormmerceApp(dependencies: dependencies, useDevicePreview: false),
   );
 }
 
@@ -72,7 +70,7 @@ class EcormmerceApp extends StatelessWidget {
     return AppScope(
       dependencies: resolvedDeps,
       child: MaterialApp(
-        title: 'MA Studio E-Commerce',
+        title: 'MA Atelier',
         debugShowCheckedModeBanner: false,
         locale: useDevicePreview ? DevicePreview.locale(context) : null,
         builder: useDevicePreview ? DevicePreview.appBuilder : null,
@@ -84,10 +82,13 @@ class EcormmerceApp extends StatelessWidget {
             secondary: AppColors.darkGrey,
             surface: AppColors.white,
             error: AppColors.alertRed,
+            outlineVariant: AppColors.border,
           ),
           appBarTheme: const AppBarTheme(
             backgroundColor: AppColors.background,
+            surfaceTintColor: Colors.transparent,
             elevation: 0,
+            scrolledUnderElevation: 0,
             iconTheme: IconThemeData(color: AppColors.black),
             titleTextStyle: TextStyle(
               color: AppColors.black,
@@ -95,6 +96,12 @@ class EcormmerceApp extends StatelessWidget {
               fontWeight: FontWeight.w600,
             ),
           ),
+          dividerTheme: const DividerThemeData(
+            color: AppColors.border,
+            thickness: 1,
+            space: 1,
+          ),
+          extensions: const [AtelierThemeTokens()],
           chipTheme: const ChipThemeData(checkmarkColor: AppColors.white),
           textTheme: GoogleFonts.interTextTheme(Theme.of(context).textTheme),
         ),

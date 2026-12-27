@@ -188,7 +188,7 @@ class ProductAccordionSection extends StatelessWidget {
             title,
             style: AppTypography.headingSmall.copyWith(
               fontSize: 12,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               letterSpacing: 0.5,
               color: AppColors.black,
             ),

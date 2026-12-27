@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../helpers/app_colors.dart';
+import '../../../helpers/app_dimensions.dart';
 import '../../../helpers/app_typography.dart';
 import '../../../models/department_content.dart';
 import '../../../widgets/app_button.dart';
@@ -20,17 +21,17 @@ class EditorialLookbookCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
       height: 276,
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(6)),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(AppRadius.sm)),
       child: Stack(
         fit: StackFit.expand,
         children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(6),
+            borderRadius: BorderRadius.circular(AppRadius.sm),
             child: AppImage(imagePath: lookbook.image, fit: BoxFit.cover),
           ),
           Container(
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(6),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,

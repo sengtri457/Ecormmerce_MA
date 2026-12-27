@@ -28,6 +28,7 @@ void main() {
   };
   const surfaces = {
     'white': AppColors.white,
+    'background': AppColors.background,
     'surfaceLight': AppColors.surfaceLight,
     'surfaceSubtle': AppColors.surfaceSubtle,
     'tagBg': AppColors.tagBg,

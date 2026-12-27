@@ -213,7 +213,7 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
           'BAKONG KHQR PAYMENT',
           style: AppTypography.headingSmall.copyWith(
             letterSpacing: 1.6,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
             fontSize: 15,
             color: AppColors.textPrimary,
           ),
@@ -395,7 +395,7 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
                 ),
                 decoration: BoxDecoration(
                   color: AppColors.surfaceSubtle,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(AppRadius.xl),
                   border: Border.all(color: AppColors.border),
                 ),
                 child: Text(
@@ -760,7 +760,7 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
                   'Order ${order.orderNumber}',
                   style: AppTypography.headingMedium.copyWith(
                     fontSize: 16,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 const SizedBox(height: 12),

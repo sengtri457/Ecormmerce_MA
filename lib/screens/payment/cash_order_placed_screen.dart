@@ -34,7 +34,7 @@ class CashOrderPlacedScreen extends StatelessWidget {
           'ORDER PLACED',
           style: AppTypography.headingSmall.copyWith(
             letterSpacing: 1.8,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
             fontSize: 15,
           ),
         ),

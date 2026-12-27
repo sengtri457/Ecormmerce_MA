@@ -216,7 +216,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           'CHECKOUT',
           style: AppTypography.headingSmall.copyWith(
             letterSpacing: 2.0,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
             fontSize: 15,
             color: AppColors.textPrimary,
           ),
@@ -800,7 +800,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       address.label.toUpperCase(),
                       style: AppTypography.headingSmall.copyWith(
                         fontSize: 13,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                     if (address.isDefault)
@@ -811,12 +811,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         ),
                         decoration: BoxDecoration(
                           color: AppColors.black,
-                          borderRadius: BorderRadius.circular(3),
+                          borderRadius: BorderRadius.circular(AppRadius.sm),
                         ),
                         child: Text(
                           'DEFAULT',
                           style: AppTypography.badge.copyWith(
-                            fontSize: 9,
+                            fontSize: 10,
                             color: AppColors.white,
                           ),
                         ),
@@ -887,7 +887,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             style: isTotal
                 ? AppTypography.headingSmall.copyWith(
                     fontSize: 16,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                   )
                 : AppTypography.bodySmall.copyWith(
                     fontWeight: FontWeight.w600,

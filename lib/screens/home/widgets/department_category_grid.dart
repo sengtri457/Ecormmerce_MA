@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../helpers/app_colors.dart';
+import '../../../helpers/app_dimensions.dart';
 import '../../../helpers/app_typography.dart';
 import '../../../models/banner_item.dart';
 import '../../../models/category_item.dart';
@@ -59,18 +60,18 @@ class DepartmentCategoryGrid extends StatelessWidget {
                   onBannerTap!(item);
                 }
               },
-              borderRadius: BorderRadius.circular(6),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
               child: Container(
                 height: 145,
                 width: double.infinity,
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(6),
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
                     ClipRRect(
-                      borderRadius: BorderRadius.circular(6),
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
                       child: AppImage(
                         imagePath: item.imagePath,
                         fallbackUrl: item.fallbackUrl,
@@ -79,7 +80,7 @@ class DepartmentCategoryGrid extends StatelessWidget {
                     ),
                     Container(
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(6),
+                        borderRadius: BorderRadius.circular(AppRadius.sm),
                         gradient: LinearGradient(
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
@@ -98,7 +99,7 @@ class DepartmentCategoryGrid extends StatelessWidget {
                         item.title.toUpperCase(),
                         style: AppTypography.headingMedium.copyWith(
                           color: AppColors.white,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           letterSpacing: 2.0,
                           fontSize: 16,
                         ),

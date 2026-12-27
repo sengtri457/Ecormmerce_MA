@@ -68,7 +68,7 @@ class ProductRecommendations extends StatelessWidget {
             'STYLE WITH',
             style: AppTypography.headingSmall.copyWith(
               fontSize: 13,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               letterSpacing: 1.0,
               color: AppColors.black,
             ),
@@ -207,7 +207,7 @@ class ProductRecommendations extends StatelessWidget {
                               rec.brand.toUpperCase(),
                               style: AppTypography.badge.copyWith(
                                 fontSize: 11,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w700,
                                 color: AppColors.black,
                               ),
                               maxLines: 1,
@@ -227,7 +227,7 @@ class ProductRecommendations extends StatelessWidget {
                               rec.price.toCurrency(),
                               style: AppTypography.badge.copyWith(
                                 fontSize: 12,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w700,
                                 color: AppColors.black,
                               ),
                             ),

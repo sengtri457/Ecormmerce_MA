@@ -64,7 +64,7 @@ class DepartmentRepository {
       promoBox: PromoBoxConfig(
         title: 'WOMEN\nSALE 50%',
         subtitle: 'On selected tailoring, silk dresses & knitwear',
-        color: Color(0xFFD32F2F),
+        color: Color(0xFF1C1917),
         image: 'assets/images/products/product1.jpg',
         isAsset: true,
         fallback:
@@ -122,7 +122,7 @@ class DepartmentRepository {
       promoBox: PromoBoxConfig(
         title: 'MEN\nSALE 50%',
         subtitle: 'On radical graphic tees, denim & loopback hoodies',
-        color: Color(0xFFD32F2F),
+        color: Color(0xFF864433),
         image: 'assets/images/products/image1.jpg',
         isAsset: true,
         fallback:
@@ -170,7 +170,7 @@ class DepartmentRepository {
       promoBox: PromoBoxConfig(
         title: 'KIDS\nDROP 40%',
         subtitle: 'On organic cotton sweat sets & durable outerwear',
-        color: Color(0xFFC62828),
+        color: Color(0xFF27272A),
         image:
             'https://images.unsplash.com/photo-1519457431-44ccd64a579b?w=600&auto=format&fit=crop&q=80',
         isAsset: false,
@@ -230,7 +230,7 @@ class DepartmentRepository {
         title: 'EXCLUSIVE\nDROP 50%',
         subtitle:
             'On curated tailoring, graphic streetwear & leather accessories',
-        color: Color(0xFFD32F2F),
+        color: Color(0xFF5C3A2E),
         image: 'assets/images/products/product1.jpg',
         isAsset: true,
         fallback:
@@ -277,7 +277,7 @@ class DepartmentRepository {
       promoBox: PromoBoxConfig(
         title: 'ACCESSORY\nDROP 40%',
         subtitle: 'On handcrafted leather wallets, silk scarves & jewelry',
-        color: Color(0xFF6B4423),
+        color: Color(0xFF4A3423),
         image: 'assets/images/products/image1.jpg',
         isAsset: true,
         fallback:

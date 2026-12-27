@@ -148,13 +148,13 @@ class _CategoryScreenState extends State<CategoryScreen> {
           HapticFeedback.selectionClick();
           setState(() => _isGridView = gridView);
         },
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
         child: MinTapArea(
           child: Container(
             padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(
               color: isSelected ? AppColors.surfaceLight : Colors.transparent,
-              borderRadius: BorderRadius.circular(4),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
             ),
             child: Icon(
               icon,
@@ -253,8 +253,8 @@ class _CategoryScreenState extends State<CategoryScreen> {
                             '$bagCount',
                             style: const TextStyle(
                               color: Colors.white,
-                              fontSize: 8,
-                              fontWeight: FontWeight.bold,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                         ),
@@ -304,7 +304,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
                             overflow: TextOverflow.ellipsis,
                             style: AppTypography.headingLarge.copyWith(
                               fontSize: 20,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w700,
                               letterSpacing: 1.2,
                             ),
                           ),

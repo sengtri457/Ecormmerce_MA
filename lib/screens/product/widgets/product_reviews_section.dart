@@ -52,7 +52,7 @@ class ProductReviewsSection extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.headingSmall.copyWith(
                     fontSize: 13,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     letterSpacing: 1.0,
                   ),
                 ),
@@ -248,12 +248,12 @@ class ProductReviewsSection extends StatelessWidget {
                         ),
                         decoration: BoxDecoration(
                           color: AppColors.surfaceSubtle,
-                          borderRadius: BorderRadius.circular(4),
+                          borderRadius: BorderRadius.circular(AppRadius.sm),
                         ),
                         child: Text(
                           'Verified',
                           style: AppTypography.badge.copyWith(
-                            fontSize: 9,
+                            fontSize: 10,
                             color: AppColors.textSecondary,
                           ),
                         ),

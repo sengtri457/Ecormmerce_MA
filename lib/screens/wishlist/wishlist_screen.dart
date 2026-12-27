@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import '../../controllers/wishlist_controller.dart';
 import '../../core/di/app_scope.dart';
 import '../../helpers/app_colors.dart';
+import '../../helpers/app_dimensions.dart';
 import '../../helpers/app_typography.dart';
 import '../../models/product.dart';
 import '../../models/wishlist_item.dart';
@@ -347,7 +348,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
           'WISH LIST',
           style: AppTypography.headingSmall.copyWith(
             letterSpacing: 2.0,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
             fontSize: 15,
             color: AppColors.textPrimary,
           ),
@@ -392,7 +393,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
                           child: Text(
                             '$bagCount',
                             style: AppTypography.badge.copyWith(
-                              fontSize: 9,
+                              fontSize: 10,
                               fontWeight: FontWeight.w700,
                               color: AppColors.white,
                               height: 1,
@@ -460,7 +461,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
                       checked: isAllSelected,
                       child: InkWell(
                         onTap: () => _toggleSelectAll(items),
-                        borderRadius: BorderRadius.circular(4),
+                        borderRadius: BorderRadius.circular(AppRadius.sm),
                         child: MinTapArea(
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
@@ -472,7 +473,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
                                   color: isAllSelected
                                       ? AppColors.black
                                       : Colors.transparent,
-                                  borderRadius: BorderRadius.circular(4),
+                                  borderRadius: BorderRadius.circular(AppRadius.sm),
                                   border: Border.all(
                                     color: isAllSelected
                                         ? AppColors.black

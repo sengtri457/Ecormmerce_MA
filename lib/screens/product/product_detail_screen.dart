@@ -479,7 +479,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         title: Text(
           'Customer Care',
           style: AppTypography.headingSmall.copyWith(
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
           ),
         ),
         content: Text(
@@ -673,7 +673,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           _product.title.toUpperCase(),
           style: AppTypography.headingSmall.copyWith(
             fontSize: 13,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
             letterSpacing: 1.0,
             color: AppColors.black,
           ),

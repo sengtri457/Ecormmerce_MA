@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../helpers/app_colors.dart';
+import '../../../helpers/app_dimensions.dart';
 import '../../../helpers/app_typography.dart';
 import '../../../widgets/min_tap_area.dart';
 import '../../auth/sign_in_screen.dart';
@@ -60,7 +61,7 @@ class ProfileLoginPrompt extends StatelessWidget {
                 foregroundColor: AppColors.white,
                 minimumSize: const Size.fromHeight(48),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(6),
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
                 elevation: 0,
               ),
