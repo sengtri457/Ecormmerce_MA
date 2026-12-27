@@ -27,6 +27,7 @@ import '../../repositories/storefront_repository.dart';
 import '../../repositories/user_repository.dart';
 import '../../repositories/wishlist_repository.dart';
 import '../../services/khqr_payload_service.dart';
+import '../../services/recent_searches_store.dart';
 import '../../services/recent_views_store.dart';
 import '../config/app_config.dart';
 import '../network/api_client.dart';
@@ -59,6 +60,7 @@ class AppDependencies {
   final RefundRepository refundRepository;
   final RecommendationRepository recommendationRepository;
   final RecentViewsStore recentViewsStore;
+  final RecentSearchesStore recentSearchesStore;
   final RecommendationController recommendationController;
 
   bool get canFetchRecommendations =>
@@ -89,6 +91,7 @@ class AppDependencies {
     required this.refundRepository,
     required this.recommendationRepository,
     required this.recentViewsStore,
+    required this.recentSearchesStore,
     required this.recommendationController,
     this.khqrPayloadService = const KhqrPayloadService(),
     this.idempotency = const IdempotencyKeyGenerator(),
@@ -215,6 +218,16 @@ class AppDependencies {
       authRepository: resolvedAuthRepo,
       userRepository: resolvedUserRepo,
     );
+    final recentSearchesStore = RecentSearchesStore();
+    // The next person to sign in must not see someone else's searches.
+    var lastUserId = authController.sessionUser?.id;
+    authController.addListener(() {
+      final userId = authController.sessionUser?.id;
+      if (lastUserId != null && userId != lastUserId) {
+        recentSearchesStore.clear();
+      }
+      lastUserId = userId;
+    });
     final storefrontController = StorefrontController(resolvedStorefrontRepo);
     final wishlistController = WishlistController(
       wishlistRepository: resolvedWishlistRepo,
@@ -266,6 +279,7 @@ class AppDependencies {
       refundRepository: resolvedRefundRepo,
       recommendationRepository: resolvedRecommendationRepo,
       recentViewsStore: resolvedRecentViewsStore,
+      recentSearchesStore: recentSearchesStore,
       recommendationController: recommendationController,
     );
   }
