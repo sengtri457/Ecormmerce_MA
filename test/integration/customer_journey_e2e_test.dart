@@ -106,7 +106,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('STRUCTURED WOOL BLAZER'), findsOneWidget);
+      expect(find.text('Structured Wool Blazer'), findsWidgets);
 
       await tester.ensureVisible(find.byType(TextField).first);
       await tester.pumpAndSettle();
@@ -136,7 +136,7 @@ void main() {
       await tester.tap(find.text('CHECK PAYMENT STATUS'));
       await tester.pumpAndSettle();
       expect(find.byType(PaymentSuccessScreen), findsOneWidget);
-      expect(find.text('PAYMENT SUCCESSFUL'), findsOneWidget);
+      expect(find.text('Payment successful'), findsOneWidget);
       expect(find.text('Estimated Ship Date: 2026-12-23'), findsOneWidget);
       expect(find.textContaining('GPS'), findsNothing);
       expect(find.textContaining('courier'), findsNothing);
@@ -172,7 +172,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('CHAN LINA'), findsOneWidget);
+      expect(find.text('Chan Lina'), findsOneWidget);
       expect(find.text('Payment Methods'), findsNothing);
       expect(find.text('Notifications'), findsNothing);
 
@@ -185,7 +185,7 @@ void main() {
       await tester.ensureVisible(find.text('SAVE CHANGES'));
       await tester.tap(find.text('SAVE CHANGES'));
       await tester.pumpAndSettle();
-      expect(find.text('CHAN DARA'), findsOneWidget);
+      expect(find.text('Chan Dara'), findsOneWidget);
     },
   );
 
@@ -243,7 +243,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(deps.authController.isLoggedIn, isTrue);
-      expect(find.text('CHAN LINA'), findsOneWidget);
+      expect(find.text('Chan Lina'), findsOneWidget);
 
       // 2. Populate cart & wishlist and confirm nav bar badges update
       await deps.cartController.addItem(variantId: 'var-101-m', quantity: 1);
@@ -263,7 +263,7 @@ void main() {
       // 3. Bag -> Checkout -> Place Order -> leave KHQR unpaid
       await tester.tap(find.byTooltip('Bag'));
       await tester.pumpAndSettle();
-      expect(find.text('STRUCTURED WOOL BLAZER'), findsOneWidget);
+      expect(find.text('Structured Wool Blazer'), findsWidgets);
 
       await tester.ensureVisible(find.textContaining('PROCEED TO CHECKOUT'));
       await tester.tap(find.textContaining('PROCEED TO CHECKOUT'));
@@ -411,7 +411,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(PaymentSuccessScreen), findsOneWidget);
-      expect(find.text('PAYMENT SUCCESSFUL'), findsOneWidget);
+      expect(find.text('Payment successful'), findsOneWidget);
     },
   );
 }

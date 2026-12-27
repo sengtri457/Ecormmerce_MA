@@ -40,8 +40,8 @@ class ProfileHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final displayName =
         (profile != null && profile!.fullName.trim().isNotEmpty)
-        ? profile!.fullName.trim().toUpperCase()
-        : 'MEMBER';
+        ? profile!.fullName.trim()
+        : 'Member';
     final displayEmail = profile?.email.trim() ?? '';
     final displayTier = (profile != null && profile!.tier.trim().isNotEmpty)
         ? profile!.tier.trim().toUpperCase()
@@ -113,7 +113,7 @@ class ProfileHeader extends StatelessWidget {
           Text(
             displayName,
             textAlign: TextAlign.center,
-            style: AppTypography.headingLarge.copyWith(letterSpacing: 1.2),
+            style: AppTypography.displayMedium,
           ),
           if (displayEmail.isNotEmpty) ...[
             const SizedBox(height: 4),

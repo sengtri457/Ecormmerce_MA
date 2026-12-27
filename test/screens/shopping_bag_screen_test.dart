@@ -422,7 +422,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Server values + empty initial promo field (no prefilled FIRST20)
-    expect(find.text('ATELIER WOOL COAT'), findsOneWidget);
+    expect(find.text('Atelier Wool Coat'), findsOneWidget);
     expect(find.text('BLACK · SIZE: M'), findsOneWidget);
     expect(find.text('Add \$20 more for FREE shipping'), findsOneWidget);
     expect(find.text('\$2.50'), findsOneWidget);

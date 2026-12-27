@@ -682,10 +682,13 @@ void main() {
     (tester) async {
       final product = _stressProduct();
       final harness = buildFakeAppHarness(signedIn: false, products: [product]);
+      await harness.dependencies.storefrontController.bootstrap();
+      harness.dependencies.recentSearchesStore.record(product.title);
 
       final sheets = <Widget>[
         SizePickerBottomSheet(product: product),
         const FilterBottomSheet(initialPrice: RangeValues(0, 600)),
+        const ProductListScreen(autofocusSearch: true),
         const SizeGuideSheet(),
         RateProductBottomSheet(
           product: product,

@@ -173,7 +173,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(PaymentSuccessScreen), findsOneWidget);
-    expect(find.text('PAYMENT SUCCESSFUL'), findsOneWidget);
+    expect(find.text('Payment successful'), findsOneWidget);
     expect(find.text('MA-20261221-001'), findsOneWidget);
     expect(find.text('\$108 USD'), findsOneWidget);
     expect(find.text('Estimated Ship Date: 2026-12-22'), findsOneWidget);

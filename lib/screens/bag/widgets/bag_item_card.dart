@@ -184,10 +184,7 @@ class BagItemCard extends StatelessWidget {
                 child: SizedBox(
                   width: 90,
                   height: 125,
-                  child: AppImage(
-                    imagePath: item.imageUrl,
-                    fit: BoxFit.cover,
-                  ),
+                  child: AppImage(imagePath: item.imageUrl, fit: BoxFit.cover),
                 ),
               ),
               const SizedBox(width: 14),
@@ -197,13 +194,8 @@ class BagItemCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      item.title.toUpperCase(),
-                      style: AppTypography.headingSmall.copyWith(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.8,
-                        color: AppColors.textPrimary,
-                      ),
+                      item.title,
+                      style: AppTypography.headingSmall,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -228,11 +220,7 @@ class BagItemCard extends StatelessWidget {
                       children: [
                         Text(
                           displayPrice,
-                          style: AppTypography.headingSmall.copyWith(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.textPrimary,
-                          ),
+                          style: AppTypography.price(fontSize: 16),
                         ),
                         if (originalTotal > itemTotal)
                           Text(

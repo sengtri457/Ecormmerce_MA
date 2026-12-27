@@ -8,6 +8,7 @@ import '../../helpers/app_typography.dart';
 import '../../models/product.dart';
 import '../../models/wishlist_item.dart';
 import '../../repositories/wishlist_repository.dart';
+import '../../widgets/app_wireframe.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/min_tap_area.dart';
 import '../auth/sign_in_screen.dart';
@@ -431,10 +432,12 @@ class _WishlistScreenState extends State<WishlistScreen> {
           final items = wishlist.items;
 
           if (wishlist.isLoading && items.isEmpty) {
-            return const Center(
-              child: CircularProgressIndicator(
-                color: AppColors.black,
-                strokeWidth: 2,
+            return Semantics(
+              label: 'Loading',
+              child: ListView.builder(
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+                itemCount: 3,
+                itemBuilder: (_, _) => AppWireframe.listTile(),
               ),
             );
           }

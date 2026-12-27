@@ -9,6 +9,7 @@ import '../../helpers/currency_helper.dart';
 import '../../models/cart_item.dart';
 import '../../models/recommendation_models.dart';
 import '../../repositories/cart_repository.dart';
+import '../../widgets/app_wireframe.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_image.dart';
 import '../../widgets/min_tap_area.dart';
@@ -297,10 +298,12 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
 
           final cart = deps.cartController;
           if (cart.isLoading && cart.items.isEmpty) {
-            return const Center(
-              child: CircularProgressIndicator(
-                color: AppColors.black,
-                strokeWidth: 2,
+            return Semantics(
+              label: 'Loading',
+              child: ListView.builder(
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+                itemCount: 3,
+                itemBuilder: (_, _) => AppWireframe.listTile(),
               ),
             );
           }

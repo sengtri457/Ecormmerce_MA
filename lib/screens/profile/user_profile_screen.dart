@@ -324,7 +324,7 @@ class UserProfileScreen extends StatelessWidget {
     final deps = AppScope.of(context);
 
     return Scaffold(
-      backgroundColor: AppColors.surfaceLight,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.background,
         elevation: 0,
