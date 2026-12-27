@@ -8,6 +8,7 @@
       "name": "ecormmerce_ma (.env)",
       "request": "launch",
       "type": "dart",
+      "preLaunchTask": "adb-reverse-backend",
       "toolArgs": [
         "--dart-define-from-file=.env"
       ]
@@ -24,13 +25,15 @@
     {
       "name": "ecormmerce_ma (default localhost)",
       "request": "launch",
-      "type": "dart"
+      "type": "dart",
+      "preLaunchTask": "adb-reverse-backend"
     },
     {
       "name": "ecormmerce_ma (profile mode)",
       "request": "launch",
       "type": "dart",
       "flutterMode": "profile",
+      "preLaunchTask": "adb-reverse-backend",
       "toolArgs": [
         "--dart-define-from-file=.env"
       ]
