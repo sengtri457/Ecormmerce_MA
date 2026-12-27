@@ -76,12 +76,12 @@ void main() {
         const CategoryPillItem(
           id: 'dresses',
           label: 'Dresses',
-          icon: 'assets/icons/category-horizental/dress.png',
+          icon: 'assets/images/products/image1.jpg',
         ),
         const CategoryPillItem(
           id: 'shoes',
           label: 'Shoes',
-          icon: 'assets/icons/category-horizental/shoes.png',
+          icon: 'assets/images/products/image3.jpg',
         ),
       ];
 
