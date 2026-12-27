@@ -14,6 +14,7 @@ import '../../services/department_repository.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_wireframe.dart';
 import '../../widgets/atelier_wordmark.dart';
+import '../../widgets/product_card.dart';
 import '../../widgets/trust_badges.dart';
 import '../catalog/product_list_screen.dart';
 import '../product/product_detail_screen.dart';
@@ -146,10 +147,15 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  void _navigateToProductDetail(Product product) {
+  void _navigateToProductDetail(Product product, String heroScope) {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => ProductDetailScreen(product: product)),
+      MaterialPageRoute(
+        builder: (_) => ProductDetailScreen(
+          product: product,
+          heroTag: ProductCard.heroTagFor(heroScope, product),
+        ),
+      ),
     );
   }
 
@@ -172,6 +178,7 @@ class _HomeScreenState extends State<HomeScreen> {
       MaterialPageRoute(
         builder: (_) => ProductDetailScreen(
           product: item.product,
+          heroTag: ProductCard.heroTagFor('home_for_you', item.product),
           sourceSurface: RecommendationSurface.homeForYou,
           sourceStrategy: item.strategy,
         ),
@@ -455,6 +462,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             'Handpicked daily from the world\'s finest ateliers and boutiques',
                         actionText: 'View all',
                         products: displayProducts,
+                        heroScope: 'home_new',
                         onActionTap: () => _navigateToCatalog(
                           title: newArrivalsTitle,
                           slug: isHomeTab ? 'all' : _selectedGender,
@@ -477,6 +485,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         title: trendingTitle,
                         actionText: 'View all',
                         products: trendingProducts,
+                        heroScope: 'home_trending',
                         onActionTap: () => _navigateToCatalog(
                           title: trendingTitle,
                           slug: isHomeTab ? 'all' : _selectedGender,
@@ -580,6 +589,7 @@ class _HomeScreenState extends State<HomeScreen> {
         const SizedBox(height: 12),
         ProductHorizontalList(
           products: products,
+          heroScope: 'home_for_you',
           onProductTap: (product) {
             final index = feed.items.indexWhere(
               (item) => item.product.id == product.id,
@@ -587,7 +597,7 @@ class _HomeScreenState extends State<HomeScreen> {
             if (index >= 0) {
               _onRecommendedTap(deps, feed.items[index], index);
             } else {
-              _navigateToProductDetail(product);
+              _navigateToProductDetail(product, 'home_for_you');
             }
           },
         ),
@@ -601,6 +611,7 @@ class _HomeScreenState extends State<HomeScreen> {
     String? subtitle,
     required String actionText,
     required List<Product> products,
+    required String heroScope,
     required VoidCallback onActionTap,
   }) {
     if (products.isEmpty) {
@@ -617,13 +628,13 @@ class _HomeScreenState extends State<HomeScreen> {
           const SizedBox(height: 12),
           if (storefront.isLoadingDepartment(_selectedGender))
             SizedBox(
-              height: 252,
+              height: ProductCard.heightFor(context, 175),
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 itemCount: 3,
                 separatorBuilder: (_, _) => const SizedBox(width: 12),
-                itemBuilder: (_, _) => AppWireframe.productCard(width: 150),
+                itemBuilder: (_, _) => AppWireframe.productCard(width: 175),
               ),
             )
           else
@@ -677,7 +688,9 @@ class _HomeScreenState extends State<HomeScreen> {
         const SizedBox(height: 12),
         ProductHorizontalList(
           products: products,
-          onProductTap: _navigateToProductDetail,
+          heroScope: heroScope,
+          onProductTap: (product) =>
+              _navigateToProductDetail(product, heroScope),
         ),
       ],
     );

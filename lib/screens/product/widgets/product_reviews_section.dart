@@ -234,7 +234,9 @@ class ProductReviewsSection extends StatelessWidget {
                     Flexible(
                       child: Text(
                         review.reviewerName,
-                        style: AppTypography.headingSmall.copyWith(fontSize: 12),
+                        style: AppTypography.headingSmall.copyWith(
+                          fontSize: 12,
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),

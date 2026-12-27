@@ -1,0 +1,181 @@
+import 'package:ecormmerce_ma/core/di/app_scope.dart';
+import 'package:ecormmerce_ma/helpers/app_colors.dart';
+import 'package:ecormmerce_ma/helpers/quick_add_helper.dart';
+import 'package:ecormmerce_ma/models/product.dart';
+import 'package:ecormmerce_ma/screens/home/home_screen.dart';
+import 'package:ecormmerce_ma/screens/product/product_detail_screen.dart';
+import 'package:ecormmerce_ma/screens/wishlist/widgets/size_picker_bottom_sheet.dart';
+import 'package:ecormmerce_ma/widgets/product_card.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../helpers/fake_app_dependencies.dart';
+
+final _product = Product.fromApiJson({
+  'id': 101,
+  'title': 'Wool Blazer',
+  'brand': 'MA Atelier',
+  'price': 80,
+  'originalPrice': 100,
+  'discountPercent': 20,
+  'colors': [
+    for (final name in ['Black', 'Ivory', 'Camel', 'Navy', 'Olive', 'Rust'])
+      {'name': name},
+  ],
+});
+
+Future<FakeAppHarness> _pump(
+  WidgetTester tester,
+  Widget child, {
+  bool reduceMotion = false,
+}) async {
+  tester.view.physicalSize = const Size(390, 844);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final harness = buildFakeAppHarness(signedIn: true);
+  await harness.dependencies.storefrontController.bootstrap();
+  await tester.pumpWidget(
+    AppScope(
+      dependencies: harness.dependencies,
+      child: MaterialApp(
+        builder: (context, app) => MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(disableAnimations: reduceMotion),
+          child: app!,
+        ),
+        home: Scaffold(body: child),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return harness;
+}
+
+Widget _card({
+  String? scope,
+  VoidCallback? onTap,
+  Future<void> Function()? onQuickAdd,
+}) => SizedBox(
+  width: 170,
+  height: 360,
+  child: ProductCard(
+    product: _product,
+    heroScope: scope,
+    onTap: onTap,
+    onQuickAdd: onQuickAdd,
+  ),
+);
+
+void main() {
+  testWidgets('one product in two lists opens from either photo', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      Row(
+        children: [
+          _card(scope: 'home_new'),
+          _card(scope: 'home_trending'),
+        ],
+      ),
+    );
+    expect(tester.widgetList<Hero>(find.byType(Hero)).map((h) => h.tag), [
+      'hero_home_new_101',
+      'hero_home_trending_101',
+    ]);
+  });
+
+  testWidgets('a photo is 3:4 and flies to the product page', (tester) async {
+    await _pump(tester, const HomeScreen());
+    final photo = find.byType(Hero).first;
+    await tester.ensureVisible(photo);
+    await tester.pumpAndSettle();
+    final size = tester.getSize(photo);
+    expect(size.width / size.height, closeTo(3 / 4, 0.01));
+
+    final tag = tester.widget<Hero>(photo).tag;
+    await tester.tap(photo);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(
+      tester
+          .widget<ProductDetailScreen>(find.byType(ProductDetailScreen))
+          .heroTag,
+      tag,
+    );
+  });
+
+  testWidgets('shows four swatches, the rest as a number, and the sale tag', (
+    tester,
+  ) async {
+    await _pump(tester, _card());
+
+    expect(find.text('+2'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('6 colors')), findsOneWidget);
+    final tag = tester.widget<Container>(
+      find.ancestor(of: find.text('-20%'), matching: find.byType(Container)),
+    );
+    expect((tag.decoration! as BoxDecoration).color, AppColors.saleRed);
+  });
+
+  testWidgets('the + button does not open the product', (tester) async {
+    var opened = 0;
+    var added = 0;
+    await _pump(
+      tester,
+      _card(onTap: () => opened++, onQuickAdd: () async => added++),
+    );
+
+    await tester.tap(find.byIcon(Icons.add));
+    await tester.pumpAndSettle();
+    expect((opened, added), (0, 1));
+  });
+
+  testWidgets('quick add loads the sizes a list leaves out', (tester) async {
+    late BuildContext context;
+    final harness = await _pump(
+      tester,
+      Builder(
+        builder: (c) {
+          context = c;
+          return const SizedBox();
+        },
+      ),
+    );
+
+    QuickAddHelper.open(
+      context,
+      Product.fromApiJson({'id': 101, 'title': 'Wool Blazer'}),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(SizePickerBottomSheet),
+        matching: find.byType(ElevatedButton),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(harness.cartRepo.addItemCalls, 1);
+  });
+
+  for (final reduceMotion in [false, true]) {
+    testWidgets('the heart bounces unless motion is off ($reduceMotion)', (
+      tester,
+    ) async {
+      await _pump(tester, _card(), reduceMotion: reduceMotion);
+      final scale = find.ancestor(
+        of: find.byIcon(Icons.favorite_border),
+        matching: find.byType(ScaleTransition),
+      );
+      final animation = tester.widget<ScaleTransition>(scale.first).scale;
+
+      await tester.tap(find.byIcon(Icons.favorite_border));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 90));
+      expect(animation.value, reduceMotion ? 1.0 : greaterThan(1.1));
+      await tester.pumpAndSettle();
+      expect(animation.value, 1.0);
+    });
+  }
+}

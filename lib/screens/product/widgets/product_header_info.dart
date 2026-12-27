@@ -27,7 +27,8 @@ class ProductHeaderInfo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final displayRating = ratingOverride ?? product.userRating ?? product.rating;
+    final displayRating =
+        ratingOverride ?? product.userRating ?? product.rating;
     final reviewCount = reviewCountOverride ?? product.reviewCount;
     final effectivePrice = displayPriceOverride ?? product.price;
 
@@ -51,11 +52,8 @@ class ProductHeaderInfo extends StatelessWidget {
               children: [
                 Text(
                   product.brand.toUpperCase(),
-                  style: AppTypography.bodySmall.copyWith(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textSecondary,
-                    letterSpacing: 0.8,
+                  style: AppTypography.formLabel.copyWith(
+                    color: AppColors.textMuted,
                   ),
                 ),
                 InkWell(
@@ -78,15 +76,7 @@ class ProductHeaderInfo extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.xs + 2),
-          Text(
-            product.title.toUpperCase(),
-            style: AppTypography.headingLarge.copyWith(
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.5,
-              color: AppColors.textPrimary,
-            ),
-          ),
+          Text(product.title, style: AppTypography.displayMedium),
           const SizedBox(height: AppSpacing.sm),
           Wrap(
             spacing: 10,
@@ -95,19 +85,15 @@ class ProductHeaderInfo extends StatelessWidget {
             children: [
               Text(
                 effectivePrice.toCurrency(),
-                style: AppTypography.headingLarge.copyWith(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
-                ),
+                style: AppTypography.price(fontSize: 18),
               ),
               if (product.originalPrice > effectivePrice) ...[
                 Text(
                   product.originalPrice.toCurrency(),
-                  style: AppTypography.bodyMedium.copyWith(
-                    decoration: TextDecoration.lineThrough,
+                  style: AppTypography.price(
+                    fontWeight: FontWeight.w400,
                     color: AppColors.placeholder,
-                  ),
+                  ).copyWith(decoration: TextDecoration.lineThrough),
                 ),
                 Container(
                   padding: const EdgeInsets.symmetric(
@@ -115,13 +101,13 @@ class ProductHeaderInfo extends StatelessWidget {
                     vertical: 3,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.tagBg,
+                    color: AppColors.saleRed,
                     borderRadius: BorderRadius.circular(AppRadius.sm),
                   ),
                   child: Text(
                     '-${product.discountPercent}% OFF',
                     style: AppTypography.badge.copyWith(
-                      color: AppColors.alertRed,
+                      color: AppColors.white,
                       fontWeight: FontWeight.w700,
                     ),
                   ),

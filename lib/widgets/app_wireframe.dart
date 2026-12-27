@@ -97,14 +97,8 @@ class AppWireframe extends StatefulWidget {
 
   /// Product Card Wireframe (mimics ProductCard dimensions)
   static Widget productCard({double width = 160, double imageHeight = 140}) {
-    return Container(
+    return SizedBox(
       width: width,
-      padding: const EdgeInsets.all(AppSpacing.sm),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: AppColors.border, width: 1.0),
-      ),
       child: LayoutBuilder(
         builder: (context, constraints) {
           final imageSkeleton = AppWireframe.box(
@@ -130,18 +124,7 @@ class AppWireframe extends StatefulWidget {
               // Subtitle skeleton
               AppWireframe.text(width: 70, height: 11),
               const SizedBox(height: AppSpacing.md),
-              // Price and button skeleton row
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  AppWireframe.text(width: 50, height: 16),
-                  AppWireframe.box(
-                    width: 32,
-                    height: 32,
-                    borderRadius: AppRadius.md,
-                  ),
-                ],
-              ),
+              AppWireframe.text(width: 50, height: 16),
             ],
           );
         },

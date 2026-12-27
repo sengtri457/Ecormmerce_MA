@@ -7,7 +7,6 @@ import '../../helpers/app_colors.dart';
 import '../../helpers/app_dimensions.dart';
 import '../../helpers/app_typography.dart';
 import '../../helpers/currency_helper.dart';
-import '../../helpers/wishlist_action_helper.dart';
 import '../../models/product.dart';
 import '../../models/recommendation_models.dart';
 import '../../models/review_models.dart';
@@ -15,6 +14,8 @@ import '../../repositories/cart_repository.dart';
 import '../../repositories/catalog_repository.dart';
 import '../../repositories/review_repository.dart';
 import '../../repositories/wishlist_repository.dart';
+import '../../widgets/product_card.dart';
+import '../../widgets/wishlist_heart_button.dart';
 import '../auth/sign_in_screen.dart';
 import '../bag/shopping_bag_screen.dart';
 import '../wishlist/widgets/size_picker_bottom_sheet.dart';
@@ -41,6 +42,9 @@ class ProductDetailScreen extends StatefulWidget {
   /// Opens the review form once the page has loaded.
   final bool openReview;
 
+  /// The tag of the list photo that opened this page.
+  final String? heroTag;
+
   const ProductDetailScreen({
     super.key,
     required this.product,
@@ -49,6 +53,7 @@ class ProductDetailScreen extends StatefulWidget {
     this.sourceStrategy,
     this.keepInitialSelection = false,
     this.openReview = false,
+    this.heroTag,
   });
 
   @override
@@ -59,7 +64,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   late Product _product;
   late String _selectedColor;
   late String _selectedSize;
-  int _quantity = 1;
+  final ScrollController _scrollController = ScrollController();
+  Timer? _addedTimer;
+  bool _justAdded = false;
   bool _hasUserSelection = false;
   bool _isLoadingDetail = false;
   bool _detailFailed = false;
@@ -190,7 +197,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     ) !=
                     null);
         if (!keepSelection) _selectFirstAvailableVariant();
-        _clampQuantityToVariantStock();
       });
       // Without variants there is nothing on the page that can be bought.
       if (detailError != null && !detail.hasVariants) {
@@ -347,18 +353,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       _selectedColor = result.variant?.colorName.isEmpty ?? false
           ? ''
           : result.color;
-      _clampQuantityToVariantStock();
     });
-  }
-
-  void _clampQuantityToVariantStock() {
-    final variant = _product.findVariant(
-      colorName: _selectedColor,
-      size: _selectedSize,
-    );
-    if (variant != null && variant.stockQuantity > 0 && _quantity > variant.stockQuantity) {
-      _quantity = variant.stockQuantity;
-    }
   }
 
   Future<void> _openRateBottomSheet(Product currentProduct) async {
@@ -560,13 +555,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
     if (_isAddingToBag) return;
     HapticFeedback.lightImpact();
-    final quantity = _quantity;
     setState(() => _isAddingToBag = true);
     final bool ok;
     try {
       ok = await deps.cartController.addItem(
         variantId: variant.id,
-        quantity: quantity,
+        quantity: 1,
       );
     } finally {
       if (mounted) setState(() => _isAddingToBag = false);
@@ -583,6 +577,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       );
       return;
     }
+
+    setState(() => _justAdded = true);
+    _addedTimer?.cancel();
+    _addedTimer = Timer(const Duration(milliseconds: 1400), () {
+      if (mounted) setState(() => _justAdded = false);
+    });
 
     if (widget.sourceSurface != null && deps.canFetchRecommendations) {
       unawaited(
@@ -601,9 +601,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     final label = options.isEmpty ? '' : ' ($options)';
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(
-          'Added $quantity x ${currentProduct.title}$label to bag.',
-        ),
+        content: Text('Added ${currentProduct.title}$label to bag.'),
         backgroundColor: AppColors.black,
         behavior: SnackBarBehavior.floating,
         persist: false,
@@ -618,6 +616,88 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           },
         ),
       ),
+    );
+  }
+
+  @override
+  void dispose() {
+    _addedTimer?.cancel();
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  Widget _roundButton({
+    required IconData icon,
+    required String tooltip,
+    required VoidCallback onPressed,
+  }) => IconButton(
+    tooltip: tooltip,
+    style: IconButton.styleFrom(
+      backgroundColor: AppColors.white.withValues(alpha: 0.88),
+      minimumSize: const Size.square(44),
+    ),
+    icon: Icon(icon, size: 20, color: AppColors.black),
+    onPressed: onPressed,
+  );
+
+  /// The photos sit behind the bar until the page scrolls past them. Then the
+  /// bar shows the title.
+  Widget _buildGalleryAppBar(List<String> images, double price) {
+    final expandedHeight =
+        ProductGalleryCarousel.heightFor(context) -
+        MediaQuery.paddingOf(context).top;
+
+    return ListenableBuilder(
+      listenable: _scrollController,
+      builder: (context, _) {
+        final isCollapsed =
+            _scrollController.hasClients &&
+            _scrollController.offset > expandedHeight - kToolbarHeight * 1.5;
+
+        return SliverAppBar(
+          pinned: true,
+          centerTitle: true,
+          expandedHeight: expandedHeight,
+          backgroundColor: AppColors.background,
+          shape: isCollapsed
+              ? const Border(bottom: BorderSide(color: AppColors.border))
+              : null,
+          leadingWidth: 60,
+          leading: Center(
+            child: _roundButton(
+              icon: Icons.arrow_back_ios_new,
+              tooltip: 'Back',
+              onPressed: () => Navigator.pop(context),
+            ),
+          ),
+          title: isCollapsed
+              ? Text(
+                  _product.title,
+                  style: AppTypography.headingMedium,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                )
+              : null,
+          actions: [
+            _roundButton(
+              icon: Icons.ios_share,
+              tooltip: 'Share',
+              onPressed: () => _shareProduct(price),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            WishlistHeartButton(product: _product, discSize: 44, iconSize: 20),
+            const SizedBox(width: AppSpacing.md),
+          ],
+          flexibleSpace: FlexibleSpaceBar(
+            collapseMode: CollapseMode.pin,
+            background: ProductGalleryCarousel(
+              product: _product,
+              images: images,
+              heroTag: widget.heroTag,
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -656,52 +736,28 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        elevation: 0,
-        centerTitle: true,
-        leading: IconButton(
-          icon: const Icon(
-            Icons.chevron_left,
-            size: 28,
-            color: AppColors.black,
-          ),
-          tooltip: 'Back',
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Text(
-          _product.title.toUpperCase(),
-          style: AppTypography.headingSmall.copyWith(
-            fontSize: 13,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 1.0,
-            color: AppColors.black,
-          ),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.ios_share, size: 20, color: AppColors.black),
-            tooltip: 'Share',
-            onPressed: () => _shareProduct(effectivePrice),
-          ),
-          const SizedBox(width: 6),
-        ],
+      bottomNavigationBar: ProductBottomBar(
+        selectedSize: _selectedSize,
+        isOneSize: isOneSize,
+        isOutOfStock: isOutOfStock,
+        isLoading: _isLoadingDetail || _isAddingToBag,
+        isSuccess: _justAdded,
+        unitPrice: effectivePrice,
+        isUnavailable:
+            (_product.hasVariants || _detailFailed) && selectedVariant == null,
+        onOpenSizePicker: _openSizePicker,
+        onAddToBag: () => _handleAddToCart(_product, selectedVariant),
       ),
-      body: Column(
-        children: [
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
+      body: CustomScrollView(
+        controller: _scrollController,
+        slivers: [
+          _buildGalleryAppBar(images, effectivePrice),
+          SliverPadding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
+            sliver: SliverToBoxAdapter(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const SizedBox(height: AppSpacing.sm),
-                  ProductGalleryCarousel(
-                    product: _product,
-                    images: images,
-                  ),
                   ProductHeaderInfo(
                     product: _product,
                     displayPriceOverride: effectivePrice,
@@ -716,7 +772,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     onColorSelected: (col) => setState(() {
                       _hasUserSelection = true;
                       _selectedColor = col;
-                      _clampQuantityToVariantStock();
                     }),
                   ),
                   ProductSizeSelector(
@@ -728,13 +783,14 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     onSizeSelected: (size) => setState(() {
                       _hasUserSelection = true;
                       _selectedSize = size;
-                      _clampQuantityToVariantStock();
                     }),
                     onOpenSizeGuide: _openSizeGuide,
                   ),
                   ProductAccordionSection(
                     product: _product,
-                    settings: AppScope.of(context).storefrontController.settings,
+                    settings: AppScope.of(
+                      context,
+                    ).storefrontController.settings,
                     onOpenSizeGuide: _openSizeGuide,
                     onContactSupport: _contactSupport,
                   ),
@@ -755,72 +811,41 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                       );
                     },
                   ),
-                  ListenableBuilder(
-                    listenable: Listenable.merge([
-                      deps.authController,
-                      deps.wishlistController,
-                    ]),
-                    builder: (context, _) {
-                      return ProductRecommendations(
-                        currentProduct: _product,
-                        recommendedProducts: recommendedProducts,
-                        recommendedItems: _similarItems,
-                        favoriteIds: deps.wishlistController.productIds,
-                        onToggleFavorite: (rec) =>
-                            WishlistActionHelper.toggleFavorite(context, rec),
-                        onItemTap: (item, index) {
-                          if (deps.canFetchRecommendations) {
-                            unawaited(
-                              deps.recommendationController.trackClick(
-                                surface: RecommendationSurface.productSimilar,
-                                item: item,
-                                sourceProductId: _product.id,
-                                position: index,
-                              ),
-                            );
-                          }
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => ProductDetailScreen(
-                                product: item.product,
-                                sourceSurface:
-                                    RecommendationSurface.productSimilar,
-                                sourceProductId: _product.id,
-                                sourceStrategy: item.strategy,
-                              ),
+                  ProductRecommendations(
+                    currentProduct: _product,
+                    recommendedProducts: recommendedProducts,
+                    recommendedItems: _similarItems,
+                    onItemTap: (item, index) {
+                      if (deps.canFetchRecommendations) {
+                        unawaited(
+                          deps.recommendationController.trackClick(
+                            surface: RecommendationSurface.productSimilar,
+                            item: item,
+                            sourceProductId: _product.id,
+                            position: index,
+                          ),
+                        );
+                      }
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => ProductDetailScreen(
+                            product: item.product,
+                            heroTag: ProductCard.heroTagFor(
+                              ProductRecommendations.heroScopeFor(_product),
+                              item.product,
                             ),
-                          );
-                        },
+                            sourceSurface: RecommendationSurface.productSimilar,
+                            sourceProductId: _product.id,
+                            sourceStrategy: item.strategy,
+                          ),
+                        ),
                       );
                     },
                   ),
                 ],
               ),
             ),
-          ),
-          ProductBottomBar(
-            quantity: _quantity,
-            selectedSize: _selectedSize,
-            isOneSize: isOneSize,
-            isOutOfStock: isOutOfStock,
-            isLoading: _isLoadingDetail || _isAddingToBag,
-            isUnavailable:
-                (_product.hasVariants || _detailFailed) &&
-                selectedVariant == null,
-            maxQuantity: selectedVariant != null && selectedVariant.stockQuantity > 0
-                ? selectedVariant.stockQuantity
-                : null,
-            onOpenSizePicker: _openSizePicker,
-            onIncrement: () {
-              final maxStock = selectedVariant?.stockQuantity;
-              if (maxStock != null && _quantity >= maxStock) return;
-              setState(() => _quantity++);
-            },
-            onDecrement: () {
-              if (_quantity > 1) setState(() => _quantity--);
-            },
-            onAddToBag: () => _handleAddToCart(_product, selectedVariant),
           ),
         ],
       ),

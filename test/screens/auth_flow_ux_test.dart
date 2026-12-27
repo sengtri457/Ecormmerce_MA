@@ -45,7 +45,7 @@ Future<FakeAppHarness> _openSignUpFromGate(WidgetTester tester) async {
     harness,
     ProductDetailScreen(product: harness.catalogRepo.products.first),
   );
-  await _tapText(tester, 'ADD TO BAG');
+  await _tapText(tester, r'ADD TO BAG · $120');
   await _tapText(tester, 'Sign Up');
   return harness;
 }

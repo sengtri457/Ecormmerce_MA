@@ -4,6 +4,7 @@ import '../../core/di/app_scope.dart';
 import '../../helpers/app_colors.dart';
 import '../../helpers/app_dimensions.dart';
 import '../../helpers/app_typography.dart';
+import '../../helpers/quick_add_helper.dart';
 import '../../models/subcategory.dart';
 import '../../repositories/catalog_repository.dart';
 import '../../widgets/app_button.dart';
@@ -446,18 +447,24 @@ class _ProductListScreenState extends State<ProductListScreen> {
     );
   }
 
+  SliverGridDelegate _gridDelegate() =>
+      SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        crossAxisSpacing: 14,
+        mainAxisSpacing: 20,
+        mainAxisExtent: ProductCard.heightFor(
+          context,
+          (MediaQuery.sizeOf(context).width - 2 * 16 - 14) / 2,
+        ),
+      );
+
   Widget _buildBody(CatalogController controller, bool hasActiveFilters) {
     final products = controller.products;
 
     if (controller.isLoading && products.isEmpty) {
       return GridView.builder(
         padding: const EdgeInsets.all(16),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
-          childAspectRatio: 0.58,
-          crossAxisSpacing: 14,
-          mainAxisSpacing: 20,
-        ),
+        gridDelegate: _gridDelegate(),
         itemCount: 4,
         itemBuilder: (_, _) => AppWireframe.productCard(width: 160),
       );
@@ -489,10 +496,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
               const SizedBox(height: 20),
               SizedBox(
                 width: 160,
-                child: AppButton(
-                  text: 'RETRY',
-                  onPressed: controller.retry,
-                ),
+                child: AppButton(text: 'RETRY', onPressed: controller.retry),
               ),
             ],
           ),
@@ -516,29 +520,26 @@ class _ProductListScreenState extends State<ProductListScreen> {
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
             sliver: SliverGrid(
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                childAspectRatio: 0.58,
-                crossAxisSpacing: 14,
-                mainAxisSpacing: 20,
-              ),
-              delegate: SliverChildBuilderDelegate(
-                (context, index) {
-                  final prod = products[index];
-                  return ProductCard(
-                    product: prod,
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => ProductDetailScreen(product: prod),
+              gridDelegate: _gridDelegate(),
+              delegate: SliverChildBuilderDelegate((context, index) {
+                final prod = products[index];
+                return ProductCard(
+                  product: prod,
+                  heroScope: 'catalog',
+                  onQuickAdd: () => QuickAddHelper.open(context, prod),
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => ProductDetailScreen(
+                          product: prod,
+                          heroTag: ProductCard.heroTagFor('catalog', prod),
                         ),
-                      );
-                    },
-                  );
-                },
-                childCount: products.length,
-              ),
+                      ),
+                    );
+                  },
+                );
+              }, childCount: products.length),
             ),
           ),
           if (controller.isLoadingMore)
