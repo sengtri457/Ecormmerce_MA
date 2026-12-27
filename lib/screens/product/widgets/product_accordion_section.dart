@@ -26,10 +26,18 @@ class ProductAccordionSection extends StatelessWidget {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, AppSpacing.sm),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.lg,
+            AppSpacing.lg,
+            AppSpacing.sm,
+          ),
           child: Container(
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.md),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.md,
+            ),
             decoration: BoxDecoration(
               color: AppColors.surfaceLight,
               borderRadius: BorderRadius.circular(AppRadius.sm),
@@ -37,7 +45,11 @@ class ProductAccordionSection extends StatelessWidget {
             ),
             child: Row(
               children: [
-                const Icon(Icons.verified_outlined, size: 18, color: AppColors.textPrimary),
+                const Icon(
+                  Icons.verified_outlined,
+                  size: 18,
+                  color: AppColors.textPrimary,
+                ),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Text(
@@ -188,7 +200,7 @@ class ProductAccordionSection extends StatelessWidget {
             title,
             style: AppTypography.headingSmall.copyWith(
               fontSize: 12,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               letterSpacing: 0.5,
               color: AppColors.black,
             ),

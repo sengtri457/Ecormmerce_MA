@@ -30,12 +30,12 @@ void main() {
       await tester.pumpWidget(
         AppScope(
           dependencies: deps,
-          child: MaterialApp(home: HomeScreen(onNavigateTab: (_) {})),
+          child: const MaterialApp(home: HomeScreen()),
         ),
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('FOR YOU'), findsOneWidget);
+      expect(find.text('For You'), findsOneWidget);
       expect(harness.recommendationRepo.forYouCalls, 1);
 
       final impressions = harness.recommendationRepo.recordedEvents
@@ -85,13 +85,13 @@ void main() {
       await tester.pumpWidget(
         AppScope(
           dependencies: deps,
-          child: MaterialApp(home: HomeScreen(onNavigateTab: (_) {})),
+          child: MaterialApp(home: const HomeScreen()),
         ),
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('FOR YOU'), findsNothing);
-      expect(find.text('EXCLUSIVE OFFERS'), findsOneWidget);
+      expect(find.text('For You'), findsNothing);
+      expect(find.text('Exclusive Offers'), findsOneWidget);
     });
   });
 
@@ -121,11 +121,11 @@ void main() {
       expect(deps.recentViewsStore.recentProductIds, contains(product.id));
       expect(harness.recommendationRepo.recordedViews, contains(product.id));
       expect(harness.recommendationRepo.similarCalls, 1);
-      expect(find.text('STYLE WITH'), findsOneWidget);
+      expect(find.text('Style With'), findsOneWidget);
       expect(find.text('Cashmere Knit Sweater'), findsOneWidget);
 
       // In-stock size 'M' is preselected; add to bag for ADD_TO_BAG attribution
-      await tester.tap(find.text('ADD TO BAG'));
+      await tester.tap(find.textContaining('ADD TO BAG'));
       await tester.pumpAndSettle();
 
       expect(
@@ -138,9 +138,14 @@ void main() {
         isTrue,
       );
 
+      // The confirmation covers the end of the page until it times out.
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+
       // Tap similar product tracks CLICK -> opens its detail screen
       final similarTitle = find.text('Cashmere Knit Sweater');
       await tester.ensureVisible(similarTitle);
+      await tester.pumpAndSettle();
       await tester.tap(similarTitle);
       await tester.pumpAndSettle();
 
@@ -176,7 +181,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('STYLE WITH'), findsNothing);
+      expect(find.text('Style With'), findsNothing);
     });
   });
 

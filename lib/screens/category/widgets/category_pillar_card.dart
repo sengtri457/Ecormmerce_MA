@@ -28,7 +28,7 @@ class CategoryPillarCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surfaceLight,
         borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: AppColors.border, width: 0.8),
+        border: Border.all(color: AppColors.border, width: 1),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -64,14 +64,11 @@ class CategoryPillarCard extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              category.title,
+                              category.name,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: AppTypography.headingLarge.copyWith(
+                              style: AppTypography.displayMedium.copyWith(
                                 color: AppColors.white,
-                                fontSize: 18,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: 2.0,
                               ),
                             ),
                             if (category.itemCount > 0) ...[
@@ -91,38 +88,13 @@ class CategoryPillarCard extends StatelessWidget {
                             ],
                           ],
                         ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 6,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.black.withValues(alpha: 0.6),
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(
-                              color: AppColors.white.withValues(alpha: 0.5),
-                              width: 0.8,
-                            ),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                'VIEW ALL',
-                                style: AppTypography.badge.copyWith(
-                                  color: AppColors.white,
-                                  fontSize: 9,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 0.8,
-                                ),
-                              ),
-                              const SizedBox(width: 4),
-                              const Icon(
-                                Icons.arrow_forward_ios,
-                                size: 9,
-                                color: AppColors.white,
-                              ),
-                            ],
+                        Text(
+                          'View all',
+                          style: AppTypography.bodySmall.copyWith(
+                            color: AppColors.white,
+                            fontWeight: FontWeight.w500,
+                            decoration: TextDecoration.underline,
+                            decorationColor: AppColors.white,
                           ),
                         ),
                       ],
@@ -145,7 +117,7 @@ class CategoryPillarCard extends StatelessWidget {
                   button: true,
                   child: InkWell(
                     onTap: () => onSubcategoryTap(subName),
-                    borderRadius: BorderRadius.circular(4),
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
                     child: MinTapArea(
                       child: Container(
                         padding: const EdgeInsets.symmetric(
@@ -154,7 +126,7 @@ class CategoryPillarCard extends StatelessWidget {
                         ),
                         decoration: BoxDecoration(
                           color: isAll ? AppColors.black : AppColors.white,
-                          borderRadius: BorderRadius.circular(4),
+                          borderRadius: BorderRadius.circular(AppRadius.sm),
                           border: Border.all(
                             color: isAll ? AppColors.black : AppColors.border,
                           ),

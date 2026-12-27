@@ -41,6 +41,7 @@ void main() {
     double width = 390,
     double textScale = 1,
     ValueChanged<int>? onTap,
+    ValueChanged<int>? onReselect,
   }) async {
     tester.view.physicalSize = Size(width, 844);
     tester.view.devicePixelRatio = 1;
@@ -57,6 +58,7 @@ void main() {
           bottomNavigationBar: GlassFloatingNavBar(
             currentIndex: currentIndex,
             onTap: onTap ?? (_) {},
+            onReselect: onReselect,
             bagBadgeCount: 3,
             wishlistBadgeCount: 120,
           ),
@@ -105,18 +107,41 @@ void main() {
       expect(inNav(find.byIcon(Icons.shopping_bag_outlined)), findsOneWidget);
     });
 
-    testWidgets('badge is white with black text only on the active tab', (
+    testWidgets('the open tab has dark ink and a small dot, not a fill', (
       tester,
     ) async {
       await pumpBar(tester, currentIndex: 3);
 
-      Badge badgeOf(String count) => tester.widget<Badge>(
-        find.ancestor(of: find.text(count), matching: find.byType(Badge)),
+      expect(
+        tester.widget<Icon>(inNav(find.byIcon(Icons.shopping_bag))).color,
+        AppColors.black,
       );
-      expect(badgeOf('3').backgroundColor, AppColors.white);
-      expect(badgeOf('3').textColor, AppColors.black);
-      expect(badgeOf('99+').backgroundColor, AppColors.saleRed);
-      expect(badgeOf('99+').textColor, AppColors.white);
+      final dots = tester
+          .widgetList<AnimatedContainer>(inNav(find.byType(AnimatedContainer)))
+          .map((dot) => (dot.decoration! as BoxDecoration).color!.a);
+      expect(dots, [0, 0, 0, 1, 0]);
+      for (final badge in tester.widgetList<Badge>(inNav(find.byType(Badge)))) {
+        expect(badge.backgroundColor, AppColors.saleRed);
+        expect(badge.textColor, AppColors.white);
+      }
+    });
+
+    testWidgets('tapping the open tab again reports a reselect', (
+      tester,
+    ) async {
+      final tapped = <int>[];
+      final reselected = <int>[];
+      await pumpBar(
+        tester,
+        currentIndex: 3,
+        onTap: tapped.add,
+        onReselect: reselected.add,
+      );
+
+      await tester.tap(inNav(find.text('Bag')));
+      await tester.tap(inNav(find.text('Home')));
+      expect(reselected, [3]);
+      expect(tapped, [0]);
     });
 
     testWidgets('each tab is announced once, with its count', (tester) async {
@@ -192,25 +217,43 @@ void main() {
       );
     });
 
-    testWidgets('Home bag icon shows the item count and opens the Bag', (
+    testWidgets('tabs do not repeat the bag and wishlist icons', (
       tester,
     ) async {
       await pumpApp(tester);
 
-      final homeBag = find.descendant(
-        of: find.byType(HomeScreen),
-        matching: find.byIcon(Icons.shopping_bag_outlined),
-      );
-      expect(
-        find.descendant(
-          of: find.ancestor(of: homeBag, matching: find.byType(Badge)),
-          matching: find.text('3'),
-        ),
-        findsOneWidget,
-      );
-      await tester.tap(homeBag);
+      for (final label in labels.take(4)) {
+        await tester.tap(inNav(find.text(label)));
+        await tester.pumpAndSettle();
+        for (final icon in [
+          Icons.shopping_bag_outlined,
+          Icons.favorite_border,
+        ]) {
+          expect(
+            find.descendant(
+              of: find.byType(AppBar),
+              matching: find.byIcon(icon),
+            ),
+            findsNothing,
+            reason: label,
+          );
+        }
+      }
+    });
+
+    testWidgets('tapping Home again scrolls back to the top', (tester) async {
+      await pumpApp(tester);
+      final position = tester
+          .widget<CustomScrollView>(find.byType(CustomScrollView))
+          .controller!
+          .position;
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
       await tester.pumpAndSettle();
-      expect(find.text('SHOPPING BAG'), findsOneWidget);
+      expect(position.pixels, greaterThan(0));
+
+      await tester.tap(inNav(find.text('Home')));
+      await tester.pumpAndSettle();
+      expect(position.pixels, 0);
     });
 
     testWidgets('WISHLIST on the profile opens the Wishlist tab', (

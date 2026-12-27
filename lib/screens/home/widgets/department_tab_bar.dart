@@ -55,12 +55,9 @@ class DepartmentTabBar extends StatelessWidget {
                   AnimatedContainer(
                     duration: const Duration(milliseconds: 200),
                     curve: Curves.easeOut,
-                    height: 2.0,
+                    height: 1.5,
                     width: isSelected ? 28.0 : 0.0,
-                    decoration: BoxDecoration(
-                      color: isSelected ? AppColors.black : Colors.transparent,
-                      borderRadius: BorderRadius.circular(1.0),
-                    ),
+                    color: isSelected ? AppColors.black : Colors.transparent,
                   ),
                 ],
               ),

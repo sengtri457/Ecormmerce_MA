@@ -175,7 +175,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('CATEGORY'), findsOneWidget);
+      expect(find.text('Category'), findsOneWidget);
       expect(find.text('WOMEN'), findsOneWidget);
       expect(find.text('MEN'), findsOneWidget);
       expect(find.text('KIDS'), findsOneWidget);
@@ -320,11 +320,11 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('MA STUDIO'), findsWidgets);
-      expect(find.text('ADD TO BAG'), findsOneWidget);
+      expect(find.textContaining('ADD TO BAG'), findsOneWidget);
       expect(find.text('THE DETAIL'), findsOneWidget);
       expect(find.text('SIZE & FIT'), findsOneWidget);
 
-      await tester.tap(find.text('ADD TO BAG'));
+      await tester.tap(find.textContaining('ADD TO BAG'));
       await tester.pumpAndSettle();
       expect(deps.cartController.totalQuantity, 1);
     });

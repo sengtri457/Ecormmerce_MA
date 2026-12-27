@@ -1,11 +1,10 @@
 import 'dart:ui';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import '../../../core/di/app_scope.dart';
 import '../../../helpers/app_colors.dart';
 import '../../../helpers/app_dimensions.dart';
 import '../../../helpers/app_typography.dart';
-import '../../../helpers/wishlist_action_helper.dart';
 import '../../../models/product.dart';
 import '../../../widgets/app_image.dart';
 
@@ -13,11 +12,21 @@ class ProductGalleryCarousel extends StatefulWidget {
   final Product product;
   final List<String> images;
 
+  /// Matches the photo the shopper tapped, so it flies into place.
+  final String? heroTag;
+
   const ProductGalleryCarousel({
     super.key,
     required this.product,
     required this.images,
+    this.heroTag,
   });
+
+  /// A 4:5 photo that still leaves room for the title on short screens.
+  static double heightFor(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    return math.min(size.width * 5 / 4, size.height * 0.62);
+  }
 
   @override
   State<ProductGalleryCarousel> createState() => _ProductGalleryCarouselState();
@@ -26,24 +35,25 @@ class ProductGalleryCarousel extends StatefulWidget {
 class _ProductGalleryCarouselState extends State<ProductGalleryCarousel> {
   int _index = 0;
 
-  void _openZoom(String image) {
+  void _openZoom(int index) {
     Navigator.push(
       context,
       MaterialPageRoute(
         fullscreenDialog: true,
-        builder: (_) => _GalleryZoomScreen(image: image),
+        builder: (_) =>
+            _GalleryZoomScreen(images: widget.images, initialIndex: index),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final deps = AppScope.of(context);
     final product = widget.product;
     final images = widget.images;
+    final heroTag = widget.heroTag;
 
     return SizedBox(
-      height: 360,
+      height: ProductGalleryCarousel.heightFor(context),
       child: Stack(
         children: [
           // Lets a mouse swipe on web, where only touch drags by default.
@@ -54,32 +64,33 @@ class _ProductGalleryCarouselState extends State<ProductGalleryCarousel> {
             child: PageView.builder(
               itemCount: images.length,
               onPageChanged: (index) => setState(() => _index = index),
-              itemBuilder: (context, index) => Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(AppRadius.xl),
-                  child: Semantics(
-                    button: images[index].isNotEmpty,
-                    label: 'Photo ${index + 1} of ${images.length}',
-                    child: GestureDetector(
-                      onTap: images[index].isEmpty
-                          ? null
-                          : () => _openZoom(images[index]),
-                      child: Container(
-                        color: AppColors.surfaceSubtle,
-                        width: double.infinity,
-                        height: double.infinity,
-                        child: AppImage(imagePath: images[index]),
-                      ),
-                    ),
+              itemBuilder: (context, index) {
+                final photo = ColoredBox(
+                  color: AppColors.surfaceSubtle,
+                  child: AppImage(
+                    imagePath: images[index],
+                    width: double.infinity,
+                    height: double.infinity,
                   ),
-                ),
-              ),
+                );
+                return Semantics(
+                  button: images[index].isNotEmpty,
+                  label: 'Photo ${index + 1} of ${images.length}',
+                  child: GestureDetector(
+                    onTap: images[index].isEmpty
+                        ? null
+                        : () => _openZoom(index),
+                    child: index == 0 && heroTag != null
+                        ? Hero(tag: heroTag, child: photo)
+                        : photo,
+                  ),
+                );
+              },
             ),
           ),
           Positioned(
-            top: 14,
-            left: AppSpacing.lg + 14,
+            bottom: AppSpacing.md,
+            left: AppSpacing.lg,
             child: IgnorePointer(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -87,63 +98,21 @@ class _ProductGalleryCarouselState extends State<ProductGalleryCarousel> {
                   if (product.discountPercent > 0)
                     _buildBadge(
                       '-${product.discountPercent}%',
-                      AppColors.alertRed,
+                      AppColors.saleRed,
                     ),
-                  if (product.isNew) _buildBadge('NEW IN', AppColors.black),
+                  if (product.isNew) _buildBadge('NEW', AppColors.black),
                 ],
               ),
             ),
           ),
-          Positioned(
-            top: 10,
-            right: AppSpacing.lg + 10,
-            child: ListenableBuilder(
-              listenable: Listenable.merge([
-                deps.authController,
-                deps.wishlistController,
-              ]),
-              builder: (context, _) {
-                final isFav = deps.wishlistController.isFavorite(product.id);
-                return IconButton(
-                  tooltip: isFav ? 'Remove from wishlist' : 'Add to wishlist',
-                  style: IconButton.styleFrom(
-                    backgroundColor: AppColors.white.withValues(alpha: 0.9),
-                    minimumSize: const Size.square(44),
-                  ),
-                  onPressed: () =>
-                      WishlistActionHelper.toggleFavorite(context, product),
-                  icon: Icon(
-                    isFav ? Icons.favorite : Icons.favorite_border,
-                    size: 20,
-                    color: isFav ? AppColors.alertRed : AppColors.black,
-                  ),
-                );
-              },
-            ),
-          ),
           if (images.length > 1)
             Positioned(
-              bottom: 14,
-              right: AppSpacing.lg + 14,
-              child: IgnorePointer(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: AppSpacing.xs,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.black.withValues(alpha: 0.7),
-                    borderRadius: BorderRadius.circular(AppRadius.circular),
-                  ),
-                  child: Text(
-                    // The list can shrink when the details load.
-                    '${_index.clamp(0, images.length - 1) + 1} / ${images.length}',
-                    style: AppTypography.badge.copyWith(
-                      color: AppColors.white,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
+              bottom: AppSpacing.lg,
+              right: AppSpacing.lg,
+              // The list can shrink when the details load.
+              child: _PhotoCounter(
+                index: _index.clamp(0, images.length - 1),
+                count: images.length,
               ),
             ),
         ],
@@ -160,7 +129,7 @@ class _ProductGalleryCarouselState extends State<ProductGalleryCarousel> {
       margin: const EdgeInsets.only(bottom: AppSpacing.xs),
       decoration: BoxDecoration(
         color: color,
-        borderRadius: BorderRadius.circular(3),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
       ),
       child: Text(
         text,
@@ -173,10 +142,28 @@ class _ProductGalleryCarouselState extends State<ProductGalleryCarousel> {
   }
 }
 
-class _GalleryZoomScreen extends StatelessWidget {
-  final String image;
+class _GalleryZoomScreen extends StatefulWidget {
+  final List<String> images;
+  final int initialIndex;
 
-  const _GalleryZoomScreen({required this.image});
+  const _GalleryZoomScreen({required this.images, required this.initialIndex});
+
+  @override
+  State<_GalleryZoomScreen> createState() => _GalleryZoomScreenState();
+}
+
+class _GalleryZoomScreenState extends State<_GalleryZoomScreen> {
+  late final _pageController = PageController(initialPage: widget.initialIndex);
+  final _zoomController = TransformationController();
+  late int _index = widget.initialIndex;
+  bool _isZoomed = false;
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    _zoomController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -184,26 +171,90 @@ class _GalleryZoomScreen extends StatelessWidget {
       backgroundColor: AppColors.black,
       body: Stack(
         children: [
-          Positioned.fill(
-            child: InteractiveViewer(
-              maxScale: 4,
-              child: AppImage(imagePath: image, fit: BoxFit.contain),
-            ),
-          ),
-          SafeArea(
-            child: Align(
-              alignment: Alignment.topRight,
-              child: IconButton(
-                tooltip: 'Close',
-                icon: const Icon(Icons.close, color: AppColors.white),
-                style: IconButton.styleFrom(
-                  backgroundColor: AppColors.black.withValues(alpha: 0.5),
+          ScrollConfiguration(
+            behavior: ScrollConfiguration.of(
+              context,
+            ).copyWith(dragDevices: PointerDeviceKind.values.toSet()),
+            child: PageView.builder(
+              controller: _pageController,
+              // A drag moves the photo while it is zoomed in, not the page.
+              physics: _isZoomed ? const NeverScrollableScrollPhysics() : null,
+              itemCount: widget.images.length,
+              onPageChanged: (index) => setState(() => _index = index),
+              itemBuilder: (context, index) => InteractiveViewer(
+                transformationController: _zoomController,
+                maxScale: 4,
+                onInteractionEnd: (_) => setState(
+                  () => _isZoomed =
+                      _zoomController.value.getMaxScaleOnAxis() > 1.01,
                 ),
-                onPressed: () => Navigator.pop(context),
+                child: Semantics(
+                  image: true,
+                  label: 'Photo ${index + 1} of ${widget.images.length}',
+                  child: AppImage(
+                    imagePath: widget.images[index],
+                    fit: BoxFit.contain,
+                  ),
+                ),
               ),
             ),
           ),
+          SafeArea(
+            child: Stack(
+              children: [
+                Align(
+                  alignment: Alignment.topRight,
+                  child: IconButton(
+                    tooltip: 'Close',
+                    icon: const Icon(Icons.close, color: AppColors.white),
+                    style: IconButton.styleFrom(
+                      backgroundColor: AppColors.black.withValues(alpha: 0.5),
+                    ),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                ),
+                if (widget.images.length > 1)
+                  Align(
+                    alignment: Alignment.bottomCenter,
+                    child: Padding(
+                      padding: const EdgeInsets.all(AppSpacing.lg),
+                      child: _PhotoCounter(
+                        index: _index,
+                        count: widget.images.length,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ],
+      ),
+    );
+  }
+}
+
+class _PhotoCounter extends StatelessWidget {
+  final int index;
+  final int count;
+
+  const _PhotoCounter({required this.index, required this.count});
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+          horizontal: 10,
+          vertical: AppSpacing.xs,
+        ),
+        decoration: BoxDecoration(
+          color: AppColors.black.withValues(alpha: 0.7),
+          borderRadius: BorderRadius.circular(AppRadius.circular),
+        ),
+        child: Text(
+          '${index + 1} / $count',
+          style: AppTypography.badge.copyWith(color: AppColors.white),
+        ),
       ),
     );
   }

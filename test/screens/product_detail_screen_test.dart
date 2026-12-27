@@ -257,11 +257,12 @@ void main() {
 
     expect(find.text('ONLY 3 LEFT'), findsOneWidget);
     expect(find.text('\$310'), findsOneWidget);
-    expect(find.text('ADD TO BAG'), findsOneWidget);
+    expect(find.textContaining('ADD TO BAG'), findsOneWidget);
 
     // Public review renders and verified buyer can write a review
     expect(find.text('Tailored perfection'), findsOneWidget);
     await tester.ensureVisible(find.text('WRITE A REVIEW'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('WRITE A REVIEW'));
     await tester.pumpAndSettle();
 

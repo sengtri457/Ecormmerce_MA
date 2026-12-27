@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import '../../controllers/wishlist_controller.dart';
 import '../../core/di/app_scope.dart';
 import '../../helpers/app_colors.dart';
+import '../../helpers/app_dimensions.dart';
 import '../../helpers/app_typography.dart';
 import '../../models/product.dart';
 import '../../models/wishlist_item.dart';
@@ -19,6 +20,7 @@ class WishlistScreen extends StatefulWidget {
   final VoidCallback? onNavigateToBag;
   final VoidCallback? onBack;
   final bool showBackButton;
+  final ScrollController? scrollController;
   final Future<void> Function(
     WishlistItem item,
     ProductVariant? variant,
@@ -32,6 +34,7 @@ class WishlistScreen extends StatefulWidget {
     this.onNavigateToBag,
     this.onBack,
     this.showBackButton = true,
+    this.scrollController,
     this.onAddVariantToBag,
   });
 
@@ -40,7 +43,8 @@ class WishlistScreen extends StatefulWidget {
 }
 
 class _WishlistScreenState extends State<WishlistScreen> {
-  final ScrollController _scrollController = ScrollController();
+  late final ScrollController _scrollController =
+      widget.scrollController ?? ScrollController();
   final Map<int, SelectedVariantResult> _selectedVariants = {};
   final Set<int> _selectedItemIds = {};
   bool _didInit = false;
@@ -86,7 +90,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
   @override
   void dispose() {
     _scrollController.removeListener(_onScroll);
-    _scrollController.dispose();
+    if (widget.scrollController == null) _scrollController.dispose();
     super.dispose();
   }
 
@@ -347,64 +351,65 @@ class _WishlistScreenState extends State<WishlistScreen> {
           'WISH LIST',
           style: AppTypography.headingSmall.copyWith(
             letterSpacing: 2.0,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
             fontSize: 15,
             color: AppColors.textPrimary,
           ),
         ),
         actions: [
-          ListenableBuilder(
-            listenable: Listenable.merge([
-              deps.authController,
-              deps.cartController,
-            ]),
-            builder: (context, _) {
-              final bagCount = deps.authController.isLoggedIn
-                  ? deps.cartController.totalQuantity
-                  : 0;
-              return Stack(
-                alignment: Alignment.center,
-                children: [
-                  IconButton(
-                    icon: const Icon(
-                      Icons.shopping_bag_outlined,
-                      color: AppColors.black,
-                      size: 24,
+          if (widget.showBackButton)
+            ListenableBuilder(
+              listenable: Listenable.merge([
+                deps.authController,
+                deps.cartController,
+              ]),
+              builder: (context, _) {
+                final bagCount = deps.authController.isLoggedIn
+                    ? deps.cartController.totalQuantity
+                    : 0;
+                return Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    IconButton(
+                      icon: const Icon(
+                        Icons.shopping_bag_outlined,
+                        color: AppColors.black,
+                        size: 24,
+                      ),
+                      tooltip: 'Shopping Bag',
+                      onPressed: _navigateToBag,
                     ),
-                    tooltip: 'Shopping Bag',
-                    onPressed: _navigateToBag,
-                  ),
-                  if (bagCount > 0)
-                    Positioned(
-                      top: 8,
-                      right: 8,
-                      child: Container(
-                        padding: const EdgeInsets.all(4),
-                        decoration: const BoxDecoration(
-                          color: AppColors.alertRed,
-                          shape: BoxShape.circle,
-                        ),
-                        constraints: const BoxConstraints(
-                          minWidth: 16,
-                          minHeight: 16,
-                        ),
-                        child: Center(
-                          child: Text(
-                            '$bagCount',
-                            style: AppTypography.badge.copyWith(
-                              fontSize: 9,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.white,
-                              height: 1,
+                    if (bagCount > 0)
+                      Positioned(
+                        top: 8,
+                        right: 8,
+                        child: Container(
+                          padding: const EdgeInsets.all(4),
+                          decoration: const BoxDecoration(
+                            color: AppColors.saleRed,
+                            shape: BoxShape.circle,
+                          ),
+                          constraints: const BoxConstraints(
+                            minWidth: 16,
+                            minHeight: 16,
+                          ),
+                          child: Center(
+                            child: Text(
+                              '$bagCount',
+                              style: AppTypography.badge.copyWith(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.white,
+                                height: 1,
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                ],
-              );
-            },
-          ),
+                  ],
+                );
+              },
+            ),
           const SizedBox(width: 8),
         ],
       ),
@@ -460,7 +465,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
                       checked: isAllSelected,
                       child: InkWell(
                         onTap: () => _toggleSelectAll(items),
-                        borderRadius: BorderRadius.circular(4),
+                        borderRadius: BorderRadius.circular(AppRadius.sm),
                         child: MinTapArea(
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
@@ -472,7 +477,9 @@ class _WishlistScreenState extends State<WishlistScreen> {
                                   color: isAllSelected
                                       ? AppColors.black
                                       : Colors.transparent,
-                                  borderRadius: BorderRadius.circular(4),
+                                  borderRadius: BorderRadius.circular(
+                                    AppRadius.sm,
+                                  ),
                                   border: Border.all(
                                     color: isAllSelected
                                         ? AppColors.black
@@ -632,19 +639,12 @@ class _WishlistScreenState extends State<WishlistScreen> {
                 ),
               ),
               Container(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
                 decoration: const BoxDecoration(
                   color: AppColors.white,
                   border: Border(
                     top: BorderSide(color: AppColors.border, width: 1),
                   ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Color(0x0A000000),
-                      blurRadius: 8,
-                      offset: Offset(0, -2),
-                    ),
-                  ],
                 ),
                 child: SafeArea(
                   top: false,
@@ -694,7 +694,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
   Widget _buildGuestPrompt() {
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(32, 24, 32, 110),
+        padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -743,7 +743,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
   Widget _buildErrorState(String message, VoidCallback onRetry) {
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(32, 24, 32, 110),
+        padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -778,7 +778,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
   Widget _buildEmptyState() {
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(32, 24, 32, 110),
+        padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [

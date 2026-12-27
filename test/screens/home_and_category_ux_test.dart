@@ -1,12 +1,17 @@
 import 'dart:async';
 
 import 'package:ecormmerce_ma/core/di/app_scope.dart';
+import 'package:ecormmerce_ma/helpers/app_colors.dart';
 import 'package:ecormmerce_ma/models/category_item.dart';
 import 'package:ecormmerce_ma/models/storefront_models.dart';
+import 'package:ecormmerce_ma/screens/catalog/product_list_screen.dart';
 import 'package:ecormmerce_ma/screens/category/category_screen.dart';
 import 'package:ecormmerce_ma/screens/category/widgets/category_pillar_card.dart';
 import 'package:ecormmerce_ma/screens/home/home_screen.dart';
+import 'package:ecormmerce_ma/screens/home/widgets/category_horizontal_list.dart';
+import 'package:ecormmerce_ma/screens/home/widgets/department_category_grid.dart';
 import 'package:ecormmerce_ma/screens/home/widgets/department_tab_bar.dart';
+import 'package:ecormmerce_ma/screens/home/widgets/home_hero_carousel.dart';
 import 'package:ecormmerce_ma/screens/home/widgets/home_section_header.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -36,7 +41,7 @@ void main() {
   }
 
   Future<void> pumpHome(WidgetTester tester) =>
-      pumpScreen(tester, HomeScreen(onNavigateTab: (_) {}));
+      pumpScreen(tester, const HomeScreen());
 
   Future<void> tapVisible(WidgetTester tester, Finder finder) async {
     await tester.ensureVisible(finder);
@@ -68,7 +73,8 @@ void main() {
       ];
       await pumpHome(tester);
 
-      await tapVisible(tester, find.text('MENS TAILORING'));
+      await tester.tap(find.text('MENS TAILORING'));
+      await tester.pumpAndSettle();
 
       expect(harness.catalogRepo.lastQuery?.departmentId, 'dept-men');
     });
@@ -76,7 +82,7 @@ void main() {
     testWidgets('EXCLUSIVE OFFERS opens featured products', (tester) async {
       await pumpHome(tester);
 
-      await tapVisible(tester, headerAction('EXCLUSIVE OFFERS'));
+      await tapVisible(tester, headerAction('Exclusive Offers'));
 
       expect(harness.catalogRepo.lastQuery?.isFeatured, isTrue);
     });
@@ -86,7 +92,7 @@ void main() {
       await tester.tap(womenTab);
       await tester.pumpAndSettle();
 
-      await tapVisible(tester, headerAction('NEW IN WOMEN'));
+      await tapVisible(tester, headerAction('New in Women'));
 
       expect(harness.catalogRepo.lastQuery?.isNew, isTrue);
       expect(harness.catalogRepo.lastQuery?.departmentId, 'dept-women');
@@ -99,7 +105,7 @@ void main() {
       await tester.tap(womenTab);
       await tester.pumpAndSettle();
 
-      await tapVisible(tester, headerAction('TRENDING IN WOMEN'));
+      await tapVisible(tester, headerAction('Trending in Women'));
 
       expect(harness.catalogRepo.lastQuery?.isFeatured, isTrue);
       expect(harness.catalogRepo.lastQuery?.departmentId, 'dept-women');
@@ -155,17 +161,14 @@ void main() {
 
       gate.complete();
       await tester.pumpAndSettle();
-      expect(find.text('NEW IN WOMEN'), findsOneWidget);
+      expect(find.text('New in Women'), findsOneWidget);
     });
 
     testWidgets('pull to refresh reloads the Home tab', (tester) async {
       await pumpHome(tester);
       expect(harness.storefrontRepo.homeProductRequests, 1);
 
-      await tester.drag(
-        find.byType(SingleChildScrollView).first,
-        const Offset(0, 400),
-      );
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, 400));
       await tester.pumpAndSettle();
 
       expect(harness.storefrontRepo.homeProductRequests, 2);
@@ -177,18 +180,96 @@ void main() {
       await tester.pumpAndSettle();
       expect(harness.storefrontRepo.departmentProductRequests, 1);
 
-      await tester.drag(
-        find.byType(SingleChildScrollView).first,
-        const Offset(0, 400),
-      );
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, 400));
       await tester.pumpAndSettle();
 
       expect(harness.storefrontRepo.departmentProductRequests, 2);
     });
 
-    testWidgets('VIEW ALL is not repeated as Shop Now', (tester) async {
+    testWidgets('View all is not repeated as Shop Now', (tester) async {
       await pumpHome(tester);
       expect(find.text('Shop Now'), findsNothing);
+    });
+
+    testWidgets('the hero fills the width behind the store name', (
+      tester,
+    ) async {
+      await pumpHome(tester);
+      expect(
+        tester.getRect(find.byType(HomeHeroCarousel)).size,
+        const Size(390, 390 * 1.05),
+      );
+      expect(tester.getTopLeft(find.byType(HomeHeroCarousel)), Offset.zero);
+      expect(
+        tester.widget<Text>(find.text('MA ATELIER').first).style!.color,
+        AppColors.white,
+      );
+
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -700));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<Text>(find.text('MA ATELIER').first).style!.color,
+        AppColors.black,
+      );
+    });
+
+    testWidgets('the search field opens search ready to type', (tester) async {
+      await pumpHome(tester);
+      await tapVisible(tester, find.text('Search pieces, designers'));
+      expect(
+        tester
+            .widget<ProductListScreen>(find.byType(ProductListScreen))
+            .autofocusSearch,
+        isTrue,
+      );
+    });
+
+    testWidgets('department tiles open with one tall tile', (tester) async {
+      Future<List<Size>> sizesOf(int count) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: SingleChildScrollView(
+              child: DepartmentCategoryGrid(
+                banners: [
+                  for (var i = 0; i < count; i++)
+                    CategoryBannerItem(
+                      id: '$i',
+                      title: 'Tile $i',
+                      imagePath: '',
+                      slug: '$i',
+                    ),
+                ],
+              ),
+            ),
+          ),
+        );
+        return [
+          for (var i = 0; i < count; i++)
+            tester.getSize(find.byKey(ValueKey('tile-$i'))),
+        ];
+      }
+
+      final three = await sizesOf(3);
+      expect(three[0].height, greaterThan(three[1].height * 2));
+      expect(three[1], three[2]);
+
+      final two = await sizesOf(2);
+      expect(two[0], two[1]);
+    });
+
+    testWidgets('a category without a photo shows its first letter', (
+      tester,
+    ) async {
+      await pumpHome(tester);
+      await tester.tap(womenTab);
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.byType(CategoryHorizontalList),
+          matching: find.text('C'),
+        ),
+        findsWidgets,
+      );
     });
   });
 
@@ -242,7 +323,7 @@ void main() {
       await tester.tap(find.byIcon(Icons.grid_view_sharp));
       await tester.pumpAndSettle();
 
-      expect(find.text('TYPE 5'), findsOneWidget);
+      expect(find.text('Type 5'), findsOneWidget);
     });
 
     testWidgets('grid NEW IN opens new products', (tester) async {
@@ -250,7 +331,7 @@ void main() {
       await tester.tap(find.byIcon(Icons.grid_view_sharp));
       await tester.pumpAndSettle();
 
-      await tapVisible(tester, find.text('NEW IN'));
+      await tapVisible(tester, find.text('New In'));
 
       expect(harness.catalogRepo.lastQuery?.isNew, isTrue);
       expect(harness.catalogRepo.lastQuery?.departmentId, 'dept-women');

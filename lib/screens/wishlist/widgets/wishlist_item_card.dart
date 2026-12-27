@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../helpers/app_colors.dart';
+import '../../../helpers/app_dimensions.dart';
 import '../../../helpers/app_typography.dart';
 import '../../../helpers/currency_helper.dart';
 import '../../../models/product.dart';
@@ -97,7 +98,7 @@ class WishlistItemCard extends StatelessWidget {
                       checked: isSelected,
                       child: InkWell(
                         onTap: () => onSelectedChanged?.call(!isSelected),
-                        borderRadius: BorderRadius.circular(4),
+                        borderRadius: BorderRadius.circular(AppRadius.sm),
                         child: MinTapArea(
                           child: Container(
                             width: 22,
@@ -106,7 +107,7 @@ class WishlistItemCard extends StatelessWidget {
                               color: isSelected
                                   ? AppColors.black
                                   : Colors.transparent,
-                              borderRadius: BorderRadius.circular(4),
+                              borderRadius: BorderRadius.circular(AppRadius.sm),
                               border: Border.all(
                                 color: isSelected
                                     ? AppColors.black
@@ -128,7 +129,7 @@ class WishlistItemCard extends StatelessWidget {
                   ),
 
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
                     child: SizedBox(
                       width: 95,
                       height: 130,
@@ -188,7 +189,7 @@ class WishlistItemCard extends StatelessWidget {
                               effectivePrice.toCurrency(),
                               style: AppTypography.headingSmall.copyWith(
                                 fontSize: 15,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w700,
                                 color: AppColors.textPrimary,
                               ),
                             ),
@@ -214,7 +215,7 @@ class WishlistItemCard extends StatelessWidget {
                                   child: Text(
                                     '-${item.discountPercent}%',
                                     style: AppTypography.badge.copyWith(
-                                      fontSize: 9,
+                                      fontSize: 10,
                                       fontWeight: FontWeight.w700,
                                       color: AppColors.saleRed,
                                     ),
@@ -240,14 +241,14 @@ class WishlistItemCard extends StatelessWidget {
                                   : AppColors.terracotta.withValues(
                                       alpha: 0.12,
                                     ),
-                              borderRadius: BorderRadius.circular(3),
+                              borderRadius: BorderRadius.circular(AppRadius.sm),
                             ),
                             child: Text(
                               isVariantOutOfStock
                                   ? 'OUT OF STOCK'
                                   : 'ONLY ${effectiveVariant!.stockQuantity} LEFT',
                               style: AppTypography.badge.copyWith(
-                                fontSize: 9,
+                                fontSize: 10,
                                 fontWeight: FontWeight.w700,
                                 letterSpacing: 0.6,
                                 color: isVariantOutOfStock
@@ -275,7 +276,7 @@ class WishlistItemCard extends StatelessWidget {
                                     context,
                                     effectiveVariant,
                                   ),
-                                  borderRadius: BorderRadius.circular(4),
+                                  borderRadius: BorderRadius.circular(AppRadius.sm),
                                   child: MinTapArea(
                                     child: Container(
                                       padding: const EdgeInsets.symmetric(
@@ -284,7 +285,7 @@ class WishlistItemCard extends StatelessWidget {
                                       ),
                                       decoration: BoxDecoration(
                                         color: AppColors.surfaceLight,
-                                        borderRadius: BorderRadius.circular(4),
+                                        borderRadius: BorderRadius.circular(AppRadius.sm),
                                         border: Border.all(
                                           color: AppColors.border,
                                         ),
@@ -327,7 +328,7 @@ class WishlistItemCard extends StatelessWidget {
                                     _openSizePicker(context, effectiveVariant);
                                   }
                                 },
-                                borderRadius: BorderRadius.circular(4),
+                                borderRadius: BorderRadius.circular(AppRadius.sm),
                                 child: MinTapArea(
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(
@@ -338,7 +339,7 @@ class WishlistItemCard extends StatelessWidget {
                                       color: isVariantOutOfStock
                                           ? AppColors.surfaceSubtle
                                           : AppColors.black,
-                                      borderRadius: BorderRadius.circular(4),
+                                      borderRadius: BorderRadius.circular(AppRadius.sm),
                                     ),
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,

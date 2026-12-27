@@ -256,7 +256,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
             'ORDER DETAILS',
             style: AppTypography.headingSmall.copyWith(
               letterSpacing: 1.6,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               fontSize: 15,
             ),
           ),
@@ -381,7 +381,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                       : 'Order ${widget.orderId}',
                   style: AppTypography.headingMedium.copyWith(
                     fontSize: 16,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 if (detail != null)
@@ -392,13 +392,13 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                     ),
                     decoration: BoxDecoration(
                       color: badgeColor.withValues(alpha: 0.10),
-                      borderRadius: BorderRadius.circular(4),
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
                     ),
                     child: Text(
                       detail.status.label.toUpperCase(),
                       style: AppTypography.badge.copyWith(
-                        fontSize: 9,
-                        fontWeight: FontWeight.w800,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
                         color: badgeColor,
                         letterSpacing: 0.6,
                       ),
@@ -463,7 +463,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                   'REFUND ${refund.status.label.toUpperCase()}',
                   style: AppTypography.badge.copyWith(
                     fontSize: 11,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     color: color,
                     letterSpacing: 0.8,
                   ),
@@ -507,7 +507,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                 'VIEW REFUND DETAILS',
                 style: AppTypography.badge.copyWith(
                   fontSize: 11,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   color: color,
                   decoration: TextDecoration.underline,
                 ),
@@ -559,7 +559,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                 minimumSize: const Size.fromHeight(48),
                 side: const BorderSide(color: AppColors.alertRed, width: 1),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(6),
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
               ),
               child: _orderController!.isCancelling
@@ -1008,7 +1008,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
             value,
             textAlign: TextAlign.right,
             style: AppTypography.bodySmall.copyWith(
-              fontWeight: bold ? FontWeight.w800 : FontWeight.w600,
+              fontWeight: bold ? FontWeight.w700 : FontWeight.w600,
               color: AppColors.textPrimary,
             ),
           ),

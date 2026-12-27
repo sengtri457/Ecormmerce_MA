@@ -124,7 +124,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     return Scaffold(
       backgroundColor: AppColors.surfaceLight,
       appBar: AppBar(
-        backgroundColor: AppColors.white,
+        backgroundColor: AppColors.background,
         elevation: 0,
         centerTitle: true,
         leading: IconButton(
@@ -140,7 +140,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           'EDIT PROFILE',
           style: AppTypography.headingSmall.copyWith(
             letterSpacing: 1.4,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
             fontSize: 15,
           ),
         ),

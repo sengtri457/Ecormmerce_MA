@@ -2,88 +2,49 @@ import 'package:flutter/material.dart';
 import '../../../helpers/app_colors.dart';
 import '../../../helpers/app_dimensions.dart';
 import '../../../helpers/app_typography.dart';
+import '../../../helpers/currency_helper.dart';
 import '../../../widgets/app_button.dart';
-import '../../../widgets/min_tap_area.dart';
 
-/// Bottom bar with size selector, quantity stepper and Add to Bag button.
+/// Bottom bar with the chosen size and the Add to Bag button.
 class ProductBottomBar extends StatelessWidget {
-  final int quantity;
   final String selectedSize;
   final bool isOneSize;
   final bool isOutOfStock;
   final bool isLoading;
   final bool isUnavailable;
-  final int? maxQuantity;
-  final VoidCallback onIncrement;
-  final VoidCallback onDecrement;
+
+  /// Confirms on the button that the item is in the bag.
+  final bool isSuccess;
+  final double? unitPrice;
   final VoidCallback onAddToBag;
   final VoidCallback onOpenSizePicker;
 
   const ProductBottomBar({
     super.key,
-    required this.quantity,
     required this.selectedSize,
     this.isOneSize = false,
     this.isOutOfStock = false,
     this.isLoading = false,
     this.isUnavailable = false,
-    this.maxQuantity,
-    required this.onIncrement,
-    required this.onDecrement,
+    this.isSuccess = false,
+    this.unitPrice,
     required this.onAddToBag,
     required this.onOpenSizePicker,
   });
 
-  Widget _stepButton({
-    required IconData icon,
-    required String label,
-    required BorderRadius borderRadius,
-    required VoidCallback? onTap,
-  }) {
-    return Semantics(
-      container: true,
-      button: true,
-      enabled: onTap != null,
-      label: label,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: borderRadius,
-          onTap: onTap,
-          child: MinTapArea(
-            child: Icon(
-              icon,
-              size: 16,
-              color: onTap != null ? AppColors.black : AppColors.placeholder,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final isBlocked = isUnavailable || isOutOfStock;
-    final canIncrement =
-        !isBlocked && (maxQuantity == null || quantity < maxQuantity!);
-    final canDecrement = !isBlocked && quantity > 1;
+    final price = unitPrice;
 
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.lg,
         vertical: AppSpacing.md,
       ),
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         color: AppColors.white,
-        border: const Border(top: BorderSide(color: AppColors.border)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 8,
-            offset: const Offset(0, -3),
-          ),
-        ],
+        border: Border(top: BorderSide(color: AppColors.border)),
       ),
       child: SafeArea(
         top: false,
@@ -91,32 +52,29 @@ class ProductBottomBar extends StatelessWidget {
           children: [
             InkWell(
               onTap: onOpenSizePicker,
-              borderRadius: BorderRadius.circular(AppRadius.sm),
+              borderRadius: BorderRadius.circular(AppRadius.control),
               child: Container(
-                height: 48,
-                padding: const EdgeInsets.symmetric(horizontal: 12),
+                height: 52,
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
                 decoration: BoxDecoration(
-                  color: AppColors.surfaceLight,
-                  border: Border.all(color: AppColors.border, width: 1.0),
-                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                  border: Border.all(color: AppColors.borderDark),
+                  borderRadius: BorderRadius.circular(AppRadius.control),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 72),
+                      constraints: const BoxConstraints(maxWidth: 88),
                       child: Text(
-                        isOneSize ? 'OS' : selectedSize,
+                        isOneSize || selectedSize.isEmpty
+                            ? 'One size'
+                            : 'Size: $selectedSize',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTypography.headingSmall.copyWith(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
-                        ),
+                        style: AppTypography.headingSmall,
                       ),
                     ),
-                    const SizedBox(width: 4),
+                    const SizedBox(width: AppSpacing.xs),
                     const Icon(
                       Icons.keyboard_arrow_down,
                       size: 16,
@@ -126,65 +84,19 @@ class ProductBottomBar extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: AppSpacing.sm),
-            Container(
-              height: 48,
-              decoration: BoxDecoration(
-                color: AppColors.surfaceLight,
-                border: Border.all(color: AppColors.border, width: 1.0),
-                borderRadius: BorderRadius.circular(AppRadius.sm),
-              ),
-              child: Row(
-                children: [
-                  _stepButton(
-                    icon: Icons.remove,
-                    label: 'Decrease quantity',
-                    borderRadius: const BorderRadius.horizontal(
-                      left: Radius.circular(AppRadius.sm),
-                    ),
-                    onTap: canDecrement ? onDecrement : null,
-                  ),
-                  SizedBox(
-                    width: 20,
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        '$quantity',
-                        semanticsLabel: 'Quantity $quantity',
-                        style: AppTypography.headingSmall.copyWith(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ),
-                  _stepButton(
-                    icon: Icons.add,
-                    label: 'Increase quantity',
-                    borderRadius: const BorderRadius.horizontal(
-                      right: Radius.circular(AppRadius.sm),
-                    ),
-                    onTap: canIncrement ? onIncrement : null,
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.md),
             Expanded(
               child: AppButton(
                 text: isUnavailable
                     ? 'UNAVAILABLE'
-                    : (isOutOfStock ? 'OUT OF STOCK' : 'ADD TO BAG'),
+                    : isOutOfStock
+                    ? 'OUT OF STOCK'
+                    : price == null
+                    ? 'ADD TO BAG'
+                    : 'ADD TO BAG · ${price.toCurrency()}',
                 isLoading: isLoading,
-                // Narrow phones need the room for the label.
-                icon: isBlocked || MediaQuery.sizeOf(context).width < 360
-                    ? null
-                    : const Icon(
-                        Icons.shopping_bag_outlined,
-                        color: AppColors.white,
-                        size: 18,
-                      ),
-                height: 48,
+                isSuccess: isSuccess,
+                borderRadius: AppRadius.control,
                 onPressed: isBlocked ? null : onAddToBag,
               ),
             ),

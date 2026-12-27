@@ -18,22 +18,28 @@ class _MainNavScreenState extends State<MainNavScreen> {
   int _currentIndex = 0;
   late final List<Widget> _screens;
 
+  // One per tab that scrolls back to the top when it is tapped again.
+  final _scrollControllers = List.generate(4, (_) => ScrollController());
+
   @override
   void initState() {
     super.initState();
     _screens = [
-      HomeScreen(onNavigateTab: _onTabTapped),
+      HomeScreen(scrollController: _scrollControllers[0]),
       CategoryScreen(
         showBackButton: false,
+        scrollController: _scrollControllers[1],
         onNavigateToBag: () => _onTabTapped(3),
       ),
       WishlistScreen(
         showBackButton: false,
+        scrollController: _scrollControllers[2],
         onNavigateToBag: () => _onTabTapped(3),
         onBack: () => _onTabTapped(0),
       ),
       ShoppingBagScreen(
         showBackButton: false,
+        scrollController: _scrollControllers[3],
         onNavigateToWishlist: () => _onTabTapped(2),
         onBack: () => _onTabTapped(0),
       ),
@@ -42,6 +48,28 @@ class _MainNavScreenState extends State<MainNavScreen> {
         onNavigateToWishlist: () => _onTabTapped(2),
       ),
     ];
+  }
+
+  @override
+  void dispose() {
+    for (final controller in _scrollControllers) {
+      controller.dispose();
+    }
+    super.dispose();
+  }
+
+  void _scrollToTop(int index) {
+    final controller = _scrollControllers.elementAtOrNull(index);
+    if (controller == null || !controller.hasClients) return;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      controller.jumpTo(0);
+    } else {
+      controller.animateTo(
+        0,
+        duration: const Duration(milliseconds: 350),
+        curve: Curves.easeOutCubic,
+      );
+    }
   }
 
   void _onTabTapped(int index) {
@@ -62,8 +90,20 @@ class _MainNavScreenState extends State<MainNavScreen> {
         }
       },
       child: Scaffold(
-        extendBody: true,
-        body: IndexedStack(index: _currentIndex, children: _screens),
+        body: IndexedStack(
+          index: _currentIndex,
+          children: [
+            for (final (index, screen) in _screens.indexed)
+              AnimatedOpacity(
+                opacity: index == _currentIndex ? 1 : 0,
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : const Duration(milliseconds: 150),
+                curve: Curves.easeOut,
+                child: screen,
+              ),
+          ],
+        ),
         bottomNavigationBar: ListenableBuilder(
           listenable: Listenable.merge([
             deps.authController,
@@ -74,6 +114,7 @@ class _MainNavScreenState extends State<MainNavScreen> {
             return GlassFloatingNavBar(
               currentIndex: _currentIndex,
               onTap: _onTabTapped,
+              onReselect: _scrollToTop,
               bagBadgeCount: deps.authController.isLoggedIn
                   ? deps.cartController.totalQuantity
                   : 0,

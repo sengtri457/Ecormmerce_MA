@@ -103,7 +103,7 @@ class UserProfileScreen extends StatelessWidget {
       context: context,
       backgroundColor: AppColors.white,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
       ),
       builder: (ctx) => SafeArea(
         child: SingleChildScrollView(
@@ -191,7 +191,7 @@ class UserProfileScreen extends StatelessWidget {
                   Text(
                     label.toUpperCase(),
                     style: AppTypography.badge.copyWith(
-                      fontSize: 9,
+                      fontSize: 10,
                       color: AppColors.textSecondary,
                       letterSpacing: 0.8,
                     ),
@@ -225,7 +225,7 @@ class UserProfileScreen extends StatelessWidget {
       context: context,
       backgroundColor: AppColors.white,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
       ),
       builder: (ctx) => SafeArea(
         child: SingleChildScrollView(
@@ -253,7 +253,7 @@ class UserProfileScreen extends StatelessWidget {
                       '${settings.refundWindowDays} Days Refund Window',
                       style: AppTypography.headingSmall.copyWith(
                         fontSize: 13,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                     const SizedBox(height: 6),
@@ -326,7 +326,7 @@ class UserProfileScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.surfaceLight,
       appBar: AppBar(
-        backgroundColor: AppColors.white,
+        backgroundColor: AppColors.background,
         elevation: 0,
         centerTitle: true,
         automaticallyImplyLeading: false,
@@ -449,7 +449,7 @@ class UserProfileScreen extends StatelessWidget {
                         width: 1.0,
                       ),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(6),
+                        borderRadius: BorderRadius.circular(AppRadius.sm),
                       ),
                     ),
                     child: Text(
@@ -460,7 +460,7 @@ class UserProfileScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(height: 110),
+                const SizedBox(height: 32),
               ],
             ),
           );

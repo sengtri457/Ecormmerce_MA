@@ -71,7 +71,7 @@ void main() {
       // 2. Page opens on in-stock variant 'M'; guest signs in
       expect(find.text('ONLY 5 LEFT'), findsOneWidget);
 
-      await tester.tap(find.text('ADD TO BAG'));
+      await tester.tap(find.textContaining('ADD TO BAG'));
       await tester.pumpAndSettle();
       expect(find.byType(SignInScreen), findsOneWidget);
 

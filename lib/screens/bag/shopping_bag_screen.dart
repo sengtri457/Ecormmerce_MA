@@ -26,12 +26,14 @@ class ShoppingBagScreen extends StatefulWidget {
   final VoidCallback? onNavigateToWishlist;
   final VoidCallback? onBack;
   final bool showBackButton;
+  final ScrollController? scrollController;
 
   const ShoppingBagScreen({
     super.key,
     this.onNavigateToWishlist,
     this.onBack,
     this.showBackButton = true,
+    this.scrollController,
   });
 
   @override
@@ -263,21 +265,22 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
           'SHOPPING BAG',
           style: AppTypography.headingSmall.copyWith(
             letterSpacing: 2.0,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
             fontSize: 15,
             color: AppColors.textPrimary,
           ),
         ),
         actions: [
-          IconButton(
-            icon: const Icon(
-              Icons.favorite_border,
-              color: AppColors.black,
-              size: 24,
+          if (widget.showBackButton)
+            IconButton(
+              icon: const Icon(
+                Icons.favorite_border,
+                color: AppColors.black,
+                size: 24,
+              ),
+              tooltip: 'Wishlist',
+              onPressed: _navigateToWishlist,
             ),
-            tooltip: 'Wishlist',
-            onPressed: _navigateToWishlist,
-          ),
           const SizedBox(width: 8),
         ],
       ),
@@ -342,6 +345,7 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
                   color: AppColors.black,
                   onRefresh: () => cart.loadCart(refresh: true),
                   child: SingleChildScrollView(
+                    controller: widget.scrollController,
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.only(bottom: 24),
                     child: Column(
@@ -528,7 +532,7 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
             checked: isAllSelected,
             child: InkWell(
               onTap: onToggleSelectAll,
-              borderRadius: BorderRadius.circular(4),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
               child: MinTapArea(
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -540,7 +544,7 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
                         color: isAllSelected
                             ? AppColors.black
                             : Colors.transparent,
-                        borderRadius: BorderRadius.circular(4),
+                        borderRadius: BorderRadius.circular(AppRadius.sm),
                         border: Border.all(
                           color: isAllSelected
                               ? AppColors.black
@@ -594,7 +598,7 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
   Widget _buildGuestPrompt() {
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(32, 24, 32, 110),
+        padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -643,7 +647,7 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
   Widget _buildErrorState(String message, VoidCallback onRetry) {
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(32, 24, 32, 110),
+        padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -700,7 +704,7 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
             'COMPLETE YOUR LOOK',
             style: AppTypography.headingSmall.copyWith(
               fontSize: 13,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               letterSpacing: 1.0,
               color: AppColors.textPrimary,
             ),
@@ -776,7 +780,7 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
                         product.brand.toUpperCase(),
                         style: AppTypography.badge.copyWith(
                           fontSize: 11,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           color: AppColors.black,
                         ),
                         maxLines: 1,
@@ -796,7 +800,7 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
                         product.price.toCurrency(),
                         style: AppTypography.badge.copyWith(
                           fontSize: 12,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           color: AppColors.black,
                         ),
                       ),

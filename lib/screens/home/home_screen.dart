@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../controllers/storefront_controller.dart';
 import '../../core/di/app_scope.dart';
 import '../../helpers/app_colors.dart';
@@ -12,6 +13,8 @@ import '../../models/recommendation_models.dart';
 import '../../services/department_repository.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_wireframe.dart';
+import '../../widgets/atelier_wordmark.dart';
+import '../../widgets/product_card.dart';
 import '../../widgets/trust_badges.dart';
 import '../catalog/product_list_screen.dart';
 import '../product/product_detail_screen.dart';
@@ -25,9 +28,9 @@ import 'widgets/home_section_header.dart';
 import 'widgets/product_horizontal_list.dart';
 
 class HomeScreen extends StatefulWidget {
-  final Function(int) onNavigateTab;
+  final ScrollController? scrollController;
 
-  const HomeScreen({super.key, required this.onNavigateTab});
+  const HomeScreen({super.key, this.scrollController});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -35,6 +38,8 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final PageController _carouselController = PageController();
+  late final ScrollController _scrollController =
+      widget.scrollController ?? ScrollController();
   int _currentCarouselIndex = 0;
   String _selectedGender = 'home';
 
@@ -78,6 +83,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void dispose() {
     _carouselController.dispose();
+    if (widget.scrollController == null) _scrollController.dispose();
     super.dispose();
   }
 
@@ -141,10 +147,15 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  void _navigateToProductDetail(Product product) {
+  void _navigateToProductDetail(Product product, String heroScope) {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => ProductDetailScreen(product: product)),
+      MaterialPageRoute(
+        builder: (_) => ProductDetailScreen(
+          product: product,
+          heroTag: ProductCard.heroTagFor(heroScope, product),
+        ),
+      ),
     );
   }
 
@@ -167,8 +178,127 @@ class _HomeScreenState extends State<HomeScreen> {
       MaterialPageRoute(
         builder: (_) => ProductDetailScreen(
           product: item.product,
+          heroTag: ProductCard.heroTagFor('home_for_you', item.product),
           sourceSurface: RecommendationSurface.homeForYou,
           sourceStrategy: item.strategy,
+        ),
+      ),
+    );
+  }
+
+  void _openSearch() {
+    final isHomeTab = _selectedGender == 'home';
+    _navigateToCatalog(
+      title: isHomeTab
+          ? 'Search Store'
+          : 'Search ${_selectedGender.toUpperCase()}',
+      slug: isHomeTab ? 'all' : _selectedGender,
+      autofocusSearch: true,
+    );
+  }
+
+  /// The hero sits behind the bar until the page scrolls past it.
+  Widget _buildHeroAppBar(Widget hero) {
+    final topInset = MediaQuery.paddingOf(context).top;
+    final expandedHeight = HomeHeroCarousel.heightFor(context) - topInset;
+
+    return ListenableBuilder(
+      listenable: _scrollController,
+      builder: (context, _) {
+        // The photo fades over the last toolbar height, so the ink changes
+        // halfway through that.
+        final isOverPhoto =
+            !_scrollController.hasClients ||
+            _scrollController.offset < expandedHeight - kToolbarHeight * 1.5;
+        final ink = isOverPhoto ? AppColors.white : AppColors.black;
+
+        return SliverAppBar(
+          pinned: true,
+          centerTitle: true,
+          expandedHeight: expandedHeight,
+          backgroundColor: AppColors.background,
+          systemOverlayStyle: isOverPhoto
+              ? SystemUiOverlayStyle.light
+              : SystemUiOverlayStyle.dark,
+          shape: isOverPhoto
+              ? null
+              : const Border(bottom: BorderSide(color: AppColors.border)),
+          title: AtelierWordmark(color: ink),
+          actions: [
+            IconButton(
+              icon: Icon(Icons.search, color: ink, size: 22),
+              tooltip: 'Search',
+              onPressed: _openSearch,
+            ),
+            const SizedBox(width: AppSpacing.xs),
+          ],
+          flexibleSpace: FlexibleSpaceBar(
+            collapseMode: CollapseMode.pin,
+            background: Stack(
+              children: [
+                hero,
+                // Keeps the logo readable on light photos.
+                IgnorePointer(
+                  child: Container(
+                    height: topInset + kToolbarHeight + AppSpacing.xxl,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          AppColors.black.withValues(alpha: 0.55),
+                          AppColors.black.withValues(alpha: 0),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildSearchField() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+      child: Semantics(
+        button: true,
+        child: Material(
+          color: AppColors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.control),
+            side: const BorderSide(color: AppColors.border),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: _openSearch,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.search,
+                    size: 20,
+                    color: AppColors.placeholder,
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Text(
+                      'Search pieces, designers',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.bodyMedium.copyWith(
+                        color: AppColors.placeholder,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );
@@ -253,202 +383,151 @@ class _HomeScreenState extends State<HomeScreen> {
             ? storefront.departments.map(_departmentTile).toList()
             : allCategories.map(DepartmentCategoryGrid.bannerFor).toList();
 
+        final departmentName =
+            _selectedGender[0].toUpperCase() + _selectedGender.substring(1);
         final String newArrivalsTitle = isHomeTab
-            ? 'EXCLUSIVE OFFERS'
+            ? 'Exclusive Offers'
             : (isAccessoryTab
-                  ? 'NEW IN ACCESSORIES'
-                  : 'NEW IN ${_selectedGender.toUpperCase()}');
+                  ? 'New in Accessories'
+                  : 'New in $departmentName');
 
         final String trendingTitle = isHomeTab
-            ? 'BEST SELLING'
+            ? 'Best Selling'
             : (isAccessoryTab
-                  ? 'TRENDING ACCESSORIES'
-                  : 'TRENDING IN ${_selectedGender.toUpperCase()}');
+                  ? 'Trending Accessories'
+                  : 'Trending in $departmentName');
 
         final String categoriesTitle = isHomeTab
-            ? 'SHOP BY DEPARTMENT'
+            ? 'Shop by Department'
             : (isAccessoryTab
-                  ? 'ACCESSORY CATEGORIES'
-                  : '${_selectedGender.toUpperCase()} CATEGORIES');
+                  ? 'Accessory Categories'
+                  : '$departmentName Categories');
+
+        final hero = HomeHeroCarousel(
+          controller: _carouselController,
+          slides: heroSlides,
+          currentIndex: _currentCarouselIndex,
+          promoColor: department.promoBox.color,
+          onPageChanged: (idx) => setState(() => _currentCarouselIndex = idx),
+          onSlideTap: (slide) => _navigateToCatalog(
+            title: slide.category,
+            slug: slide.departmentSlug ?? (isHomeTab ? 'all' : _selectedGender),
+          ),
+        );
 
         return Scaffold(
           backgroundColor: AppColors.background,
-          appBar: AppBar(
-            backgroundColor: AppColors.background,
-            elevation: 0,
-            centerTitle: true,
-            leading: IconButton(
-              icon: const Icon(Icons.search, color: AppColors.black, size: 22),
-              tooltip: 'Search',
-              onPressed: () => _navigateToCatalog(
-                title: isHomeTab
-                    ? 'Search Store'
-                    : 'Search ${_selectedGender.toUpperCase()}',
-                slug: isHomeTab ? 'all' : _selectedGender,
-                autofocusSearch: true,
-              ),
-            ),
-            title: Image.asset(
-              'assets/images/logoDevs.png',
-              height: 40,
-              fit: BoxFit.contain,
-              errorBuilder: (context, error, stackTrace) => Text(
-                'MA STUDIO',
-                style: AppTypography.headingLarge.copyWith(
-                  fontSize: 22,
-                  letterSpacing: 3.5,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-            actions: [
-              ListenableBuilder(
-                listenable: Listenable.merge([
-                  deps.authController,
-                  deps.cartController,
-                ]),
-                builder: (context, _) {
-                  final bagCount = deps.authController.isLoggedIn
-                      ? deps.cartController.totalQuantity
-                      : 0;
-                  return IconButton(
-                    icon: Badge.count(
-                      count: bagCount,
-                      maxCount: 99,
-                      isLabelVisible: bagCount > 0,
-                      backgroundColor: AppColors.saleRed,
-                      textColor: AppColors.white,
-                      child: const Icon(
-                        Icons.shopping_bag_outlined,
-                        color: AppColors.black,
-                        size: 22,
-                      ),
-                    ),
-                    tooltip: 'Shopping Bag',
-                    onPressed: () => widget.onNavigateTab(3),
-                  );
-                },
-              ),
-              const SizedBox(width: 8),
-            ],
-          ),
           body: RefreshIndicator(
             color: AppColors.black,
+            edgeOffset: MediaQuery.paddingOf(context).top + kToolbarHeight,
             onRefresh: _refresh,
-            child: SingleChildScrollView(
+            child: CustomScrollView(
+              controller: _scrollController,
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.only(bottom: 110),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  DepartmentTabBar(
-                    selectedDepartmentId: _selectedGender,
-                    onDepartmentSelected: _onDepartmentSelected,
-                  ),
-
-                  const SizedBox(height: AppSpacing.md),
-                  HomeHeroCarousel(
-                    controller: _carouselController,
-                    slides: heroSlides,
-                    currentIndex: _currentCarouselIndex,
-                    promoColor: department.promoBox.color,
-                    onPageChanged: (idx) =>
-                        setState(() => _currentCarouselIndex = idx),
-                    onSlideTap: (slide) => _navigateToCatalog(
-                      title: slide.category,
-                      slug:
-                          slide.departmentSlug ??
-                          (isHomeTab ? 'all' : _selectedGender),
-                    ),
-                  ),
-
-                  if (shortcuts.isNotEmpty) ...[
-                    const SizedBox(height: AppSpacing.lg),
-                    CategoryHorizontalList(
-                      items: shortcuts,
-                      onItemTap: (pill) => _navigateToCatalog(
-                        title: pill.label,
-                        slug: isHomeTab ? 'all' : _selectedGender,
-                        subcategoryId: pill.id,
+              slivers: [
+                _buildHeroAppBar(hero),
+                SliverToBoxAdapter(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      DepartmentTabBar(
+                        selectedDepartmentId: _selectedGender,
+                        onDepartmentSelected: _onDepartmentSelected,
                       ),
-                    ),
-                  ],
 
-                  if (forYouFeed.isNotEmpty)
-                    _buildForYouSection(
-                      deps: deps,
-                      feed: forYouFeed,
-                      isHomeTab: isHomeTab,
-                    ),
+                      _buildSearchField(),
+                      if (shortcuts.isNotEmpty) ...[
+                        const SizedBox(height: AppSpacing.lg),
+                        CategoryHorizontalList(
+                          items: shortcuts,
+                          onItemTap: (pill) => _navigateToCatalog(
+                            title: pill.label,
+                            slug: isHomeTab ? 'all' : _selectedGender,
+                            subcategoryId: pill.id,
+                          ),
+                        ),
+                      ],
 
-                  _buildProductSection(
-                    storefront: storefront,
-                    title: newArrivalsTitle,
-                    subtitle:
-                        'Handpicked daily from the world\'s finest ateliers and boutiques',
-                    actionText: 'VIEW ALL',
-                    products: displayProducts,
-                    onActionTap: () => _navigateToCatalog(
-                      title: newArrivalsTitle,
-                      slug: isHomeTab ? 'all' : _selectedGender,
-                      isNew: isHomeTab ? null : true,
-                      isFeatured: isHomeTab ? true : null,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  DepartmentPromoBanner(
-                    promo: department.promoBox,
-                    onTap: () => _navigateToCatalog(
-                      title: isHomeTab
-                          ? 'Flagship Sale'
-                          : '${_selectedGender.toUpperCase()} Sale',
-                      slug: isHomeTab ? 'all' : _selectedGender,
-                    ),
-                  ),
-                  _buildProductSection(
-                    storefront: storefront,
-                    title: trendingTitle,
-                    actionText: 'VIEW ALL',
-                    products: trendingProducts,
-                    onActionTap: () => _navigateToCatalog(
-                      title: trendingTitle,
-                      slug: isHomeTab ? 'all' : _selectedGender,
-                      // The backend has no best-selling filter for Home.
-                      isFeatured: isHomeTab ? null : true,
-                    ),
-                  ),
-                  if (tiles.isNotEmpty) ...[
-                    const SizedBox(height: AppSpacing.xxl),
-                    HomeSectionHeader(
-                      title: categoriesTitle,
-                      actionText: 'EXPLORE',
-                      onActionTap: () => _navigateToCatalog(
-                        title: isHomeTab ? 'All Products' : categoriesTitle,
-                        slug: isHomeTab ? 'all' : _selectedGender,
+                      if (forYouFeed.isNotEmpty)
+                        _buildForYouSection(
+                          deps: deps,
+                          feed: forYouFeed,
+                          isHomeTab: isHomeTab,
+                        ),
+
+                      _buildProductSection(
+                        storefront: storefront,
+                        title: newArrivalsTitle,
+                        subtitle:
+                            'Handpicked daily from the world\'s finest ateliers and boutiques',
+                        actionText: 'View all',
+                        products: displayProducts,
+                        heroScope: 'home_new',
+                        onActionTap: () => _navigateToCatalog(
+                          title: newArrivalsTitle,
+                          slug: isHomeTab ? 'all' : _selectedGender,
+                          isNew: isHomeTab ? null : true,
+                          isFeatured: isHomeTab ? true : null,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    DepartmentCategoryGrid(
-                      banners: tiles,
-                      onBannerTap: (tile) => _navigateToCatalog(
-                        title: tile.title,
-                        slug: isHomeTab ? tile.slug : _selectedGender,
-                        categoryId: isHomeTab ? null : tile.id,
+                      const SizedBox(height: AppSpacing.lg),
+                      DepartmentPromoBanner(
+                        promo: department.promoBox,
+                        onTap: () => _navigateToCatalog(
+                          title: isHomeTab
+                              ? 'Flagship Sale'
+                              : '$departmentName Sale',
+                          slug: isHomeTab ? 'all' : _selectedGender,
+                        ),
                       ),
-                    ),
-                  ] else
-                    const SizedBox(height: AppSpacing.xxl),
-                  EditorialLookbookCard(
-                    lookbook: department.lookbook,
-                    onViewLookbook: () => _navigateToCatalog(
-                      title: department.lookbook.categoryTitle,
-                      slug: isHomeTab ? 'all' : _selectedGender,
-                    ),
+                      _buildProductSection(
+                        storefront: storefront,
+                        title: trendingTitle,
+                        actionText: 'View all',
+                        products: trendingProducts,
+                        heroScope: 'home_trending',
+                        onActionTap: () => _navigateToCatalog(
+                          title: trendingTitle,
+                          slug: isHomeTab ? 'all' : _selectedGender,
+                          // The backend has no best-selling filter for Home.
+                          isFeatured: isHomeTab ? null : true,
+                        ),
+                      ),
+                      if (tiles.isNotEmpty) ...[
+                        const SizedBox(height: AppSpacing.xxl),
+                        HomeSectionHeader(
+                          title: categoriesTitle,
+                          actionText: 'Explore',
+                          onActionTap: () => _navigateToCatalog(
+                            title: isHomeTab ? 'All Products' : categoriesTitle,
+                            slug: isHomeTab ? 'all' : _selectedGender,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        DepartmentCategoryGrid(
+                          banners: tiles,
+                          onBannerTap: (tile) => _navigateToCatalog(
+                            title: tile.title,
+                            slug: isHomeTab ? tile.slug : _selectedGender,
+                            categoryId: isHomeTab ? null : tile.id,
+                          ),
+                        ),
+                      ] else
+                        const SizedBox(height: AppSpacing.xxl),
+                      EditorialLookbookCard(
+                        lookbook: department.lookbook,
+                        onViewLookbook: () => _navigateToCatalog(
+                          title: department.lookbook.categoryTitle,
+                          slug: isHomeTab ? 'all' : _selectedGender,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.xxxl),
+                      TrustBadges(settings: storefront.settings),
+                      const SizedBox(height: AppSpacing.xxxl),
+                    ],
                   ),
-                  const SizedBox(height: AppSpacing.xxxl),
-                  TrustBadges(settings: storefront.settings),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         );
@@ -495,21 +574,22 @@ class _HomeScreenState extends State<HomeScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SizedBox(height: 24),
+        const SizedBox(height: AppSpacing.xxxl),
         HomeSectionHeader(
-          title: 'FOR YOU',
+          title: 'For You',
           subtitle: feed.strategy == RecommendationStrategy.trendingFallback
               ? 'Trending in stock right now'
               : 'Picked for your style',
-          actionText: 'VIEW ALL',
+          actionText: 'View all',
           onActionTap: () => _navigateToCatalog(
-            title: 'FOR YOU',
+            title: 'For You',
             slug: isHomeTab ? 'all' : _selectedGender,
           ),
         ),
         const SizedBox(height: 12),
         ProductHorizontalList(
           products: products,
+          heroScope: 'home_for_you',
           onProductTap: (product) {
             final index = feed.items.indexWhere(
               (item) => item.product.id == product.id,
@@ -517,7 +597,7 @@ class _HomeScreenState extends State<HomeScreen> {
             if (index >= 0) {
               _onRecommendedTap(deps, feed.items[index], index);
             } else {
-              _navigateToProductDetail(product);
+              _navigateToProductDetail(product, 'home_for_you');
             }
           },
         ),
@@ -531,13 +611,14 @@ class _HomeScreenState extends State<HomeScreen> {
     String? subtitle,
     required String actionText,
     required List<Product> products,
+    required String heroScope,
     required VoidCallback onActionTap,
   }) {
     if (products.isEmpty) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SizedBox(height: 24),
+          const SizedBox(height: AppSpacing.xxxl),
           HomeSectionHeader(
             title: title,
             subtitle: subtitle,
@@ -547,13 +628,13 @@ class _HomeScreenState extends State<HomeScreen> {
           const SizedBox(height: 12),
           if (storefront.isLoadingDepartment(_selectedGender))
             SizedBox(
-              height: 252,
+              height: ProductCard.heightFor(context, 175),
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 itemCount: 3,
                 separatorBuilder: (_, _) => const SizedBox(width: 12),
-                itemBuilder: (_, _) => AppWireframe.productCard(width: 150),
+                itemBuilder: (_, _) => AppWireframe.productCard(width: 175),
               ),
             )
           else
@@ -597,7 +678,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SizedBox(height: 24),
+        const SizedBox(height: AppSpacing.xxxl),
         HomeSectionHeader(
           title: title,
           subtitle: subtitle,
@@ -607,7 +688,9 @@ class _HomeScreenState extends State<HomeScreen> {
         const SizedBox(height: 12),
         ProductHorizontalList(
           products: products,
-          onProductTap: _navigateToProductDetail,
+          heroScope: heroScope,
+          onProductTap: (product) =>
+              _navigateToProductDetail(product, heroScope),
         ),
       ],
     );

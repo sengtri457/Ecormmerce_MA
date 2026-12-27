@@ -261,12 +261,12 @@ void main() {
     await tester.tap(find.text('Ordered Blazer'));
     await tester.pumpAndSettle();
     expect(find.text('UNAVAILABLE'), findsOneWidget);
-    expect(find.text('ADD TO BAG'), findsNothing);
+    expect(find.textContaining('ADD TO BAG'), findsNothing);
 
     harness.catalogRepo.failDetail = false;
     await tester.tap(find.text('RETRY'));
     await tester.pumpAndSettle();
-    expect(find.text('ADD TO BAG'), findsOneWidget);
+    expect(find.textContaining('ADD TO BAG'), findsOneWidget);
   });
 
   testWidgets('the avatar only loads after PREVIEW', (tester) async {

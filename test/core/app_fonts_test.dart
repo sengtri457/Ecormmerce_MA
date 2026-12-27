@@ -1,4 +1,5 @@
 import 'package:ecormmerce_ma/helpers/app_typography.dart';
+import 'package:flutter/painting.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -23,5 +24,16 @@ void main() {
         contains('assets/google_fonts/$family-${names[weight]}.ttf'),
       );
     }
+  });
+
+  test('the app uses two font families and lines up its prices', () {
+    final families = {
+      for (final style in AppTypography.all) style.fontFamily!.split('_').first,
+    };
+    expect(families, {'PlayfairDisplay', 'Inter'});
+    expect(
+      AppTypography.price().fontFeatures,
+      contains(const FontFeature.tabularFigures()),
+    );
   });
 }

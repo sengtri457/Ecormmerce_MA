@@ -18,39 +18,19 @@ class CategoryHorizontalList extends StatelessWidget {
     required this.onItemTap,
   });
 
-  static const _icons = {
-    'cloth': 'Clothes',
-    'shoe': 'shoes',
-    'boot': 'shoes',
-    'bag': 'bag',
-    'dress': 'dress',
-    'jacket': 'jacket',
-    'coat': 'coat',
-    'cap': 'cap',
-  };
-
-  static CategoryPillItem itemFor(Subcategory subcategory) {
-    final name = subcategory.name.toLowerCase();
-    final asset = _icons.entries
-        .where((e) => name.contains(e.key))
-        .firstOrNull
-        ?.value;
-    final icon = subcategory.icon ?? '';
-    return CategoryPillItem(
-      id: subcategory.id,
-      label: subcategory.name,
-      icon: icon.isEmpty && asset != null
-          ? 'assets/icons/category-horizental/$asset.png'
-          : icon,
-    );
-  }
+  static CategoryPillItem itemFor(Subcategory subcategory) => CategoryPillItem(
+    id: subcategory.id,
+    label: subcategory.name,
+    icon: subcategory.icon ?? '',
+  );
 
   @override
   Widget build(BuildContext context) {
     if (items.isEmpty) return const SizedBox.shrink();
 
     return SizedBox(
-      height: 106,
+      // Room for a 64px photo and one line of text at any text size.
+      height: 82 + MediaQuery.textScalerOf(context).scale(17),
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         physics: const BouncingScrollPhysics(),
@@ -66,38 +46,27 @@ class CategoryHorizontalList extends StatelessWidget {
               color: Colors.transparent,
               child: InkWell(
                 onTap: () => onItemTap(item),
-                borderRadius: BorderRadius.circular(AppRadius.lg),
+                borderRadius: BorderRadius.circular(AppRadius.md),
                 child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisAlignment: MainAxisAlignment.start,
                   children: [
-                    Container(
-                      width: 58,
-                      height: 58,
-                      decoration: BoxDecoration(
-                        color: AppColors.white,
-                        borderRadius: BorderRadius.circular(AppRadius.lg),
-                        border: Border.all(
-                          color: AppColors.borderLight,
-                          width: 1.2,
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.03),
-                            blurRadius: 6,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
-                      ),
-                      child: Center(
-                        child: AppImage(
-                          imagePath: item.icon,
-                          width: 26,
-                          height: 26,
-                          fit: BoxFit.contain,
-                        ),
+                    ClipOval(
+                      child: Container(
+                        width: 64,
+                        height: 64,
+                        color: AppColors.surfaceSubtle,
+                        alignment: Alignment.center,
+                        child: item.icon.isEmpty
+                            ? _monogram(item.label)
+                            : AppImage(
+                                imagePath: item.icon,
+                                width: 64,
+                                height: 64,
+                                errorWidget: _monogram(item.label),
+                              ),
                       ),
                     ),
-                    const SizedBox(height: 7),
+                    const SizedBox(height: AppSpacing.sm),
                     Text(
                       item.label,
                       maxLines: 1,
@@ -107,7 +76,6 @@ class CategoryHorizontalList extends StatelessWidget {
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
                         color: AppColors.textPrimary,
-                        letterSpacing: -0.2,
                       ),
                     ),
                   ],
@@ -119,4 +87,12 @@ class CategoryHorizontalList extends StatelessWidget {
       ),
     );
   }
+
+  Widget _monogram(String label) => ExcludeSemantics(
+    child: Text(
+      label.characters.firstOrNull?.toUpperCase() ?? '',
+      textScaler: TextScaler.noScaling,
+      style: AppTypography.displayMedium,
+    ),
+  );
 }

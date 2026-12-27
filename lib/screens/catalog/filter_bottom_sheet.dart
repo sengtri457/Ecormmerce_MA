@@ -74,228 +74,201 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
         : const ['XS', 'S', 'M', 'L', 'XL'];
   }
 
+  void _reset() {
+    setState(() {
+      _currentRange = FilterBottomSheet.fullPriceRange;
+      _selectedCategory = 'All';
+      _selectedSize = null;
+      _selectedSort = CatalogSortOption.newest;
+    });
+  }
+
+  void _apply() {
+    // Pop first: the callbacks may push a route, which pop would close instead.
+    Navigator.pop(context);
+    widget.onApplyWithSort?.call(
+      _currentRange,
+      _selectedCategory,
+      _selectedSize,
+      _selectedSort,
+    );
+    widget.onApply?.call(_currentRange, _selectedCategory, _selectedSize);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(
       constraints: BoxConstraints(
-        maxHeight: MediaQuery.of(context).size.height * 0.9,
+        maxHeight: MediaQuery.sizeOf(context).height * 0.9,
       ),
       decoration: const BoxDecoration(
         color: AppColors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
-      ),
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.xxl,
-        vertical: AppSpacing.xl,
-      ),
-      child: SafeArea(
-        top: false,
-        child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Container(
-                width: 36,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: AppColors.borderDark,
-                  borderRadius: BorderRadius.circular(AppRadius.circular),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Text(
-                    'FILTER & SORT',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTypography.headingMedium.copyWith(
-                      letterSpacing: 1.0,
-                    ),
-                  ),
-                ),
-                TextButton(
-                  onPressed: () {
-                    setState(() {
-                      _currentRange = FilterBottomSheet.fullPriceRange;
-                      _selectedCategory = 'All';
-                      _selectedSize = null;
-                      _selectedSort = CatalogSortOption.newest;
-                    });
-                  },
-                  child: Text(
-                    'RESET',
-                    style: AppTypography.badge.copyWith(
-                      color: AppColors.textMuted,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            Text('SORT BY', style: AppTypography.formLabel),
-            const SizedBox(height: AppSpacing.sm),
-            Wrap(
-              spacing: AppSpacing.sm,
-              runSpacing: AppSpacing.sm,
-              children: CatalogSortOption.values.map((option) {
-                final isSel = _selectedSort == option.value;
-                return ChoiceChip(
-                  label: Text(
-                    option.label,
-                    // A chip measures its label before the web font arrives.
-                    overflow: TextOverflow.visible,
-                    style: AppTypography.bodySmall.copyWith(
-                      color: isSel ? AppColors.white : AppColors.textPrimary,
-                      fontWeight: isSel ? FontWeight.w600 : FontWeight.w400,
-                    ),
-                  ),
-                  selected: isSel,
-                  selectedColor: AppColors.black,
-                  checkmarkColor: AppColors.white,
-                  backgroundColor: AppColors.surfaceLight,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppRadius.sm),
-                    side: BorderSide(
-                      color: isSel ? AppColors.black : AppColors.border,
-                      width: 1.0,
-                    ),
-                  ),
-                  onSelected: (val) {
-                    if (val) {
-                      setState(() => _selectedSort = option.value);
-                    }
-                  },
-                );
-              }).toList(),
-            ),
-            const SizedBox(height: 20),
-            Text('PRICE RANGE', style: AppTypography.formLabel),
-            const SizedBox(height: 8),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  '\$${_currentRange.start.round()}',
-                  style: AppTypography.bodyMedium,
-                ),
-                Text(
-                  '\$${_currentRange.end.round()}'
-                  '${_currentRange.end >= FilterBottomSheet.maxPrice ? '+' : ''}',
-                  style: AppTypography.bodyMedium,
-                ),
-              ],
-            ),
-            RangeSlider(
-              values: _currentRange,
-              min: 0,
-              max: FilterBottomSheet.maxPrice,
-              divisions: 40,
-              activeColor: AppColors.black,
-              inactiveColor: AppColors.border,
-              onChanged: (values) {
-                setState(() => _currentRange = values);
-              },
-            ),
-            const SizedBox(height: 20),
-            Text('CATEGORY', style: AppTypography.formLabel),
-            const SizedBox(height: AppSpacing.sm),
-            Wrap(
-              spacing: AppSpacing.sm,
-              runSpacing: AppSpacing.sm,
-              children: _categories.map((cat) {
-                final isSel = _selectedCategory == cat;
-                return ChoiceChip(
-                  label: Text(
-                    cat,
-                    // A chip measures its label before the web font arrives.
-                    overflow: TextOverflow.visible,
-                    style: AppTypography.bodySmall.copyWith(
-                      color: isSel ? AppColors.white : AppColors.textPrimary,
-                      fontWeight: isSel ? FontWeight.w600 : FontWeight.w400,
-                    ),
-                  ),
-                  selected: isSel,
-                  selectedColor: AppColors.black,
-                  checkmarkColor: AppColors.white,
-                  backgroundColor: AppColors.surfaceLight,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppRadius.sm),
-                    side: BorderSide(
-                      color: isSel ? AppColors.black : AppColors.border,
-                      width: 1.0,
-                    ),
-                  ),
-                  onSelected: (val) {
-                    setState(() => _selectedCategory = val ? cat : 'All');
-                  },
-                );
-              }).toList(),
-            ),
-            const SizedBox(height: AppSpacing.xl),
-            Text('SIZE', style: AppTypography.formLabel),
-            const SizedBox(height: AppSpacing.sm),
-            Wrap(
-              spacing: AppSpacing.sm,
-              runSpacing: AppSpacing.sm,
-              children: _sizes.map((sz) {
-                final isSel = _selectedSize == sz;
-                return ChoiceChip(
-                  label: Text(
-                    sz,
-                    // A chip measures its label before the web font arrives.
-                    overflow: TextOverflow.visible,
-                    style: AppTypography.bodySmall.copyWith(
-                      color: isSel ? AppColors.white : AppColors.textPrimary,
-                      fontWeight: isSel ? FontWeight.w600 : FontWeight.w400,
-                    ),
-                  ),
-                  selected: isSel,
-                  selectedColor: AppColors.black,
-                  checkmarkColor: AppColors.white,
-                  backgroundColor: AppColors.surfaceLight,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppRadius.sm),
-                    side: BorderSide(
-                      color: isSel ? AppColors.black : AppColors.border,
-                      width: 1.0,
-                    ),
-                  ),
-                  onSelected: (val) {
-                    setState(() => _selectedSize = val ? sz : null);
-                  },
-                );
-              }).toList(),
-            ),
-            const SizedBox(height: AppSpacing.xxxl),
-            AppButton(
-              text: 'APPLY FILTERS',
-              onPressed: () {
-                // Pop first: the callbacks may push a route, which pop would close instead.
-                Navigator.pop(context);
-                widget.onApplyWithSort?.call(
-                  _currentRange,
-                  _selectedCategory,
-                  _selectedSize,
-                  _selectedSort,
-                );
-                widget.onApply?.call(
-                  _currentRange,
-                  _selectedCategory,
-                  _selectedSize,
-                );
-              },
-            ),
-            const SizedBox(height: 12),
-          ],
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppRadius.sheet),
         ),
       ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Center(
+            child: Container(
+              width: 36,
+              height: 4,
+              margin: const EdgeInsets.only(top: AppSpacing.md),
+              decoration: BoxDecoration(
+                color: AppColors.borderDark,
+                borderRadius: BorderRadius.circular(AppRadius.circular),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+            child: Text('Filter & Sort', style: AppTypography.displaySmall),
+          ),
+          const Divider(),
+          Flexible(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.xl,
+                vertical: AppSpacing.lg,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _choices('SORT BY', [
+                    for (final option in CatalogSortOption.values)
+                      _choice(
+                        option.label,
+                        isSelected: _selectedSort == option.value,
+                        onSelected: (isOn) {
+                          if (isOn) _selectedSort = option.value;
+                        },
+                      ),
+                  ]),
+                  const SizedBox(height: AppSpacing.xxl),
+                  Text('PRICE RANGE', style: AppTypography.formLabel),
+                  const SizedBox(height: AppSpacing.sm),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        '\$${_currentRange.start.round()}',
+                        style: AppTypography.price(),
+                      ),
+                      Text(
+                        '\$${_currentRange.end.round()}'
+                        '${_currentRange.end >= FilterBottomSheet.maxPrice ? '+' : ''}',
+                        style: AppTypography.price(),
+                      ),
+                    ],
+                  ),
+                  RangeSlider(
+                    values: _currentRange,
+                    min: 0,
+                    max: FilterBottomSheet.maxPrice,
+                    divisions: 40,
+                    activeColor: AppColors.black,
+                    inactiveColor: AppColors.border,
+                    onChanged: (values) {
+                      setState(() => _currentRange = values);
+                    },
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  _choices('CATEGORY', [
+                    for (final category in _categories)
+                      _choice(
+                        category,
+                        isSelected: _selectedCategory == category,
+                        onSelected: (isOn) =>
+                            _selectedCategory = isOn ? category : 'All',
+                      ),
+                  ]),
+                  const SizedBox(height: AppSpacing.xxl),
+                  _choices('SIZE', [
+                    for (final size in _sizes)
+                      _choice(
+                        size,
+                        isSelected: _selectedSize == size,
+                        onSelected: (isOn) =>
+                            _selectedSize = isOn ? size : null,
+                      ),
+                  ]),
+                ],
+              ),
+            ),
+          ),
+          const Divider(),
+          SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.xl,
+                vertical: AppSpacing.md,
+              ),
+              child: Row(
+                spacing: AppSpacing.md,
+                children: [
+                  Expanded(
+                    child: AppButton.outlined(
+                      text: 'RESET',
+                      uppercase: true,
+                      height: 52,
+                      onPressed: _reset,
+                    ),
+                  ),
+                  Expanded(
+                    flex: 2,
+                    child: AppButton(
+                      text: 'APPLY FILTERS',
+                      borderRadius: AppRadius.control,
+                      onPressed: _apply,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
+    );
+  }
+
+  Widget _choices(String title, List<Widget> chips) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(title, style: AppTypography.formLabel),
+      const SizedBox(height: AppSpacing.sm),
+      Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: chips),
+    ],
+  );
+
+  Widget _choice(
+    String label, {
+    required bool isSelected,
+    required ValueChanged<bool> onSelected,
+  }) {
+    return ChoiceChip(
+      label: Text(
+        label,
+        // A chip measures its label before the web font arrives.
+        overflow: TextOverflow.visible,
+        style: AppTypography.bodySmall.copyWith(
+          color: isSelected ? AppColors.white : AppColors.textPrimary,
+          fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+        ),
+      ),
+      selected: isSelected,
+      selectedColor: AppColors.black,
+      checkmarkColor: AppColors.white,
+      backgroundColor: AppColors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.control),
+        side: BorderSide(
+          color: isSelected ? AppColors.black : AppColors.border,
+        ),
+      ),
+      onSelected: (isOn) => setState(() => onSelected(isOn)),
     );
   }
 }

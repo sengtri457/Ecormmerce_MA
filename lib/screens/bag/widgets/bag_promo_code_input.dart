@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../helpers/app_colors.dart';
+import '../../../helpers/app_dimensions.dart';
 import '../../../helpers/app_typography.dart';
 import '../../../widgets/min_tap_area.dart';
 
@@ -34,7 +35,7 @@ class BagPromoCodeInput extends StatelessWidget {
           height: 48,
           decoration: BoxDecoration(
             color: AppColors.surfaceSubtle,
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BorderRadius.circular(AppRadius.sm),
             border: Border.all(
               color: isError ? AppColors.saleRed : AppColors.border,
             ),
@@ -72,7 +73,7 @@ class BagPromoCodeInput extends StatelessWidget {
                   decoration: const BoxDecoration(
                     color: AppColors.black,
                     borderRadius: BorderRadius.horizontal(
-                      right: Radius.circular(3),
+                      right: Radius.circular(AppRadius.sm),
                     ),
                   ),
                   alignment: Alignment.center,
@@ -106,7 +107,7 @@ class BagPromoCodeInput extends StatelessWidget {
             padding: EdgeInsets.only(left: 10, right: onClear == null ? 10 : 0),
             decoration: BoxDecoration(
               color: AppColors.surfaceLight,
-              borderRadius: BorderRadius.circular(4),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
               border: Border.all(color: AppColors.border),
             ),
             child: Row(

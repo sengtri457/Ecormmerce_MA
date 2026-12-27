@@ -6,6 +6,7 @@ import '../../helpers/app_typography.dart';
 import '../../repositories/address_repository.dart';
 import '../../repositories/cart_repository.dart';
 import '../../repositories/wishlist_repository.dart';
+import '../../widgets/atelier_wordmark.dart';
 import '../main_nav_screen.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -165,38 +166,12 @@ class _SplashScreenState extends State<SplashScreen>
                                   scale: _reduceMotion
                                       ? 1
                                       : _scaleAnimation.value,
-                                  child: Image.asset(
-                                    'assets/images/logoDevs.png',
-                                    height: 58,
-                                    fit: BoxFit.contain,
-                                    errorBuilder:
-                                        (context, error, stackTrace) => Text(
-                                          'MA',
-                                          style: AppTypography.displayLarge
-                                              .copyWith(
-                                                fontSize: 44,
-                                                fontWeight: FontWeight.w700,
-                                                letterSpacing: 4.0,
-                                                color: AppColors.textPrimary,
-                                              ),
-                                        ),
+                                  child: const AtelierWordmark(
+                                    fontSize: 32,
+                                    letterSpacing: 6,
                                   ),
                                 ),
-                                const SizedBox(height: 18),
-                                Text(
-                                  AppScope.of(context)
-                                      .storefrontController
-                                      .settings
-                                      .storeName
-                                      .toUpperCase(),
-                                  style: AppTypography.headingSmall.copyWith(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: 5.0,
-                                    color: AppColors.textPrimary,
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
+                                const SizedBox(height: 14),
                                 Text(
                                   'CURATED FASHION & LIFESTYLE',
                                   textAlign: TextAlign.center,
@@ -235,7 +210,7 @@ class _SplashScreenState extends State<SplashScreen>
                                       Text(
                                         'LOADING COLLECTION',
                                         style: AppTypography.badge.copyWith(
-                                          fontSize: 9,
+                                          fontSize: 10,
                                           letterSpacing: 1.6,
                                           fontWeight: FontWeight.w600,
                                           color: AppColors.textMuted,
@@ -254,7 +229,7 @@ class _SplashScreenState extends State<SplashScreen>
                               'EST. 2026',
                               textAlign: TextAlign.center,
                               style: AppTypography.badge.copyWith(
-                                fontSize: 9,
+                                fontSize: 10,
                                 fontWeight: FontWeight.w500,
                                 letterSpacing: 2.0,
                                 color: AppColors.textMuted,

@@ -1,6 +1,7 @@
 import 'package:ecormmerce_ma/core/di/app_scope.dart';
 import 'package:ecormmerce_ma/models/product.dart';
 import 'package:ecormmerce_ma/models/review_models.dart';
+import 'package:ecormmerce_ma/screens/product/widgets/product_bottom_bar.dart';
 import 'package:ecormmerce_ma/screens/product/widgets/product_color_selector.dart';
 import 'package:ecormmerce_ma/screens/product/widgets/product_gallery_carousel.dart';
 import 'package:ecormmerce_ma/screens/product/widgets/product_reviews_section.dart';
@@ -106,7 +107,7 @@ void main() {
     );
   });
 
-  testWidgets('gallery counts photos, has one heart, and opens zoom', (
+  testWidgets('gallery counts photos and zooms into each of them', (
     tester,
   ) async {
     await _pump(
@@ -118,7 +119,6 @@ void main() {
     );
 
     expect(find.text('1 / 3'), findsOneWidget);
-    expect(find.byIcon(Icons.favorite_border), findsOneWidget);
 
     await tester.fling(find.byType(PageView), const Offset(-400, 0), 1000);
     await tester.pumpAndSettle();
@@ -127,6 +127,10 @@ void main() {
     await tester.tap(find.byType(PageView));
     await tester.pumpAndSettle();
     expect(find.byType(InteractiveViewer), findsOneWidget);
+    expect(find.text('2 / 3'), findsOneWidget);
+    await tester.fling(find.byType(PageView), const Offset(-400, 0), 1000);
+    await tester.pumpAndSettle();
+    expect(find.text('3 / 3'), findsOneWidget);
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
     expect(find.text('2 / 3'), findsOneWidget);
@@ -161,5 +165,26 @@ void main() {
     await tapText('DELETE REVIEW');
     await tapText('DELETE');
     expect(deletes, 1);
+  });
+
+  testWidgets('the buy bar shows the price, then confirms', (tester) async {
+    Future<void> pumpBar({bool isSuccess = false, bool isOut = false}) => _pump(
+      tester,
+      ProductBottomBar(
+        selectedSize: 'M',
+        unitPrice: 120,
+        isSuccess: isSuccess,
+        isOutOfStock: isOut,
+        onAddToBag: () {},
+        onOpenSizePicker: () {},
+      ),
+    );
+
+    await pumpBar();
+    expect(find.text('ADD TO BAG · \$120'), findsOneWidget);
+    await pumpBar(isSuccess: true);
+    expect(find.text('ADDED ✓'), findsOneWidget);
+    await pumpBar(isOut: true);
+    expect(find.text('OUT OF STOCK'), findsOneWidget);
   });
 }

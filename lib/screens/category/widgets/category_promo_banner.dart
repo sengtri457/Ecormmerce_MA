@@ -7,10 +7,7 @@ import '../../../widgets/app_button.dart';
 class CategoryPromoBanner extends StatelessWidget {
   final VoidCallback onBrowse;
 
-  const CategoryPromoBanner({
-    super.key,
-    required this.onBrowse,
-  });
+  const CategoryPromoBanner({super.key, required this.onBrowse});
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +25,7 @@ class CategoryPromoBanner extends StatelessWidget {
             'THE MINIMAL WARDROBE EDIT',
             style: AppTypography.headingSmall.copyWith(
               fontSize: 13,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               letterSpacing: 1.2,
               color: AppColors.textPrimary,
             ),

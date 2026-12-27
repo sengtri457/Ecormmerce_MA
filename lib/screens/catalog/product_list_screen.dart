@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import '../../controllers/catalog_controller.dart';
 import '../../core/di/app_scope.dart';
 import '../../helpers/app_colors.dart';
+import '../../helpers/app_dimensions.dart';
 import '../../helpers/app_typography.dart';
+import '../../helpers/quick_add_helper.dart';
 import '../../models/subcategory.dart';
 import '../../repositories/catalog_repository.dart';
 import '../../widgets/app_button.dart';
@@ -53,6 +55,7 @@ class ProductListScreen extends StatefulWidget {
 
 class _ProductListScreenState extends State<ProductListScreen> {
   final TextEditingController _searchController = TextEditingController();
+  final FocusNode _searchFocus = FocusNode();
   final ScrollController _scrollController = ScrollController();
 
   CatalogController? _catalogController;
@@ -73,6 +76,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
     _sizeFilter = widget.initialSize;
     _sort = widget.initialSort ?? CatalogSortOption.newest;
     _scrollController.addListener(_onScroll);
+    _searchFocus.addListener(_onSearchFocusChanged);
   }
 
   @override
@@ -125,6 +129,20 @@ class _ProductListScreenState extends State<ProductListScreen> {
     );
   }
 
+  void _onSearchFocusChanged() {
+    if (mounted) setState(() {});
+  }
+
+  void _rememberSearch() =>
+      AppScope.of(context).recentSearchesStore.record(_searchController.text);
+
+  void _searchFor(String term) {
+    _searchController.text = term;
+    _rememberSearch();
+    _searchFocus.unfocus();
+    _catalogController!.onSearchChanged(term);
+  }
+
   void _onScroll() {
     final controller = _catalogController;
     if (controller == null || !_scrollController.hasClients) return;
@@ -139,6 +157,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
     _searchController.dispose();
+    _searchFocus.dispose();
     _catalogController?.dispose();
     super.dispose();
   }
@@ -290,6 +309,10 @@ class _ProductListScreenState extends State<ProductListScreen> {
               ? controller.totalElements
               : products.length;
           final activeFilters = _activeFilters;
+          final showSuggestions =
+              _searchFocus.hasFocus &&
+              _searchController.text.trim().isEmpty &&
+              (_recentSearches.isNotEmpty || _trendingSearches.isNotEmpty);
 
           return Column(
             children: [
@@ -302,7 +325,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
                   constraints: const BoxConstraints(minHeight: 46),
                   decoration: BoxDecoration(
                     color: AppColors.surfaceLight,
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
                     border: Border.all(color: AppColors.border),
                   ),
                   child: Row(
@@ -317,6 +340,9 @@ class _ProductListScreenState extends State<ProductListScreen> {
                       Expanded(
                         child: TextField(
                           controller: _searchController,
+                          focusNode: _searchFocus,
+                          textInputAction: TextInputAction.search,
+                          onSubmitted: (_) => _rememberSearch(),
                           autofocus: widget.autofocusSearch,
                           // Otherwise the keyboard reopens on the way back
                           // from a product.
@@ -355,92 +381,208 @@ class _ProductListScreenState extends State<ProductListScreen> {
                   ),
                 ),
               ),
-              if (chips.length > 1)
-                SizedBox(
-                  height: 50,
-                  child: ListView.separated(
+              if (showSuggestions)
+                Expanded(child: _buildSearchSuggestions())
+              else ...[
+                if (chips.length > 1)
+                  SizedBox(
+                    height: 50,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      itemCount: chips.length,
+                      separatorBuilder: (_, index) => const SizedBox(width: 8),
+                      itemBuilder: (context, index) {
+                        final sub = chips[index];
+                        final isSel = _selectedSubcategoryId == sub.id;
+                        return ChoiceChip(
+                          label: Text(
+                            sub.name,
+                            // A chip measures its label before the web font arrives.
+                            overflow: TextOverflow.visible,
+                            style: AppTypography.bodySmall.copyWith(
+                              color: isSel
+                                  ? AppColors.white
+                                  : AppColors.textPrimary,
+                              fontWeight: isSel
+                                  ? FontWeight.w600
+                                  : FontWeight.w400,
+                            ),
+                          ),
+                          selected: isSel,
+                          selectedColor: AppColors.black,
+                          checkmarkColor: AppColors.white,
+                          backgroundColor: AppColors.surfaceLight,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(AppRadius.sm),
+                            side: BorderSide(
+                              color: isSel ? AppColors.black : AppColors.border,
+                            ),
+                          ),
+                          onSelected: (val) {
+                            if (!val) return;
+                            _updateFilters(
+                              () => _selectedSubcategoryId = sub.id,
+                            );
+                          },
+                        );
+                      },
+                    ),
+                  ),
+                const SizedBox(height: 8),
+                CatalogToolbar(
+                  itemCount: displayCount,
+                  isGridView: _isGridView,
+                  onToggleView: () =>
+                      setState(() => _isGridView = !_isGridView),
+                  onOpenFilter: _openFilterBottomSheet,
+                  activeFilterCount: activeFilters.length,
+                ),
+                if (activeFilters.isNotEmpty)
+                  SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
                     padding: const EdgeInsets.symmetric(horizontal: 16),
-                    itemCount: chips.length,
-                    separatorBuilder: (_, index) => const SizedBox(width: 8),
-                    itemBuilder: (context, index) {
-                      final sub = chips[index];
-                      final isSel = _selectedSubcategoryId == sub.id;
-                      return ChoiceChip(
-                        label: Text(
-                          sub.name,
-                          // A chip measures its label before the web font arrives.
-                          overflow: TextOverflow.visible,
-                          style: AppTypography.bodySmall.copyWith(
-                            color: isSel
-                                ? AppColors.white
-                                : AppColors.textPrimary,
-                            fontWeight: isSel
-                                ? FontWeight.w600
-                                : FontWeight.w400,
-                          ),
-                        ),
-                        selected: isSel,
-                        selectedColor: AppColors.black,
-                        checkmarkColor: AppColors.white,
-                        backgroundColor: AppColors.surfaceLight,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(4),
-                          side: BorderSide(
-                            color: isSel ? AppColors.black : AppColors.border,
-                          ),
-                        ),
-                        onSelected: (val) {
-                          if (!val) return;
-                          _updateFilters(() => _selectedSubcategoryId = sub.id);
-                        },
-                      );
-                    },
-                  ),
-                ),
-              const SizedBox(height: 8),
-              CatalogToolbar(
-                itemCount: displayCount,
-                isGridView: _isGridView,
-                onToggleView: () => setState(() => _isGridView = !_isGridView),
-                onOpenFilter: _openFilterBottomSheet,
-                activeFilterCount: activeFilters.length,
-              ),
-              if (activeFilters.isNotEmpty)
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Row(
-                    children: [
-                      for (final (label, remove) in activeFilters)
-                        Padding(
-                          padding: const EdgeInsets.only(right: 8),
-                          child: InputChip(
-                            label: Text(label, style: AppTypography.bodySmall),
-                            backgroundColor: AppColors.surfaceLight,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(4),
-                              side: const BorderSide(color: AppColors.border),
+                    child: Row(
+                      children: [
+                        for (final (label, remove) in activeFilters)
+                          Padding(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: InputChip(
+                              label: Text(
+                                label,
+                                style: AppTypography.bodySmall,
+                              ),
+                              backgroundColor: AppColors.surfaceLight,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.sm,
+                                ),
+                                side: const BorderSide(color: AppColors.border),
+                              ),
+                              deleteIcon: const Icon(Icons.close, size: 16),
+                              deleteButtonTooltipMessage: 'Remove $label',
+                              onDeleted: () => _updateFilters(remove),
                             ),
-                            deleteIcon: const Icon(Icons.close, size: 16),
-                            deleteButtonTooltipMessage: 'Remove $label',
-                            onDeleted: () => _updateFilters(remove),
                           ),
-                        ),
-                    ],
+                      ],
+                    ),
+                  ),
+                const Divider(height: 1, color: AppColors.border),
+                Expanded(
+                  child: RefreshIndicator(
+                    color: AppColors.black,
+                    onRefresh: _refresh,
+                    child: _buildBody(controller, activeFilters.isNotEmpty),
                   ),
                 ),
-              const Divider(height: 1, color: AppColors.border),
-              Expanded(
-                child: RefreshIndicator(
-                  color: AppColors.black,
-                  onRefresh: _refresh,
-                  child: _buildBody(controller, activeFilters.isNotEmpty),
-                ),
-              ),
+              ],
             ],
           );
         },
+      ),
+    );
+  }
+
+  SliverGridDelegate _gridDelegate() =>
+      SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        crossAxisSpacing: 14,
+        mainAxisSpacing: 20,
+        mainAxisExtent: ProductCard.heightFor(
+          context,
+          (MediaQuery.sizeOf(context).width - 2 * 16 - 14) / 2,
+        ),
+      );
+
+  List<String> get _recentSearches =>
+      AppScope.of(context).recentSearchesStore.items;
+
+  /// Best sellers, because the backend has no list of popular searches.
+  Set<String> get _trendingSearches => AppScope.of(context)
+      .storefrontController
+      .homeProducts
+      .bestSellingProducts
+      .take(6)
+      .map((product) => product.title)
+      .toSet();
+
+  Widget _buildSearchSuggestions() {
+    final store = AppScope.of(context).recentSearchesStore;
+    final recent = _recentSearches;
+    final trending = _trendingSearches;
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      // Otherwise a tap here closes the panel before it lands.
+      child: TextFieldTapRegion(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (recent.isNotEmpty) ...[
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Recent searches',
+                      style: AppTypography.headingMedium,
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () => setState(store.clear),
+                    child: Text('Clear', style: AppTypography.bodySmall),
+                  ),
+                ],
+              ),
+              for (final term in recent)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  dense: true,
+                  leading: const Icon(
+                    Icons.history,
+                    size: 20,
+                    color: AppColors.textMuted,
+                  ),
+                  minLeadingWidth: 20,
+                  title: Text(term, style: AppTypography.bodyMedium),
+                  trailing: IconButton(
+                    tooltip: 'Remove $term',
+                    icon: const Icon(
+                      Icons.close,
+                      size: 16,
+                      color: AppColors.textMuted,
+                    ),
+                    onPressed: () => setState(() => store.remove(term)),
+                  ),
+                  onTap: () => _searchFor(term),
+                ),
+              const SizedBox(height: AppSpacing.xl),
+            ],
+            if (trending.isNotEmpty) ...[
+              Text('Trending', style: AppTypography.headingMedium),
+              const SizedBox(height: AppSpacing.md),
+              Wrap(
+                spacing: AppSpacing.sm,
+                children: [
+                  for (final term in trending)
+                    ActionChip(
+                      label: Text(
+                        term,
+                        style: AppTypography.bodySmall.copyWith(
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      backgroundColor: AppColors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(AppRadius.control),
+                        side: const BorderSide(color: AppColors.border),
+                      ),
+                      onPressed: () => _searchFor(term),
+                    ),
+                ],
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }
@@ -451,12 +593,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
     if (controller.isLoading && products.isEmpty) {
       return GridView.builder(
         padding: const EdgeInsets.all(16),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
-          childAspectRatio: 0.58,
-          crossAxisSpacing: 14,
-          mainAxisSpacing: 20,
-        ),
+        gridDelegate: _gridDelegate(),
         itemCount: 4,
         itemBuilder: (_, _) => AppWireframe.productCard(width: 160),
       );
@@ -488,10 +625,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
               const SizedBox(height: 20),
               SizedBox(
                 width: 160,
-                child: AppButton(
-                  text: 'RETRY',
-                  onPressed: controller.retry,
-                ),
+                child: AppButton(text: 'RETRY', onPressed: controller.retry),
               ),
             ],
           ),
@@ -515,29 +649,27 @@ class _ProductListScreenState extends State<ProductListScreen> {
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
             sliver: SliverGrid(
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                childAspectRatio: 0.58,
-                crossAxisSpacing: 14,
-                mainAxisSpacing: 20,
-              ),
-              delegate: SliverChildBuilderDelegate(
-                (context, index) {
-                  final prod = products[index];
-                  return ProductCard(
-                    product: prod,
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => ProductDetailScreen(product: prod),
+              gridDelegate: _gridDelegate(),
+              delegate: SliverChildBuilderDelegate((context, index) {
+                final prod = products[index];
+                return ProductCard(
+                  product: prod,
+                  heroScope: 'catalog',
+                  onQuickAdd: () => QuickAddHelper.open(context, prod),
+                  onTap: () {
+                    _rememberSearch();
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => ProductDetailScreen(
+                          product: prod,
+                          heroTag: ProductCard.heroTagFor('catalog', prod),
                         ),
-                      );
-                    },
-                  );
-                },
-                childCount: products.length,
-              ),
+                      ),
+                    );
+                  },
+                );
+              }, childCount: products.length),
             ),
           ),
           if (controller.isLoadingMore)
@@ -579,6 +711,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
           product: prod,
           isHorizontal: true,
           onTap: () {
+            _rememberSearch();
             Navigator.push(
               context,
               MaterialPageRoute(
