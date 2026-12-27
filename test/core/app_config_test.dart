@@ -97,5 +97,104 @@ INVALID_LINE_WITHOUT_EQUALS
       expect(publishable.hasSupabaseConfig, isTrue);
       expect(publishable.enableDevicePreview, isTrue);
     });
+
+    test('rewrites loopback API_BASE_URL hosts to 10.0.2.2 on Android', () {
+      const cases = <String, String>{
+        'http://localhost:8080/api/v1': 'http://10.0.2.2:8080/api/v1',
+        '  "http://LOCALHOST:9090/api/v1///"  ': 'http://10.0.2.2:9090/api/v1',
+        'http://127.0.0.1:8080/api/v1': 'http://10.0.2.2:8080/api/v1',
+        'http://[::1]:8080/api/v1': 'http://10.0.2.2:8080/api/v1',
+        'https://localhost:8443/api/v1': 'https://10.0.2.2:8443/api/v1',
+      };
+
+      for (final entry in cases.entries) {
+        final resolved = AppConfig.resolve(
+          isAndroid: true,
+          apiBaseUrlOverride: entry.key,
+        );
+        expect(resolved.apiBaseUrl, entry.value, reason: 'resolve(${entry.key})');
+
+        final fromEnv = AppConfig.fromEnvMap(
+          {'API_BASE_URL': entry.key},
+          isAndroid: true,
+        );
+        expect(
+          fromEnv.apiBaseUrl,
+          entry.value,
+          reason: 'fromEnvMap(${entry.key})',
+        );
+      }
+    });
+
+    test('preserves non-loopback hosts on Android and loopback on non-Android', () {
+      const androidUnchanged = [
+        'http://192.168.1.50:8080/api/v1',
+        'http://10.0.2.2:8080/api/v1',
+        'https://localhost.example.com/api/v1',
+      ];
+      for (final url in androidUnchanged) {
+        final config = AppConfig.resolve(
+          isAndroid: true,
+          apiBaseUrlOverride: url,
+        );
+        expect(config.apiBaseUrl, url);
+      }
+
+      const nonAndroidUnchanged = [
+        'http://localhost:8080/api/v1',
+        'http://127.0.0.1:8080/api/v1',
+      ];
+      for (final url in nonAndroidUnchanged) {
+        final config = AppConfig.resolve(
+          isAndroid: false,
+          apiBaseUrlOverride: url,
+        );
+        expect(config.apiBaseUrl, url);
+      }
+    });
+
+    test('supports opting out of Android localhost rewrite', () {
+      final resolved = AppConfig.resolve(
+        isAndroid: true,
+        apiBaseUrlOverride: 'http://localhost:8080/api/v1',
+        rewriteAndroidLocalhostOverride: false,
+      );
+      expect(resolved.apiBaseUrl, 'http://localhost:8080/api/v1');
+
+      final fromEnv = AppConfig.fromEnvMap(const {
+        'API_BASE_URL': 'http://localhost:8080/api/v1',
+        'REWRITE_ANDROID_LOCALHOST': 'false',
+      }, isAndroid: true);
+      expect(fromEnv.apiBaseUrl, 'http://localhost:8080/api/v1');
+    });
+
+    test('preserves localhost on physical Android devices and rewrites on emulators', () {
+      final physicalDefault = AppConfig.resolve(
+        isAndroid: true,
+        isAndroidEmulator: false,
+      );
+      expect(physicalDefault.apiBaseUrl, 'http://localhost:8080/api/v1');
+
+      final physicalOverride = AppConfig.resolve(
+        isAndroid: true,
+        isAndroidEmulator: false,
+        apiBaseUrlOverride: 'http://localhost:8080/api/v1',
+      );
+      expect(physicalOverride.apiBaseUrl, 'http://localhost:8080/api/v1');
+
+      final physicalFromEnv = AppConfig.fromEnvMap(
+        const {'API_BASE_URL': 'http://localhost:8080/api/v1'},
+        isAndroid: true,
+        isAndroidEmulator: false,
+      );
+      expect(physicalFromEnv.apiBaseUrl, 'http://localhost:8080/api/v1');
+
+      final emulatorOverride = AppConfig.resolve(
+        isAndroid: true,
+        isAndroidEmulator: true,
+        apiBaseUrlOverride: 'http://localhost:8080/api/v1',
+      );
+      expect(emulatorOverride.apiBaseUrl, 'http://10.0.2.2:8080/api/v1');
+    });
   });
 }

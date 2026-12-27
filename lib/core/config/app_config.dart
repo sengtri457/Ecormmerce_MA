@@ -1,6 +1,11 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 
 class AppConfig {
+  static const MethodChannel _deviceChannel = MethodChannel(
+    'com.example.ecormmerce_ma/device',
+  );
+
   final String apiBaseUrl;
   final String supabaseUrl;
   final String supabaseAnonKey;
@@ -25,12 +30,35 @@ class AppConfig {
     return AppConfig.resolve(isAndroid: isAndroid);
   }
 
+  static Future<AppConfig> fromEnvironmentAsync() async {
+    final isAndroid =
+        !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+    bool? isAndroidEmulator;
+    if (isAndroid) {
+      try {
+        isAndroidEmulator =
+            await _deviceChannel.invokeMethod<bool>('isAndroidEmulator') ??
+            false;
+      } on PlatformException {
+        isAndroidEmulator = false;
+      } on MissingPluginException {
+        isAndroidEmulator = false;
+      }
+    }
+    return AppConfig.resolve(
+      isAndroid: isAndroid,
+      isAndroidEmulator: isAndroidEmulator,
+    );
+  }
+
   factory AppConfig.resolve({
     required bool isAndroid,
+    bool? isAndroidEmulator,
     String? apiBaseUrlOverride,
     String? supabaseUrlOverride,
     String? supabaseAnonKeyOverride,
     bool? enableDevicePreviewOverride,
+    bool? rewriteAndroidLocalhostOverride,
   }) {
     const envBaseUrl = String.fromEnvironment('API_BASE_URL');
     const envSupabaseUrl = String.fromEnvironment('SUPABASE_URL');
@@ -42,9 +70,20 @@ class AppConfig {
       'ENABLE_DEVICE_PREVIEW',
       defaultValue: 'false',
     );
+    const envRewriteAndroidLocalhost = String.fromEnvironment(
+      'REWRITE_ANDROID_LOCALHOST',
+      defaultValue: 'true',
+    );
 
-    final fallbackBaseUrl = _defaultBaseUrl(isAndroid: isAndroid);
-    final resolvedBaseUrl = _normalizeUrl(apiBaseUrlOverride ?? envBaseUrl);
+    final useEmulatorLoopback = isAndroid && (isAndroidEmulator ?? true);
+    final rewriteAndroidLocalhost =
+        rewriteAndroidLocalhostOverride ??
+        _parseBool(envRewriteAndroidLocalhost, defaultValue: true);
+    final resolvedBaseUrl = _resolveApiBaseUrl(
+      apiBaseUrlOverride ?? envBaseUrl,
+      useEmulatorLoopback: useEmulatorLoopback,
+      rewriteAndroidLocalhost: rewriteAndroidLocalhost,
+    );
     final resolvedSupabaseUrl = _normalizeUrl(
       supabaseUrlOverride ?? envSupabaseUrl,
     );
@@ -56,9 +95,7 @@ class AppConfig {
     );
 
     return AppConfig(
-      apiBaseUrl: resolvedBaseUrl.isNotEmpty
-          ? resolvedBaseUrl
-          : fallbackBaseUrl,
+      apiBaseUrl: resolvedBaseUrl,
       supabaseUrl: resolvedSupabaseUrl,
       supabaseAnonKey: resolvedSupabaseAnonKey,
       enableDevicePreview:
@@ -70,9 +107,18 @@ class AppConfig {
   factory AppConfig.fromEnvMap(
     Map<String, String> env, {
     required bool isAndroid,
+    bool? isAndroidEmulator,
   }) {
-    final fallbackBaseUrl = _defaultBaseUrl(isAndroid: isAndroid);
-    final resolvedBaseUrl = _normalizeUrl(env['API_BASE_URL'] ?? '');
+    final useEmulatorLoopback = isAndroid && (isAndroidEmulator ?? true);
+    final rewriteAndroidLocalhost = _parseBool(
+      env['REWRITE_ANDROID_LOCALHOST'] ?? 'true',
+      defaultValue: true,
+    );
+    final resolvedBaseUrl = _resolveApiBaseUrl(
+      env['API_BASE_URL'] ?? '',
+      useEmulatorLoopback: useEmulatorLoopback,
+      rewriteAndroidLocalhost: rewriteAndroidLocalhost,
+    );
     final resolvedSupabaseUrl = _normalizeUrl(env['SUPABASE_URL'] ?? '');
     final rawAnonKey = _cleanValue(env['SUPABASE_ANON_KEY'] ?? '');
     final rawPublishableKey = _cleanValue(
@@ -83,9 +129,7 @@ class AppConfig {
         : rawPublishableKey;
 
     return AppConfig(
-      apiBaseUrl: resolvedBaseUrl.isNotEmpty
-          ? resolvedBaseUrl
-          : fallbackBaseUrl,
+      apiBaseUrl: resolvedBaseUrl,
       supabaseUrl: resolvedSupabaseUrl,
       supabaseAnonKey: resolvedSupabaseAnonKey,
       enableDevicePreview: _parseBool(
@@ -119,10 +163,37 @@ class AppConfig {
     return result;
   }
 
-  static String _defaultBaseUrl({required bool isAndroid}) =>
-      isAndroid
+  static String _defaultBaseUrl({required bool useEmulatorLoopback}) =>
+      useEmulatorLoopback
           ? 'http://10.0.2.2:8080/api/v1'
           : 'http://localhost:8080/api/v1';
+
+  static String _resolveApiBaseUrl(
+    String rawUrl, {
+    required bool useEmulatorLoopback,
+    required bool rewriteAndroidLocalhost,
+  }) {
+    final normalized = _normalizeUrl(rawUrl);
+    if (normalized.isEmpty) {
+      return _defaultBaseUrl(useEmulatorLoopback: useEmulatorLoopback);
+    }
+    if (useEmulatorLoopback && rewriteAndroidLocalhost) {
+      return _rewriteLoopbackForAndroid(normalized);
+    }
+    return normalized;
+  }
+
+  static String _rewriteLoopbackForAndroid(String url) {
+    final uri = Uri.tryParse(url);
+    if (uri == null || !uri.hasScheme || uri.host.isEmpty) {
+      return url;
+    }
+    final host = uri.host.toLowerCase();
+    if (host == 'localhost' || host == '127.0.0.1' || host == '::1') {
+      return _normalizeUrl(uri.replace(host: '10.0.2.2').toString());
+    }
+    return url;
+  }
 
   static String _cleanValue(String raw) {
     final trimmed = raw.trim();

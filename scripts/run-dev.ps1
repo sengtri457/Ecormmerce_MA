@@ -97,16 +97,22 @@ if ($FlutterArgs -and $FlutterArgs.Count -gt 0) {
 
 $isWebTarget = $false
 $hasWebPort = $false
+$targetDeviceId = ""
 if ($FlutterArgs) {
     for ($i = 0; $i -lt $FlutterArgs.Count; $i++) {
         $arg = $FlutterArgs[$i]
         if ($arg -match "^--web-port(=|$)") {
             $hasWebPort = $true
         }
-        if ($arg -match "^--device-id=(chrome|edge|web-server)$") {
-            $isWebTarget = $true
+        if ($arg -match "^--device-id=(.+)$") {
+            $targetDeviceId = $Matches[1].Trim()
+            $lowerDevice = $targetDeviceId.ToLowerInvariant()
+            if ($lowerDevice -eq "chrome" -or $lowerDevice -eq "edge" -or $lowerDevice -eq "web-server") {
+                $isWebTarget = $true
+            }
         } elseif (($arg -eq "-d" -or $arg -eq "--device-id") -and ($i + 1 -lt $FlutterArgs.Count)) {
-            $deviceVal = $FlutterArgs[$i + 1].ToLowerInvariant()
+            $targetDeviceId = $FlutterArgs[$i + 1].Trim()
+            $deviceVal = $targetDeviceId.ToLowerInvariant()
             if ($deviceVal -eq "chrome" -or $deviceVal -eq "edge" -or $deviceVal -eq "web-server") {
                 $isWebTarget = $true
             }
@@ -117,6 +123,17 @@ if ($FlutterArgs) {
 if ($isWebTarget -and (-not $hasWebPort)) {
     $runArgs += "--web-port=3000"
     Write-Host "  WEB_PORT     : 3000 (auto-set to match backend CORS whitelist http://localhost:3000)" -ForegroundColor Yellow
+}
+
+if (-not $isWebTarget) {
+    $adbReverseScript = Join-Path $PSScriptRoot "setup-adb-reverse.ps1"
+    if (Test-Path -LiteralPath $adbReverseScript) {
+        $adbArgs = @{ EnvFile = $envPath }
+        if (-not [string]::IsNullOrWhiteSpace($targetDeviceId)) {
+            $adbArgs["DeviceId"] = $targetDeviceId
+        }
+        & $adbReverseScript @adbArgs
+    }
 }
 
 Push-Location $repoRoot

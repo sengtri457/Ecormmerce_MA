@@ -22,7 +22,7 @@ Future<void> main() async {
     ),
   );
 
-  final config = AppConfig.fromEnvironment();
+  final config = await AppConfig.fromEnvironmentAsync();
   if (kDebugMode) {
     debugPrint('[AppConfig] API_BASE_URL=${config.apiBaseUrl}');
     debugPrint(
