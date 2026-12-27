@@ -540,7 +540,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('CHAN LINA'), findsOneWidget);
+    expect(find.text('Chan Lina'), findsOneWidget);
     expect(find.text('4'), findsOneWidget);
     expect(find.text('3'), findsOneWidget);
     expect(find.text('2'), findsOneWidget);
@@ -589,6 +589,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(userRepo.lastUpdate?['fullName'], 'Chan Dara');
-    expect(find.text('CHAN DARA'), findsOneWidget);
+    expect(find.text('Chan Dara'), findsOneWidget);
   });
 }

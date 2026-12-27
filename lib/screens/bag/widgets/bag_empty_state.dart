@@ -6,10 +6,7 @@ import '../../../widgets/app_button.dart';
 class BagEmptyState extends StatelessWidget {
   final VoidCallback onStartShopping;
 
-  const BagEmptyState({
-    super.key,
-    required this.onStartShopping,
-  });
+  const BagEmptyState({super.key, required this.onStartShopping});
 
   @override
   Widget build(BuildContext context) {
@@ -35,9 +32,7 @@ class BagEmptyState extends StatelessWidget {
             const SizedBox(height: 20),
             Text(
               'YOUR BAG IS EMPTY',
-              style: AppTypography.headingMedium.copyWith(
-                letterSpacing: 1.0,
-              ),
+              style: AppTypography.headingMedium.copyWith(letterSpacing: 1.0),
             ),
             const SizedBox(height: 8),
             Text(

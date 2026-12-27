@@ -15,6 +15,7 @@ import '../../widgets/sticky_bottom_bar.dart';
 import '../payment/cash_order_placed_screen.dart';
 import '../payment/khqr_payment_screen.dart';
 import '../profile/saved_addresses_screen.dart';
+import 'widgets/checkout_step_header.dart';
 import 'widgets/payment_method_selector.dart';
 
 class CheckoutScreen extends StatefulWidget {
@@ -35,6 +36,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   String? _appliedPromoCode;
   String? _lastPreviewRequestKey;
   bool _didInit = false;
+  bool _itemsExpanded = false;
+  bool _notesExpanded = false;
+  late bool _promoExpanded = _appliedPromoCode != null;
 
   @override
   void initState() {
@@ -324,6 +328,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        const CheckoutStepHeader(),
+                        const SizedBox(height: 20),
                         _sectionTitle('SHIPPING ADDRESS'),
                         const SizedBox(height: 10),
                         _buildShippingAddressCard(activeAddress),
@@ -339,54 +345,72 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                               : checkoutController.selectPaymentMethod,
                         ),
                         const SizedBox(height: 20),
-                        _sectionTitle('PROMO CODE'),
-                        const SizedBox(height: 10),
-                        _buildPromoRow(deps, activeAddress),
-                        if (isPromoError) ...[
-                          const SizedBox(height: 10),
-                          previewErrorBanner(),
-                        ],
-                        const SizedBox(height: 20),
-                        _sectionTitle('ORDER NOTES (OPTIONAL)'),
-                        const SizedBox(height: 10),
-                        TextField(
-                          controller: _notesController,
-                          maxLines: 2,
-                          maxLength: 500,
-                          style: AppTypography.bodySmall.copyWith(
-                            color: AppColors.textPrimary,
-                          ),
-                          decoration: InputDecoration(
-                            hintText: 'Delivery instructions or gift note...',
-                            hintStyle: AppTypography.bodySmall.copyWith(
-                              color: AppColors.placeholder,
-                            ),
-                            filled: true,
-                            fillColor: AppColors.white,
-                            contentPadding: const EdgeInsets.all(12),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(AppRadius.sm),
-                              borderSide: const BorderSide(
-                                color: AppColors.border,
-                              ),
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(AppRadius.sm),
-                              borderSide: const BorderSide(
-                                color: AppColors.border,
-                              ),
-                            ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(AppRadius.sm),
-                              borderSide: const BorderSide(
-                                color: AppColors.black,
-                              ),
-                            ),
-                          ),
+                        _disclosure(
+                          title: 'PROMO CODE',
+                          summary: _appliedPromoCode,
+                          isExpanded: _promoExpanded,
+                          onTap: () =>
+                              setState(() => _promoExpanded = !_promoExpanded),
+                          children: [_buildPromoRow(deps, activeAddress)],
                         ),
-                        const SizedBox(height: 16),
-                        _sectionTitle('ORDER ITEMS (${itemTiles.length})'),
-                        const SizedBox(height: 10),
+                        // Never hidden, because it blocks the order.
+                        if (isPromoError) ...[
+                          previewErrorBanner(),
+                          const SizedBox(height: 10),
+                        ],
+                        _disclosure(
+                          title: 'ORDER NOTES (OPTIONAL)',
+                          summary: _notesController.text.trim().isEmpty
+                              ? null
+                              : 'Added',
+                          isExpanded: _notesExpanded,
+                          onTap: () =>
+                              setState(() => _notesExpanded = !_notesExpanded),
+                          children: [
+                            TextField(
+                              controller: _notesController,
+                              maxLines: 2,
+                              maxLength: 500,
+                              style: AppTypography.bodySmall.copyWith(
+                                color: AppColors.textPrimary,
+                              ),
+                              decoration: InputDecoration(
+                                hintText:
+                                    'Delivery instructions or gift note...',
+                                hintStyle: AppTypography.bodySmall.copyWith(
+                                  color: AppColors.placeholder,
+                                ),
+                                filled: true,
+                                fillColor: AppColors.white,
+                                contentPadding: const EdgeInsets.all(12),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(
+                                    AppRadius.sm,
+                                  ),
+                                  borderSide: const BorderSide(
+                                    color: AppColors.border,
+                                  ),
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(
+                                    AppRadius.sm,
+                                  ),
+                                  borderSide: const BorderSide(
+                                    color: AppColors.border,
+                                  ),
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(
+                                    AppRadius.sm,
+                                  ),
+                                  borderSide: const BorderSide(
+                                    color: AppColors.black,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                         if (itemTiles.isEmpty)
                           Container(
                             width: double.infinity,
@@ -404,13 +428,24 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                             ),
                           )
                         else
-                          ...itemTiles.map(_buildOrderItemCard),
+                          _disclosure(
+                            title: 'ORDER ITEMS (${itemTiles.length})',
+                            isExpanded: _itemsExpanded,
+                            onTap: () => setState(
+                              () => _itemsExpanded = !_itemsExpanded,
+                            ),
+                            collapsed: _buildItemStrip(itemTiles),
+                            children: [
+                              for (final item in itemTiles)
+                                _buildOrderItemCard(item),
+                            ],
+                          ),
                         const SizedBox(height: 16),
                         Container(
                           width: double.infinity,
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
-                            color: AppColors.surfaceLight,
+                            color: AppColors.white,
                             borderRadius: BorderRadius.circular(AppRadius.card),
                             border: Border.all(color: AppColors.border),
                           ),
@@ -462,7 +497,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                       ? 'Promo ($promoCode)'
                                       : 'Discount',
                                   discount.toDiscountCurrency(),
-                                  highlightColor: AppColors.alertRed,
+                                  highlightColor: AppColors.saleRed,
                                 ),
                               ],
                               const Padding(
@@ -571,6 +606,82 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         letterSpacing: 1.0,
         color: AppColors.textSecondary,
       ),
+    );
+  }
+
+  /// A section that opens when its title is tapped.
+  Widget _disclosure({
+    required String title,
+    required bool isExpanded,
+    required VoidCallback onTap,
+    required List<Widget> children,
+    String? summary,
+    Widget? collapsed,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          button: true,
+          expanded: isExpanded,
+          child: InkWell(
+            onTap: onTap,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Row(
+                children: [
+                  Expanded(child: _sectionTitle(title)),
+                  if (summary != null && !isExpanded)
+                    Flexible(
+                      child: Text(
+                        summary,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.bodySmall,
+                      ),
+                    ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Icon(
+                    isExpanded ? Icons.expand_less : Icons.expand_more,
+                    size: 20,
+                    color: AppColors.textSecondary,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        if (isExpanded)
+          ...children
+        else if (collapsed != null)
+          // The title above already opens the section for screen readers.
+          GestureDetector(
+            onTap: onTap,
+            excludeFromSemantics: true,
+            child: collapsed,
+          ),
+        if (isExpanded) const SizedBox(height: 10),
+        if (!isExpanded && collapsed == null) const Divider(height: 1),
+      ],
+    );
+  }
+
+  Widget _buildItemStrip(List<_CheckoutItemTileData> items) {
+    final hidden = items.length - 4;
+    return Row(
+      spacing: AppSpacing.sm,
+      children: [
+        for (final item in items.take(4))
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AppRadius.control),
+            child: SizedBox(
+              width: 48,
+              height: 64,
+              child: AppImage(imagePath: item.imageUrl),
+            ),
+          ),
+        if (hidden > 0) Text('+$hidden more', style: AppTypography.bodySmall),
+      ],
     );
   }
 
@@ -684,13 +795,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             ),
           ),
           const SizedBox(width: 8),
-          Text(
-            item.lineTotal.toCurrency(),
-            style: AppTypography.headingSmall.copyWith(
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
+          Text(item.lineTotal.toCurrency(), style: AppTypography.price()),
         ],
       ),
     );
@@ -884,15 +989,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           child: Text(
             value,
             textAlign: TextAlign.right,
-            style: isTotal
-                ? AppTypography.headingSmall.copyWith(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                  )
-                : AppTypography.bodySmall.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: highlightColor ?? AppColors.textPrimary,
-                  ),
+            style: AppTypography.price(
+              fontSize: isTotal ? 18 : 13,
+              color: highlightColor ?? AppColors.textPrimary,
+            ),
           ),
         ),
       ],

@@ -7,11 +7,13 @@ import 'package:ecormmerce_ma/models/payment_method.dart';
 import 'package:ecormmerce_ma/models/user_profile.dart';
 import 'package:ecormmerce_ma/screens/bag/shopping_bag_screen.dart';
 import 'package:ecormmerce_ma/screens/bag/widgets/bag_item_card.dart';
+import 'package:ecormmerce_ma/screens/bag/widgets/bag_order_summary.dart';
 import 'package:ecormmerce_ma/screens/checkout/checkout_screen.dart';
 import 'package:ecormmerce_ma/screens/main_nav_screen.dart';
 import 'package:ecormmerce_ma/screens/product/product_detail_screen.dart';
 import 'package:ecormmerce_ma/screens/product/widgets/product_size_selector.dart';
 import 'package:ecormmerce_ma/widgets/app_button.dart';
+import 'package:ecormmerce_ma/widgets/app_wireframe.dart';
 import 'package:ecormmerce_ma/widgets/glass_nav_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -314,7 +316,74 @@ void main() {
     });
   });
 
+  group('Bag', () {
+    testWidgets('loads with placeholder rows, not a spinner', (tester) async {
+      final harness = buildFakeAppHarness(signedIn: true);
+      harness.cartRepo.loadGate = Completer<void>();
+      harness.dependencies.cartController.loadCart(refresh: true);
+      await tester.pumpWidget(
+        AppScope(
+          dependencies: harness.dependencies,
+          child: const MaterialApp(home: ShoppingBagScreen()),
+        ),
+      );
+      await tester.pump();
+      expect(find.byType(AppWireframe), findsWidgets);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      harness.cartRepo.loadGate!.complete();
+      await tester.pumpAndSettle();
+      expect(find.byType(AppWireframe), findsNothing);
+    });
+
+    testWidgets('a check marks free shipping only once it is reached', (
+      tester,
+    ) async {
+      for (final subtotal in [50.0, 100.0]) {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: BagOrderSummary(
+                subtotal: subtotal,
+                shippingFee: 0,
+                discountAmount: 0,
+                total: subtotal,
+                freeShippingThreshold: 100,
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          find.byIcon(Icons.check_circle),
+          subtotal == 100 ? findsOneWidget : findsNothing,
+        );
+      }
+    });
+  });
+
   group('Checkout', () {
+    testWidgets('starts with items, promo and notes closed', (tester) async {
+      await pump(tester, const CheckoutScreen());
+      expect(find.text('Confirmed'), findsOneWidget);
+      expect(find.byType(TextField), findsNothing);
+      expect(find.text('STRUCTURED WOOL BLAZER'), findsNothing);
+
+      final items = find.textContaining('ORDER ITEMS (');
+      await tester.ensureVisible(items);
+      await tester.tap(items);
+      await tester.pumpAndSettle();
+      expect(find.text('STRUCTURED WOOL BLAZER'), findsOneWidget);
+
+      final notes = find.text('ORDER NOTES (OPTIONAL)');
+      await tester.ensureVisible(notes);
+      await tester.tap(notes);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'Leave at the door');
+      await tester.tap(notes);
+      await tester.pumpAndSettle();
+      expect(find.text('Added'), findsOneWidget);
+    });
+
     testWidgets('PLACE ORDER is visible without scrolling', (tester) async {
       await pump(
         tester,

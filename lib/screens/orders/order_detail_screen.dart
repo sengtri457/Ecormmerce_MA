@@ -918,7 +918,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.surfaceLight,
+        color: AppColors.white,
         borderRadius: BorderRadius.circular(AppRadius.card),
         border: Border.all(color: AppColors.border),
       ),
@@ -1008,6 +1008,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
             value,
             textAlign: TextAlign.right,
             style: AppTypography.bodySmall.copyWith(
+              fontFeatures: const [FontFeature.tabularFigures()],
               fontWeight: bold ? FontWeight.w700 : FontWeight.w600,
               color: AppColors.textPrimary,
             ),

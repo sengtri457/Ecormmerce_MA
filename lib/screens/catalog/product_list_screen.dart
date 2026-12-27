@@ -562,6 +562,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
               const SizedBox(height: AppSpacing.md),
               Wrap(
                 spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.sm,
                 children: [
                   for (final term in trending)
                     ActionChip(

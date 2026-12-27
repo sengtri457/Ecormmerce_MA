@@ -73,13 +73,9 @@ class PaymentSuccessScreen extends StatelessWidget {
               ),
               const SizedBox(height: 20),
               Text(
-                'PAYMENT SUCCESSFUL',
+                'Payment successful',
                 textAlign: TextAlign.center,
-                style: AppTypography.headingLarge.copyWith(
-                  fontSize: 20,
-                  letterSpacing: 1.4,
-                  fontWeight: FontWeight.w700,
-                ),
+                style: AppTypography.displayMedium,
               ),
               const SizedBox(height: 8),
               Text(
@@ -148,7 +144,7 @@ class PaymentSuccessScreen extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: AppColors.surfaceLight,
+                  color: AppColors.white,
                   borderRadius: BorderRadius.circular(AppRadius.card),
                   border: Border.all(color: AppColors.border),
                 ),

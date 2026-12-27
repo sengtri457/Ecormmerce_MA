@@ -651,6 +651,9 @@ class FakeCartRepository implements CartRepository {
   Completer<void>? addItemGate;
   int addItemCalls = 0;
 
+  /// When set, [getCurrentCart] waits on it.
+  Completer<void>? loadGate;
+
   /// When set, [updateItem] waits on it.
   Completer<void>? updateItemGate;
   int updateItemCalls = 0;
@@ -741,7 +744,10 @@ class FakeCartRepository implements CartRepository {
   }
 
   @override
-  Future<CartModel> getCurrentCart() async => buildModel();
+  Future<CartModel> getCurrentCart() async {
+    await loadGate?.future;
+    return buildModel();
+  }
 
   @override
   Future<CartModel> moveItemToWishlist(String cartItemId) async {

@@ -240,7 +240,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('COMPLETE YOUR LOOK'), findsNothing);
-      expect(find.text('STRUCTURED WOOL BLAZER'), findsOneWidget);
+      expect(find.text('Structured Wool Blazer'), findsWidgets);
     });
   });
 }

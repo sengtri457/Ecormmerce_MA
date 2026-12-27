@@ -141,7 +141,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
     final controller = _controller!;
 
     return Scaffold(
-      backgroundColor: AppColors.surfaceLight,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.background,
         elevation: 0,
@@ -351,10 +351,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
                   const SizedBox(width: 8),
                   Text(
                     '${order.totalAmount.toCurrency()} ${order.currency}',
-                    style: AppTypography.headingSmall.copyWith(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: AppTypography.price(fontSize: 14),
                   ),
                 ],
               ),

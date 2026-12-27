@@ -43,29 +43,50 @@ class BagOrderSummary extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  subtotal >= threshold
-                      ? 'You unlocked FREE standard shipping!'
-                      : 'Add ${(threshold - subtotal).toCurrency()} more for FREE shipping',
-                  style: AppTypography.bodySmall.copyWith(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: subtotal >= threshold
-                        ? AppColors.success
-                        : AppColors.textPrimary,
-                  ),
+                Row(
+                  children: [
+                    if (subtotal >= threshold) ...[
+                      const Icon(
+                        Icons.check_circle,
+                        size: 16,
+                        color: AppColors.success,
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                    ],
+                    Expanded(
+                      child: Text(
+                        subtotal >= threshold
+                            ? 'You unlocked FREE standard shipping!'
+                            : 'Add ${(threshold - subtotal).toCurrency()} more for FREE shipping',
+                        style: AppTypography.bodySmall.copyWith(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: subtotal >= threshold
+                              ? AppColors.success
+                              : AppColors.textPrimary,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 8),
                 ClipRRect(
                   borderRadius: BorderRadius.circular(2),
-                  child: LinearProgressIndicator(
-                    value: (subtotal / threshold).clamp(0.0, 1.0),
-                    minHeight: 4,
-                    backgroundColor: AppColors.border,
-                    valueColor: AlwaysStoppedAnimation<Color>(
-                      subtotal >= threshold
-                          ? AppColors.success
-                          : AppColors.black,
+                  child: TweenAnimationBuilder<double>(
+                    tween: Tween(end: (subtotal / threshold).clamp(0.0, 1.0)),
+                    duration: MediaQuery.disableAnimationsOf(context)
+                        ? Duration.zero
+                        : const Duration(milliseconds: 350),
+                    curve: Curves.easeOut,
+                    builder: (context, value, _) => LinearProgressIndicator(
+                      value: value,
+                      minHeight: 4,
+                      backgroundColor: AppColors.border,
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        subtotal >= threshold
+                            ? AppColors.success
+                            : AppColors.black,
+                      ),
                     ),
                   ),
                 ),
@@ -136,19 +157,12 @@ class BagOrderSummary extends StatelessWidget {
         const SizedBox(width: 12),
         Text(
           value,
-          style: isTotal
-              ? AppTypography.headingSmall.copyWith(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
-                )
-              : AppTypography.bodySmall.copyWith(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color:
-                      valueColor ??
-                      (isDiscount ? AppColors.alertRed : AppColors.textPrimary),
-                ),
+          style: AppTypography.price(
+            fontSize: isTotal ? 18 : 13,
+            color:
+                valueColor ??
+                (isDiscount ? AppColors.saleRed : AppColors.textPrimary),
+          ),
         ),
       ],
     );

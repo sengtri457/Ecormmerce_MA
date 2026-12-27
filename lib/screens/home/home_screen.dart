@@ -512,8 +512,8 @@ class _HomeScreenState extends State<HomeScreen> {
                             categoryId: isHomeTab ? null : tile.id,
                           ),
                         ),
-                      ] else
-                        const SizedBox(height: AppSpacing.xxl),
+                      ],
+                      const SizedBox(height: AppSpacing.xxl),
                       EditorialLookbookCard(
                         lookbook: department.lookbook,
                         onViewLookbook: () => _navigateToCatalog(
