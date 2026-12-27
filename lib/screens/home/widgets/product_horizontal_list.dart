@@ -1,18 +1,19 @@
 import 'package:flutter/material.dart';
+import '../../../helpers/quick_add_helper.dart';
 import '../../../models/product.dart';
 import '../../../widgets/product_card.dart';
 
 class ProductHorizontalList extends StatelessWidget {
   final List<Product> products;
   final ValueChanged<Product> onProductTap;
-  final double height;
+  final String heroScope;
   final double cardWidth;
 
   const ProductHorizontalList({
     super.key,
     required this.products,
     required this.onProductTap,
-    this.height = 310,
+    required this.heroScope,
     this.cardWidth = 175,
   });
 
@@ -21,7 +22,7 @@ class ProductHorizontalList extends StatelessWidget {
     if (products.isEmpty) return const SizedBox.shrink();
 
     return SizedBox(
-      height: height,
+      height: ProductCard.heightFor(context, cardWidth),
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         physics: const BouncingScrollPhysics(),
@@ -34,6 +35,8 @@ class ProductHorizontalList extends StatelessWidget {
             width: cardWidth,
             child: ProductCard(
               product: product,
+              heroScope: heroScope,
+              onQuickAdd: () => QuickAddHelper.open(context, product),
               onTap: () => onProductTap(product),
             ),
           );
