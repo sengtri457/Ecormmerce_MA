@@ -17,11 +17,11 @@ class DepartmentPromoBanner extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadius.sm),
+        borderRadius: BorderRadius.circular(AppRadius.card),
         child: Container(
           constraints: const BoxConstraints(minHeight: 170),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppRadius.sm),
+            borderRadius: BorderRadius.circular(AppRadius.card),
             color: promo.color,
           ),
           child: IntrinsicHeight(
@@ -42,9 +42,6 @@ class DepartmentPromoBanner extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: AppTypography.displayMedium.copyWith(
                             color: AppColors.white,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 24,
-                            height: 1.1,
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -64,7 +61,7 @@ class DepartmentPromoBanner extends StatelessWidget {
                   flex: 10,
                   child: ClipRRect(
                     borderRadius: const BorderRadius.horizontal(
-                      right: Radius.circular(AppRadius.sm),
+                      right: Radius.circular(AppRadius.card),
                     ),
                     child: Stack(
                       children: [

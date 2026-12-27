@@ -85,7 +85,7 @@ void main() {
     final gate = harness.storefrontRepo.departmentsGate = Completer<void>();
     unawaited(storefront.bootstrap());
 
-    await pumpScreen(tester, HomeScreen(onNavigateTab: (_) {}));
+    await pumpScreen(tester, const HomeScreen());
     await tester.pump();
     await tester.tap(find.text('WOMEN'));
     await tester.pump();

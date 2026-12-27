@@ -36,12 +36,12 @@ Future<FakeAppHarness> _pumpWishlistTab(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('footer button sits above the floating nav bar', (tester) async {
+  testWidgets('footer sits flush on the docked nav bar', (tester) async {
     await _pumpWishlistTab(tester);
 
     final button = tester.getRect(find.widgetWithText(AppButton, 'GO TO BAG'));
     final nav = tester.getRect(find.byType(GlassFloatingNavBar));
-    expect(button.bottom, lessThanOrEqualTo(nav.top));
+    expect(button.bottom, nav.top - 12);
   });
 
   testWidgets('add-to-bag SnackBar goes away and frees the footer', (

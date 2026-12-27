@@ -14,7 +14,7 @@ class HomeSectionHeader extends StatelessWidget {
     super.key,
     required this.title,
     this.subtitle,
-    this.actionText = 'VIEW ALL',
+    this.actionText = 'View all',
     this.onActionTap,
     this.padding = const EdgeInsets.symmetric(horizontal: 16),
   });
@@ -32,11 +32,8 @@ class HomeSectionHeader extends StatelessWidget {
               Expanded(
                 child: Text(
                   title,
-                  style: AppTypography.headingSmall.copyWith(
-                    letterSpacing: 1.0,
-                    fontWeight: FontWeight.w700,
-                  ),
-                  maxLines: 1,
+                  style: AppTypography.displayMedium,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
@@ -46,23 +43,18 @@ class HomeSectionHeader extends StatelessWidget {
                   child: InkWell(
                     onTap: onActionTap,
                     borderRadius: BorderRadius.circular(AppRadius.sm),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            actionText,
-                            style: AppTypography.badge.copyWith(
-                              decoration: TextDecoration.underline,
-                              color: AppColors.black,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 0.6,
-                            ),
-                          ),
-                          const SizedBox(width: 2),
-                          const Icon(Icons.arrow_forward_ios, size: 10, color: AppColors.black),
-                        ],
+                    child: Container(
+                      constraints: const BoxConstraints(minHeight: 44),
+                      padding: const EdgeInsets.only(left: AppSpacing.md),
+                      alignment: Alignment.center,
+                      child: Text(
+                        actionText,
+                        style: AppTypography.bodySmall.copyWith(
+                          color: AppColors.textPrimary,
+                          fontWeight: FontWeight.w500,
+                          decoration: TextDecoration.underline,
+                          decorationColor: AppColors.borderDark,
+                        ),
                       ),
                     ),
                   ),
@@ -70,7 +62,6 @@ class HomeSectionHeader extends StatelessWidget {
             ],
           ),
           if (subtitle != null) ...[
-            const SizedBox(height: 4),
             Text(
               subtitle!,
               style: AppTypography.bodySmall.copyWith(
