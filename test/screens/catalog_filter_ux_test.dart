@@ -81,7 +81,7 @@ void main() {
     testWidgets('is focused when opened from the Home search icon', (
       tester,
     ) async {
-      await pump(tester, HomeScreen(onNavigateTab: (_) {}));
+      await pump(tester, const HomeScreen());
       await tester.tap(find.byIcon(Icons.search).first);
       await tester.pumpAndSettle();
       expect(find.byType(ProductListScreen), findsOneWidget);

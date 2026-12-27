@@ -20,26 +20,21 @@ class EditorialLookbookCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
-      height: 276,
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(AppRadius.sm)),
+      height: 340,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppRadius.card),
+      ),
       child: Stack(
         fit: StackFit.expand,
         children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(AppRadius.sm),
+            borderRadius: BorderRadius.circular(AppRadius.card),
             child: AppImage(imagePath: lookbook.image, fit: BoxFit.cover),
           ),
           Container(
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(AppRadius.sm),
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Colors.transparent,
-                  Colors.black.withValues(alpha: 0.85),
-                ],
-              ),
+              borderRadius: BorderRadius.circular(AppRadius.card),
+              gradient: AppColors.photoScrim,
             ),
             padding: const EdgeInsets.all(20),
             child: Column(
@@ -62,14 +57,13 @@ class EditorialLookbookCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.displayMedium.copyWith(
                     color: AppColors.white,
-                    fontSize: 22,
                   ),
                 ),
                 const SizedBox(height: 12),
                 AppButton(
                   text: 'VIEW LOOKBOOK',
                   variant: AppButtonVariant.secondary,
-                  height: 42,
+                  height: 46,
                   onPressed: onViewLookbook,
                 ),
               ],

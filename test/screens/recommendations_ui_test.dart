@@ -30,12 +30,12 @@ void main() {
       await tester.pumpWidget(
         AppScope(
           dependencies: deps,
-          child: MaterialApp(home: HomeScreen(onNavigateTab: (_) {})),
+          child: const MaterialApp(home: HomeScreen()),
         ),
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('FOR YOU'), findsOneWidget);
+      expect(find.text('For You'), findsOneWidget);
       expect(harness.recommendationRepo.forYouCalls, 1);
 
       final impressions = harness.recommendationRepo.recordedEvents
@@ -85,13 +85,13 @@ void main() {
       await tester.pumpWidget(
         AppScope(
           dependencies: deps,
-          child: MaterialApp(home: HomeScreen(onNavigateTab: (_) {})),
+          child: MaterialApp(home: const HomeScreen()),
         ),
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('FOR YOU'), findsNothing);
-      expect(find.text('EXCLUSIVE OFFERS'), findsOneWidget);
+      expect(find.text('For You'), findsNothing);
+      expect(find.text('Exclusive Offers'), findsOneWidget);
     });
   });
 

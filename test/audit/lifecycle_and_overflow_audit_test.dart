@@ -298,7 +298,7 @@ void main() {
 
       final errors = await pumpAndCollectFlutterErrors(
         tester,
-        HomeScreen(onNavigateTab: (_) {}),
+        const HomeScreen(),
         deps: deps,
         size: const Size(360, 640),
       );
@@ -343,7 +343,7 @@ void main() {
                     ).copyWith(textScaler: TextScaler.linear(scale)),
                     child: widget!,
                   ),
-                  home: HomeScreen(onNavigateTab: (_) {}),
+                  home: const HomeScreen(),
                 ),
               ),
             );
