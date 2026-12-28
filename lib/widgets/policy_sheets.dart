@@ -5,13 +5,14 @@ import '../helpers/app_typography.dart';
 import '../models/payment_method.dart';
 import '../models/storefront_models.dart';
 import 'app_button.dart';
+import 'sheet_handle.dart';
 
 bool _offersCash(PublicStoreSettings settings) => settings
     .availablePaymentMethods
     .any((o) => o.enabled && o.method == PaymentMethod.cashOnDelivery);
 
 void showPrivacySheet(BuildContext context, PublicStoreSettings settings) {
-  _showPolicySheet(context, 'PRIVACY & SECURITY', [
+  _showPolicySheet(context, 'Privacy & security', [
     (
       'Session Security',
       'Authentication tokens are managed securely through Supabase Auth and automatically refreshed.',
@@ -28,7 +29,7 @@ void showPrivacySheet(BuildContext context, PublicStoreSettings settings) {
 }
 
 void showTermsSheet(BuildContext context, PublicStoreSettings settings) {
-  _showPolicySheet(context, 'TERMS OF SERVICE', [
+  _showPolicySheet(context, 'Terms of service', [
     (
       'Orders & Payment',
       _offersCash(settings)
@@ -61,10 +62,9 @@ void _showPolicySheet(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              title,
-              style: AppTypography.headingSmall.copyWith(letterSpacing: 1.2),
-            ),
+            const SheetHandle(),
+            const SizedBox(height: AppSpacing.lg),
+            Text(title, style: AppTypography.headingMedium),
             const SizedBox(height: 12),
             for (final (index, (heading, body)) in bullets.indexed) ...[
               if (index > 0) const SizedBox(height: 10),

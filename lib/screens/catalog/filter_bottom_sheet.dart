@@ -5,6 +5,7 @@ import '../../helpers/app_dimensions.dart';
 import '../../helpers/app_typography.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/atelier_glass_surface.dart';
+import '../../widgets/sheet_handle.dart';
 
 class FilterBottomSheet extends StatefulWidget {
   /// The top of the price slider, which means "no upper limit".
@@ -114,17 +115,8 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Center(
-            child: Container(
-              width: 36,
-              height: 4,
-              margin: const EdgeInsets.only(top: AppSpacing.md),
-              decoration: BoxDecoration(
-                color: AppColors.borderDark,
-                borderRadius: BorderRadius.circular(AppRadius.circular),
-              ),
-            ),
-          ),
+          const SizedBox(height: AppSpacing.md),
+          const SheetHandle(),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
             child: Text('Filter & Sort', style: AppTypography.displaySmall),

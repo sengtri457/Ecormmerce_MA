@@ -250,7 +250,7 @@ class ProductReviewsSection extends StatelessWidget {
                         ),
                         decoration: BoxDecoration(
                           color: AppColors.surfaceSubtle,
-                          borderRadius: BorderRadius.circular(AppRadius.sm),
+                          borderRadius: BorderRadius.circular(AppRadius.micro),
                         ),
                         child: Text(
                           'Verified',

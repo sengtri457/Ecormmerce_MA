@@ -228,7 +228,7 @@ void main() {
       // 1. Open Account tab as guest and sign in through the UI
       await tester.tap(find.byTooltip('Account'));
       await tester.pumpAndSettle();
-      expect(find.text('SIGN IN REQUIRED'), findsOneWidget);
+      expect(find.text('Sign in required'), findsOneWidget);
 
       await tester.tap(find.text('SIGN IN'));
       await tester.pumpAndSettle();
@@ -326,11 +326,11 @@ void main() {
       expect(deps.cartController.items, isEmpty);
       expect(deps.wishlistController.items, isEmpty);
       expect(deps.addressController.addresses, isEmpty);
-      expect(find.text('SIGN IN REQUIRED'), findsOneWidget);
+      expect(find.text('Sign in required'), findsOneWidget);
 
       await tester.tap(find.byTooltip('Bag'));
       await tester.pumpAndSettle();
-      expect(find.text('SIGN IN TO VIEW YOUR BAG'), findsOneWidget);
+      expect(find.text('Sign in to view your bag'), findsOneWidget);
     },
   );
 

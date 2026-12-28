@@ -32,11 +32,9 @@ class ProfileLoginPrompt extends StatelessWidget {
             ),
             const SizedBox(height: 20),
             Text(
-              'SIGN IN REQUIRED',
-              style: AppTypography.headingMedium.copyWith(
-                letterSpacing: 1.0,
-                fontWeight: FontWeight.w700,
-              ),
+              'Sign in required',
+              textAlign: TextAlign.center,
+              style: AppTypography.displaySmall,
             ),
             const SizedBox(height: 8),
             Text(

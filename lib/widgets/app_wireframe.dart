@@ -183,6 +183,16 @@ class AppWireframe extends StatefulWidget {
     );
   }
 
+  /// A loading list of [listTile]s.
+  static Widget list() => Semantics(
+    label: 'Loading',
+    child: ListView.builder(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+      itemCount: 3,
+      itemBuilder: (_, _) => AppWireframe.listTile(),
+    ),
+  );
+
   /// Full screen product detail wireframe
   static Widget productDetail() {
     return Column(

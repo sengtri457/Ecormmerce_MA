@@ -129,11 +129,7 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.white,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.card),
-        ),
-        title: Text('REMOVE ITEM', style: AppTypography.headingSmall),
+        title: Text('Remove item', style: AppTypography.headingMedium),
         content: Text(
           'Are you sure you want to remove "${item.title}" from your shopping bag?',
         ),
@@ -142,7 +138,8 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
             onPressed: () => Navigator.pop(ctx),
             child: Text(
               'CANCEL',
-              style: AppTypography.badge.copyWith(
+              style: AppTypography.bodySmall.copyWith(
+                fontWeight: FontWeight.w600,
                 color: AppColors.textSecondary,
               ),
             ),
@@ -179,7 +176,10 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
             },
             child: Text(
               'REMOVE',
-              style: AppTypography.badge.copyWith(color: AppColors.white),
+              style: AppTypography.bodySmall.copyWith(
+                fontWeight: FontWeight.w600,
+                color: AppColors.white,
+              ),
             ),
           ),
         ],
@@ -298,14 +298,7 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
 
           final cart = deps.cartController;
           if (cart.isLoading && cart.items.isEmpty) {
-            return Semantics(
-              label: 'Loading',
-              child: ListView.builder(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-                itemCount: 3,
-                itemBuilder: (_, _) => AppWireframe.listTile(),
-              ),
-            );
+            return AppWireframe.list();
           }
 
           if (cart.errorMessage != null && cart.items.isEmpty) {
@@ -631,9 +624,9 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
             ),
             const SizedBox(height: 20),
             Text(
-              'SIGN IN TO VIEW YOUR BAG',
+              'Sign in to view your bag',
               textAlign: TextAlign.center,
-              style: AppTypography.headingMedium.copyWith(letterSpacing: 1.0),
+              style: AppTypography.displaySmall,
             ),
             const SizedBox(height: 8),
             Text(
@@ -672,8 +665,9 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
             ),
             const SizedBox(height: 16),
             Text(
-              'UNABLE TO LOAD BAG',
-              style: AppTypography.headingMedium.copyWith(letterSpacing: 1.0),
+              'Unable to load bag',
+              textAlign: TextAlign.center,
+              style: AppTypography.displaySmall,
             ),
             const SizedBox(height: 8),
             Text(

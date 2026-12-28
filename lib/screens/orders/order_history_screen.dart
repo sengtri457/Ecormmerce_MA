@@ -8,6 +8,7 @@ import '../../helpers/currency_helper.dart';
 import '../../models/order_models.dart';
 import '../../repositories/order_repository.dart';
 import '../../widgets/app_button.dart';
+import '../../widgets/app_wireframe.dart';
 import '../auth/sign_in_screen.dart';
 import 'order_detail_screen.dart';
 
@@ -187,7 +188,6 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
   Widget _buildFilterBar(OrderController controller) {
     return Container(
       width: double.infinity,
-      color: AppColors.white,
       padding: const EdgeInsets.symmetric(vertical: 10),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
@@ -212,7 +212,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
                 selectedColor: AppColors.black,
                 backgroundColor: AppColors.surfaceLight,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(AppRadius.control),
                   side: BorderSide(
                     color: isSelected ? AppColors.black : AppColors.border,
                   ),
@@ -229,12 +229,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
 
   Widget _buildBody(OrderController controller) {
     if (controller.isLoading && controller.orders.isEmpty) {
-      return const Center(
-        child: CircularProgressIndicator(
-          color: AppColors.black,
-          strokeWidth: 2,
-        ),
-      );
+      return AppWireframe.list();
     }
 
     if (controller.errorMessage != null && controller.orders.isEmpty) {
@@ -319,7 +314,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
                       ),
                       decoration: BoxDecoration(
                         color: badgeColor.withValues(alpha: 0.10),
-                        borderRadius: BorderRadius.circular(AppRadius.sm),
+                        borderRadius: BorderRadius.circular(AppRadius.micro),
                       ),
                       child: Text(
                         order.status.label.toUpperCase(),
@@ -386,7 +381,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         color: AppColors.surfaceLight,
-        borderRadius: BorderRadius.circular(AppRadius.sm),
+        borderRadius: BorderRadius.circular(AppRadius.micro),
         border: Border.all(color: AppColors.border),
       ),
       child: Row(
@@ -448,9 +443,9 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
             ),
             const SizedBox(height: 16),
             Text(
-              'SIGN IN TO VIEW ORDERS',
+              'Sign in to view orders',
               textAlign: TextAlign.center,
-              style: AppTypography.headingMedium.copyWith(letterSpacing: 1.0),
+              style: AppTypography.displaySmall,
             ),
             const SizedBox(height: 8),
             Text(
@@ -480,8 +475,9 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
             ),
             const SizedBox(height: 16),
             Text(
-              'UNABLE TO LOAD ORDERS',
-              style: AppTypography.headingMedium.copyWith(letterSpacing: 1.0),
+              'Unable to load orders',
+              textAlign: TextAlign.center,
+              style: AppTypography.displaySmall,
             ),
             const SizedBox(height: 8),
             Text(
@@ -501,15 +497,15 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
     final filter = controller.filter;
     final (title, message) = switch (filter) {
       OrderFilter.all => (
-        'NO ORDERS YET',
+        'No orders yet',
         'Your completed and pending orders will appear here.',
       ),
       OrderFilter.receipts => (
-        'NO RECEIPTS YET',
+        'No receipts yet',
         'Orders you have paid for will appear here.',
       ),
       _ => (
-        'NO ${filter.label.toUpperCase()} ORDERS',
+        'No ${filter.label.toLowerCase()} orders',
         'Try another filter to view your other orders.',
       ),
     };
@@ -536,7 +532,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
             Text(
               title,
               textAlign: TextAlign.center,
-              style: AppTypography.headingMedium.copyWith(letterSpacing: 1.0),
+              style: AppTypography.displaySmall,
             ),
             const SizedBox(height: 8),
             Text(

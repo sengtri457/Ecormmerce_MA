@@ -243,7 +243,9 @@ class WishlistItemCard extends StatelessWidget {
                                   : AppColors.terracotta.withValues(
                                       alpha: 0.12,
                                     ),
-                              borderRadius: BorderRadius.circular(AppRadius.sm),
+                              borderRadius: BorderRadius.circular(
+                                AppRadius.micro,
+                              ),
                             ),
                             child: Text(
                               isVariantOutOfStock
@@ -278,7 +280,9 @@ class WishlistItemCard extends StatelessWidget {
                                     context,
                                     effectiveVariant,
                                   ),
-                                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                                  borderRadius: BorderRadius.circular(
+                                    AppRadius.sm,
+                                  ),
                                   child: MinTapArea(
                                     child: Container(
                                       padding: const EdgeInsets.symmetric(
@@ -287,7 +291,9 @@ class WishlistItemCard extends StatelessWidget {
                                       ),
                                       decoration: BoxDecoration(
                                         color: AppColors.surfaceLight,
-                                        borderRadius: BorderRadius.circular(AppRadius.sm),
+                                        borderRadius: BorderRadius.circular(
+                                          AppRadius.sm,
+                                        ),
                                         border: Border.all(
                                           color: AppColors.border,
                                         ),
@@ -330,7 +336,9 @@ class WishlistItemCard extends StatelessWidget {
                                     _openSizePicker(context, effectiveVariant);
                                   }
                                 },
-                                borderRadius: BorderRadius.circular(AppRadius.sm),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.sm,
+                                ),
                                 child: MinTapArea(
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(
@@ -341,7 +349,9 @@ class WishlistItemCard extends StatelessWidget {
                                       color: isVariantOutOfStock
                                           ? AppColors.surfaceSubtle
                                           : AppColors.black,
-                                      borderRadius: BorderRadius.circular(AppRadius.sm),
+                                      borderRadius: BorderRadius.circular(
+                                        AppRadius.sm,
+                                      ),
                                     ),
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,

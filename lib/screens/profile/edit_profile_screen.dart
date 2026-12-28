@@ -122,7 +122,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     final authController = AppScope.of(context).authController;
 
     return Scaffold(
-      backgroundColor: AppColors.surfaceLight,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.background,
         elevation: 0,
@@ -163,8 +163,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       radius: 44,
                       backgroundColor: AppColors.surfaceSubtle,
                       backgroundImage: avatarProvider,
-                      onBackgroundImageError:
-                          avatarProvider != null ? (_, _) {} : null,
+                      onBackgroundImageError: avatarProvider != null
+                          ? (_, _) {}
+                          : null,
                       child: avatarProvider == null
                           ? const Icon(
                               Icons.person,

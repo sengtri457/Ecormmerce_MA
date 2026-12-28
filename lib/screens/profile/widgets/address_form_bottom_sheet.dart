@@ -6,6 +6,7 @@ import '../../../helpers/validators.dart';
 import '../../../models/user_profile.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/app_text_field.dart';
+import '../../../widgets/sheet_handle.dart';
 
 class AddressFormBottomSheet extends StatefulWidget {
   final UserAddress? existing;
@@ -148,16 +149,14 @@ class _AddressFormBottomSheetState extends State<AddressFormBottomSheet> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  const SheetHandle(),
+                  const SizedBox(height: AppSpacing.sm),
                   Row(
                     children: [
                       Expanded(
                         child: Text(
-                          isEditing ? 'EDIT ADDRESS' : 'ADD NEW ADDRESS',
-                          style: AppTypography.headingSmall.copyWith(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 1.2,
-                          ),
+                          isEditing ? 'Edit address' : 'Add new address',
+                          style: AppTypography.headingMedium,
                         ),
                       ),
                       IconButton(

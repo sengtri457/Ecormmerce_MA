@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'core/config/app_config.dart';
 import 'core/di/app_scope.dart';
 import 'helpers/app_colors.dart';
+import 'helpers/app_dimensions.dart';
 import 'helpers/app_typography.dart';
 import 'helpers/atelier_theme.dart';
 import 'screens/splash/splash_screen.dart';
@@ -100,6 +101,13 @@ class EcormmerceApp extends StatelessWidget {
             color: AppColors.border,
             thickness: 1,
             space: 1,
+          ),
+          dialogTheme: const DialogThemeData(
+            backgroundColor: AppColors.white,
+            surfaceTintColor: Colors.transparent,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.all(Radius.circular(AppRadius.sheet)),
+            ),
           ),
           extensions: const [AtelierThemeTokens()],
           chipTheme: const ChipThemeData(checkmarkColor: AppColors.white),

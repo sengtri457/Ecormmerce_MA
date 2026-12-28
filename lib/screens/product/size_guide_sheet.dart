@@ -3,6 +3,7 @@ import '../../helpers/app_colors.dart';
 import '../../helpers/app_dimensions.dart';
 import '../../helpers/app_typography.dart';
 import '../../widgets/app_button.dart';
+import '../../widgets/sheet_handle.dart';
 
 class SizeGuideSheet extends StatelessWidget {
   const SizeGuideSheet({super.key});
@@ -25,28 +26,17 @@ class SizeGuideSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: AppColors.borderDark,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
+            const SheetHandle(),
             const SizedBox(height: 20),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Expanded(
                   child: Text(
-                    'SIZE & FIT GUIDE',
+                    'Size & fit guide',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTypography.headingMedium.copyWith(
-                      letterSpacing: 1.0,
-                    ),
+                    style: AppTypography.headingMedium,
                   ),
                 ),
                 IconButton(

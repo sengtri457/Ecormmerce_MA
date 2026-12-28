@@ -206,7 +206,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
-    expect(find.text('PAYMENT EXPIRED'), findsOneWidget);
+    expect(find.text('Payment expired'), findsOneWidget);
     expect(find.text('CHECK STATUS'), findsOneWidget);
   });
 
@@ -265,7 +265,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
-    expect(find.text('UNABLE TO START PAYMENT'), findsOneWidget);
+    expect(find.text('Unable to start payment'), findsOneWidget);
     expect(find.text('Bakong gateway temporarily unavailable.'), findsOneWidget);
     expect(find.text('RETRY KHQR'), findsOneWidget);
 

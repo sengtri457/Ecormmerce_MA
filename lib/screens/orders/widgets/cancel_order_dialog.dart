@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../helpers/app_colors.dart';
-import '../../../helpers/app_dimensions.dart';
 import '../../../helpers/app_typography.dart';
+import '../../../widgets/app_text_field.dart';
 
 /// Pops the trimmed note (may be empty), or null when the order is kept.
 class CancelOrderDialog extends StatefulWidget {
@@ -30,11 +30,7 @@ class _CancelOrderDialogState extends State<CancelOrderDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      backgroundColor: AppColors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.card),
-      ),
-      title: Text('CANCEL ORDER', style: AppTypography.headingSmall),
+      title: Text('Cancel order', style: AppTypography.headingMedium),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -47,18 +43,12 @@ class _CancelOrderDialogState extends State<CancelOrderDialog> {
               style: AppTypography.bodySmall,
             ),
             const SizedBox(height: 12),
-            TextField(
+            AppTextField(
+              label: 'Reason (optional)',
+              hint: 'Changed my mind',
               controller: _noteController,
               maxLength: 500,
               maxLines: 2,
-              decoration: InputDecoration(
-                labelText: 'Reason (optional)',
-                hintText: 'Changed my mind',
-                labelStyle: AppTypography.bodySmall,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(AppRadius.sm),
-                ),
-              ),
             ),
           ],
         ),
@@ -68,7 +58,10 @@ class _CancelOrderDialogState extends State<CancelOrderDialog> {
           onPressed: () => Navigator.pop(context),
           child: Text(
             'KEEP ORDER',
-            style: AppTypography.badge.copyWith(color: AppColors.textSecondary),
+            style: AppTypography.bodySmall.copyWith(
+              fontWeight: FontWeight.w600,
+              color: AppColors.textSecondary,
+            ),
           ),
         ),
         ElevatedButton(
@@ -79,7 +72,10 @@ class _CancelOrderDialogState extends State<CancelOrderDialog> {
           onPressed: () => Navigator.pop(context, _noteController.text.trim()),
           child: Text(
             'CONFIRM CANCEL',
-            style: AppTypography.badge.copyWith(color: AppColors.white),
+            style: AppTypography.bodySmall.copyWith(
+              fontWeight: FontWeight.w600,
+              color: AppColors.white,
+            ),
           ),
         ),
       ],

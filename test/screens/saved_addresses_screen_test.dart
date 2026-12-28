@@ -214,7 +214,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('SIGN IN TO MANAGE ADDRESSES'), findsOneWidget);
+    expect(find.text('Sign in to manage addresses'), findsOneWidget);
     await tester.tap(find.text('SIGN IN'));
     await tester.pumpAndSettle();
     expect(find.byType(SignInScreen), findsOneWidget);

@@ -8,6 +8,7 @@ import '../../../models/review_models.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/app_image.dart';
 import '../../../widgets/app_rating_stars.dart';
+import '../../../widgets/sheet_handle.dart';
 
 typedef ReviewSubmitCallback =
     Future<void> Function(double rating, String? title, String? comment);
@@ -131,11 +132,7 @@ class _RateProductBottomSheetState extends State<RateProductBottomSheet> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.white,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.card),
-        ),
-        title: Text('DELETE REVIEW?', style: AppTypography.headingSmall),
+        title: Text('Delete review?', style: AppTypography.headingMedium),
         content: Text(
           'Your rating and comments will be removed. This cannot be undone.',
           style: AppTypography.bodySmall,
@@ -145,7 +142,8 @@ class _RateProductBottomSheetState extends State<RateProductBottomSheet> {
             onPressed: () => Navigator.pop(ctx, false),
             child: Text(
               'CANCEL',
-              style: AppTypography.badge.copyWith(
+              style: AppTypography.bodySmall.copyWith(
+                fontWeight: FontWeight.w600,
                 color: AppColors.textSecondary,
               ),
             ),
@@ -158,7 +156,10 @@ class _RateProductBottomSheetState extends State<RateProductBottomSheet> {
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(
               'DELETE',
-              style: AppTypography.badge.copyWith(color: AppColors.white),
+              style: AppTypography.bodySmall.copyWith(
+                fontWeight: FontWeight.w600,
+                color: AppColors.white,
+              ),
             ),
           ),
         ],
@@ -216,16 +217,7 @@ class _RateProductBottomSheetState extends State<RateProductBottomSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Center(
-                child: Container(
-                  width: 36,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: AppColors.borderDark,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
+              const SheetHandle(),
               const SizedBox(height: AppSpacing.lg),
               Row(
                 children: [
@@ -268,12 +260,8 @@ class _RateProductBottomSheetState extends State<RateProductBottomSheet> {
               ),
               const SizedBox(height: AppSpacing.xl),
               Text(
-                isEditing ? 'EDIT YOUR REVIEW' : 'RATE THIS PRODUCT',
-                style: AppTypography.headingMedium.copyWith(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1.0,
-                ),
+                isEditing ? 'Edit your review' : 'Rate this product',
+                style: AppTypography.headingMedium,
               ),
               const SizedBox(height: 6),
               Text(
