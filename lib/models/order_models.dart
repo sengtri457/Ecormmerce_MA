@@ -17,6 +17,19 @@ enum OrderStatus {
 
   const OrderStatus(this.apiValue, this.label);
 
+  /// What the status means to the shopper. [label] is the shop's own name for it.
+  String get headline => switch (this) {
+    paymentPending => 'Waiting for payment',
+    paid => 'Payment received',
+    processing => "We're preparing your order",
+    readyForPickup => 'Packed, waiting for the courier',
+    dispatched => 'The courier has your order',
+    outForDelivery => 'On its way to you',
+    delivered => 'Delivered',
+    cancelled => 'Order cancelled',
+    refunded => 'Order refunded',
+  };
+
   /// Only until the order leaves the shop.
   bool get isShipDateApplicable =>
       this == OrderStatus.paymentPending ||

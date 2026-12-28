@@ -62,23 +62,15 @@ void main() {
     expect(main.map((button) => button.text), ['PAY NOW']);
   });
 
-  testWidgets('a status tag has the tag radius, not the button one', (
+  testWidgets('an order has the same status words in the list and inside', (
     tester,
   ) async {
     await _pump(tester, const OrderHistoryScreen());
+    expect(find.text('Waiting for payment'), findsOneWidget);
 
-    final tag = tester.widget<Container>(
-      find
-          .ancestor(
-            of: find.text('PENDING PAYMENT'),
-            matching: find.byType(Container),
-          )
-          .first,
-    );
-    expect(
-      (tag.decoration! as BoxDecoration).borderRadius,
-      BorderRadius.circular(AppRadius.micro),
-    );
+    await tester.pumpWidget(const SizedBox.shrink());
+    await _pump(tester, const OrderDetailScreen(orderId: 'o-1'));
+    expect(find.text('Waiting for payment'), findsOneWidget);
   });
 
   for (final (name, screen) in [

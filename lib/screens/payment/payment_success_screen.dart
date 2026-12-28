@@ -4,6 +4,7 @@ import '../../helpers/app_colors.dart';
 import '../../helpers/app_dimensions.dart';
 import '../../helpers/app_typography.dart';
 import '../../helpers/currency_helper.dart';
+import '../../helpers/date_helper.dart';
 import '../../models/checkout_models.dart';
 import '../../models/payment_models.dart';
 import '../../widgets/app_button.dart';
@@ -127,7 +128,7 @@ class PaymentSuccessScreen extends StatelessWidget {
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              'Estimated Ship Date: $shipDate',
+                              'Estimated Ship Date: ${DateHelper.formatIso(shipDate)}',
                               style: AppTypography.bodyMedium.copyWith(
                                 fontWeight: FontWeight.w700,
                                 color: AppColors.textPrimary,

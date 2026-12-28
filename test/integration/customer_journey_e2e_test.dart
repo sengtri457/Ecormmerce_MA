@@ -121,7 +121,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(CheckoutScreen), findsOneWidget);
       expect(find.text('Estimated Ship Date'), findsOneWidget);
-      expect(find.text('2026-12-23'), findsOneWidget);
+      expect(find.text('Dec 23, 2026'), findsOneWidget);
 
       // 6. Place idempotent order -> KhqrPaymentScreen
       await tester.ensureVisible(find.text('PLACE ORDER • \$100'));
@@ -137,7 +137,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(PaymentSuccessScreen), findsOneWidget);
       expect(find.text('Payment successful'), findsOneWidget);
-      expect(find.text('Estimated Ship Date: 2026-12-23'), findsOneWidget);
+      expect(find.text('Estimated Ship Date: Dec 23, 2026'), findsOneWidget);
       expect(find.textContaining('GPS'), findsNothing);
       expect(find.textContaining('courier'), findsNothing);
 
@@ -306,7 +306,7 @@ void main() {
       await tester.tap(find.text('CONFIRM CANCEL'));
       await tester.pumpAndSettle();
 
-      expect(find.text('CANCELLED'), findsWidgets);
+      expect(find.text('Order cancelled'), findsOneWidget);
       expect(find.text('PAY NOW'), findsNothing);
       expect(find.text('CANCEL ORDER'), findsNothing);
 

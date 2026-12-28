@@ -5,6 +5,7 @@ import '../../helpers/app_colors.dart';
 import '../../helpers/app_dimensions.dart';
 import '../../helpers/app_typography.dart';
 import '../../helpers/currency_helper.dart';
+import '../../helpers/date_helper.dart';
 import '../../helpers/store_policy_copy.dart';
 import '../../models/order_models.dart';
 import '../../models/refund_models.dart';
@@ -89,24 +90,6 @@ class _RefundRequestScreenState extends State<RefundRequestScreen> {
           ),
         );
     }
-  }
-
-  String _formatDateTime(DateTime? dt) {
-    if (dt == null) return '';
-    final local = dt.toLocal();
-    final month = local.month.toString().padLeft(2, '0');
-    final day = local.day.toString().padLeft(2, '0');
-    final hour = local.hour.toString().padLeft(2, '0');
-    final minute = local.minute.toString().padLeft(2, '0');
-    return '${local.year}-$month-$day $hour:$minute';
-  }
-
-  String _formatDate(DateTime? dt) {
-    if (dt == null) return '';
-    final local = dt.toLocal();
-    final month = local.month.toString().padLeft(2, '0');
-    final day = local.day.toString().padLeft(2, '0');
-    return '${local.year}-$month-$day';
   }
 
   Color _statusColor(RefundStatus status) {
@@ -267,7 +250,10 @@ class _RefundRequestScreenState extends State<RefundRequestScreen> {
           ),
           if (order.refundEligibleUntil != null) ...[
             const SizedBox(height: 6),
-            _row('Eligible Until', _formatDate(order.refundEligibleUntil)),
+            _row(
+              'Eligible Until',
+              DateHelper.format(order.refundEligibleUntil),
+            ),
           ],
           const SizedBox(height: 10),
           Text(
@@ -343,15 +329,15 @@ class _RefundRequestScreenState extends State<RefundRequestScreen> {
           ],
           if (refund.createdAt != null) ...[
             const SizedBox(height: 8),
-            _row('Submitted', _formatDateTime(refund.createdAt)),
+            _row('Submitted', DateHelper.formatWithTime(refund.createdAt)),
           ],
           if (refund.reviewedAt != null) ...[
             const SizedBox(height: 8),
-            _row('Reviewed', _formatDateTime(refund.reviewedAt)),
+            _row('Reviewed', DateHelper.formatWithTime(refund.reviewedAt)),
           ],
           if (refund.completedAt != null) ...[
             const SizedBox(height: 8),
-            _row('Completed', _formatDateTime(refund.completedAt)),
+            _row('Completed', DateHelper.formatWithTime(refund.completedAt)),
           ],
           if (refund.payoutReference != null &&
               refund.payoutReference!.trim().isNotEmpty) ...[

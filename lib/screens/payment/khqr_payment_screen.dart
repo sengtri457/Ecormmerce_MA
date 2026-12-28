@@ -8,6 +8,7 @@ import '../../helpers/app_colors.dart';
 import '../../helpers/app_dimensions.dart';
 import '../../helpers/app_typography.dart';
 import '../../helpers/currency_helper.dart';
+import '../../helpers/date_helper.dart';
 import '../../models/checkout_models.dart';
 import '../../models/payment_models.dart';
 import '../../repositories/payment_repository.dart';
@@ -433,7 +434,7 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
               widget.order.estimatedShipDate!.isNotEmpty) ...[
             const SizedBox(height: 6),
             Text(
-              'Estimated Ship Date: ${widget.order.estimatedShipDate}',
+              'Estimated Ship Date: ${DateHelper.formatIso(widget.order.estimatedShipDate)}',
               textAlign: TextAlign.center,
               style: AppTypography.bodySmall.copyWith(
                 fontSize: 11,
@@ -775,7 +776,10 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
                 if (order.estimatedShipDate != null &&
                     order.estimatedShipDate!.isNotEmpty) ...[
                   const SizedBox(height: 8),
-                  _infoRow('Estimated Ship Date', order.estimatedShipDate!),
+                  _infoRow(
+                    'Estimated Ship Date',
+                    DateHelper.formatIso(order.estimatedShipDate),
+                  ),
                 ],
                 if (order.refundWindowDays != null) ...[
                   const SizedBox(height: 8),
