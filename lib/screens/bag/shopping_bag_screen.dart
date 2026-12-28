@@ -547,7 +547,7 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
                         color: isAllSelected
                             ? AppColors.black
                             : Colors.transparent,
-                        borderRadius: BorderRadius.circular(AppRadius.sm),
+                        borderRadius: BorderRadius.circular(AppRadius.micro),
                         border: Border.all(
                           color: isAllSelected
                               ? AppColors.black

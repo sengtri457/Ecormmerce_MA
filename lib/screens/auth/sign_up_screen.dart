@@ -239,7 +239,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                               activeColor: AppColors.black,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(
-                                  AppRadius.sm,
+                                  AppRadius.micro,
                                 ),
                               ),
                               onChanged: (val) {

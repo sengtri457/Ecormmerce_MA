@@ -107,7 +107,9 @@ class WishlistItemCard extends StatelessWidget {
                               color: isSelected
                                   ? AppColors.black
                                   : Colors.transparent,
-                              borderRadius: BorderRadius.circular(AppRadius.sm),
+                              borderRadius: BorderRadius.circular(
+                                AppRadius.micro,
+                              ),
                               border: Border.all(
                                 color: isSelected
                                     ? AppColors.black
