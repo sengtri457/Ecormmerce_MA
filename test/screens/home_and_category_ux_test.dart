@@ -201,14 +201,14 @@ void main() {
       );
       expect(tester.getTopLeft(find.byType(HomeHeroCarousel)), Offset.zero);
       expect(
-        tester.widget<Text>(find.text('MA ATELIER').first).style!.color,
+        tester.widget<Text>(find.text('ClothesDev').first).style!.color,
         AppColors.white,
       );
 
       await tester.drag(find.byType(CustomScrollView), const Offset(0, -700));
       await tester.pumpAndSettle();
       expect(
-        tester.widget<Text>(find.text('MA ATELIER').first).style!.color,
+        tester.widget<Text>(find.text('ClothesDev').first).style!.color,
         AppColors.black,
       );
     });

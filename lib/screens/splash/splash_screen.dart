@@ -167,8 +167,8 @@ class _SplashScreenState extends State<SplashScreen>
                                       ? 1
                                       : _scaleAnimation.value,
                                   child: const AtelierWordmark(
-                                    fontSize: 32,
-                                    letterSpacing: 6,
+                                    fontSize: 34,
+                                    letterSpacing: -0.8,
                                   ),
                                 ),
                                 const SizedBox(height: 14),

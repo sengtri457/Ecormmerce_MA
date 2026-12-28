@@ -78,7 +78,7 @@ $hasSupabase = (-not [string]::IsNullOrWhiteSpace($supabaseUrl)) -and `
                (-not (Test-IsPlaceholder $supabaseUrl)) -and `
                (-not (Test-IsPlaceholder $supabaseKey))
 
-Write-Host "Launching MA Studio Flutter App with env: $envPath" -ForegroundColor Cyan
+Write-Host "Launching ClothesDev app with env: $envPath" -ForegroundColor Cyan
 if ([string]::IsNullOrWhiteSpace($apiBaseUrl)) {
     Write-Host "  API_BASE_URL : (platform default: 10.0.2.2 on Android, localhost elsewhere)"
 } else {

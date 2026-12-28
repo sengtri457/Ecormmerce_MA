@@ -69,7 +69,7 @@ class EcormmerceApp extends StatelessWidget {
     return AppScope(
       dependencies: resolvedDeps,
       child: MaterialApp(
-        title: 'MA Atelier',
+        title: 'ClothesDev',
         debugShowCheckedModeBanner: false,
         locale: useDevicePreview ? DevicePreview.locale(context) : null,
         builder: useDevicePreview ? DevicePreview.appBuilder : null,

@@ -107,7 +107,7 @@ if ($envVars.ContainsKey("SUPABASE_ANON_KEY") -and -not [string]::IsNullOrWhiteS
 }
 
 Write-Host ""
-Write-Host "=== MA Studio Backend Connectivity Check ===" -ForegroundColor Cyan
+Write-Host "=== ClothesDev Backend Connectivity Check ===" -ForegroundColor Cyan
 Write-Host "Env file       : $envPath"
 Write-Host "Configured URL : $configuredBaseUrl"
 Write-Host "Probing URL    : $probeBaseUrl"

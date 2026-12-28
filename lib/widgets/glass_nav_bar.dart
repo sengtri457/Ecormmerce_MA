@@ -74,13 +74,9 @@ class GlassFloatingNavBar extends StatelessWidget {
                         child: IgnorePointer(
                           child: DecoratedBox(
                             decoration: BoxDecoration(
-                              color: AppColors.black.withValues(alpha: 0.90),
+                              color: AppColors.activeNav,
                               borderRadius: BorderRadius.circular(
                                 AppRadius.sheet,
-                              ),
-                              border: Border.all(
-                                color: AppColors.white.withValues(alpha: 0.14),
-                                width: 0.75,
                               ),
                             ),
                           ),

@@ -61,7 +61,7 @@ class PublicStoreSettings {
   final List<PaymentMethodOption> availablePaymentMethods;
 
   const PublicStoreSettings({
-    this.storeName = 'MA Atelier',
+    this.storeName = 'ClothesDev',
     this.supportEmail = 'concierge@ma-atelier.com',
     this.supportPhone = '+855 23 900 100',
     this.currency = 'USD',
@@ -77,7 +77,7 @@ class PublicStoreSettings {
 
   factory PublicStoreSettings.fromJson(Map<String, dynamic> json) {
     return PublicStoreSettings(
-      storeName: json['storeName'] as String? ?? 'MA Atelier',
+      storeName: json['storeName'] as String? ?? 'ClothesDev',
       supportEmail:
           json['supportEmail'] as String? ?? 'concierge@ma-atelier.com',
       supportPhone: json['supportPhone'] as String? ?? '+855 23 900 100',
