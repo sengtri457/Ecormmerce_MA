@@ -1,10 +1,10 @@
-# MA Atelier — Design System v2 (Quiet Luxury Editorial)
+# MA Atelier — Design System v2.1 (Quiet Luxury × Liquid Glass & Soft Radius)
 
-**Status:** Approved for phased implementation  
-**Date:** 2026-12-27  
-**Baseline Commit:** `b9ff1a2` (`origin/development`, post PRs `#68`–`#76`)  
+**Status:** Approved for phased implementation (v2.1 Liquid Glass & Soft Radius refinement)  
+**Date:** 2026-12-28  
+**Baseline Commit:** `6eddc64` (`origin/development`, post PRs `#78`–`#83`)  
 **Supersedes:** Early Figma handoff draft in `docs/UI_SPEC_HANDOFF.md` (visual tokens, typography, and component anatomy only; engineering architecture and backend contracts remain unchanged)  
-**Companion Plan:** [2026-12-27-ui-ux-v2-editorial-redesign-plan.md](plans/2026-12-27-ui-ux-v2-editorial-redesign-plan.md)
+**Companion Plans:** [2026-12-28-liquid-glass-and-radius-plan.md](plans/2026-12-28-liquid-glass-and-radius-plan.md) · [2026-12-27-ui-ux-v2-editorial-redesign-plan.md](plans/2026-12-27-ui-ux-v2-editorial-redesign-plan.md)
 
 ---
 
@@ -121,6 +121,26 @@ Every foreground text/status token achieves **≥ 4.90:1** across all five light
 - Reserve `AppColors.alertRed` (`#C62828`) exclusively for **error states, validation feedback, out-of-stock indicators, and destructive actions** (`LOG OUT`, `CANCEL ORDER`, `DELETE`).
 - On `CashDueSlip` and primary buttons, keep `AppColors.white` on `AppColors.black` (`#111111`, `18.88:1`).
 
+### 2.5 Verified Worst-Case Liquid Glass Contrast Matrix
+
+Frosted warm-alabaster glass (`#FAF9F6` at `alpha = 0.82`, `sigmaX: 24, sigmaY: 24` blur) tested against both solid pitch-black photography (`#000000` → blended `#CDCCCA`) and pure white (`#FFFFFF` → blended `#FBFAF8`):
+
+| Foreground Token | Over `#000000` Photo (`#CDCCCA`) | Over `#FFFFFF` (`#FBFAF8`) | WCAG 2.1 |
+| --- | --- | --- | --- |
+| `textPrimary` (`#111111`) | `11.77:1` | `18.10:1` | PASS AAA |
+| `textSecondary` (`#4A4A52`, inactive nav tab) | `5.47:1` | `8.41:1` | PASS AA |
+| `textMuted` (`#57534E`) | `4.75:1` | `7.31:1` | PASS AA |
+| `terracotta` (`#864433`) | `4.53:1` | `6.97:1` | PASS AA |
+
+Active **Smoked-Obsidian Glass Pill** (`#111111` at `alpha = 0.90`, worst-case over `#FFFFFF` → blended `#292929`):
+
+| Foreground Token | On Active Pill (`#292929`) | WCAG 2.1 |
+| --- | --- | --- |
+| `AppColors.white` icon / label | `14.55:1` | PASS AAA |
+| Active count badge (`AppColors.black` on `AppColors.white`) | `18.88:1` | PASS AAA |
+
+> **Opacity floor invariant:** Never drop text-bearing glass opacity below `0.80`. At `alpha = 0.72` over dark photography (`#B4B3B1`), `textSecondary` (`#4A4A52`) drops to `4.19:1` (FAIL AA), `textMuted` (`#57534E`) drops to `3.64:1`, and `terracotta` (`#864433`) drops to `3.47:1`. Even at `alpha = 0.78`, `textMuted` (`4.29:1`) and `terracotta` (`4.08:1`) fail AA over `#000000`. Lock frosted text-bearing chrome to **`alpha = 0.82`**.
+
 ---
 
 ## 3. 2-Font Typography System (`Playfair Display` + `Inter`)
@@ -179,26 +199,32 @@ Consolidate from 3 families (`Playfair Display`, `Poppins`, `Inter`) to **2 fami
 | `xxxl` | `32.0` | Major layout breaks, auth header top spacing |
 | `huge` | `48.0` | Hero / empty-state vertical breathing room |
 
-### 4.2 Unified 3-Tier Corner Radius Scale (`AppRadius`)
+### 4.2 Soft Luxury Corner Radius Ladder (`AppRadius`)
 
-Consolidate existing ad-hoc radii (`2, 3, 4, 6, 8, 12, 16, 20, 24, 999`) into one strict hierarchy:
+Harmonizes sharp v2 editorial geometry into a tactile **Soft Luxury × Liquid Glass** radius ladder (replacing the earlier `4px / 8px / 16px` scale):
 
 | Token | Value | Role |
 | --- | --- | --- |
 | `none` | `0.0` | Edge-to-edge full-bleed heroes & PDP galleries |
-| `control` / `sm` | `4.0` | Buttons, inputs, filter/size chips, badges |
-| `card` / `md` | `8.0` | Product studio photo frames, bento tiles, summary cards |
-| `sheet` / `xl` | `16.0` | Bottom sheets, dialogs, promo modals |
-| `circular` | `999.0` | Color swatches, circular icon buttons, Quick-Add `+`, indicator dots |
+| `micro` | `6.0` | Discount/`NEW` micro-pills, checkboxes, progress tracks |
+| `control` (`sm`) | `12.0` | Text inputs, filter/size chips, outlined/secondary buttons |
+| `card` (`md`) | `16.0` | `3:4` product photo frames, bento tiles, summary cards, promo banners |
+| `sheet` (`xl`) | `24.0` | Bottom sheets, dialogs, floating Bag/Wishlist glass dock |
+| `capsule` | `32.0` | Floating Liquid Glass Navbar, primary pill CTAs, search pill |
+| `circular` | `999.0` | Color swatches, floating circular glass buttons, Quick-Add `+`, indicator dots |
 
-*(Legacy aliases `xs`, `lg`, `pill` may remain temporarily for gradual migration but should not be introduced in new or redesigned widgets.)*
+*(Legacy aliases `sm = control`, `md = card`, and `xl = sheet` stay mapped to the new values so existing callers adopt the softer ladder automatically. Avoid introducing ad-hoc numeric radii in new widgets.)*
 
-### 4.3 Elevation & Glass Surfaces
+### 4.3 Elevation & Liquid Glass GPU Performance Budget
 
-- **Default elevation is `0`.** Separate surfaces with tonal shift (`#FAF9F6` canvas → `#FFFFFF` elevated card or `#F2EFEA` photo backdrop) and subtle `1px` `AppColors.border` hairlines (`#E8E4DD`).
-- **Frosted blur (`BackdropFilter` `sigmaX: 16, sigmaY: 16`)** is restricted strictly to:
-  1. Docked bottom navigation bar (`#FAF9F6` at `0.88` alpha + `1px` top `AppColors.border` hairline).
-  2. Floating circular Back / Share / Heart buttons over full-bleed PDP photography (`#FFFFFF` at `0.88` alpha).
+- **Default elevation is `0`.** Separate surfaces with tonal shift (`#FAF9F6` canvas → `#FFFFFF` elevated card or `#F2EFEA` photo backdrop), subtle `1px` hairlines (`#E8E4DD`), and selective floating glass depth (`blurRadius: 24`, `offset: (0, 8)`, `alpha: 0.08`).
+- **Strict `BackdropFilter` GPU budget (max 3 live blur layers per viewport):**
+  1. **Real `BackdropFilter` (`AtelierGlassSurface`):** Reserved exclusively for static floating chrome:
+     - Floating Liquid Glass Bottom Navbar (`sigmaX: 24, sigmaY: 24`, `opacity: 0.82`)
+     - Floating Bag/Wishlist CTA dock (`sigmaX: 20, sigmaY: 20`, `opacity: 0.82`)
+     - Collapsing Home/PDP AppBar (`sigmaX: 16, sigmaY: 16`)
+     - PDP floating circular Back / Share / Heart buttons (`sigmaX: 16, sigmaY: 16`)
+  2. **Lightweight Glass Simulation (`AtelierGlassSurface.lightweight`, NO `BackdropFilter`):** Mandatory for repeating/scrolling grid elements (`ProductCard` heart & Quick-Add `+` discs, horizontal carousel overlay badges). Uses translucent `#FFFFFF` (`alpha: 0.86`) + `1px` specular white border + soft shadow to sustain 60/120fps scrolling on mid-range Android devices.
 
 ---
 
@@ -242,15 +268,22 @@ All animations **must** check `MediaQuery.disableAnimationsOf(context)` and coll
 - Displays `storeName` (defaulting to `'MA ATELIER'`) in crisp tracked typography (`Inter` or `Playfair Display` `w700`), with size presets (`compact` for AppBars, `display` for Splash).
 - Accepts an optional `color` so it works cleanly on both translucent dark hero overlays and opaque alabaster headers.
 
-### 6.2 Docked Frosted Navigation Bar (`lib/widgets/glass_nav_bar.dart`)
+### 6.2 Floating Liquid Glass Capsule Bottom Navbar (`lib/widgets/glass_nav_bar.dart`)
 
-- Replaces the tall (`68px`) floating capsule + heavy terracotta pill to eliminate the `~160px` double-chrome stack on Wishlist and Shopping Bag.
-- **Height:** `58–60px` content height + bottom `SafeArea`.
-- **Surface:** Frosted `#FAF9F6` (`alpha: 0.88`, `sigmaX: 16, sigmaY: 16`) with a `1px` top `AppColors.border` hairline.
-- **Tabs (unchanged order):** `Home`, `Category`, `Wishlist`, `Bag`, `Account`.
-- **Active indicator:** Obsidian (`#111111`) filled icon + bold `10px` label + centered `4×4px` circular `AppColors.terracotta` dot below the label. Inactive tabs use `AppColors.textMuted` (`#57534E`) outlined icons + `10px` labels.
-- **Badges:** `Badge.count` using `AppColors.saleRed` background + `AppColors.white` text (`5.83:1`).
-- **Tap-active-tab:** Tapping the currently active tab invokes an optional `onReselect(index)` callback to animate that tab's `ScrollController` back to `0`.
+Upgrades the v2 docked flat bar back to a true multi-layer **Floating Liquid Glass Capsule** without the double-chrome skirt problem (paired with floating `StickyBottomBar` in §6.8):
+
+- **`MainNavScreen` layout:** `extendBody: true` so scroll views genuinely glide behind the translucent glass capsule on all 5 tabs.
+- **Dimensions & positioning:** `height: 64`, `borderRadius: AppRadius.capsule` (`32px`), outer margin `left: 16, right: 16, bottom: 10` inside `SafeArea(top: false)`.
+- **Glass layers (`AtelierGlassSurface(blurSigma: 24, opacity: 0.82)`):**
+  - `ClipRRect` + `BackdropFilter(sigmaX: 24, sigmaY: 24)`
+  - Vertical sheen gradient (`#FAF9F6` at `0.86` top → `0.78` bottom)
+  - `1px` specular white rim (`Colors.white.withValues(alpha: 0.80)`)
+  - Soft ambient elevation shadow (`Colors.black.withValues(alpha: 0.08)`, `blurRadius: 24`, `offset: Offset(0, 8)`)
+- **Sliding Active Pill:** Smoked-Obsidian Glass pill (`AppColors.black.withValues(alpha: 0.90)`, `borderRadius: 24`, subtle top inner white rim) glides smoothly behind the 5 equal slots (`260ms Curves.easeOutCubic`; `Duration.zero` when `disableAnimations`).
+- **Active / Inactive States:**
+  - Active tab: `AppColors.white` filled icon + `10px` label (`14.55:1`) + `AppColors.white` count badge with `AppColors.black` text (`18.88:1`).
+  - Inactive tabs: `AppColors.textSecondary` (`#4A4A52`, `>= 5.47:1` even over `#000000` photos) outlined icons + `10px` label + `AppColors.saleRed` (`#B43B2A`) count badge with `AppColors.white` text.
+- **Behavior:** Unchanged tab order (`Home`, `Category`, `Wishlist`, `Bag`, `Account`), `onReselect(index)` tap-active-tab scroll-to-top, `HapticFeedback.selectionClick()`, explicit `Semantics`, and `>= 44×44` tap targets.
 
 ### 6.3 Editorial `ProductCard` (`lib/widgets/product_card.dart`)
 
@@ -284,3 +317,9 @@ All animations **must** check `MediaQuery.disableAnimationsOf(context)` and coll
 
 - **3-Step Indicator:** `1 Bag` (done) → `2 Checkout` (active) → `3 Confirmed` (upcoming), connected by thin `1px` hairlines (`#111111` for completed, `#E8E4DD` for pending).
 - **Collapsible Order Items:** Shows a compact row with up to 4 overlapping/spaced `44×56` thumbnails, `"N items"`, total, and a `"View"` toggle expanding the full itemized list on demand.
+
+### 6.8 `AtelierGlassSurface` & Floating Frosted `StickyBottomBar`
+
+- **`AtelierGlassSurface` (`lib/widgets/atelier_glass_surface.dart`):** Reusable glass container supporting real blur (`blurEnabled: true`, default `blurSigma: 24, opacity: 0.82`) and list-safe simulated glass (`AtelierGlassSurface.lightweight(...)`, `blurEnabled: false, opacity: 0.86`) with vertical sheen gradient, `1px` specular white rim, and ambient shadow.
+- **`StickyBottomBar(floating: true)` (`lib/widgets/sticky_bottom_bar.dart`):** Used on root-tab `ShoppingBagScreen` and `WishlistScreen` inside `MainNavScreen`. Places `SafeArea(top: false)` **outside** `AtelierGlassSurface(borderRadius: AppRadius.sheet, blurSigma: 20, padding: EdgeInsets.fromLTRB(12, 10, 12, 10))` with outer margin `EdgeInsets.fromLTRB(16, 0, 16, 8)` so the bottom inset occupied by the floating navbar stays **100% transparent** (eliminating the solid white skirt behind the glass capsule while keeping `footerRect.bottom <= navRect.top`).
+- **`StickyBottomBar(floating: false)` (default):** Used on pushed screens (`CheckoutScreen`, standalone `ShoppingBagScreen(showBackButton: true)`), rendering a docked sheet (`BorderRadius.vertical(top: Radius.circular(AppRadius.sheet))`) cleanly clearing the system gesture bar.
