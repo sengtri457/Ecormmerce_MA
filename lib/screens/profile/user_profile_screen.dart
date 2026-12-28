@@ -460,7 +460,7 @@ class UserProfileScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(height: 32),
+                SizedBox(height: MediaQuery.paddingOf(context).bottom + 32),
               ],
             ),
           );
