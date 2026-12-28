@@ -102,7 +102,7 @@ class ProductHeaderInfo extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     color: AppColors.saleRed,
-                    borderRadius: BorderRadius.circular(AppRadius.sm),
+                    borderRadius: BorderRadius.circular(AppRadius.micro),
                   ),
                   child: Text(
                     '-${product.discountPercent}% OFF',
@@ -169,7 +169,7 @@ class ProductHeaderInfo extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
           decoration: BoxDecoration(
             color: bg,
-            borderRadius: BorderRadius.circular(AppRadius.sm),
+            borderRadius: BorderRadius.circular(AppRadius.micro),
           ),
           child: Text(
             label,

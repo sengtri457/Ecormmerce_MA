@@ -1,10 +1,12 @@
 import 'package:ecormmerce_ma/core/di/app_scope.dart';
 import 'package:ecormmerce_ma/helpers/app_colors.dart';
+import 'package:ecormmerce_ma/helpers/app_dimensions.dart';
 import 'package:ecormmerce_ma/helpers/quick_add_helper.dart';
 import 'package:ecormmerce_ma/models/product.dart';
 import 'package:ecormmerce_ma/screens/home/home_screen.dart';
 import 'package:ecormmerce_ma/screens/product/product_detail_screen.dart';
 import 'package:ecormmerce_ma/screens/wishlist/widgets/size_picker_bottom_sheet.dart';
+import 'package:ecormmerce_ma/widgets/atelier_glass_surface.dart';
 import 'package:ecormmerce_ma/widgets/product_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -116,7 +118,47 @@ void main() {
     final tag = tester.widget<Container>(
       find.ancestor(of: find.text('-20%'), matching: find.byType(Container)),
     );
-    expect((tag.decoration! as BoxDecoration).color, AppColors.saleRed);
+    final decoration = tag.decoration! as BoxDecoration;
+    expect(decoration.color, AppColors.saleRed);
+    expect(decoration.borderRadius, BorderRadius.circular(AppRadius.micro));
+  });
+
+  testWidgets('the card has glass buttons but never blurs while scrolling', (
+    tester,
+  ) async {
+    await _pump(tester, _card(onQuickAdd: () async {}));
+
+    expect(find.byType(AtelierGlassSurface), findsNWidgets(2));
+    expect(find.byType(BackdropFilter), findsNothing);
+    expect(
+      tester.widget<ClipRRect>(find.byType(ClipRRect).first).borderRadius,
+      BorderRadius.circular(AppRadius.card),
+    );
+  });
+
+  testWidgets('the product page blurs only its three round buttons', (
+    tester,
+  ) async {
+    await _pump(tester, ProductDetailScreen(product: _product));
+
+    expect(find.byType(BackdropFilter), findsNWidgets(3));
+    for (final icon in [
+      Icons.arrow_back_ios_new,
+      Icons.ios_share,
+      Icons.favorite_border,
+    ]) {
+      expect(
+        find.ancestor(
+          of: find.byIcon(icon).first,
+          matching: find.byType(BackdropFilter),
+        ),
+        findsOneWidget,
+      );
+    }
+    expect(
+      tester.getSize(find.byTooltip('Share')).shortestSide,
+      greaterThanOrEqualTo(44),
+    );
   });
 
   testWidgets('the + button does not open the product', (tester) async {

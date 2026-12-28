@@ -1,8 +1,12 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import '../core/di/app_scope.dart';
 import '../helpers/app_colors.dart';
+import '../helpers/app_dimensions.dart';
 import '../helpers/wishlist_action_helper.dart';
 import '../models/product.dart';
+import 'atelier_glass_surface.dart';
 
 /// Saves a product to the wishlist. The heart bounces when a tap changes it.
 class WishlistHeartButton extends StatefulWidget {
@@ -10,11 +14,15 @@ class WishlistHeartButton extends StatefulWidget {
   final double discSize;
   final double iconSize;
 
+  /// Blurs what is behind the disc. Leave it off in lists, where it is slow.
+  final bool useBlur;
+
   const WishlistHeartButton({
     super.key,
     required this.product,
     this.discSize = 32,
     this.iconSize = 17,
+    this.useBlur = false,
   });
 
   @override
@@ -72,6 +80,16 @@ class _WishlistHeartButtonState extends State<WishlistHeartButton>
         final isFavorite = deps.wishlistController.isFavorite(
           widget.product.id,
         );
+        final icon = Center(
+          child: ScaleTransition(
+            scale: _scale,
+            child: Icon(
+              isFavorite ? Icons.favorite : Icons.favorite_border,
+              size: widget.iconSize,
+              color: isFavorite ? AppColors.saleRed : AppColors.black,
+            ),
+          ),
+        );
         return Semantics(
           container: true,
           button: true,
@@ -82,24 +100,21 @@ class _WishlistHeartButtonState extends State<WishlistHeartButton>
               onTap: _toggle,
               customBorder: const CircleBorder(),
               child: SizedBox.square(
-                dimension: 44,
+                dimension: math.max(44, widget.discSize),
                 child: Center(
-                  child: Container(
-                    width: widget.discSize,
-                    height: widget.discSize,
-                    decoration: BoxDecoration(
-                      color: AppColors.white.withValues(alpha: 0.88),
-                      shape: BoxShape.circle,
-                    ),
-                    child: ScaleTransition(
-                      scale: _scale,
-                      child: Icon(
-                        isFavorite ? Icons.favorite : Icons.favorite_border,
-                        size: widget.iconSize,
-                        color: isFavorite ? AppColors.saleRed : AppColors.black,
-                      ),
-                    ),
-                  ),
+                  child: widget.useBlur
+                      ? AtelierGlassSurface(
+                          width: widget.discSize,
+                          height: widget.discSize,
+                          borderRadius: AppRadius.circular,
+                          blurSigma: 16,
+                          child: icon,
+                        )
+                      : AtelierGlassSurface.lightweight(
+                          width: widget.discSize,
+                          height: widget.discSize,
+                          child: icon,
+                        ),
                 ),
               ),
             ),

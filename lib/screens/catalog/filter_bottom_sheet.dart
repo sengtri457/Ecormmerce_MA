@@ -4,6 +4,7 @@ import '../../helpers/app_colors.dart';
 import '../../helpers/app_dimensions.dart';
 import '../../helpers/app_typography.dart';
 import '../../widgets/app_button.dart';
+import '../../widgets/atelier_glass_surface.dart';
 
 class FilterBottomSheet extends StatefulWidget {
   /// The top of the price slider, which means "no upper limit".
@@ -43,6 +44,8 @@ class FilterBottomSheet extends StatefulWidget {
 }
 
 class _FilterBottomSheetState extends State<FilterBottomSheet> {
+  static const double _footerHeight = 52 + 2 * AppSpacing.md + 2;
+
   late RangeValues _currentRange;
   String? _selectedCategory;
   String? _selectedSize;
@@ -128,105 +131,123 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
           ),
           const Divider(),
           Flexible(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.xl,
-                vertical: AppSpacing.lg,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _choices('SORT BY', [
-                    for (final option in CatalogSortOption.values)
-                      _choice(
-                        option.label,
-                        isSelected: _selectedSort == option.value,
-                        onSelected: (isOn) {
-                          if (isOn) _selectedSort = option.value;
+            child: Stack(
+              children: [
+                SingleChildScrollView(
+                  // The last choices scroll clear of the glass footer.
+                  padding: EdgeInsets.fromLTRB(
+                    AppSpacing.xl,
+                    AppSpacing.lg,
+                    AppSpacing.xl,
+                    AppSpacing.lg +
+                        _footerHeight +
+                        MediaQuery.paddingOf(context).bottom,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _choices('SORT BY', [
+                        for (final option in CatalogSortOption.values)
+                          _choice(
+                            option.label,
+                            isSelected: _selectedSort == option.value,
+                            onSelected: (isOn) {
+                              if (isOn) _selectedSort = option.value;
+                            },
+                          ),
+                      ]),
+                      const SizedBox(height: AppSpacing.xxl),
+                      Text('PRICE RANGE', style: AppTypography.formLabel),
+                      const SizedBox(height: AppSpacing.sm),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            '\$${_currentRange.start.round()}',
+                            style: AppTypography.price(),
+                          ),
+                          Text(
+                            '\$${_currentRange.end.round()}'
+                            '${_currentRange.end >= FilterBottomSheet.maxPrice ? '+' : ''}',
+                            style: AppTypography.price(),
+                          ),
+                        ],
+                      ),
+                      RangeSlider(
+                        values: _currentRange,
+                        min: 0,
+                        max: FilterBottomSheet.maxPrice,
+                        divisions: 40,
+                        activeColor: AppColors.black,
+                        inactiveColor: AppColors.border,
+                        onChanged: (values) {
+                          setState(() => _currentRange = values);
                         },
                       ),
-                  ]),
-                  const SizedBox(height: AppSpacing.xxl),
-                  Text('PRICE RANGE', style: AppTypography.formLabel),
-                  const SizedBox(height: AppSpacing.sm),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        '\$${_currentRange.start.round()}',
-                        style: AppTypography.price(),
-                      ),
-                      Text(
-                        '\$${_currentRange.end.round()}'
-                        '${_currentRange.end >= FilterBottomSheet.maxPrice ? '+' : ''}',
-                        style: AppTypography.price(),
-                      ),
+                      const SizedBox(height: AppSpacing.lg),
+                      _choices('CATEGORY', [
+                        for (final category in _categories)
+                          _choice(
+                            category,
+                            isSelected: _selectedCategory == category,
+                            onSelected: (isOn) =>
+                                _selectedCategory = isOn ? category : 'All',
+                          ),
+                      ]),
+                      const SizedBox(height: AppSpacing.xxl),
+                      _choices('SIZE', [
+                        for (final size in _sizes)
+                          _choice(
+                            size,
+                            isSelected: _selectedSize == size,
+                            onSelected: (isOn) =>
+                                _selectedSize = isOn ? size : null,
+                          ),
+                      ]),
                     ],
                   ),
-                  RangeSlider(
-                    values: _currentRange,
-                    min: 0,
-                    max: FilterBottomSheet.maxPrice,
-                    divisions: 40,
-                    activeColor: AppColors.black,
-                    inactiveColor: AppColors.border,
-                    onChanged: (values) {
-                      setState(() => _currentRange = values);
-                    },
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  _choices('CATEGORY', [
-                    for (final category in _categories)
-                      _choice(
-                        category,
-                        isSelected: _selectedCategory == category,
-                        onSelected: (isOn) =>
-                            _selectedCategory = isOn ? category : 'All',
+                ),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: AtelierGlassSurface(
+                    customBorderRadius: BorderRadius.zero,
+                    blurSigma: 16,
+                    tintColor: AppColors.white,
+                    showShadow: false,
+                    child: SafeArea(
+                      top: false,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.xl,
+                          vertical: AppSpacing.md,
+                        ),
+                        child: Row(
+                          spacing: AppSpacing.md,
+                          children: [
+                            Expanded(
+                              child: AppButton.outlined(
+                                text: 'RESET',
+                                uppercase: true,
+                                height: 52,
+                                onPressed: _reset,
+                              ),
+                            ),
+                            Expanded(
+                              flex: 2,
+                              child: AppButton(
+                                text: 'APPLY FILTERS',
+                                onPressed: _apply,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                  ]),
-                  const SizedBox(height: AppSpacing.xxl),
-                  _choices('SIZE', [
-                    for (final size in _sizes)
-                      _choice(
-                        size,
-                        isSelected: _selectedSize == size,
-                        onSelected: (isOn) =>
-                            _selectedSize = isOn ? size : null,
-                      ),
-                  ]),
-                ],
-              ),
-            ),
-          ),
-          const Divider(),
-          SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.xl,
-                vertical: AppSpacing.md,
-              ),
-              child: Row(
-                spacing: AppSpacing.md,
-                children: [
-                  Expanded(
-                    child: AppButton.outlined(
-                      text: 'RESET',
-                      uppercase: true,
-                      height: 52,
-                      onPressed: _reset,
                     ),
                   ),
-                  Expanded(
-                    flex: 2,
-                    child: AppButton(
-                      text: 'APPLY FILTERS',
-                      borderRadius: AppRadius.control,
-                      onPressed: _apply,
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ],

@@ -14,6 +14,7 @@ import '../../repositories/cart_repository.dart';
 import '../../repositories/catalog_repository.dart';
 import '../../repositories/review_repository.dart';
 import '../../repositories/wishlist_repository.dart';
+import '../../widgets/atelier_glass_surface.dart';
 import '../../widgets/product_card.dart';
 import '../../widgets/wishlist_heart_button.dart';
 import '../auth/sign_in_screen.dart';
@@ -630,14 +631,18 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     required IconData icon,
     required String tooltip,
     required VoidCallback onPressed,
-  }) => IconButton(
-    tooltip: tooltip,
-    style: IconButton.styleFrom(
-      backgroundColor: AppColors.white.withValues(alpha: 0.88),
-      minimumSize: const Size.square(44),
+  }) => AtelierGlassSurface(
+    // The glass rim takes 2, which leaves a 44 button.
+    width: 46,
+    height: 46,
+    borderRadius: AppRadius.circular,
+    blurSigma: 16,
+    child: IconButton(
+      tooltip: tooltip,
+      padding: EdgeInsets.zero,
+      icon: Icon(icon, size: 20, color: AppColors.black),
+      onPressed: onPressed,
     ),
-    icon: Icon(icon, size: 20, color: AppColors.black),
-    onPressed: onPressed,
   );
 
   /// The photos sit behind the bar until the page scrolls past them. Then the
@@ -685,7 +690,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
               onPressed: () => _shareProduct(price),
             ),
             const SizedBox(width: AppSpacing.sm),
-            WishlistHeartButton(product: _product, discSize: 44, iconSize: 20),
+            WishlistHeartButton(
+              product: _product,
+              discSize: 46,
+              iconSize: 20,
+              useBlur: true,
+            ),
             const SizedBox(width: AppSpacing.md),
           ],
           flexibleSpace: FlexibleSpaceBar(
