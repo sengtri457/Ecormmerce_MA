@@ -323,8 +323,8 @@ void main() {
 
     expect(find.text('MA-PAID'), findsOneWidget);
     expect(find.text('MA-CANCELLED'), findsOneWidget);
-    expect(find.text('Estimated Ship Date: 2026-12-25'), findsOneWidget);
-    expect(find.text('Estimated Ship Date: 2026-12-26'), findsNothing);
+    expect(find.text('Estimated ship date: Dec 25, 2026'), findsOneWidget);
+    expect(find.text('Estimated ship date: Dec 26, 2026'), findsNothing);
 
     await tester.tap(find.text('LOAD MORE'));
     await tester.pumpAndSettle();
@@ -367,16 +367,17 @@ void main() {
 
     expect(find.text('PAY NOW'), findsOneWidget);
     expect(find.text('CANCEL ORDER'), findsOneWidget);
-    expect(find.text('2026-12-24'), findsOneWidget);
+    expect(find.text('Estimated ship date: Dec 24, 2026'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('CANCEL ORDER'));
     await tester.tap(find.text('CANCEL ORDER'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('CONFIRM CANCEL'));
     await tester.pumpAndSettle();
 
-    expect(find.text('CANCELLED'), findsWidgets);
+    expect(find.text('Order cancelled'), findsOneWidget);
     expect(find.text('PAY NOW'), findsNothing);
-    expect(find.text('2026-12-24'), findsNothing);
+    expect(find.text('Estimated ship date: Dec 24, 2026'), findsNothing);
   });
 
   testWidgets('OrderDetailScreen enforces refund window and opens RefundRequestScreen', (
@@ -426,6 +427,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('REQUEST REFUND'), findsOneWidget);
+    await tester.ensureVisible(find.text('REQUEST REFUND'));
     await tester.tap(find.text('REQUEST REFUND'));
     await tester.pumpAndSettle();
     expect(find.byType(RefundRequestScreen), findsOneWidget);

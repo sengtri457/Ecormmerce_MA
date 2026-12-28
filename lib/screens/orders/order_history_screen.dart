@@ -5,6 +5,7 @@ import '../../helpers/app_colors.dart';
 import '../../helpers/app_dimensions.dart';
 import '../../helpers/app_typography.dart';
 import '../../helpers/currency_helper.dart';
+import '../../helpers/date_helper.dart';
 import '../../models/order_models.dart';
 import '../../repositories/order_repository.dart';
 import '../../widgets/app_button.dart';
@@ -110,14 +111,6 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
     }
   }
 
-  String _formatDate(DateTime? dt) {
-    if (dt == null) return '';
-    final local = dt.toLocal();
-    final month = local.month.toString().padLeft(2, '0');
-    final day = local.day.toString().padLeft(2, '0');
-    return '${local.year}-$month-$day';
-  }
-
   Color _statusColor(OrderStatus status) {
     switch (status) {
       case OrderStatus.paymentPending:
@@ -129,10 +122,10 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
       case OrderStatus.readyForPickup:
       case OrderStatus.dispatched:
       case OrderStatus.outForDelivery:
-        return AppColors.darkGrey;
+        return AppColors.textPrimary;
       case OrderStatus.cancelled:
       case OrderStatus.refunded:
-        return AppColors.alertRed;
+        return AppColors.textMuted;
     }
   }
 
@@ -265,8 +258,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
   }
 
   Widget _buildOrderCard(OrderSummary order) {
-    final badgeColor = _statusColor(order.status);
-    final created = _formatDate(order.createdAt);
+    final created = DateHelper.format(order.createdAt);
     final itemLabel = order.itemCount == 1
         ? '1 item'
         : '${order.itemCount} items';
@@ -286,89 +278,52 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // The status moves below the number when both do not fit.
-              SizedBox(
-                width: double.infinity,
-                child: Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: 8,
-                  runSpacing: 6,
-                  children: [
-                    Text(
-                      order.orderNumber.isNotEmpty
-                          ? order.orderNumber
-                          : 'Order ${order.orderId}',
-                      style: AppTypography.headingSmall.copyWith(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.4,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: badgeColor.withValues(alpha: 0.10),
-                        borderRadius: BorderRadius.circular(AppRadius.micro),
-                      ),
-                      child: Text(
-                        order.status.label.toUpperCase(),
-                        style: AppTypography.badge.copyWith(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                          color: badgeColor,
-                          letterSpacing: 0.6,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 10),
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
                     child: Text(
-                      created.isNotEmpty ? '$created · $itemLabel' : itemLabel,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.bodySmall.copyWith(
-                        color: AppColors.textSecondary,
+                      order.status.headline,
+                      style: AppTypography.headingMedium.copyWith(
+                        color: _statusColor(order.status),
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 12),
                   Text(
-                    '${order.totalAmount.toCurrency()} ${order.currency}',
-                    style: AppTypography.price(fontSize: 14),
+                    order.currency == 'USD'
+                        ? order.totalAmount.toCurrency()
+                        : '${order.totalAmount.toCurrency()} ${order.currency}',
+                    style: AppTypography.price(fontSize: 15),
                   ),
                 ],
               ),
-              if (order.isCashDue || order.hasVisibleEstimatedShipDate) ...[
-                const SizedBox(height: 10),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 6,
-                  children: [
-                    if (order.isCashDue)
-                      _infoChip(
-                        Icons.payments_outlined,
-                        'Pay ${order.totalAmount.toCurrency()} in cash on delivery',
-                      ),
-                    if (order.hasVisibleEstimatedShipDate)
-                      _infoChip(
-                        Icons.local_shipping_outlined,
-                        'Estimated Ship Date: ${order.estimatedShipDate}',
-                      ),
-                  ],
+              const SizedBox(height: 4),
+              Text(
+                created.isNotEmpty ? '$created, $itemLabel' : itemLabel,
+                style: AppTypography.bodySmall.copyWith(
+                  color: AppColors.textSecondary,
                 ),
-              ],
+              ),
+              const SizedBox(height: 2),
+              Text(
+                order.orderNumber.isNotEmpty
+                    ? order.orderNumber
+                    : 'Order ${order.orderId}',
+                style: AppTypography.bodySmall,
+              ),
+              if (order.isCashDue || order.hasVisibleEstimatedShipDate)
+                const SizedBox(height: 8),
+              if (order.isCashDue)
+                _infoLine(
+                  Icons.payments_outlined,
+                  'Pay ${order.totalAmount.toCurrency()} in cash on delivery',
+                ),
+              if (order.hasVisibleEstimatedShipDate)
+                _infoLine(
+                  Icons.local_shipping_outlined,
+                  'Estimated ship date: ${DateHelper.formatIso(order.estimatedShipDate)}',
+                ),
             ],
           ),
         ),
@@ -376,25 +331,17 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
     );
   }
 
-  Widget _infoChip(IconData icon, String label) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceLight,
-        borderRadius: BorderRadius.circular(AppRadius.micro),
-        border: Border.all(color: AppColors.border),
-      ),
+  Widget _infoLine(IconData icon, String label) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
       child: Row(
-        mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 13, color: AppColors.textPrimary),
-          const SizedBox(width: 6),
-          Flexible(
+          Icon(icon, size: 16, color: AppColors.textPrimary),
+          const SizedBox(width: 8),
+          Expanded(
             child: Text(
               label,
-              style: AppTypography.badge.copyWith(
-                fontSize: 10,
-                fontWeight: FontWeight.w600,
+              style: AppTypography.bodySmall.copyWith(
                 color: AppColors.textPrimary,
               ),
             ),

@@ -5,6 +5,7 @@ import '../../helpers/app_colors.dart';
 import '../../helpers/app_dimensions.dart';
 import '../../helpers/app_typography.dart';
 import '../../helpers/currency_helper.dart';
+import '../../helpers/date_helper.dart';
 import '../../models/payment_method.dart';
 import '../../models/user_profile.dart';
 import '../../repositories/address_repository.dart';
@@ -522,7 +523,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                   const SizedBox(height: 8),
                                   _summaryRow(
                                     'Estimated Ship Date',
-                                    preview.estimatedShipDate!,
+                                    DateHelper.formatIso(
+                                      preview.estimatedShipDate,
+                                    ),
                                   ),
                                 ],
                                 if (preview.refundWindowDays != null) ...[

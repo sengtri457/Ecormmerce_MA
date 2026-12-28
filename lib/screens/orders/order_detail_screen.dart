@@ -6,6 +6,7 @@ import '../../helpers/app_colors.dart';
 import '../../helpers/app_dimensions.dart';
 import '../../helpers/app_typography.dart';
 import '../../helpers/currency_helper.dart';
+import '../../helpers/date_helper.dart';
 import '../../helpers/store_policy_copy.dart';
 import '../../models/checkout_models.dart';
 import '../../models/order_models.dart';
@@ -14,12 +15,11 @@ import '../../repositories/order_repository.dart';
 import '../../repositories/refund_repository.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_wireframe.dart';
-import '../../widgets/cash_due_slip.dart';
-import '../../widgets/app_image.dart';
 import '../payment/khqr_payment_screen.dart';
 import '../product/product_detail_screen.dart';
 import '../refunds/refund_request_screen.dart';
 import 'widgets/cancel_order_dialog.dart';
+import 'widgets/order_overview.dart';
 
 class OrderDetailScreen extends StatefulWidget {
   final String orderId;
@@ -189,42 +189,6 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     }
   }
 
-  String _formatDate(DateTime? dt) {
-    if (dt == null) return '';
-    final local = dt.toLocal();
-    final month = local.month.toString().padLeft(2, '0');
-    final day = local.day.toString().padLeft(2, '0');
-    return '${local.year}-$month-$day';
-  }
-
-  String _formatDateTime(DateTime? dt) {
-    if (dt == null) return '';
-    final local = dt.toLocal();
-    final month = local.month.toString().padLeft(2, '0');
-    final day = local.day.toString().padLeft(2, '0');
-    final hour = local.hour.toString().padLeft(2, '0');
-    final minute = local.minute.toString().padLeft(2, '0');
-    return '${local.year}-$month-$day $hour:$minute';
-  }
-
-  Color _statusColor(OrderStatus status) {
-    switch (status) {
-      case OrderStatus.paymentPending:
-        return AppColors.terracotta;
-      case OrderStatus.paid:
-      case OrderStatus.delivered:
-        return AppColors.success;
-      case OrderStatus.processing:
-      case OrderStatus.readyForPickup:
-      case OrderStatus.dispatched:
-      case OrderStatus.outForDelivery:
-        return AppColors.darkGrey;
-      case OrderStatus.cancelled:
-      case OrderStatus.refunded:
-        return AppColors.alertRed;
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final settings = AppScope.of(context).storefrontController.settings;
@@ -262,175 +226,123 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
             ),
           ),
         ),
-        body: SafeArea(
-          top: false,
-          child: ListenableBuilder(
-            listenable: Listenable.merge([orderController, refundController]),
-            builder: (context, _) {
-              final detail = orderController.selectedOrder;
-              final refund = refundController.currentRefund;
+        body: ListenableBuilder(
+          listenable: Listenable.merge([orderController, refundController]),
+          builder: (context, _) {
+            final detail = orderController.selectedOrder;
+            final refund = refundController.currentRefund;
 
-              if (orderController.isLoadingDetail && detail == null) {
-                return AppWireframe.list();
-              }
+            if (orderController.isLoadingDetail && detail == null) {
+              return AppWireframe.list();
+            }
 
-              if (detail == null && orderController.detailError != null) {
-                return _buildErrorState(orderController.detailError!);
-              }
+            if (detail == null && orderController.detailError != null) {
+              return _buildErrorState(orderController.detailError!);
+            }
 
-              final now = (widget.clock ?? DateTime.now)();
+            final now = (widget.clock ?? DateTime.now)();
 
-              return RefreshIndicator(
-                color: AppColors.black,
-                onRefresh: _refreshAll,
-                child: SingleChildScrollView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.all(AppSpacing.lg),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _buildSummaryCard(detail),
-                      if (detail != null && detail.isCashDue) ...[
-                        const SizedBox(height: 14),
-                        CashDueSlip(
-                          amount: detail.totalAmount,
-                          currency: detail.currency,
-                          exchangeRate: detail.exchangeRate,
-                          orderNumber: detail.orderNumber,
-                        ),
-                      ],
-                      if (refund != null) ...[
-                        const SizedBox(height: 14),
-                        _buildRefundBanner(refund),
-                      ],
-                      if (detail != null) ...[
-                        _buildActionsSection(detail, refund, now),
-                      ],
-                      if (detail?.shippingAddress != null) ...[
-                        const SizedBox(height: 14),
-                        _buildShippingCard(detail!.shippingAddress!),
-                      ],
-                      if (detail != null && detail.items.isNotEmpty) ...[
-                        const SizedBox(height: 14),
-                        _buildItemsSection(detail),
-                      ],
-                      if (detail != null) ...[
-                        const SizedBox(height: 14),
-                        _buildPriceBreakdownCard(detail),
-                      ],
-                      if (detail != null &&
-                          detail.statusHistory.isNotEmpty) ...[
-                        const SizedBox(height: 14),
-                        _buildStatusTimelineCard(detail.statusHistory),
-                      ],
-                      const SizedBox(height: 14),
-                      _buildRefundPolicyCard(
-                        settings.refundSummaryFor(
-                          isCashOnDelivery: detail?.isCashOnDelivery ?? false,
-                        ),
-                        detail,
-                      ),
-                      const SizedBox(height: 24),
-                      AppButton.outlined(
-                        text: 'CONTINUE SHOPPING',
-                        onPressed: () => Navigator.popUntil(
-                          context,
-                          (route) => route.isFirst,
-                        ),
+            return RefreshIndicator(
+              color: AppColors.black,
+              onRefresh: _refreshAll,
+              child: OrderPageBody(
+                children: [
+                  if (detail == null)
+                    Text(
+                      'Order ${widget.orderId}',
+                      style: AppTypography.displayMedium,
+                    )
+                  else ...[
+                    ..._buildHeader(detail),
+                    if (detail.canPayNow(now: now)) ...[
+                      const SizedBox(height: 20),
+                      AppButton(
+                        text: 'PAY NOW',
+                        onPressed: () => _openPayNow(detail),
                       ),
                     ],
+                    if (refund != null) ...[
+                      const SizedBox(height: 20),
+                      _buildRefundBanner(refund),
+                      const SizedBox(height: 10),
+                      AppButton.outlined(
+                        text: 'VIEW REFUND STATUS',
+                        onPressed: () =>
+                            _openRefundScreen(detail, initialRefund: refund),
+                      ),
+                    ],
+                    const SizedBox(height: 24),
+                    OrderReceiptCard(
+                      order: detail,
+                      onOpenItem: _openProduct,
+                      onReviewItem: (item) =>
+                          _openProduct(item, openReview: true),
+                    ),
+                    if (detail.shippingAddress != null)
+                      OrderAddressSection(address: detail.shippingAddress!),
+                    if (detail.statusHistory.isNotEmpty)
+                      _buildUpdatesSection(detail.statusHistory),
+                  ],
+                  _buildRefundSection(
+                    settings.refundSummaryFor(
+                      isCashOnDelivery: detail?.isCashOnDelivery ?? false,
+                    ),
+                    detail,
+                    refund,
+                    now,
                   ),
-                ),
-              );
-            },
-          ),
+                  const SizedBox(height: 28),
+                  AppButton.outlined(
+                    text: 'CONTINUE SHOPPING',
+                    onPressed: () =>
+                        Navigator.popUntil(context, (route) => route.isFirst),
+                  ),
+                  if (detail != null && detail.canCancel) ...[
+                    const SizedBox(height: 8),
+                    _buildCancelButton(detail),
+                  ],
+                ],
+              ),
+            );
+          },
         ),
       ),
     );
   }
 
-  Widget _buildSummaryCard(OrderDetail? detail) {
-    final badgeColor = detail != null
-        ? _statusColor(detail.status)
-        : AppColors.darkGrey;
-
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: AppColors.border),
+  List<Widget> _buildHeader(OrderDetail detail) {
+    final placedOn = DateHelper.format(detail.createdAt);
+    return [
+      Text(detail.status.headline, style: AppTypography.displayMedium),
+      const SizedBox(height: 6),
+      if (detail.isCashDue)
+        Text(
+          'Pay the courier in cash when it arrives.',
+          style: AppTypography.bodyMedium,
+        ),
+      if (detail.hasVisibleEstimatedShipDate)
+        Text(
+          'Estimated ship date: ${DateHelper.formatIso(detail.estimatedShipDate)}',
+          style: AppTypography.bodyMedium,
+        ),
+      if (detail.status == OrderStatus.delivered && detail.deliveredAt != null)
+        Text(
+          'Arrived on ${DateHelper.format(detail.deliveredAt)}',
+          style: AppTypography.bodyMedium,
+        ),
+      const SizedBox(height: 4),
+      Text(
+        [
+          'Order ${detail.orderNumber.isNotEmpty ? detail.orderNumber : widget.orderId}',
+          if (placedOn.isNotEmpty) 'placed $placedOn',
+        ].join(', '),
+        style: AppTypography.bodySmall,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: double.infinity,
-            child: Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              spacing: 8,
-              runSpacing: 6,
-              children: [
-                Text(
-                  detail != null && detail.orderNumber.isNotEmpty
-                      ? 'Order ${detail.orderNumber}'
-                      : 'Order ${widget.orderId}',
-                  style: AppTypography.headingMedium.copyWith(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                if (detail != null)
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 3,
-                    ),
-                    decoration: BoxDecoration(
-                      color: badgeColor.withValues(alpha: 0.10),
-                      borderRadius: BorderRadius.circular(AppRadius.micro),
-                    ),
-                    child: Text(
-                      detail.status.label.toUpperCase(),
-                      style: AppTypography.badge.copyWith(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        color: badgeColor,
-                        letterSpacing: 0.6,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          if (detail != null) ...[
-            const SizedBox(height: 12),
-            if (detail.createdAt != null) ...[
-              _row('Order Date', _formatDate(detail.createdAt)),
-              const SizedBox(height: 8),
-            ],
-            _row('Payment Method', paymentMethodLabel(detail.paymentMethod)),
-            // For cash it only repeats the order number.
-            if (!detail.isCashOnDelivery &&
-                detail.paymentTransactionId != null &&
-                detail.paymentTransactionId!.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              _row('Transaction ID', detail.paymentTransactionId!),
-            ],
-            const SizedBox(height: 8),
-            _row(
-              'Total Amount',
-              '${detail.totalAmount.toCurrency()} ${detail.currency}',
-              bold: true,
-            ),
-            if (detail.hasVisibleEstimatedShipDate) ...[
-              const SizedBox(height: 8),
-              _row('Estimated Ship Date', detail.estimatedShipDate!),
-            ],
-          ],
-        ],
-      ),
-    );
+      if (OrderProgressBar.stepsDone(detail.status) > 0) ...[
+        const SizedBox(height: 20),
+        OrderProgressBar(status: detail.status),
+      ],
+    ];
   }
 
   Widget _buildRefundBanner(RefundModel refund) {
@@ -498,443 +410,149 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     );
   }
 
-  Widget _buildActionsSection(
-    OrderDetail detail,
-    RefundModel? refund,
-    DateTime now,
-  ) {
-    final canPay = detail.canPayNow(now: now);
-    final canCancel = detail.canCancel;
-    final canRequestRefund =
-        refund == null && detail.isRefundEligible(now: now);
-    final windowExpired =
-        refund == null &&
-        detail.isRefundableStatus &&
-        detail.isRefundWindowExpired(now: now);
-
-    if (!canPay &&
-        !canCancel &&
-        refund == null &&
-        !canRequestRefund &&
-        !windowExpired) {
-      return const SizedBox.shrink();
-    }
-
-    return Padding(
-      padding: const EdgeInsets.only(top: 14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (canPay) ...[
-            AppButton(text: 'PAY NOW', onPressed: () => _openPayNow(detail)),
-            if (canCancel) const SizedBox(height: 10),
-          ],
-          if (canCancel)
-            OutlinedButton(
-              onPressed: _orderController!.isCancelling
-                  ? null
-                  : () => _confirmCancelOrder(detail),
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size.fromHeight(48),
-                side: const BorderSide(color: AppColors.alertRed, width: 1),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppRadius.sm),
-                ),
+  Widget _buildCancelButton(OrderDetail detail) {
+    final isCancelling = _orderController!.isCancelling;
+    return TextButton(
+      onPressed: isCancelling ? null : () => _confirmCancelOrder(detail),
+      style: TextButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+      child: isCancelling
+          ? const SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: AppColors.alertRed,
               ),
-              child: _orderController!.isCancelling
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: AppColors.alertRed,
-                      ),
-                    )
-                  : Text(
-                      'CANCEL ORDER',
-                      style: AppTypography.button.copyWith(
-                        color: AppColors.alertRed,
-                      ),
-                    ),
+            )
+          : Text(
+              'CANCEL ORDER',
+              style: AppTypography.button.copyWith(color: AppColors.alertRed),
             ),
-          if (refund != null) ...[
-            AppButton.outlined(
-              text: 'VIEW REFUND STATUS',
-              onPressed: () => _openRefundScreen(detail, initialRefund: refund),
-            ),
-          ] else if (canRequestRefund) ...[
-            AppButton.outlined(
-              text: 'REQUEST REFUND',
-              onPressed: () => _openRefundScreen(detail),
-            ),
-          ] else if (windowExpired && detail.refundEligibleUntil != null) ...[
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: AppColors.surfaceLight,
-                borderRadius: BorderRadius.circular(AppRadius.sm),
-                border: Border.all(color: AppColors.border),
-              ),
-              child: Text(
-                'Refund window expired on ${_formatDate(detail.refundEligibleUntil!)}',
-                textAlign: TextAlign.center,
-                style: AppTypography.bodySmall.copyWith(
-                  color: AppColors.textSecondary,
-                ),
-              ),
-            ),
-          ],
-        ],
-      ),
     );
   }
 
-  Widget _buildShippingCard(ShippingAddressSnapshot address) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'SHIPPING ADDRESS',
-            style: AppTypography.badge.copyWith(
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1.0,
-              color: AppColors.textSecondary,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            address.recipientName,
-            style: AppTypography.bodyMedium.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          if (address.recipientPhone.isNotEmpty)
-            Text(
-              address.recipientPhone,
-              style: AppTypography.bodySmall.copyWith(
-                color: AppColors.textSecondary,
-              ),
-            ),
-          const SizedBox(height: 4),
-          Text(address.formattedAddress, style: AppTypography.bodySmall),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildItemsSection(OrderDetail detail) {
-    final items = detail.items;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _buildUpdatesSection(List<OrderStatusHistoryEntry> history) {
+    return OrderSection(
+      title: 'Order updates',
       children: [
-        Text(
-          'ITEMS (${items.length})',
-          style: AppTypography.badge.copyWith(
-            fontSize: 11,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 1.0,
-            color: AppColors.textSecondary,
-          ),
-        ),
-        const SizedBox(height: 8),
-        ...items.map((item) => _buildItemCard(item, detail.status)),
-      ],
-    );
-  }
-
-  Widget _buildItemCard(CheckoutItemSnapshot item, OrderStatus status) {
-    final canOpen = item.productId > 0;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Material(
-        color: AppColors.white,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.card),
-          side: const BorderSide(color: AppColors.border),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: canOpen ? () => _openProduct(item) : null,
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Column(
+        ...history.asMap().entries.map((entry) {
+          final index = entry.key;
+          final item = entry.value;
+          final isLast = index == history.length - 1;
+          // Lets the line stretch to the height of the text beside it.
+          return IntrinsicHeight(
+            child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(
+                Column(
                   children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(AppRadius.sm),
-                      child: SizedBox(
-                        width: 52,
-                        height: 68,
-                        child: AppImage(
-                          imagePath: item.imageUrl ?? '',
-                          fit: BoxFit.cover,
-                        ),
+                    Container(
+                      width: 10,
+                      height: 10,
+                      margin: const EdgeInsets.only(top: 4),
+                      decoration: BoxDecoration(
+                        color: index == 0
+                            ? AppColors.black
+                            : AppColors.borderDark,
+                        shape: BoxShape.circle,
                       ),
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            item.title,
-                            style: AppTypography.headingSmall.copyWith(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                    if (!isLast)
+                      Expanded(
+                        child: Container(width: 1, color: AppColors.border),
+                      ),
+                  ],
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Padding(
+                    padding: EdgeInsets.only(bottom: isLast ? 0 : 12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(
+                          width: double.infinity,
+                          child: Wrap(
+                            alignment: WrapAlignment.spaceBetween,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: 8,
+                            runSpacing: 2,
+                            children: [
+                              Text(
+                                OrderStatus.fromApiValue(item.toStatus).label,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.bodySmall.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.textPrimary,
+                                ),
+                              ),
+                              if (item.changedAt != null)
+                                Text(
+                                  DateHelper.formatWithTime(item.changedAt),
+                                  style: AppTypography.bodySmall.copyWith(
+                                    fontSize: 11,
+                                    color: AppColors.textSecondary,
+                                  ),
+                                ),
+                            ],
                           ),
+                        ),
+                        if (item.note != null &&
+                            item.note!.trim().isNotEmpty) ...[
                           const SizedBox(height: 2),
                           Text(
-                            '${item.colorName.isNotEmpty ? '${item.colorName} · ' : ''}Size ${item.size} · Qty ${item.quantity}',
+                            item.note!,
                             style: AppTypography.bodySmall.copyWith(
-                              fontSize: 11,
+                              fontSize: 12,
                               color: AppColors.textSecondary,
                             ),
                           ),
                         ],
-                      ),
+                      ],
                     ),
-                    const SizedBox(width: 8),
-                    Text(
-                      item.lineTotal.toCurrency(),
-                      style: AppTypography.headingSmall.copyWith(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
-                ),
-                if (canOpen && status == OrderStatus.delivered) ...[
-                  const SizedBox(height: 10),
-                  AppButton.outlined(
-                    text: 'WRITE A REVIEW',
-                    height: 44,
-                    onPressed: () => _openProduct(item, openReview: true),
                   ),
-                ],
+                ),
               ],
             ),
-          ),
-        ),
-      ),
+          );
+        }),
+      ],
     );
   }
 
-  Widget _buildPriceBreakdownCard(OrderDetail detail) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'PRICE BREAKDOWN',
-            style: AppTypography.badge.copyWith(
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1.0,
-              color: AppColors.textSecondary,
-            ),
-          ),
-          const SizedBox(height: 10),
-          _row(
-            'Subtotal',
-            '${detail.subtotal.toCurrency()} ${detail.currency}',
-          ),
-          const SizedBox(height: 8),
-          _row(
-            'Shipping',
-            detail.shippingFee <= 0
-                ? 'FREE'
-                : '${detail.shippingFee.toCurrency()} ${detail.currency}',
-          ),
-          if (detail.discountAmount > 0) ...[
-            const SizedBox(height: 8),
-            _row(
-              'Discount',
-              '-${detail.discountAmount.toCurrency()} ${detail.currency}',
-            ),
-          ],
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 10),
-            child: Divider(height: 1, color: AppColors.border),
-          ),
-          _row(
-            'Total',
-            '${detail.totalAmount.toCurrency()} ${detail.currency}',
-            bold: true,
-          ),
-        ],
-      ),
-    );
-  }
+  Widget _buildRefundSection(
+    String summary,
+    OrderDetail? detail,
+    RefundModel? refund,
+    DateTime now,
+  ) {
+    final until = detail?.refundEligibleUntil;
+    final expired = detail?.isRefundWindowExpired(now: now) ?? false;
 
-  Widget _buildStatusTimelineCard(List<OrderStatusHistoryEntry> history) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+    return OrderSection(
+      title: 'Refunds',
+      children: [
+        Text(summary, style: AppTypography.bodyMedium),
+        if (detail != null && detail.isRefundableStatus && until != null)
           Text(
-            'STATUS TIMELINE',
-            style: AppTypography.badge.copyWith(
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1.0,
-              color: AppColors.textSecondary,
-            ),
-          ),
-          const SizedBox(height: 12),
-          ...history.asMap().entries.map((entry) {
-            final index = entry.key;
-            final item = entry.value;
-            final isLast = index == history.length - 1;
-            // Lets the line stretch to the height of the text beside it.
-            return IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Column(
-                    children: [
-                      Container(
-                        width: 10,
-                        height: 10,
-                        margin: const EdgeInsets.only(top: 4),
-                        decoration: BoxDecoration(
-                          color: index == 0
-                              ? AppColors.black
-                              : AppColors.borderDark,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                      if (!isLast)
-                        Expanded(
-                          child: Container(width: 1, color: AppColors.border),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Padding(
-                      padding: EdgeInsets.only(bottom: isLast ? 0 : 12),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          SizedBox(
-                            width: double.infinity,
-                            child: Wrap(
-                              alignment: WrapAlignment.spaceBetween,
-                              crossAxisAlignment: WrapCrossAlignment.center,
-                              spacing: 8,
-                              runSpacing: 2,
-                              children: [
-                                Text(
-                                  OrderStatus.fromApiValue(item.toStatus).label,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: AppTypography.bodySmall.copyWith(
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.textPrimary,
-                                  ),
-                                ),
-                                if (item.changedAt != null)
-                                  Text(
-                                    _formatDateTime(item.changedAt),
-                                    style: AppTypography.bodySmall.copyWith(
-                                      fontSize: 11,
-                                      color: AppColors.textSecondary,
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ),
-                          if (item.note != null &&
-                              item.note!.trim().isNotEmpty) ...[
-                            const SizedBox(height: 2),
-                            Text(
-                              item.note!,
-                              style: AppTypography.bodySmall.copyWith(
-                                fontSize: 12,
-                                color: AppColors.textSecondary,
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            );
-          }),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildRefundPolicyCard(String summary, OrderDetail? detail) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'REFUND POLICY',
-            style: AppTypography.badge.copyWith(
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1.0,
+            expired
+                ? 'Refund window expired on ${DateHelper.format(until)}'
+                : 'Refund eligible until ${DateHelper.format(until)}',
+            style: AppTypography.bodyMedium.copyWith(
               color: AppColors.textPrimary,
             ),
           ),
-          const SizedBox(height: 6),
-          Text(
-            summary,
-            style: AppTypography.bodySmall.copyWith(
-              color: AppColors.textSecondary,
-              height: 1.4,
-            ),
+        if (detail != null &&
+            refund == null &&
+            detail.isRefundEligible(now: now)) ...[
+          const SizedBox(height: 12),
+          AppButton.outlined(
+            text: 'REQUEST REFUND',
+            onPressed: () => _openRefundScreen(detail),
           ),
-          if (detail?.refundEligibleUntil != null &&
-              detail!.isRefundableStatus) ...[
-            const SizedBox(height: 6),
-            Text(
-              'Refund eligible until ${_formatDate(detail.refundEligibleUntil!)}',
-              style: AppTypography.bodySmall.copyWith(
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
-              ),
-            ),
-          ],
         ],
-      ),
+      ],
     );
   }
 
@@ -967,34 +585,6 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
           ],
         ),
       ),
-    );
-  }
-
-  Widget _row(String label, String value, {bool bold = false}) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Flexible(
-          child: Text(
-            label,
-            style: AppTypography.bodySmall.copyWith(
-              color: AppColors.textSecondary,
-            ),
-          ),
-        ),
-        const SizedBox(width: 12),
-        Flexible(
-          child: Text(
-            value,
-            textAlign: TextAlign.right,
-            style: AppTypography.bodySmall.copyWith(
-              fontFeatures: const [FontFeature.tabularFigures()],
-              fontWeight: bold ? FontWeight.w700 : FontWeight.w600,
-              color: AppColors.textPrimary,
-            ),
-          ),
-        ),
-      ],
     );
   }
 }

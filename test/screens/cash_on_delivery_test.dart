@@ -7,14 +7,27 @@ import 'package:ecormmerce_ma/models/user_profile.dart';
 import 'package:ecormmerce_ma/screens/checkout/checkout_screen.dart';
 import 'package:ecormmerce_ma/screens/orders/order_detail_screen.dart';
 import 'package:ecormmerce_ma/screens/orders/order_history_screen.dart';
+import 'package:ecormmerce_ma/screens/orders/widgets/order_overview.dart';
 import 'package:ecormmerce_ma/screens/payment/cash_order_placed_screen.dart';
 import 'package:ecormmerce_ma/screens/payment/khqr_payment_screen.dart';
 import 'package:ecormmerce_ma/widgets/app_button.dart';
-import 'package:ecormmerce_ma/widgets/cash_due_slip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/fake_app_dependencies.dart';
+
+const _blazer = CheckoutItemSnapshot(
+  variantId: 'var-1',
+  productId: 101,
+  sku: 'SKU-1',
+  title: 'Structured Wool Blazer',
+  brand: 'MA Atelier',
+  colorName: 'Black',
+  size: 'M',
+  unitPrice: 82,
+  quantity: 1,
+  lineTotal: 82,
+);
 
 CheckoutOrder _placed({double? exchangeRate = 4100}) => CheckoutOrder(
   orderId: 'ord-cod-1',
@@ -22,8 +35,9 @@ CheckoutOrder _placed({double? exchangeRate = 4100}) => CheckoutOrder(
   status: 'PROCESSING',
   paymentMethod: 'CASH_ON_DELIVERY',
   exchangeRate: exchangeRate,
-  subtotal: 84.5,
-  shippingFee: 0,
+  items: const [_blazer],
+  subtotal: 82,
+  shippingFee: 2.5,
   discountAmount: 0,
   totalAmount: 84.5,
   estimatedShipDate: '2026-12-29',
@@ -43,8 +57,10 @@ OrderDetail _order(OrderStatus status) => OrderDetail(
   paymentMethod: 'CASH_ON_DELIVERY',
   paymentTransactionId: 'COD-MA-COD-1',
   exchangeRate: 4100,
-  subtotal: 84.5,
-  shippingFee: 0,
+  items: const [_blazer],
+  deliveredAt: status == OrderStatus.delivered ? DateTime(2026, 12, 28) : null,
+  subtotal: 82,
+  shippingFee: 2.5,
   discountAmount: 0,
   totalAmount: 84.5,
 );
@@ -125,20 +141,21 @@ void main() {
       expect(find.byType(KhqrPaymentScreen), findsNothing);
     });
 
-    testWidgets('shows the cash to have ready and what happens next', (
+    testWidgets('shows the cash to have ready, the items and the address', (
       tester,
     ) async {
       await pump(tester, CashOrderPlacedScreen(order: _placed()));
       for (final text in [
         'Pay when it arrives',
-        'Cash to have ready',
+        'To pay in cash',
+        // Once: the amount used to be repeated further down.
         r'$84.50',
         'About 346,500 riel',
         'Order MA-COD-1',
-        'Estimated ship date: 2026-12-29',
+        'Structured Wool Blazer',
+        'Estimated ship date: Dec 29, 2026',
         'Sokha Vannak, +855 12 345 678',
         'No. 42, Preah Norodom Blvd, Phnom Penh, Cambodia',
-        r'Hand over $84.50 when it arrives.',
       ]) {
         expect(find.text(text), findsOneWidget, reason: text);
       }
@@ -180,24 +197,53 @@ void main() {
       ),
     );
 
-    testWidgets('a cash order being prepared shows the slip', (tester) async {
+    testWidgets('a cash order being prepared shows the cash to pay, once', (
+      tester,
+    ) async {
       await openOrder(tester, OrderStatus.processing);
-      expect(find.byType(CashDueSlip), findsOneWidget);
+      expect(find.text("We're preparing your order"), findsOneWidget);
+      expect(find.byType(OrderProgressBar), findsOneWidget);
+      expect(find.text('To pay in cash'), findsOneWidget);
+      expect(find.text(r'$84.50'), findsOneWidget);
+      expect(find.text('About 346,500 riel'), findsOneWidget);
+      // Lined up on the right edge.
+      expect(
+        tester.getTopRight(find.text(r'$84.50')).dx,
+        tester.getTopRight(find.text('About 346,500 riel')).dx,
+      );
       expect(find.text('CANCEL ORDER'), findsOneWidget);
       expect(find.text('PAY NOW'), findsNothing);
       expect(find.text('REQUEST REFUND'), findsNothing);
+      // Cancelling is the last thing on the page, below what was ordered.
+      expect(
+        tester.getTopLeft(find.text('CANCEL ORDER')).dy,
+        greaterThan(tester.getTopLeft(find.text('CONTINUE SHOPPING')).dy),
+      );
     });
 
-    testWidgets('a delivered cash order has no slip and can be refunded', (
+    testWidgets('a cancelled cash order asks for no money', (tester) async {
+      await openOrder(tester, OrderStatus.cancelled);
+      expect(find.text('Order cancelled'), findsOneWidget);
+      expect(find.byType(OrderProgressBar), findsNothing);
+      expect(find.textContaining('in cash'), findsNothing);
+      expect(find.textContaining('riel'), findsNothing);
+      expect(find.text('Total'), findsOneWidget);
+    });
+
+    testWidgets('a delivered cash order is paid and can be refunded', (
       tester,
     ) async {
       await openOrder(tester, OrderStatus.delivered);
-      expect(find.byType(CashDueSlip), findsNothing);
+      expect(find.text('Paid in cash'), findsOneWidget);
+      expect(find.text('To pay in cash'), findsNothing);
+      expect(find.text('Arrived on Dec 28, 2026'), findsOneWidget);
+      expect(find.textContaining('riel'), findsNothing);
       expect(find.text('Transaction ID'), findsNothing);
       expect(find.text('REQUEST REFUND'), findsOneWidget);
       expect(find.textContaining('7 days of delivery'), findsOneWidget);
       expect(find.textContaining('payment confirmation'), findsNothing);
 
+      await tester.ensureVisible(find.text('REQUEST REFUND'));
       await tester.tap(find.text('REQUEST REFUND'));
       await tester.pumpAndSettle();
       expect(find.textContaining('7 days of delivery'), findsOneWidget);
@@ -227,6 +273,7 @@ void main() {
         const OrderHistoryScreen(),
       );
       expect(find.text(chip), findsOneWidget);
+      expect(find.text("We're preparing your order"), findsOneWidget);
       await tester.pumpWidget(const SizedBox.shrink());
       await openOrder(
         tester,

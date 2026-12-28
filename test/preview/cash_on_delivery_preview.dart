@@ -4,12 +4,14 @@ import 'package:ecormmerce_ma/core/di/app_scope.dart';
 import 'package:ecormmerce_ma/helpers/app_colors.dart';
 import 'package:ecormmerce_ma/helpers/app_typography.dart';
 import 'package:ecormmerce_ma/models/cart_item.dart';
+import 'package:ecormmerce_ma/models/checkout_models.dart';
 import 'package:ecormmerce_ma/models/order_models.dart';
 import 'package:ecormmerce_ma/models/payment_method.dart';
 import 'package:ecormmerce_ma/models/user_profile.dart';
 import 'package:ecormmerce_ma/screens/checkout/checkout_screen.dart';
 import 'package:ecormmerce_ma/screens/orders/order_detail_screen.dart';
 import 'package:ecormmerce_ma/screens/orders/order_history_screen.dart';
+import 'package:ecormmerce_ma/screens/payment/cash_order_placed_screen.dart';
 import 'package:flutter/material.dart';
 
 import '../helpers/fake_app_dependencies.dart';
@@ -44,14 +46,93 @@ final _scenes = <(String, List<PaymentMethodOption>, Widget)>[
     const OrderDetailScreen(orderId: 'cod-2'),
   ),
   ('Order history', const [], const OrderHistoryScreen()),
+  (
+    'Order placed',
+    const [],
+    CashOrderPlacedScreen(
+      order: _order(
+        'cod-1',
+        'MA-20261226-001',
+        OrderStatus.processing,
+      ).toCheckoutOrder(),
+    ),
+  ),
+  (
+    'Order details: cash order on its way',
+    const [],
+    const OrderDetailScreen(orderId: 'cod-3'),
+  ),
+  (
+    'Order details: KHQR not paid yet',
+    const [],
+    const OrderDetailScreen(orderId: 'qr-1'),
+  ),
 ];
 
-OrderDetail _order(String id, String number, OrderStatus status) => OrderDetail(
+const _items = [
+  CheckoutItemSnapshot(
+    variantId: 'var-1',
+    productId: 101,
+    sku: 'SKU-1',
+    title: 'Structured Wool Blazer',
+    brand: 'MA Atelier',
+    colorName: 'Black',
+    size: 'M',
+    imageUrl: 'assets/images/products/image1.jpg',
+    unitPrice: 62,
+    quantity: 1,
+    lineTotal: 62,
+  ),
+  CheckoutItemSnapshot(
+    variantId: 'var-2',
+    productId: 102,
+    sku: 'SKU-2',
+    title: 'Relaxed Cotton Shirt',
+    brand: 'MA Atelier',
+    colorName: 'White',
+    size: 'L',
+    imageUrl: 'assets/images/products/image2.jpg',
+    unitPrice: 10,
+    quantity: 2,
+    lineTotal: 20,
+  ),
+];
+
+OrderDetail _order(
+  String id,
+  String number,
+  OrderStatus status, {
+  PaymentMethod method = PaymentMethod.cashOnDelivery,
+}) => OrderDetail(
   orderId: id,
   orderNumber: number,
   status: status,
-  paymentMethod: 'CASH_ON_DELIVERY',
-  paymentTransactionId: 'COD-$number',
+  paymentMethod: method.apiValue,
+  items: _items,
+  shippingAddress: const ShippingAddressSnapshot(
+    recipientName: 'Sokha Vannak',
+    recipientPhone: '+855 12 345 678',
+    street: 'No. 42, Preah Norodom Blvd',
+    city: 'Phnom Penh',
+    country: 'Cambodia',
+  ),
+  statusHistory: [
+    OrderStatusHistoryEntry(
+      id: 'h2',
+      toStatus: status.apiValue,
+      changedAt: DateTime(2026, 12, 27, 9, 30),
+    ),
+    OrderStatusHistoryEntry(
+      id: 'h1',
+      toStatus: 'PROCESSING',
+      note: 'Order placed (Cash on Delivery); awaiting fulfillment',
+      changedAt: DateTime(2026, 12, 26, 14, 5),
+    ),
+  ],
+  deliveredAt: status == OrderStatus.delivered ? DateTime(2026, 12, 27) : null,
+  paymentTransactionId: method == PaymentMethod.cashOnDelivery
+      ? 'COD-$number'
+      : null,
   exchangeRate: 4100,
   subtotal: 82,
   shippingFee: 2.5,
@@ -96,6 +177,14 @@ FakeAppHarness _newHarness(List<PaymentMethodOption> methods) {
     initialOrders: [
       _order('cod-1', 'MA-20261226-001', OrderStatus.processing),
       _order('cod-2', 'MA-20261220-007', OrderStatus.delivered),
+      _order('cod-3', 'MA-20261224-003', OrderStatus.outForDelivery),
+      _order(
+        'qr-1',
+        'MA-20261227-002',
+        OrderStatus.paymentPending,
+        method: PaymentMethod.bakongKhqr,
+      ),
+      _order('cod-4', 'MA-20261218-004', OrderStatus.cancelled),
     ],
   );
   harness.checkoutRepo.paymentMethods = methods;
@@ -107,6 +196,9 @@ Future<void> main() async {
   await AppTypography.loadFonts();
   runApp(const _Preview());
 }
+
+/// ?w=760 shows the screens at another width.
+final _width = double.tryParse(Uri.base.queryParameters['w'] ?? '') ?? 390;
 
 class _Preview extends StatefulWidget {
   const _Preview();
@@ -161,11 +253,11 @@ class _PreviewState extends State<_Preview> {
           color: AppColors.borderDark,
           child: Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 390, maxHeight: 844),
+              constraints: BoxConstraints(maxWidth: _width, maxHeight: 844),
               child: MediaQuery(
                 data: MediaQuery.of(context).copyWith(
                   size: Size(
-                    MediaQuery.sizeOf(context).width.clamp(0, 390),
+                    MediaQuery.sizeOf(context).width.clamp(0, _width),
                     MediaQuery.sizeOf(context).height.clamp(0, 844),
                   ),
                 ),

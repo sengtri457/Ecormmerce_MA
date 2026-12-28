@@ -8,7 +8,7 @@ class CurrencyHelper {
   }
 
   /// Riel for a USD amount, rounded to 100 because that is the smallest note in
-  /// use. Null when it cannot be calculated.
+  /// use. Null when it cannot be calculated or is less than one note.
   static String? formatRiel(
     num usd,
     double? exchangeRate, {
@@ -18,6 +18,7 @@ class CurrencyHelper {
       return null;
     }
     final riel = (usd * exchangeRate / 100).round() * 100;
+    if (riel == 0) return null;
     final grouped = riel.toString().replaceAllMapped(
       RegExp(r'\B(?=(\d{3})+$)'),
       (_) => ',',

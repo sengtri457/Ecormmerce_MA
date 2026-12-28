@@ -26,6 +26,8 @@ void main() {
       expect(CurrencyHelper.formatRiel(84.5, 4100), '346,500 riel');
       expect(CurrencyHelper.formatRiel(1149, 4100), '4,710,900 riel');
       expect(CurrencyHelper.formatRiel(84.5, null), isNull);
+      // Below the smallest note: "0 riel" would be wrong.
+      expect(CurrencyHelper.formatRiel(0.01, 4100), isNull);
       expect(CurrencyHelper.formatRiel(84.5, 0), isNull);
       expect(CurrencyHelper.formatRiel(84.5, 4100, currency: 'KHR'), isNull);
     });

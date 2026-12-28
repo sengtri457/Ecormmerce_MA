@@ -10,7 +10,7 @@
 
 ## 1. Overview & Brand Positioning
 
-PRs `#68`–`#76` established a strong functional and accessibility floor: WCAG AA contrast compliance, 44px+ touch targets (`MinTapArea`), `Semantics`, reduced-motion handling, haptics, autofill hints, exact variant matching, cached images (`AppImage`), inline size chips, gallery zoom, active filter chips, sticky Bag/Checkout CTAs, Bakong KHQR safety guards, and Cash on Delivery (`CashDueSlip`).
+PRs `#68`–`#76` established a strong functional and accessibility floor: WCAG AA contrast compliance, 44px+ touch targets (`MinTapArea`), `Semantics`, reduced-motion handling, haptics, autofill hints, exact variant matching, cached images (`AppImage`), inline size chips, gallery zoom, active filter chips, sticky Bag/Checkout CTAs, Bakong KHQR safety guards, and Cash on Delivery (`OrderReceiptCard`).
 
 Design System v2 elevates that functional baseline into a cohesive **Quiet Luxury Editorial** mobile storefront—prioritizing photography, calm warm-neutral surfaces, restrained typography, and tactile commerce micro-interactions.
 
@@ -54,7 +54,7 @@ All tokens target `lib/helpers/app_colors.dart` and the new semantic theme exten
 
 | Token | Hex | Role |
 | --- | --- | --- |
-| `black` / `textPrimary` | `#111111` | Obsidian ink for headings, primary CTAs, active nav icon, and `CashDueSlip` background (keep `AppColors.black` alias mapped to `#111111` so existing callers inherit Obsidian cleanly) |
+| `black` / `textPrimary` | `#111111` | Obsidian ink for headings, primary CTAs, and active nav icon (keep `AppColors.black` alias mapped to `#111111` so existing callers inherit Obsidian cleanly) |
 | `darkGrey` | `#27272A` | Secondary dark surface / tonal contrast ink |
 | `textSecondary` | `#4A4A52` | Body copy, subtitles, secondary labels |
 | `textMuted` | `#57534E` | Captions, metadata, SKUs, timestamps |
@@ -119,7 +119,7 @@ Every foreground text/status token achieves **≥ 4.90:1** across all five light
 
 - Use `AppColors.saleRed` (`#B43B2A`) for **all** discount/sale tags (`-20%`, `SALE`) and bottom-nav count badges (with `AppColors.white` text).
 - Reserve `AppColors.alertRed` (`#C62828`) exclusively for **error states, validation feedback, out-of-stock indicators, and destructive actions** (`LOG OUT`, `CANCEL ORDER`, `DELETE`).
-- On `CashDueSlip` and primary buttons, keep `AppColors.white` on `AppColors.black` (`#111111`, `18.88:1`).
+- On primary buttons, keep `AppColors.white` on `AppColors.black` (`#111111`, `18.88:1`).
 
 ### 2.5 Verified Worst-Case Liquid Glass Contrast Matrix
 
@@ -255,7 +255,7 @@ All animations **must** check `MediaQuery.disableAnimationsOf(context)` and coll
 
 - **Contrast:** `>= 4.5:1` on all text/surface combinations (verified in `test/audit/accessibility_contrast_test.dart`).
 - **Touch targets:** `>= 44×44` logical px on every interactive control via `MinTapArea` or `minimumSize: Size.square(44)`.
-- **Screen readers:** Explicit `Semantics` labels on icon buttons, swatches (`label: color.name, selected: isSelected`), gallery frames (`Photo X of Y`), nav items (`Bag, 3`), and `CashDueSlip` (`MergeSemantics`).
+- **Screen readers:** Explicit `Semantics` labels on icon buttons, swatches (`label: color.name, selected: isSelected`), gallery frames (`Photo X of Y`), nav items (`Bag, 3`), and the amount on `OrderReceiptCard` (`MergeSemantics`).
 - **Text scaling & compact viewports:** Zero overflows at `320×568`, `360×640`, and `390×844` across `1.0x`, `1.3x`, and `1.6x` text scale (`test/audit/lifecycle_and_overflow_audit_test.dart`).
 
 ---
