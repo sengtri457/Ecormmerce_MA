@@ -250,7 +250,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                   if (detail == null)
                     Text(
                       'Order ${widget.orderId}',
-                      style: AppTypography.displayMedium,
+                      style: AppTypography.titleLarge,
                     )
                   else ...[
                     ..._buildHeader(detail),
@@ -271,15 +271,18 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                             _openRefundScreen(detail, initialRefund: refund),
                       ),
                     ],
-                    const SizedBox(height: 24),
-                    OrderReceiptCard(
-                      order: detail,
-                      onOpenItem: _openProduct,
-                      onReviewItem: (item) =>
-                          _openProduct(item, openReview: true),
-                    ),
+                    if (detail.items.isNotEmpty)
+                      OrderItemsSection(
+                        order: detail,
+                        onOpenItem: _openProduct,
+                        onReviewItem: (item) =>
+                            _openProduct(item, openReview: true),
+                      ),
+                    OrderPaymentSection(order: detail),
                     if (detail.shippingAddress != null)
                       OrderAddressSection(address: detail.shippingAddress!),
+                    _buildInfoSection(detail),
+                    const SizedBox(height: 16),
                     if (detail.statusHistory.isNotEmpty)
                       _buildUpdatesSection(detail.statusHistory),
                   ],
@@ -291,7 +294,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                     refund,
                     now,
                   ),
-                  const SizedBox(height: 28),
+                  const SizedBox(height: 16),
                   AppButton.outlined(
                     text: 'CONTINUE SHOPPING',
                     onPressed: () =>
@@ -311,38 +314,45 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   }
 
   List<Widget> _buildHeader(OrderDetail detail) {
-    final placedOn = DateHelper.format(detail.createdAt);
+    // The one thing to know at this point; the rest is under Order info.
+    final String? next = switch (detail) {
+      _ when detail.hasVisibleEstimatedShipDate =>
+        'Estimated ship date: ${DateHelper.formatIso(detail.estimatedShipDate)}',
+      _ when detail.isCashDue => 'Pay the courier in cash when it arrives.',
+      OrderDetail(status: OrderStatus.delivered, :final deliveredAt?) =>
+        'Arrived on ${DateHelper.format(deliveredAt)}',
+      _ => null,
+    };
     return [
-      Text(detail.status.headline, style: AppTypography.displayMedium),
-      const SizedBox(height: 6),
-      if (detail.isCashDue)
-        Text(
-          'Pay the courier in cash when it arrives.',
-          style: AppTypography.bodyMedium,
-        ),
-      if (detail.hasVisibleEstimatedShipDate)
-        Text(
-          'Estimated ship date: ${DateHelper.formatIso(detail.estimatedShipDate)}',
-          style: AppTypography.bodyMedium,
-        ),
-      if (detail.status == OrderStatus.delivered && detail.deliveredAt != null)
-        Text(
-          'Arrived on ${DateHelper.format(detail.deliveredAt)}',
-          style: AppTypography.bodyMedium,
-        ),
-      const SizedBox(height: 4),
-      Text(
-        [
-          'Order ${detail.orderNumber.isNotEmpty ? detail.orderNumber : widget.orderId}',
-          if (placedOn.isNotEmpty) 'placed $placedOn',
-        ].join(', '),
-        style: AppTypography.bodySmall,
-      ),
+      const SizedBox(height: 8),
+      Text(detail.status.headline, style: AppTypography.titleLarge),
+      if (next != null) ...[
+        const SizedBox(height: 4),
+        Text(next, style: AppTypography.bodyMedium),
+      ],
       if (OrderProgressBar.stepsDone(detail.status) > 0) ...[
-        const SizedBox(height: 20),
+        const SizedBox(height: 24),
         OrderProgressBar(status: detail.status),
       ],
     ];
+  }
+
+  Widget _buildInfoSection(OrderDetail detail) {
+    final placedOn = DateHelper.format(detail.createdAt);
+    final transactionId = detail.paymentTransactionId ?? '';
+    return OrderSection(
+      title: 'Order info',
+      children: [
+        OrderInfoRow(
+          'Order number',
+          detail.orderNumber.isNotEmpty ? detail.orderNumber : widget.orderId,
+        ),
+        if (placedOn.isNotEmpty) OrderInfoRow('Placed on', placedOn),
+        // For cash it only repeats the order number.
+        if (!detail.isCashOnDelivery && transactionId.isNotEmpty)
+          OrderInfoRow('Transaction ID', transactionId),
+      ],
+    );
   }
 
   Widget _buildRefundBanner(RefundModel refund) {
@@ -432,7 +442,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   }
 
   Widget _buildUpdatesSection(List<OrderStatusHistoryEntry> history) {
-    return OrderSection(
+    return OrderExpandableSection(
       title: 'Order updates',
       children: [
         ...history.asMap().entries.map((entry) {
@@ -530,8 +540,10 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     final until = detail?.refundEligibleUntil;
     final expired = detail?.isRefundWindowExpired(now: now) ?? false;
 
-    return OrderSection(
+    return OrderExpandableSection(
       title: 'Refunds',
+      // Open once a refund can be asked for.
+      initiallyExpanded: detail?.isRefundableStatus ?? false,
       children: [
         Text(summary, style: AppTypography.bodyMedium),
         if (detail != null && detail.isRefundableStatus && until != null)

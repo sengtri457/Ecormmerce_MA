@@ -5,7 +5,6 @@ import '../../../helpers/app_typography.dart';
 import '../../../helpers/currency_helper.dart';
 import '../../../models/checkout_models.dart';
 import '../../../models/order_models.dart';
-import '../../../widgets/app_button.dart';
 import '../../../widgets/app_image.dart';
 
 /// The scrolling column shared by the order screens. It stops growing on wide
@@ -31,6 +30,46 @@ class OrderPageBody extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// The check mark, title and sentence at the top of a confirmation screen.
+class OrderConfirmationHeader extends StatelessWidget {
+  final String title;
+  final String message;
+
+  const OrderConfirmationHeader({
+    super.key,
+    required this.title,
+    required this.message,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 16),
+      child: Column(
+        children: [
+          const CircleAvatar(
+            radius: 28,
+            backgroundColor: AppColors.success,
+            child: Icon(Icons.check_rounded, color: AppColors.white, size: 32),
+          ),
+          const SizedBox(height: 20),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: AppTypography.titleLarge,
+          ),
+          const SizedBox(height: 6),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: AppTypography.bodyMedium,
+          ),
+        ],
       ),
     );
   }
@@ -65,29 +104,28 @@ class OrderProgressBar extends StatelessWidget {
       excludeSemantics: true,
       child: Row(
         children: [
-          for (final (index, step) in _steps.indexed) ...[
-            if (index > 0) const SizedBox(width: 6),
+          for (final (index, step) in _steps.indexed)
             Expanded(
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: index < done
-                          ? AppColors.black
-                          : AppColors.borderDark,
-                      borderRadius: BorderRadius.circular(AppRadius.micro),
-                    ),
+                  Row(
+                    children: [
+                      _line(shown: index > 0, isDone: index < done),
+                      _dot(isDone: index < done),
+                      _line(
+                        shown: index < _steps.length - 1,
+                        isDone: index + 1 < done,
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 8),
                   FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Text(
                       step,
                       style: AppTypography.bodySmall.copyWith(
                         fontWeight: index == done - 1
-                            ? FontWeight.w700
+                            ? FontWeight.w600
                             : FontWeight.w400,
                         color: index < done
                             ? AppColors.textPrimary
@@ -98,153 +136,154 @@ class OrderProgressBar extends StatelessWidget {
                 ],
               ),
             ),
-          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _line({required bool shown, required bool isDone}) => Expanded(
+    child: SizedBox(
+      height: 2,
+      child: !shown
+          ? null
+          : ColoredBox(color: isDone ? AppColors.black : AppColors.borderDark),
+    ),
+  );
+
+  Widget _dot({required bool isDone}) => Container(
+    width: 20,
+    height: 20,
+    decoration: BoxDecoration(
+      color: isDone ? AppColors.black : null,
+      shape: BoxShape.circle,
+      border: isDone ? null : Border.all(color: AppColors.borderDark, width: 2),
+    ),
+    child: isDone
+        ? const Icon(Icons.check_rounded, size: 14, color: AppColors.white)
+        : null,
+  );
+}
+
+/// One block of an order page: a thin line, a heading and its content.
+class OrderSection extends StatelessWidget {
+  final String? title;
+  final List<Widget> children;
+
+  const OrderSection({super.key, this.title, required this.children});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Padding(
+          padding: EdgeInsets.symmetric(vertical: 24),
+          child: Divider(height: 1, color: AppColors.border),
+        ),
+        if (title != null) ...[
+          Text(title!, style: AppTypography.headingMedium),
+          const SizedBox(height: 12),
+        ],
+        ...children,
+      ],
+    );
+  }
+}
+
+/// An [OrderSection] the shopper opens, for what they rarely need.
+class OrderExpandableSection extends StatelessWidget {
+  final String title;
+  final bool initiallyExpanded;
+  final List<Widget> children;
+
+  const OrderExpandableSection({
+    super.key,
+    required this.title,
+    this.initiallyExpanded = false,
+    required this.children,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        const Divider(height: 1, color: AppColors.border),
+        ExpansionTile(
+          // The order loads after the first frame, and only a new tile reads
+          // initiallyExpanded again.
+          key: ValueKey(initiallyExpanded),
+          title: Text(title, style: AppTypography.headingMedium),
+          initiallyExpanded: initiallyExpanded,
+          tilePadding: EdgeInsets.zero,
+          childrenPadding: const EdgeInsets.only(bottom: 20),
+          expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+          shape: const Border(),
+          collapsedShape: const Border(),
+          iconColor: AppColors.black,
+          collapsedIconColor: AppColors.black,
+          children: children,
+        ),
+      ],
+    );
+  }
+}
+
+/// A label on the left and its value on the right.
+class OrderInfoRow extends StatelessWidget {
+  final String label;
+  final String value;
+
+  const OrderInfoRow(this.label, this.value, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      // A long value moves below its label instead of breaking in the middle.
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        spacing: 16,
+        children: [
+          Text(label, style: AppTypography.bodyMedium),
+          Text(
+            value,
+            style: AppTypography.bodyMedium.copyWith(
+              color: AppColors.textPrimary,
+            ),
+          ),
         ],
       ),
     );
   }
 }
 
-/// What the order costs, how it is paid and what is in it. The amount is
-/// stated once, first, so a shopper paying the courier finds it at a glance.
-class OrderReceiptCard extends StatelessWidget {
+/// "$84.50", or "$82.00" so that a column of amounts lines up.
+String _money(double amount, String currency) => currency == 'USD'
+    ? '\$${amount.toStringAsFixed(2)}'
+    : '${amount.toStringAsFixed(2)} $currency';
+
+class OrderItemsSection extends StatelessWidget {
   final OrderDetail order;
   final void Function(CheckoutItemSnapshot item)? onOpenItem;
   final void Function(CheckoutItemSnapshot item)? onReviewItem;
 
-  const OrderReceiptCard({
+  const OrderItemsSection({
     super.key,
     required this.order,
     this.onOpenItem,
     this.onReviewItem,
   });
 
-  String get _amountLabel {
-    final method = paymentMethodLabel(order.paymentMethod);
-    return switch (order.status) {
-      OrderStatus.cancelled || OrderStatus.refunded => 'Total',
-      OrderStatus.paymentPending => 'To pay with $method',
-      _ when order.isCashDue => 'To pay in cash',
-      _ when order.isCashOnDelivery => 'Paid in cash',
-      _ => 'Paid with $method',
-    };
-  }
-
-  String _money(double amount) => order.currency == 'USD'
-      ? amount.toCurrency()
-      : '${amount.toCurrency()} ${order.currency}';
-
   @override
   Widget build(BuildContext context) {
-    final riel = order.isCashDue
-        ? CurrencyHelper.formatRiel(
-            order.totalAmount,
-            order.exchangeRate,
-            currency: order.currency,
-          )
-        : null;
-    final transactionId = order.paymentTransactionId ?? '';
-
-    return Material(
-      color: AppColors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        side: const BorderSide(color: AppColors.border),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                MergeSemantics(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      // The amount moves below its label when both do not fit.
-                      Wrap(
-                        alignment: WrapAlignment.spaceBetween,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        spacing: 12,
-                        children: [
-                          Text(
-                            _amountLabel,
-                            style: AppTypography.headingMedium,
-                          ),
-                          Text(
-                            _money(order.totalAmount),
-                            style: AppTypography.price(fontSize: 22),
-                          ),
-                        ],
-                      ),
-                      if (riel != null) ...[
-                        const SizedBox(height: 2),
-                        Text(
-                          'About $riel',
-                          textAlign: TextAlign.right,
-                          style: AppTypography.bodyMedium,
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 14),
-                if (order.subtotal != order.totalAmount) ...[
-                  _row('Subtotal', _money(order.subtotal)),
-                  const SizedBox(height: 6),
-                ],
-                _row(
-                  'Shipping',
-                  order.shippingFee <= 0 ? 'Free' : _money(order.shippingFee),
-                ),
-                if (order.discountAmount > 0) ...[
-                  const SizedBox(height: 6),
-                  _row('Discount', '-${_money(order.discountAmount)}'),
-                ],
-                // For cash it only repeats the order number.
-                if (!order.isCashOnDelivery && transactionId.isNotEmpty) ...[
-                  const SizedBox(height: 6),
-                  _row('Transaction ID', transactionId),
-                ],
-              ],
-            ),
-          ),
-          for (final item in order.items) ...[
-            const Divider(height: 1, color: AppColors.border),
-            _item(item),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _row(String label, String value) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    final count = order.items.fold(0, (sum, item) => sum + item.quantity);
+    return OrderSection(
+      title: count == 1 ? '1 item' : '$count items',
       children: [
-        Flexible(
-          child: Text(
-            label,
-            style: AppTypography.bodySmall.copyWith(
-              color: AppColors.textSecondary,
-            ),
-          ),
-        ),
-        const SizedBox(width: 12),
-        Flexible(
-          child: Text(
-            value,
-            textAlign: TextAlign.right,
-            style: AppTypography.bodySmall.copyWith(
-              fontFeatures: const [FontFeature.tabularFigures()],
-              color: AppColors.textPrimary,
-            ),
-          ),
-        ),
+        for (final (index, item) in order.items.indexed) ...[
+          if (index > 0) const SizedBox(height: 16),
+          _item(item),
+        ],
       ],
     );
   }
@@ -259,86 +298,144 @@ class OrderReceiptCard extends StatelessWidget {
 
     return InkWell(
       onTap: canOpen && onOpenItem != null ? () => onOpenItem!(item) : null,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
+      borderRadius: BorderRadius.circular(AppRadius.control),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AppRadius.control),
+            child: SizedBox(
+              width: 72,
+              height: 92,
+              child: AppImage(
+                imagePath: item.imageUrl ?? '',
+                fit: BoxFit.cover,
+              ),
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(AppRadius.control),
-                  child: SizedBox(
-                    width: 56,
-                    height: 72,
-                    child: AppImage(
-                      imagePath: item.imageUrl ?? '',
-                      fit: BoxFit.cover,
+                Text(
+                  item.title,
+                  style: AppTypography.bodyMedium.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 2),
+                Text(details, style: AppTypography.bodySmall),
+                const SizedBox(height: 6),
+                Text(
+                  _money(item.lineTotal, order.currency),
+                  style: AppTypography.price(fontWeight: FontWeight.w400),
+                ),
+                if (canOpen &&
+                    onReviewItem != null &&
+                    order.status == OrderStatus.delivered)
+                  TextButton(
+                    onPressed: () => onReviewItem!(item),
+                    style: TextButton.styleFrom(
+                      padding: EdgeInsets.zero,
+                      minimumSize: const Size(48, 44),
+                    ),
+                    child: Text(
+                      'WRITE A REVIEW',
+                      style: AppTypography.button.copyWith(
+                        color: AppColors.black,
+                        fontSize: 12,
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        item.title,
-                        style: AppTypography.headingSmall,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 2),
-                      Text(details, style: AppTypography.bodySmall),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Text(
-                  _money(item.lineTotal),
-                  style: AppTypography.price(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
               ],
             ),
-            if (canOpen &&
-                onReviewItem != null &&
-                order.status == OrderStatus.delivered) ...[
-              const SizedBox(height: 12),
-              AppButton.outlined(
-                text: 'WRITE A REVIEW',
-                height: 44,
-                onPressed: () => onReviewItem!(item),
-              ),
-            ],
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 }
 
-/// A heading with plain text below it, for what a shopper reads once.
-class OrderSection extends StatelessWidget {
-  final String title;
-  final List<Widget> children;
+/// What the order costs and how it is paid. The total appears here only.
+class OrderPaymentSection extends StatelessWidget {
+  final OrderDetail order;
 
-  const OrderSection({super.key, required this.title, required this.children});
+  const OrderPaymentSection({super.key, required this.order});
+
+  String get _totalLabel {
+    final method = paymentMethodLabel(order.paymentMethod);
+    return switch (order.status) {
+      OrderStatus.cancelled || OrderStatus.refunded => 'Total',
+      OrderStatus.paymentPending => 'To pay with $method',
+      _ when order.isCashDue => 'To pay in cash',
+      _ when order.isCashOnDelivery => 'Paid in cash',
+      _ => 'Paid with $method',
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 28),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(title, style: AppTypography.headingMedium),
-          const SizedBox(height: 8),
-          ...children,
-        ],
-      ),
+    final riel = order.isCashDue
+        ? CurrencyHelper.formatRiel(
+            order.totalAmount,
+            order.exchangeRate,
+            currency: order.currency,
+          )
+        : null;
+
+    return OrderSection(
+      title: 'Payment',
+      children: [
+        if (order.subtotal != order.totalAmount)
+          OrderInfoRow('Subtotal', _money(order.subtotal, order.currency)),
+        OrderInfoRow(
+          'Shipping',
+          order.shippingFee <= 0
+              ? 'Free'
+              : _money(order.shippingFee, order.currency),
+        ),
+        if (order.discountAmount > 0)
+          OrderInfoRow(
+            'Discount',
+            '-${_money(order.discountAmount, order.currency)}',
+          ),
+        const SizedBox(height: 4),
+        MergeSemantics(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // The amount moves below its label when both do not fit.
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 12,
+                children: [
+                  Text(_totalLabel, style: AppTypography.headingMedium),
+                  Text(
+                    _money(order.totalAmount, order.currency),
+                    style: AppTypography.price(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+              if (riel != null) ...[
+                const SizedBox(height: 2),
+                Text(
+                  'About $riel',
+                  textAlign: TextAlign.right,
+                  style: AppTypography.bodySmall,
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

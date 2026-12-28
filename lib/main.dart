@@ -2,7 +2,6 @@ import 'package:device_preview/device_preview.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'core/config/app_config.dart';
 import 'core/di/app_scope.dart';
@@ -14,7 +13,6 @@ import 'screens/splash/splash_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await AppTypography.loadFonts();
 
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
@@ -111,7 +109,7 @@ class EcormmerceApp extends StatelessWidget {
           ),
           extensions: const [AtelierThemeTokens()],
           chipTheme: const ChipThemeData(checkmarkColor: AppColors.white),
-          textTheme: GoogleFonts.interTextTheme(Theme.of(context).textTheme),
+          fontFamily: AppTypography.inter,
         ),
         home: const SplashScreen(),
       ),

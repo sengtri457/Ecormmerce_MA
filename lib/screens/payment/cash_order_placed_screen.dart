@@ -5,6 +5,7 @@ import '../../helpers/date_helper.dart';
 import '../../models/checkout_models.dart';
 import '../../models/order_models.dart';
 import '../../widgets/app_button.dart';
+import '../../widgets/sticky_bottom_bar.dart';
 import '../orders/order_detail_screen.dart';
 import '../orders/widgets/order_overview.dart';
 
@@ -36,25 +37,27 @@ class CashOrderPlacedScreen extends StatelessWidget {
       ),
       body: OrderPageBody(
         children: [
-          Text('Pay when it arrives', style: AppTypography.displayMedium),
-          const SizedBox(height: 6),
-          Text(
-            'Nothing to pay now. Have the cash ready for the courier.',
-            style: AppTypography.bodyMedium,
+          const OrderConfirmationHeader(
+            title: 'Pay when it arrives',
+            message: 'Nothing to pay now. Have the cash ready for the courier.',
           ),
-          if (detail.hasVisibleEstimatedShipDate)
-            Text(
-              'Estimated ship date: ${DateHelper.formatIso(detail.estimatedShipDate)}',
-              style: AppTypography.bodyMedium,
-            ),
-          const SizedBox(height: 4),
-          Text('Order ${detail.orderNumber}', style: AppTypography.bodySmall),
-          const SizedBox(height: 20),
-          OrderProgressBar(status: detail.status),
-          const SizedBox(height: 24),
-          OrderReceiptCard(order: detail),
+          OrderSection(
+            children: [
+              OrderInfoRow('Order number', detail.orderNumber),
+              if (detail.hasVisibleEstimatedShipDate)
+                OrderInfoRow(
+                  'Estimated ship date',
+                  DateHelper.formatIso(detail.estimatedShipDate),
+                ),
+            ],
+          ),
+          if (detail.items.isNotEmpty) OrderItemsSection(order: detail),
+          OrderPaymentSection(order: detail),
           if (address != null) OrderAddressSection(address: address),
-          const SizedBox(height: 28),
+        ],
+      ),
+      bottomNavigationBar: StickyBottomBar(
+        children: [
           AppButton(
             text: 'VIEW ORDER DETAILS',
             // Replaced, because the order can be cancelled from its details.
@@ -68,17 +71,15 @@ class CashOrderPlacedScreen extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 12),
-          AppButton.outlined(
-            text: 'CONTINUE SHOPPING',
+          const SizedBox(height: 4),
+          TextButton(
             onPressed: () =>
                 Navigator.popUntil(context, (route) => route.isFirst),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            'You can cancel from the order details while we are still preparing it.',
-            textAlign: TextAlign.center,
-            style: AppTypography.bodySmall,
+            style: TextButton.styleFrom(minimumSize: const Size.fromHeight(44)),
+            child: Text(
+              'CONTINUE SHOPPING',
+              style: AppTypography.button.copyWith(color: AppColors.black),
+            ),
           ),
         ],
       ),

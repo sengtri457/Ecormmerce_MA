@@ -151,9 +151,10 @@ void main() {
         // Once: the amount used to be repeated further down.
         r'$84.50',
         'About 346,500 riel',
-        'Order MA-COD-1',
+        'MA-COD-1',
+        '1 item',
         'Structured Wool Blazer',
-        'Estimated ship date: Dec 29, 2026',
+        'Dec 29, 2026',
         'Sokha Vannak, +855 12 345 678',
         'No. 42, Preah Norodom Blvd, Phnom Penh, Cambodia',
       ]) {
