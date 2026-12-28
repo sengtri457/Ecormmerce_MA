@@ -202,13 +202,21 @@ void main() {
         _order(
           OrderStatus.processing,
           history: [
-            OrderStatusHistoryEntry(id: '2', toStatus: 'PROCESSING', note: note),
+            OrderStatusHistoryEntry(
+              id: '2',
+              toStatus: 'PROCESSING',
+              note: note,
+            ),
             const OrderStatusHistoryEntry(id: '1', toStatus: 'PAID'),
           ],
         ),
       ]),
       const OrderDetailScreen(orderId: 'PROCESSING'),
     );
+    // Closed at first: the progress line already says where the order is.
+    expect(find.text(note), findsNothing);
+    await tester.tap(find.text('Order updates'));
+    await tester.pumpAndSettle();
 
     final line = find.byWidgetPredicate(
       (w) => w is Container && w.constraints?.maxWidth == 1,
@@ -253,11 +261,7 @@ void main() {
   ) async {
     final harness = harnessWith([_order(OrderStatus.delivered)]);
     harness.catalogRepo.failDetail = true;
-    await pump(
-      tester,
-      harness,
-      const OrderDetailScreen(orderId: 'DELIVERED'),
-    );
+    await pump(tester, harness, const OrderDetailScreen(orderId: 'DELIVERED'));
     await tester.tap(find.text('Ordered Blazer'));
     await tester.pumpAndSettle();
     expect(find.text('UNAVAILABLE'), findsOneWidget);

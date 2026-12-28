@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:ecormmerce_ma/helpers/app_typography.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter/services.dart';
@@ -6,31 +8,27 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('every font the app uses ships with it', () async {
-    final assets = (await AssetManifest.loadFromAssetBundle(
-      rootBundle,
-    )).listAssets();
-    const names = {
-      '500': 'Medium',
-      '600': 'SemiBold',
-      '700': 'Bold',
-      'regular': 'Regular',
+  test('the real file for every font weight ships with the app', () async {
+    final manifest =
+        jsonDecode(await rootBundle.loadString('FontManifest.json')) as List;
+    Set<int> weightsOf(String family) => {
+      for (final entry in manifest)
+        if (entry['family'] == family)
+          for (final font in entry['fonts'] as List)
+            (font['weight'] as int?) ?? 400,
     };
 
-    for (final style in AppTypography.all) {
-      final [family, weight] = style.fontFamily!.split('_');
-      expect(
-        assets,
-        contains('assets/google_fonts/$family-${names[weight]}.ttf'),
-      );
-    }
+    expect(weightsOf(AppTypography.inter), {400, 500, 600, 700});
+    expect(weightsOf(AppTypography.playfair), {700});
   });
 
-  test('the app uses two font families and lines up its prices', () {
-    final families = {
-      for (final style in AppTypography.all) style.fontFamily!.split('_').first,
-    };
-    expect(families, {'PlayfairDisplay', 'Inter'});
+  test('body text stays in one family when it is made bold', () {
+    final bold = AppTypography.bodyMedium.copyWith(fontWeight: FontWeight.w600);
+    expect(bold.fontFamily, AppTypography.inter);
+    expect(AppTypography.displayMedium.fontFamily, AppTypography.playfair);
+  });
+
+  test('prices line up', () {
     expect(
       AppTypography.price().fontFeatures,
       contains(const FontFeature.tabularFigures()),

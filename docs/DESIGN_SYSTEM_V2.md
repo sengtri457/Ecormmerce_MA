@@ -10,7 +10,7 @@
 
 ## 1. Overview & Brand Positioning
 
-PRs `#68`–`#76` established a strong functional and accessibility floor: WCAG AA contrast compliance, 44px+ touch targets (`MinTapArea`), `Semantics`, reduced-motion handling, haptics, autofill hints, exact variant matching, cached images (`AppImage`), inline size chips, gallery zoom, active filter chips, sticky Bag/Checkout CTAs, Bakong KHQR safety guards, and Cash on Delivery (`OrderReceiptCard`).
+PRs `#68`–`#76` established a strong functional and accessibility floor: WCAG AA contrast compliance, 44px+ touch targets (`MinTapArea`), `Semantics`, reduced-motion handling, haptics, autofill hints, exact variant matching, cached images (`AppImage`), inline size chips, gallery zoom, active filter chips, sticky Bag/Checkout CTAs, Bakong KHQR safety guards, and Cash on Delivery (`OrderPaymentSection`).
 
 Design System v2 elevates that functional baseline into a cohesive **Quiet Luxury Editorial** mobile storefront—prioritizing photography, calm warm-neutral surfaces, restrained typography, and tactile commerce micro-interactions.
 
@@ -152,7 +152,7 @@ Consolidate from 3 families (`Playfair Display`, `Poppins`, `Inter`) to **2 fami
 - **`Inter`** — all UI labels, navigation, body copy, metadata, buttons, badges, and numeric prices.
 - **Remove `Poppins`** from `AppTypography` (and delete `assets/google_fonts/Poppins-SemiBold.ttf` + `OFL-Poppins.txt` during implementation).
 
-> **Bundled font constraint (`test/core/app_fonts_test.dart`):** Every style in `AppTypography.all` must map to a `.ttf` shipped inside `assets/google_fonts/`. Currently bundled weights:
+> **Bundled font constraint (`test/core/app_fonts_test.dart`):** Fonts are declared under `fonts:` in `pubspec.yaml`, one entry per weight, from `assets/google_fonts/`. A weight without its file is drawn as a thickened regular. Currently bundled weights:
 > - `PlayfairDisplay-Bold.ttf` (`w700`)
 > - `Inter-Regular.ttf` (`w400`), `Inter-Medium.ttf` (`w500`), `Inter-SemiBold.ttf` (`w600`), `Inter-Bold.ttf` (`w700`)
 >
@@ -255,7 +255,7 @@ All animations **must** check `MediaQuery.disableAnimationsOf(context)` and coll
 
 - **Contrast:** `>= 4.5:1` on all text/surface combinations (verified in `test/audit/accessibility_contrast_test.dart`).
 - **Touch targets:** `>= 44×44` logical px on every interactive control via `MinTapArea` or `minimumSize: Size.square(44)`.
-- **Screen readers:** Explicit `Semantics` labels on icon buttons, swatches (`label: color.name, selected: isSelected`), gallery frames (`Photo X of Y`), nav items (`Bag, 3`), and the amount on `OrderReceiptCard` (`MergeSemantics`).
+- **Screen readers:** Explicit `Semantics` labels on icon buttons, swatches (`label: color.name, selected: isSelected`), gallery frames (`Photo X of Y`), nav items (`Bag, 3`), and the amount on `OrderPaymentSection` (`MergeSemantics`).
 - **Text scaling & compact viewports:** Zero overflows at `320×568`, `360×640`, and `390×844` across `1.0x`, `1.3x`, and `1.6x` text scale (`test/audit/lifecycle_and_overflow_audit_test.dart`).
 
 ---

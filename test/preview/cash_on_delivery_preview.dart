@@ -191,9 +191,7 @@ FakeAppHarness _newHarness(List<PaymentMethodOption> methods) {
   return harness;
 }
 
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  await AppTypography.loadFonts();
+void main() {
   runApp(const _Preview());
 }
 
@@ -243,6 +241,8 @@ class _PreviewState extends State<_Preview> {
         navigatorKey: _navigator,
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
+          fontFamily: AppTypography.inter,
+          appBarTheme: const AppBarTheme(scrolledUnderElevation: 0),
           scaffoldBackgroundColor: AppColors.background,
           colorScheme: const ColorScheme.light(
             primary: AppColors.black,
