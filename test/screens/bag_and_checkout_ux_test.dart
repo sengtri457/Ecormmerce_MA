@@ -8,13 +8,16 @@ import 'package:ecormmerce_ma/models/user_profile.dart';
 import 'package:ecormmerce_ma/screens/bag/shopping_bag_screen.dart';
 import 'package:ecormmerce_ma/screens/bag/widgets/bag_item_card.dart';
 import 'package:ecormmerce_ma/screens/bag/widgets/bag_order_summary.dart';
+import 'package:ecormmerce_ma/screens/bag/widgets/bag_promo_code_input.dart';
 import 'package:ecormmerce_ma/screens/checkout/checkout_screen.dart';
 import 'package:ecormmerce_ma/screens/main_nav_screen.dart';
 import 'package:ecormmerce_ma/screens/product/product_detail_screen.dart';
 import 'package:ecormmerce_ma/screens/product/widgets/product_size_selector.dart';
 import 'package:ecormmerce_ma/widgets/app_button.dart';
 import 'package:ecormmerce_ma/widgets/app_wireframe.dart';
+import 'package:ecormmerce_ma/widgets/atelier_glass_surface.dart';
 import 'package:ecormmerce_ma/widgets/glass_nav_bar.dart';
+import 'package:ecormmerce_ma/widgets/sticky_bottom_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -242,6 +245,64 @@ void main() {
       );
     });
 
+    testWidgets('the bar floats on the tab and docks on pushed screens', (
+      tester,
+    ) async {
+      bool floats() =>
+          tester.widget<StickyBottomBar>(find.byType(StickyBottomBar)).floating;
+
+      await pump(tester, const ShoppingBagScreen(showBackButton: false));
+      expect(floats(), isTrue);
+      await pump(tester, const ShoppingBagScreen());
+      expect(floats(), isFalse);
+      await pump(tester, const CheckoutScreen());
+      expect(floats(), isFalse);
+      expect(
+        find.descendant(
+          of: find.byType(StickyBottomBar),
+          matching: find.byType(BackdropFilter),
+        ),
+        findsNothing,
+      );
+    });
+
+    testWidgets('the promo field stays above the dock with the keyboard open', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        const MainNavScreen(),
+        items: [for (var i = 0; i < 6; i++) _item(id: 'ci-$i')],
+      );
+      await tester.tap(find.byTooltip('Bag'));
+      await tester.pumpAndSettle();
+      final field = find.descendant(
+        of: find.byType(BagPromoCodeInput),
+        matching: find.byType(TextField),
+      );
+      final glass = find.descendant(
+        of: find.byType(StickyBottomBar),
+        matching: find.byType(AtelierGlassSurface),
+      );
+      await tester.ensureVisible(field);
+      await tester.pumpAndSettle();
+      // Low on the screen, where the keyboard would cover it.
+      final position = Scrollable.of(tester.element(field)).position;
+      position.jumpTo(
+        position.pixels -
+            (tester.getRect(glass).top - tester.getRect(field).bottom - 8),
+      );
+      await tester.pumpAndSettle();
+      await tester.showKeyboard(field);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.getRect(field).bottom,
+        lessThanOrEqualTo(tester.getRect(glass).top),
+      );
+    });
+
     testWidgets('checkout button stays above the nav bar without scrolling', (
       tester,
     ) async {
@@ -393,6 +454,8 @@ void main() {
       final button = buttonStartingWith('PLACE ORDER •').hitTestable();
       expect(button, findsOneWidget);
       expect(tester.getRect(button).bottom, lessThanOrEqualTo(844 - 34));
+      // The bar is painted down to the screen edge.
+      expect(tester.getRect(find.byType(StickyBottomBar)).bottom, 844);
       expect(find.text('PAYMENT METHOD'), findsOneWidget);
       expect(find.text('Bakong KHQR'), findsOneWidget);
       expect(find.text('BACK TO SHOPPING BAG'), findsNothing);

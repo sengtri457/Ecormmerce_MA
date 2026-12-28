@@ -228,6 +228,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       ),
       body: SafeArea(
         top: false,
+        // The bottom bar covers this inset itself.
+        bottom: false,
         child: ListenableBuilder(
           listenable: Listenable.merge([
             deps.authController,
@@ -588,7 +590,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                             : null,
                       ),
                     ],
-                  ),
+                  )
+                else
+                  SizedBox(height: MediaQuery.paddingOf(context).bottom),
               ],
             );
           },

@@ -269,7 +269,7 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Material(
           color: AppColors.white,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.control),
+            borderRadius: BorderRadius.circular(AppRadius.capsule),
             side: const BorderSide(color: AppColors.border),
           ),
           clipBehavior: Clip.antiAlias,

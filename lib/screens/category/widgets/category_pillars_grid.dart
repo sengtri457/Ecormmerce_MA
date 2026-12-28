@@ -88,7 +88,7 @@ class CategoryPillarsGrid extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     color: AppColors.black,
-                    borderRadius: BorderRadius.circular(AppRadius.sm),
+                    borderRadius: BorderRadius.circular(AppRadius.micro),
                   ),
                   child: Text(
                     badge,

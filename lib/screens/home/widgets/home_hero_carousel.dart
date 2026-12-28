@@ -6,6 +6,7 @@ import '../../../helpers/app_dimensions.dart';
 import '../../../helpers/app_typography.dart';
 import '../../../models/department_content.dart';
 import '../../../widgets/app_image.dart';
+import '../../../widgets/atelier_glass_surface.dart';
 
 class HomeHeroCarousel extends StatelessWidget {
   final PageController controller;
@@ -55,25 +56,41 @@ class HomeHeroCarousel extends StatelessWidget {
               );
             },
           ),
-          Positioned(
-            bottom: 20,
-            right: AppSpacing.lg,
-            child: Row(
-              children: List.generate(slides.length, (idx) {
-                final isActive = currentIndex == idx;
-                return AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  curve: Curves.easeOutCubic,
-                  margin: const EdgeInsets.only(left: AppSpacing.xs),
-                  width: isActive ? 24 : 10,
-                  height: 2,
-                  color: isActive
-                      ? AppColors.white
-                      : AppColors.white.withValues(alpha: 0.55),
-                );
-              }),
+          if (slides.length > 1)
+            Positioned(
+              bottom: AppSpacing.xl,
+              right: AppSpacing.lg,
+              child: IgnorePointer(
+                child: AtelierGlassSurface.lightweight(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: AppSpacing.sm,
+                  ),
+                  child: Row(
+                    spacing: AppSpacing.xs,
+                    children: List.generate(slides.length, (idx) {
+                      final isActive = currentIndex == idx;
+                      return AnimatedContainer(
+                        duration: MediaQuery.disableAnimationsOf(context)
+                            ? Duration.zero
+                            : const Duration(milliseconds: 200),
+                        curve: Curves.easeOutCubic,
+                        width: isActive ? 18 : 6,
+                        height: 6,
+                        decoration: BoxDecoration(
+                          color: isActive
+                              ? AppColors.black
+                              : AppColors.placeholder,
+                          borderRadius: BorderRadius.circular(
+                            AppRadius.circular,
+                          ),
+                        ),
+                      );
+                    }),
+                  ),
+                ),
+              ),
             ),
-          ),
         ],
       ),
     );
@@ -143,14 +160,11 @@ class HomeHeroCarousel extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.lg),
           // The whole slide is the button. This names where it leads.
-          Container(
+          AtelierGlassSurface.lightweight(
+            borderRadius: AppRadius.capsule,
             padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.lg,
+              horizontal: AppSpacing.xl,
               vertical: AppSpacing.md,
-            ),
-            decoration: BoxDecoration(
-              color: AppColors.white,
-              borderRadius: BorderRadius.circular(AppRadius.control),
             ),
             child: FittedBox(
               fit: BoxFit.scaleDown,

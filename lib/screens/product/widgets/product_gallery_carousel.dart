@@ -7,6 +7,7 @@ import '../../../helpers/app_dimensions.dart';
 import '../../../helpers/app_typography.dart';
 import '../../../models/product.dart';
 import '../../../widgets/app_image.dart';
+import '../../../widgets/atelier_glass_surface.dart';
 
 class ProductGalleryCarousel extends StatefulWidget {
   final Product product;
@@ -129,7 +130,7 @@ class _ProductGalleryCarouselState extends State<ProductGalleryCarousel> {
       margin: const EdgeInsets.only(bottom: AppSpacing.xs),
       decoration: BoxDecoration(
         color: color,
-        borderRadius: BorderRadius.circular(AppRadius.sm),
+        borderRadius: BorderRadius.circular(AppRadius.micro),
       ),
       child: Text(
         text,
@@ -242,18 +243,14 @@ class _PhotoCounter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return IgnorePointer(
-      child: Container(
+      child: AtelierGlassSurface.lightweight(
         padding: const EdgeInsets.symmetric(
           horizontal: 10,
           vertical: AppSpacing.xs,
         ),
-        decoration: BoxDecoration(
-          color: AppColors.black.withValues(alpha: 0.7),
-          borderRadius: BorderRadius.circular(AppRadius.circular),
-        ),
         child: Text(
           '${index + 1} / $count',
-          style: AppTypography.badge.copyWith(color: AppColors.white),
+          style: AppTypography.badge.copyWith(color: AppColors.textPrimary),
         ),
       ),
     );

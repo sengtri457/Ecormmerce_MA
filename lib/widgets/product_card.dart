@@ -8,6 +8,7 @@ import '../helpers/currency_helper.dart';
 import '../models/product.dart';
 import 'app_image.dart';
 import 'app_rating_stars.dart';
+import 'atelier_glass_surface.dart';
 import 'horizontal_product_card.dart';
 import 'wishlist_heart_button.dart';
 
@@ -182,7 +183,7 @@ class ProductCard extends StatelessWidget {
     ),
     decoration: BoxDecoration(
       color: color,
-      borderRadius: BorderRadius.circular(AppRadius.control),
+      borderRadius: BorderRadius.circular(AppRadius.micro),
     ),
     child: Text(
       text,
@@ -264,24 +265,20 @@ class _QuickAddButtonState extends State<_QuickAddButton> {
           child: SizedBox.square(
             dimension: 44,
             child: Center(
-              child: Container(
-                width: 30,
-                height: 30,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: AppColors.white,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.border),
+              child: AtelierGlassSurface.lightweight(
+                width: 32,
+                height: 32,
+                child: Center(
+                  child: _isBusy
+                      ? const SizedBox.square(
+                          dimension: 14,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 1.5,
+                            color: AppColors.black,
+                          ),
+                        )
+                      : const Icon(Icons.add, size: 18, color: AppColors.black),
                 ),
-                child: _isBusy
-                    ? const SizedBox.square(
-                        dimension: 14,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 1.5,
-                          color: AppColors.black,
-                        ),
-                      )
-                    : const Icon(Icons.add, size: 18, color: AppColors.black),
               ),
             ),
           ),
