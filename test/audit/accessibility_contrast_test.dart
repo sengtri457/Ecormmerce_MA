@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:ecormmerce_ma/helpers/app_colors.dart';
-import 'package:ecormmerce_ma/services/department_repository.dart';
 import 'package:ecormmerce_ma/widgets/app_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -58,19 +57,6 @@ void main() {
         _contrast(AppColors.white, color),
         _isReadable,
         reason: 'white on $name',
-      );
-    }
-  });
-
-  test('white is readable on every sale banner', () {
-    for (final department in DepartmentRepository.departments) {
-      expect(
-        _contrast(
-          AppColors.white,
-          DepartmentRepository().getContent(department.id).promoBox.color,
-        ),
-        _isReadable,
-        reason: department.name,
       );
     }
   });

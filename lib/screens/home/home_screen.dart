@@ -20,7 +20,6 @@ import '../catalog/product_list_screen.dart';
 import '../product/product_detail_screen.dart';
 import 'widgets/category_horizontal_list.dart';
 import 'widgets/department_category_grid.dart';
-import 'widgets/department_promo_banner.dart';
 import 'widgets/department_tab_bar.dart';
 import 'widgets/editorial_lookbook_card.dart';
 import 'widgets/home_hero_carousel.dart';
@@ -329,7 +328,6 @@ class _HomeScreenState extends State<HomeScreen> {
             ? storefront.banners
                   .map(
                     (b) => HeroBannerSlide(
-                      isRedSplit: false,
                       tag: 'FEATURED',
                       title: b.title,
                       subtitle: b.subtitle,
@@ -407,7 +405,6 @@ class _HomeScreenState extends State<HomeScreen> {
           controller: _carouselController,
           slides: heroSlides,
           currentIndex: _currentCarouselIndex,
-          promoColor: department.promoBox.color,
           onPageChanged: (idx) => setState(() => _currentCarouselIndex = idx),
           onSlideTap: (slide) => _navigateToCatalog(
             title: slide.category,
@@ -458,8 +455,6 @@ class _HomeScreenState extends State<HomeScreen> {
                       _buildProductSection(
                         storefront: storefront,
                         title: newArrivalsTitle,
-                        subtitle:
-                            'Handpicked daily from the world\'s finest ateliers and boutiques',
                         actionText: 'View all',
                         products: displayProducts,
                         heroScope: 'home_new',
@@ -468,16 +463,6 @@ class _HomeScreenState extends State<HomeScreen> {
                           slug: isHomeTab ? 'all' : _selectedGender,
                           isNew: isHomeTab ? null : true,
                           isFeatured: isHomeTab ? true : null,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.lg),
-                      DepartmentPromoBanner(
-                        promo: department.promoBox,
-                        onTap: () => _navigateToCatalog(
-                          title: isHomeTab
-                              ? 'Flagship Sale'
-                              : '$departmentName Sale',
-                          slug: isHomeTab ? 'all' : _selectedGender,
                         ),
                       ),
                       _buildProductSection(
@@ -612,7 +597,6 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildProductSection({
     required StorefrontController storefront,
     required String title,
-    String? subtitle,
     required String actionText,
     required List<Product> products,
     required String heroScope,
@@ -625,7 +609,6 @@ class _HomeScreenState extends State<HomeScreen> {
           const SizedBox(height: AppSpacing.xxxl),
           HomeSectionHeader(
             title: title,
-            subtitle: subtitle,
             actionText: actionText,
             onActionTap: onActionTap,
           ),
@@ -685,7 +668,6 @@ class _HomeScreenState extends State<HomeScreen> {
         const SizedBox(height: AppSpacing.xxxl),
         HomeSectionHeader(
           title: title,
-          subtitle: subtitle,
           actionText: actionText,
           onActionTap: onActionTap,
         ),

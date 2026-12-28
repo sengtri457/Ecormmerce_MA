@@ -32,11 +32,6 @@ class TrustBadges extends StatelessWidget {
         title: settings.refundWindowTitle,
         subtitle: 'From payment confirmation',
       ),
-      const TrustBadgeItem(
-        icon: Icons.shield_outlined,
-        title: 'AUTHENTIC & SECURE',
-        subtitle: 'Direct from verified ateliers',
-      ),
     ];
 
     return Container(

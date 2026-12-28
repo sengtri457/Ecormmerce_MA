@@ -172,8 +172,13 @@ class _RefundRequestScreenState extends State<RefundRequestScreen> {
             }
 
             final refund = controller.currentRefund;
+            // Without an answer there may already be a request for this order.
+            final loadFailed = refund == null && controller.loadError != null;
+            final error = controller.submitError ?? controller.loadError;
             final showForm =
-                (refund == null || refund.status.canResubmit) && isEligible;
+                !loadFailed &&
+                (refund == null || refund.status.canResubmit) &&
+                isEligible;
 
             return SingleChildScrollView(
               padding: const EdgeInsets.all(AppSpacing.lg),
@@ -189,7 +194,7 @@ class _RefundRequestScreenState extends State<RefundRequestScreen> {
                     const SizedBox(height: 14),
                     _buildRefundStatusCard(refund, controller),
                   ],
-                  if (controller.submitError != null) ...[
+                  if (error != null) ...[
                     const SizedBox(height: 14),
                     Container(
                       padding: const EdgeInsets.all(12),
@@ -201,14 +206,21 @@ class _RefundRequestScreenState extends State<RefundRequestScreen> {
                         ),
                       ),
                       child: Text(
-                        controller.submitError!,
+                        error,
                         style: AppTypography.bodySmall.copyWith(
                           color: AppColors.alertRed,
                         ),
                       ),
                     ),
                   ],
-                  if (showForm) ...[
+                  if (loadFailed) ...[
+                    const SizedBox(height: 14),
+                    AppButton.outlined(
+                      text: 'RETRY',
+                      onPressed: () =>
+                          controller.loadOrderRefund(widget.order.orderId),
+                    ),
+                  ] else if (showForm) ...[
                     const SizedBox(height: 14),
                     _buildFormCard(controller, isResubmit: refund != null),
                   ] else if (refund == null && !isEligible) ...[

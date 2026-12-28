@@ -23,6 +23,11 @@ class ProductAccordionSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final details = [
+      if (product.material.isNotEmpty) '• Material: ${product.material}',
+      if (product.care.isNotEmpty) '• Care: ${product.care}',
+    ];
+
     return Column(
       children: [
         Padding(
@@ -67,34 +72,19 @@ class ProductAccordionSection extends StatelessWidget {
 
         const SizedBox(height: AppSpacing.md),
 
-        _buildAccordionItem(
-          context,
-          title: 'THE DETAIL',
-          content: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                '• Material: ${product.material.isNotEmpty ? product.material : "100% Virgin Wool / Organic Cotton"}',
-                style: AppTypography.bodySmall,
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                '• Care: ${product.care.isNotEmpty ? product.care : "Specialist dry clean only."}',
-                style: AppTypography.bodySmall,
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                '• Silhouette: Relaxed contemporary cut with dropped shoulders',
-                style: AppTypography.bodySmall,
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                '• Hardware: Premium tonal finishing and architectural stitching',
-                style: AppTypography.bodySmall,
-              ),
-            ],
+        if (details.isNotEmpty)
+          _buildAccordionItem(
+            context,
+            title: 'THE DETAIL',
+            content: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: AppSpacing.xs,
+              children: [
+                for (final detail in details)
+                  Text(detail, style: AppTypography.bodySmall),
+              ],
+            ),
           ),
-        ),
 
         _buildAccordionItem(
           context,
@@ -102,20 +92,10 @@ class ProductAccordionSection extends StatelessWidget {
           content: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                '• Fits true to standard international sizing.',
-                style: AppTypography.bodySmall,
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                '• Designed for a modern relaxed silhouette.',
-                style: AppTypography.bodySmall,
-              ),
-              const SizedBox(height: AppSpacing.sm),
               GestureDetector(
                 onTap: onOpenSizeGuide,
                 child: Text(
-                  'View Comprehensive Size Guide →',
+                  'View size guide →',
                   style: AppTypography.bodySmall.copyWith(
                     color: AppColors.black,
                     fontWeight: FontWeight.w700,
@@ -142,11 +122,6 @@ class ProductAccordionSection extends StatelessWidget {
                 '• ${settings.refundPolicySummary}',
                 style: AppTypography.bodySmall,
               ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                '• Carbon-neutral verified sustainable packaging.',
-                style: AppTypography.bodySmall,
-              ),
             ],
           ),
         ),
@@ -158,7 +133,7 @@ class ProductAccordionSection extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Our dedicated client concierge team is on hand 24/7 to assist with sizing advice, styling, or order tracking.',
+                'Ask us about sizing, styling or your order.',
                 style: AppTypography.bodySmall.copyWith(height: 1.4),
               ),
               const SizedBox(height: AppSpacing.sm),
