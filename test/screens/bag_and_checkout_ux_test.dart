@@ -454,6 +454,8 @@ void main() {
       final button = buttonStartingWith('PLACE ORDER •').hitTestable();
       expect(button, findsOneWidget);
       expect(tester.getRect(button).bottom, lessThanOrEqualTo(844 - 34));
+      // The bar is painted down to the screen edge.
+      expect(tester.getRect(find.byType(StickyBottomBar)).bottom, 844);
       expect(find.text('PAYMENT METHOD'), findsOneWidget);
       expect(find.text('Bakong KHQR'), findsOneWidget);
       expect(find.text('BACK TO SHOPPING BAG'), findsNothing);
