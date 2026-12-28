@@ -147,7 +147,7 @@ void main() {
 
     await tester.tap(find.byIcon(Icons.arrow_back_ios_new));
     await tester.pumpAndSettle();
-    expect(find.text('LEAVE PAYMENT?'), findsOneWidget);
+    expect(find.text('Leave payment?'), findsOneWidget);
     expect(
       find.textContaining(
         RegExp(
@@ -161,7 +161,7 @@ void main() {
 
     await tester.tap(find.text('STAY'));
     await tester.pumpAndSettle();
-    expect(find.text('LEAVE PAYMENT?'), findsNothing);
+    expect(find.text('Leave payment?'), findsNothing);
     expect(find.byType(KhqrPaymentScreen), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.arrow_back_ios_new));
@@ -178,7 +178,7 @@ void main() {
 
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(find.text('LEAVE PAYMENT?'), findsOneWidget);
+    expect(find.text('Leave payment?'), findsOneWidget);
 
     await tester.tap(find.text('LEAVE'));
     await tester.pumpAndSettle();
@@ -248,12 +248,12 @@ void main() {
 
     await tester.tap(find.byIcon(Icons.arrow_back_ios_new));
     await tester.pumpAndSettle();
-    expect(find.text('LEAVE PAYMENT?'), findsOneWidget);
+    expect(find.text('Leave payment?'), findsOneWidget);
     await tester.pump(const Duration(seconds: 4));
     await tester.pumpAndSettle();
 
     expect(find.byType(PaymentSuccessScreen), findsOneWidget);
-    expect(find.text('LEAVE PAYMENT?'), findsNothing);
+    expect(find.text('Leave payment?'), findsNothing);
     // The QR must not survive underneath the success screen.
     expect(find.byType(KhqrPaymentScreen, skipOffstage: false), findsNothing);
 
@@ -333,7 +333,7 @@ void main() {
           await leave(tester);
           await tester.pump();
           await tester.pump(const Duration(milliseconds: 50));
-          expect(find.text('LEAVE PAYMENT?'), findsNothing);
+          expect(find.text('Leave payment?'), findsNothing);
           if (!midSlide) {
             await tester.pumpAndSettle();
             _expectOnHost();
@@ -397,13 +397,13 @@ void main() {
       configure: (h) => h.paymentRepo.startExpired = true,
     );
 
-    expect(find.text('PAYMENT EXPIRED'), findsOneWidget);
+    expect(find.text('Payment expired'), findsOneWidget);
     expect(find.textContaining('concierge@ma-atelier.test'), findsOneWidget);
     expect(find.text('REGENERATE QR'), findsNothing);
 
     await tester.tap(find.byIcon(Icons.arrow_back_ios_new));
     await tester.pumpAndSettle();
-    expect(find.text('LEAVE PAYMENT?'), findsNothing);
+    expect(find.text('Leave payment?'), findsNothing);
     _expectOnHost();
   });
 

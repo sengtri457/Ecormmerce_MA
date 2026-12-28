@@ -113,7 +113,7 @@ void main() {
     await tester.pump();
     await tester.tap(find.text('Terms of Service'));
     await tester.pump(const Duration(seconds: 1));
-    expect(find.text('TERMS OF SERVICE'), findsNothing);
+    expect(find.text('Terms of service'), findsNothing);
 
     harness.authRepo.signUpGate!.complete();
     await tester.pumpAndSettle();
@@ -169,7 +169,7 @@ void main() {
     expect(find.text('At least 8 characters, no spaces'), findsOneWidget);
 
     await _tapText(tester, 'Terms of Service');
-    expect(find.text('TERMS OF SERVICE'), findsOneWidget);
+    expect(find.text('Terms of service'), findsOneWidget);
     await _tapText(tester, 'CLOSE');
 
     await _tapText(tester, 'Privacy Policy');
