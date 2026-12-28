@@ -21,7 +21,7 @@ void main() {
         ),
       );
 
-      expect(find.text('MA ATELIER'), findsOneWidget);
+      expect(find.text('ClothesDev'), findsOneWidget);
       expect(find.byType(Image), findsNothing);
     });
   }

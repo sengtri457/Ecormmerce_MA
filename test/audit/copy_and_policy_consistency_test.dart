@@ -202,7 +202,7 @@ void main() {
     );
 
     final texts = _visibleTexts(tester);
-    expect(texts, contains('MA ATELIER'));
+    expect(texts, contains('ClothesDev'));
     expect(texts.join('\n'), isNot(contains('NEW YORK')));
 
     await tester.pump(const Duration(milliseconds: 2500));

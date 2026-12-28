@@ -61,7 +61,7 @@ void main() {
     }
   });
 
-  test('frosted warm-alabaster glass stays readable over black and white', () {
+  test('frosted glass stays readable over black and white', () {
     final overDark = Color.alphaBlend(
       AppColors.background.withValues(alpha: 0.82),
       const Color(0xFF000000),
@@ -76,11 +76,7 @@ void main() {
       expect(_contrast(AppColors.textMuted, bg), _isReadable);
       expect(_contrast(AppColors.terracotta, bg), _isReadable);
     }
-    final activePill = Color.alphaBlend(
-      AppColors.black.withValues(alpha: 0.90),
-      AppColors.white,
-    );
-    expect(_contrast(AppColors.white, activePill), _isReadable);
+    expect(_contrast(AppColors.white, AppColors.activeNav), _isReadable);
   });
 
   for (final variant in AppButtonVariant.values) {

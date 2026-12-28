@@ -143,7 +143,7 @@ class DepartmentRepository {
         ),
       ],
       lookbook: LookbookConfig(
-        tag: 'MA ATELIER 2026',
+        tag: 'CLOTHESDEV 2026',
         title: 'Contemporary Minimalism',
         image:
             'https://images.unsplash.com/photo-1509631179647-0177331693ae?w=1000&auto=format&fit=crop&q=80',

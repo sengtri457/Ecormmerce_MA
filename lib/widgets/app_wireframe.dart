@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../helpers/app_colors.dart';
 import '../helpers/app_dimensions.dart';
 
-/// A luxury skeleton wireframe system for MA Atelier.
+/// A luxury skeleton wireframe system for ClothesDev.
 /// Displays animated placeholder layouts while content is loading,
 /// eliminating perceived wait times and providing immediate visual feedback.
 class AppWireframe extends StatefulWidget {

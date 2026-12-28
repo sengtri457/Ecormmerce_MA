@@ -1,4 +1,4 @@
-# MA Atelier — Design System v2.1 (Quiet Luxury × Liquid Glass & Soft Radius)
+# ClothesDev — Design System v2.1 (Quiet Luxury × Liquid Glass & Soft Radius)
 
 **Status:** Approved for phased implementation (v2.1 Liquid Glass & Soft Radius refinement)  
 **Date:** 2026-12-28  
@@ -7,6 +7,8 @@
 **Companion Plans:** [2026-12-28-liquid-glass-and-radius-plan.md](plans/2026-12-28-liquid-glass-and-radius-plan.md) · [2026-12-27-ui-ux-v2-editorial-redesign-plan.md](plans/2026-12-27-ui-ux-v2-editorial-redesign-plan.md)
 
 ---
+
+> **Brand update:** the shop is **ClothesDev**, and the colours follow its logo (reddish-brown and black). The neutral colours are back to white, grey and black, and the open tab in the nav bar is `activeNav` `#864433`. Where text below still says "alabaster" or "obsidian", the values in `lib/helpers/app_colors.dart` win.
 
 ## 1. Overview & Brand Positioning
 
@@ -18,16 +20,16 @@ Design System v2 elevates that functional baseline into a cohesive **Quiet Luxur
 
 | Surface | Previous State | v2 Standard |
 | --- | --- | --- |
-| Header / Splash logo | `assets/images/logoDevs.png` (hanger graphic reading "Dev Clothes") | **`AtelierWordmark`** typographic wordmark reading **`MA ATELIER`** |
-| App title & copy | Mixed `MA Studio`, `MA Atelier`, and `Dev Clothes` | Unified **`MA Atelier`** / **`MA ATELIER`** (matching `PublicStoreSettings.storeName`) |
+| Header / Splash logo | `assets/images/logoDevs.png` (hanger graphic reading "Dev Clothes") | **`AtelierWordmark`** typographic wordmark reading **`ClothesDev`** |
+| App title & copy | Mixed `MA Studio`, `MA Atelier`, and `Dev Clothes` | Unified **`ClothesDev`** (matching `PublicStoreSettings.storeName`) |
 | Accent strategy | Heavy terracotta nav pill + bright `#D32F2F` promo boxes | Warm alabaster canvas, Obsidian ink, muted editorial promos, terracotta reserved as a rare signature accent |
 
 ### 1.2 E-Commerce Design Inspirations
 
 | Reference App | Aesthetic / Domain | Patterns Adopted in `ecormmerce_ma` |
 | --- | --- | --- |
-| **COS / Massimo Dutti** | Quiet Luxury Minimalist Editorial | Warm alabaster canvas (`#FAF9F6`), full-bleed `4:5` Home hero with collapsing translucent top bar, serif Title Case headings, sleek docked frosted bottom navigation, generous vertical rhythm |
-| **FARFETCH / SSENSE** | Multi-Brand Luxury Boutique | Borderless `3:4` studio-tinted product cards (`#F2EFEA`) with color swatch preview dots, brand-first eyebrow hierarchy, full-bleed PDP gallery with Hero zoom |
+| **COS / Massimo Dutti** | Quiet Luxury Minimalist Editorial | Warm alabaster canvas (`#FFFFFF`), full-bleed `4:5` Home hero with collapsing translucent top bar, serif Title Case headings, sleek docked frosted bottom navigation, generous vertical rhythm |
+| **FARFETCH / SSENSE** | Multi-Brand Luxury Boutique | Borderless `3:4` studio-tinted product cards (`#F5F5F5`) with color swatch preview dots, brand-first eyebrow hierarchy, full-bleed PDP gallery with Hero zoom |
 | **ZARA / H&M Studio** | Lookbook & Fast Visual Discovery | Asymmetric 2-column editorial bento category grid, 2-tap Quick-Add (`+`) directly from product grids opening `SizePickerBottomSheet`, recent + trending search discovery overlay |
 | **Apple Store / Shop (Shopify)** | Frictionless Checkout & Fulfillment | 3-step checkout progress indicator, collapsible Order Items thumbnail strip, accordion Promo/Notes disclosures, smooth animated free-shipping progress bar, tactile KHQR/COD status cards |
 | **Nike / Lululemon** | Tactile Mobile Micro-Interactions | Surface-scoped `Hero` transitions (Grid → PDP), spring heart-bounce on Wishlist toggle, `"ADD TO BAG"` → `"ADDED ✓"` button confirmation state, tap-active-tab scroll-to-top |
@@ -44,29 +46,29 @@ All tokens target `lib/helpers/app_colors.dart` and the new semantic theme exten
 
 | Token | Hex | Role |
 | --- | --- | --- |
-| `background` | `#FAF9F6` | Warm Alabaster app scaffold canvas |
+| `background` | `#FFFFFF` | White app scaffold canvas |
 | `white` | `#FFFFFF` | Elevated cards, bottom sheets, dialogs, sticky footers |
-| `surfaceLight` | `#F6F4F0` | Warm Linen secondary surface (inputs, chips, summary cards) |
-| `surfaceSubtle` | `#F2EFEA` | Studio photo backdrop for `3:4` product frames and recessed states |
-| `tagBg` | `#FBF1EE` | Warm blush tint for low-stock / alert status chips |
+| `surfaceLight` | `#F9FAFB` | Light grey secondary surface (inputs, chips, summary cards) |
+| `surfaceSubtle` | `#F5F5F5` | Studio photo backdrop for `3:4` product frames and recessed states |
+| `tagBg` | `#FDF2F0` | Warm blush tint for low-stock / alert status chips |
 
 #### Ink & Neutrals
 
 | Token | Hex | Role |
 | --- | --- | --- |
-| `black` / `textPrimary` | `#111111` | Obsidian ink for headings, primary CTAs, and active nav icon (keep `AppColors.black` alias mapped to `#111111` so existing callers inherit Obsidian cleanly) |
-| `darkGrey` | `#27272A` | Secondary dark surface / tonal contrast ink |
-| `textSecondary` | `#4A4A52` | Body copy, subtitles, secondary labels |
-| `textMuted` | `#57534E` | Captions, metadata, SKUs, timestamps |
-| `placeholder` | `#615D58` | Input hints, strikethrough original prices, inactive glyphs |
+| `black` / `textPrimary` | `#000000` | Black for headings, primary CTAs, and active nav icon (keep `AppColors.black` alias mapped to `#000000` so existing callers keep working) |
+| `darkGrey` | `#1E1E1E` | Secondary dark surface / tonal contrast ink |
+| `textSecondary` | `#52525B` | Body copy, subtitles, secondary labels |
+| `textMuted` | `#595959` | Captions, metadata, SKUs, timestamps |
+| `placeholder` | `#69707E` | Input hints, strikethrough original prices, inactive glyphs |
 
 #### Borders & Hairlines
 
 | Token | Hex | Role |
 | --- | --- | --- |
-| `border` | `#E8E4DD` | Default `1px` warm hairline divider and card outline |
-| `borderLight` | `#EFECE6` | Subtle nested divider / pill border |
-| `borderDark` | `#D5CFC4` | Outlined button border and light-swatch ring |
+| `border` | `#ECECEC` | Default `1px` warm hairline divider and card outline |
+| `borderLight` | `#F0F0F0` | Subtle nested divider / pill border |
+| `borderDark` | `#D9D9D9` | Outlined button border and light-swatch ring |
 
 #### Accents & Status
 
@@ -102,44 +104,44 @@ Replaces harsh `#D32F2F` / `#6B4423` promo backgrounds in `lib/services/departme
 
 Every foreground text/status token achieves **≥ 4.90:1** across all five light surfaces (exceeding the `4.5:1` WCAG 2.1 AA minimum for normal text):
 
-| Foreground Token | `#FFFFFF` (`white`) | `#FAF9F6` (`background`) | `#F6F4F0` (`surfaceLight`) | `#F2EFEA` (`surfaceSubtle`) | `#FBF1EE` (`tagBg`) |
+| Foreground Token | `#FFFFFF` (`white`) | `#FFFFFF` (`background`) | `#F9FAFB` (`surfaceLight`) | `#F5F5F5` (`surfaceSubtle`) | `#FDF2F0` (`tagBg`) |
 | --- | --- | --- | --- | --- | --- |
-| `textPrimary` (`#111111`) | `18.88:1` | `17.94:1` | `17.19:1` | `16.46:1` | `17.01:1` |
-| `textSecondary` (`#4A4A52`) | `8.78:1` | `8.34:1` | `7.99:1` | `7.65:1` | `7.91:1` |
-| `textMuted` (`#57534E`) | `7.63:1` | `7.25:1` | `6.95:1` | `6.65:1` | `6.87:1` |
-| `placeholder` (`#615D58`) | `6.53:1` | `6.20:1` | `5.95:1` | `5.70:1` | `5.88:1` |
-| `terracotta` (`#864433`) | `7.27:1` | `6.91:1` | `6.62:1` | `6.34:1` | `6.55:1` |
-| `saleRed` (`#B43B2A`) | `5.83:1` | `5.54:1` | `5.31:1` | `5.09:1` | `5.26:1` |
-| `alertRed` (`#C62828`) | `5.62:1` | `5.34:1` | `5.12:1` | `4.90:1` | `5.06:1` |
-| `success` (`#1F6F4A`) | `6.12:1` | `5.81:1` | `5.57:1` | `5.34:1` | `5.51:1` |
+| `textPrimary` (`#000000`) | `21.00:1` | `21.00:1` | `20.10:1` | `19.26:1` | `19.14:1` |
+| `textSecondary` (`#52525B`) | `7.73:1` | `7.73:1` | `7.40:1` | `7.09:1` | `7.04:1` |
+| `textMuted` (`#595959`) | `7.00:1` | `7.00:1` | `6.70:1` | `6.42:1` | `6.38:1` |
+| `placeholder` (`#69707E`) | `4.98:1` | `4.98:1` | `4.76:1` | `4.56:1` | `4.53:1` |
+| `terracotta` (`#864433`) | `7.27:1` | `7.27:1` | `6.96:1` | `6.67:1` | `6.63:1` |
+| `saleRed` (`#B43B2A`) | `5.83:1` | `5.83:1` | `5.58:1` | `5.35:1` | `5.32:1` |
+| `alertRed` (`#C62828`) | `5.62:1` | `5.62:1` | `5.38:1` | `5.16:1` | `5.12:1` |
+| `success` (`#1F6F4A`) | `6.12:1` | `6.12:1` | `5.86:1` | `5.61:1` | `5.58:1` |
 
-> **Test gate:** Update `test/audit/accessibility_contrast_test.dart` to include `AppColors.background` (`#FAF9F6`) inside its `surfaces` map so regressions on the new scaffold canvas are caught automatically.
+> **Test gate:** Update `test/audit/accessibility_contrast_test.dart` to include `AppColors.background` (`#FFFFFF`) inside its `surfaces` map so regressions on the new scaffold canvas are caught automatically.
 
 ### 2.4 Badge Standardization Rule
 
 - Use `AppColors.saleRed` (`#B43B2A`) for **all** discount/sale tags (`-20%`, `SALE`) and bottom-nav count badges (with `AppColors.white` text).
 - Reserve `AppColors.alertRed` (`#C62828`) exclusively for **error states, validation feedback, out-of-stock indicators, and destructive actions** (`LOG OUT`, `CANCEL ORDER`, `DELETE`).
-- On primary buttons, keep `AppColors.white` on `AppColors.black` (`#111111`, `18.88:1`).
+- On primary buttons, keep `AppColors.white` on `AppColors.black` (`#000000`, `21.00:1`).
 
 ### 2.5 Verified Worst-Case Liquid Glass Contrast Matrix
 
-Frosted warm-alabaster glass (`#FAF9F6` at `alpha = 0.82`, `sigmaX: 24, sigmaY: 24` blur) tested against both solid pitch-black photography (`#000000` → blended `#CDCCCA`) and pure white (`#FFFFFF` → blended `#FBFAF8`):
+Frosted white glass (`#FFFFFF` at `alpha = 0.82`, `sigmaX: 24, sigmaY: 24` blur) tested against both solid pitch-black photography (`#000000` → blended `#D1D1D1`) and pure white (`#FFFFFF` → blended `#FFFFFF`):
 
-| Foreground Token | Over `#000000` Photo (`#CDCCCA`) | Over `#FFFFFF` (`#FBFAF8`) | WCAG 2.1 |
+| Foreground Token | Over `#000000` Photo (`#D1D1D1`) | Over `#FFFFFF` (`#FFFFFF`) | WCAG 2.1 |
 | --- | --- | --- | --- |
-| `textPrimary` (`#111111`) | `11.77:1` | `18.10:1` | PASS AAA |
-| `textSecondary` (`#4A4A52`, inactive nav tab) | `5.47:1` | `8.41:1` | PASS AA |
-| `textMuted` (`#57534E`) | `4.75:1` | `7.31:1` | PASS AA |
-| `terracotta` (`#864433`) | `4.53:1` | `6.97:1` | PASS AA |
+| `textPrimary` (`#000000`) | `13.75:1` | `21.00:1` | PASS AAA |
+| `textSecondary` (`#52525B`, inactive nav tab) | `5.06:1` | `7.73:1` | PASS AA |
+| `textMuted` (`#595959`) | `4.59:1` | `7.00:1` | PASS AA |
+| `terracotta` (`#864433`) | `4.76:1` | `7.27:1` | PASS AA |
 
-Active **Smoked-Obsidian Glass Pill** (`#111111` at `alpha = 0.90`, worst-case over `#FFFFFF` → blended `#292929`):
+Active nav pill (`activeNav` `#864433`, solid):
 
-| Foreground Token | On Active Pill (`#292929`) | WCAG 2.1 |
+| Foreground Token | On Active Pill (`#864433`) | WCAG 2.1 |
 | --- | --- | --- |
-| `AppColors.white` icon / label | `14.55:1` | PASS AAA |
-| Active count badge (`AppColors.black` on `AppColors.white`) | `18.88:1` | PASS AAA |
+| `AppColors.white` icon / label | `7.27:1` | PASS AAA |
+| Active count badge (`AppColors.black` on `AppColors.white`) | `21.00:1` | PASS AAA |
 
-> **Opacity floor invariant:** Never drop text-bearing glass opacity below `0.80`. At `alpha = 0.72` over dark photography (`#B4B3B1`), `textSecondary` (`#4A4A52`) drops to `4.19:1` (FAIL AA), `textMuted` (`#57534E`) drops to `3.64:1`, and `terracotta` (`#864433`) drops to `3.47:1`. Even at `alpha = 0.78`, `textMuted` (`4.29:1`) and `terracotta` (`4.08:1`) fail AA over `#000000`. Lock frosted text-bearing chrome to **`alpha = 0.82`**.
+> **Opacity floor invariant:** Never drop text-bearing glass opacity below `0.80`. At `alpha = 0.72` over dark photography (`#B8B8B8`), `textSecondary` (`#52525B`) drops to `3.90:1` (FAIL AA), `textMuted` (`#595959`) drops to `3.53:1`, and `terracotta` (`#864433`) drops to `3.67:1`. Even at `alpha = 0.78`, `textMuted` (`4.14:1`) and `terracotta` (`4.30:1`) fail AA over `#000000`. Lock frosted text-bearing chrome to **`alpha = 0.82`**.
 
 ---
 
@@ -217,7 +219,7 @@ Harmonizes sharp v2 editorial geometry into a tactile **Soft Luxury × Liquid Gl
 
 ### 4.3 Elevation & Liquid Glass GPU Performance Budget
 
-- **Default elevation is `0`.** Separate surfaces with tonal shift (`#FAF9F6` canvas → `#FFFFFF` elevated card or `#F2EFEA` photo backdrop), subtle `1px` hairlines (`#E8E4DD`), and selective floating glass depth (`blurRadius: 24`, `offset: (0, 8)`, `alpha: 0.08`).
+- **Default elevation is `0`.** Separate surfaces with tonal shift (`#FFFFFF` canvas → `#FFFFFF` elevated card or `#F5F5F5` photo backdrop), subtle `1px` hairlines (`#ECECEC`), and selective floating glass depth (`blurRadius: 24`, `offset: (0, 8)`, `alpha: 0.08`).
 - **Strict `BackdropFilter` GPU budget (max 3 live blur layers per viewport):**
   1. **Real `BackdropFilter` (`AtelierGlassSurface`):** Reserved exclusively for static floating chrome:
      - Floating Liquid Glass Bottom Navbar (`sigmaX: 24, sigmaY: 24`, `opacity: 0.82`)
@@ -265,7 +267,7 @@ All animations **must** check `MediaQuery.disableAnimationsOf(context)` and coll
 ### 6.1 `AtelierWordmark` (`lib/widgets/atelier_wordmark.dart`)
 
 - Replaces all `assets/images/logoDevs.png` usages (Splash, Home, Category, Sign In, Sign Up).
-- Displays `storeName` (defaulting to `'MA ATELIER'`) in crisp tracked typography (`Inter` or `Playfair Display` `w700`), with size presets (`compact` for AppBars, `display` for Splash).
+- Displays `storeName` (defaulting to `'ClothesDev'`) as written, in `Inter` `w700`, with size presets (`compact` for AppBars, `display` for Splash).
 - Accepts an optional `color` so it works cleanly on both translucent dark hero overlays and opaque alabaster headers.
 
 ### 6.2 Floating Liquid Glass Capsule Bottom Navbar (`lib/widgets/glass_nav_bar.dart`)
@@ -276,20 +278,20 @@ Upgrades the v2 docked flat bar back to a true multi-layer **Floating Liquid Gla
 - **Dimensions & positioning:** `height: 64`, `borderRadius: AppRadius.capsule` (`32px`), outer margin `left: 16, right: 16, bottom: 10` inside `SafeArea(top: false)`.
 - **Glass layers (`AtelierGlassSurface(blurSigma: 24, opacity: 0.82)`):**
   - `ClipRRect` + `BackdropFilter(sigmaX: 24, sigmaY: 24)`
-  - Vertical sheen gradient (`#FAF9F6` at `0.86` top → `0.78` bottom)
+  - Vertical sheen gradient (`#FFFFFF` at `0.86` top → `0.78` bottom)
   - `1px` specular white rim (`Colors.white.withValues(alpha: 0.80)`)
   - Soft ambient elevation shadow (`Colors.black.withValues(alpha: 0.08)`, `blurRadius: 24`, `offset: Offset(0, 8)`)
-- **Sliding Active Pill:** Smoked-Obsidian Glass pill (`AppColors.black.withValues(alpha: 0.90)`, `borderRadius: 24`, subtle top inner white rim) glides smoothly behind the 5 equal slots (`260ms Curves.easeOutCubic`; `Duration.zero` when `disableAnimations`).
+- **Sliding Active Pill:** `AppColors.activeNav` pill (`borderRadius: 24`) glides smoothly behind the 5 equal slots (`260ms Curves.easeOutCubic`; `Duration.zero` when `disableAnimations`).
 - **Active / Inactive States:**
   - Active tab: `AppColors.white` filled icon + `10px` label (`14.55:1`) + `AppColors.white` count badge with `AppColors.black` text (`18.88:1`).
-  - Inactive tabs: `AppColors.textSecondary` (`#4A4A52`, `>= 5.47:1` even over `#000000` photos) outlined icons + `10px` label + `AppColors.saleRed` (`#B43B2A`) count badge with `AppColors.white` text.
+  - Inactive tabs: `AppColors.textSecondary` (`#52525B`, `>= 5.06:1` even over `#000000` photos) outlined icons + `10px` label + `AppColors.saleRed` (`#B43B2A`) count badge with `AppColors.white` text.
 - **Behavior:** Unchanged tab order (`Home`, `Category`, `Wishlist`, `Bag`, `Account`), `onReselect(index)` tap-active-tab scroll-to-top, `HapticFeedback.selectionClick()`, explicit `Semantics`, and `>= 44×44` tap targets.
 
 ### 6.3 Editorial `ProductCard` (`lib/widgets/product_card.dart`)
 
-- **Image Frame:** `AspectRatio(3 / 4)` on `AppColors.surfaceSubtle` (`#F2EFEA`) with `AppRadius.md` (`8px`), no border stroke, wrapped in `Hero(tag: heroTag)` when `heroTag != null`.
+- **Image Frame:** `AspectRatio(3 / 4)` on `AppColors.surfaceSubtle` (`#F5F5F5`) with `AppRadius.md` (`8px`), no border stroke, wrapped in `Hero(tag: heroTag)` when `heroTag != null`.
 - **Overlays:**
-  - Top-left: compact `NEW` (`#111111`) and `-XX%` (`AppColors.saleRed`) pills (`AppRadius.sm`).
+  - Top-left: compact `NEW` (`#000000`) and `-XX%` (`AppColors.saleRed`) pills (`AppRadius.sm`).
   - Top-right: circular heart button (`44×44` hit target, `32×32` soft frosted disc) with `250ms` spring bounce.
   - Bottom-right (optional `onQuickAdd`): compact circular `+` button (`44×44` hit target, `30×30` white disc with subtle hairline) opening `SizePickerBottomSheet` directly.
 - **Metadata Stack (below image):**
@@ -301,8 +303,8 @@ Upgrades the v2 docked flat bar back to a true multi-layer **Floating Liquid Gla
 
 ### 6.4 Collapsing `SliverAppBar` (Home & PDP)
 
-- **Home:** Starts translucent over the full-bleed `4:5` hero (white wordmark + search trigger + optional photo scrim), transitioning smoothly on scroll to solid `#FAF9F6` with Obsidian ink and a `1px` `AppColors.border` bottom hairline.
-- **PDP:** Full-bleed `4:5` swipeable gallery inside `SliverAppBar.flexibleSpace` with floating frosted circular Back, Share, and Wishlist Heart buttons, collapsing to a crisp `#FAF9F6` bar showing the short product title.
+- **Home:** Starts translucent over the full-bleed `4:5` hero (white wordmark + search trigger + optional photo scrim), transitioning smoothly on scroll to solid `#FFFFFF` with Obsidian ink and a `1px` `AppColors.border` bottom hairline.
+- **PDP:** Full-bleed `4:5` swipeable gallery inside `SliverAppBar.flexibleSpace` with floating frosted circular Back, Share, and Wishlist Heart buttons, collapsing to a crisp `#FFFFFF` bar showing the short product title.
 
 ### 6.5 Swipeable Multi-Image Lightbox (`_GalleryZoomScreen`)
 
@@ -315,7 +317,7 @@ Upgrades the v2 docked flat bar back to a true multi-layer **Floating Liquid Gla
 
 ### 6.7 Checkout Progress Header & Collapsible Item Strip
 
-- **3-Step Indicator:** `1 Bag` (done) → `2 Checkout` (active) → `3 Confirmed` (upcoming), connected by thin `1px` hairlines (`#111111` for completed, `#E8E4DD` for pending).
+- **3-Step Indicator:** `1 Bag` (done) → `2 Checkout` (active) → `3 Confirmed` (upcoming), connected by thin `1px` hairlines (`#000000` for completed, `#ECECEC` for pending).
 - **Collapsible Order Items:** Shows a compact row with up to 4 overlapping/spaced `44×56` thumbnails, `"N items"`, total, and a `"View"` toggle expanding the full itemized list on demand.
 
 ### 6.8 `AtelierGlassSurface` & Floating Frosted `StickyBottomBar`

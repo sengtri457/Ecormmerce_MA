@@ -246,7 +246,7 @@ class FakeStorefrontRepository implements StorefrontRepository {
        settings =
            settings ??
            const PublicStoreSettings(
-             storeName: 'MA Atelier',
+             storeName: 'ClothesDev',
              supportEmail: 'concierge@ma-atelier.test',
              supportPhone: '+855 23 900 100',
              currency: 'USD',
