@@ -12,7 +12,6 @@ class HomeHeroCarousel extends StatelessWidget {
   final PageController controller;
   final List<HeroBannerSlide> slides;
   final int currentIndex;
-  final Color promoColor;
   final ValueChanged<int> onPageChanged;
   final ValueChanged<HeroBannerSlide> onSlideTap;
 
@@ -21,7 +20,6 @@ class HomeHeroCarousel extends StatelessWidget {
     required this.controller,
     required this.slides,
     required this.currentIndex,
-    required this.promoColor,
     required this.onPageChanged,
     required this.onSlideTap,
   });
@@ -50,9 +48,7 @@ class HomeHeroCarousel extends StatelessWidget {
               final slide = slides[index];
               return InkWell(
                 onTap: () => onSlideTap(slide),
-                child: slide.isRedSplit
-                    ? _buildSplitSlide(slide)
-                    : _buildPhotoSlide(slide),
+                child: _buildPhotoSlide(slide),
               );
             },
           ),
@@ -91,19 +87,6 @@ class HomeHeroCarousel extends StatelessWidget {
                 ),
               ),
             ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSplitSlide(HeroBannerSlide slide) {
-    return ColoredBox(
-      color: promoColor,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(flex: 11, child: _buildCopy(slide)),
-          Expanded(flex: 10, child: _buildPhoto(slide)),
         ],
       ),
     );

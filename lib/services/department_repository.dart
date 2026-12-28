@@ -1,10 +1,9 @@
-import 'package:flutter/material.dart';
 import '../models/department_content.dart';
 import '../models/department_tab_item.dart';
 
 export '../models/department_tab_item.dart';
 
-/// Repository that manages curated department data, hero slides, promo drops, and lookbooks.
+/// Repository that manages curated department data, hero slides and lookbooks.
 class DepartmentRepository {
   static final DepartmentRepository _instance =
       DepartmentRepository._internal();
@@ -25,19 +24,6 @@ class DepartmentRepository {
       departmentName: 'WOMEN',
       slides: [
         HeroBannerSlide(
-          isRedSplit: true,
-          tag: 'LIMITED TIME DROP',
-          title: '30–70%\nOff',
-          subtitle: 'Sale Ends Soon\nExtra 30% Off',
-          image: 'assets/images/BannerWomen.jpg',
-          isAsset: true,
-          fallback:
-              'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=800&auto=format&fit=crop&q=80',
-          cta: 'SHOP WOMEN SALE',
-          category: 'Women Sale',
-        ),
-        HeroBannerSlide(
-          isRedSplit: false,
           tag: 'AUTUMN / WINTER 2026',
           title: 'Women Runway Edit',
           subtitle: 'Double-faced virgin wool blazers & fluid pleated silk',
@@ -49,7 +35,6 @@ class DepartmentRepository {
           category: 'Women Collection',
         ),
         HeroBannerSlide(
-          isRedSplit: false,
           tag: 'LEATHER & ACCESSORIES',
           title: 'Atelier Épure',
           subtitle: 'Minimalist full-grain calfskin shoulder bags & totes',
@@ -61,15 +46,6 @@ class DepartmentRepository {
           category: 'Women Bags',
         ),
       ],
-      promoBox: PromoBoxConfig(
-        title: 'Women\nSale 50%',
-        subtitle: 'On selected tailoring, silk dresses & knitwear',
-        color: Color(0xFF1C1917),
-        image: 'assets/images/products/product1.jpg',
-        isAsset: true,
-        fallback:
-            'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=600&auto=format&fit=crop&q=80',
-      ),
       lookbook: LookbookConfig(
         tag: 'WOMEN RUNWAY 2026',
         title: 'The Contemporary Feminine',
@@ -83,19 +59,6 @@ class DepartmentRepository {
       departmentName: 'MEN',
       slides: [
         HeroBannerSlide(
-          isRedSplit: true,
-          tag: 'MEN ARCHIVAL DROP',
-          title: '30–70%\nOff',
-          subtitle: 'Streetwear & Tailoring\nExtra 30% Off',
-          image: 'assets/images/bannerMen.gif',
-          isAsset: true,
-          fallback:
-              'https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=800&auto=format&fit=crop&q=80',
-          cta: 'SHOP MEN SALE',
-          category: 'Men Sale',
-        ),
-        HeroBannerSlide(
-          isRedSplit: false,
           tag: 'STREETWEAR 2026',
           title: 'Heavyweight Box Cuts',
           subtitle: '280gsm graphic tees, raw selvedge denim & washed hoodies',
@@ -107,7 +70,6 @@ class DepartmentRepository {
           category: 'Men Streetwear',
         ),
         HeroBannerSlide(
-          isRedSplit: false,
           tag: 'ELEVATED SUITING',
           title: 'Contemporary Men',
           subtitle: 'Relaxed unstructured blazers & wide straight trousers',
@@ -119,15 +81,6 @@ class DepartmentRepository {
           category: 'Men Tailoring',
         ),
       ],
-      promoBox: PromoBoxConfig(
-        title: 'Men\nSale 50%',
-        subtitle: 'On radical graphic tees, denim & loopback hoodies',
-        color: Color(0xFF864433),
-        image: 'assets/images/products/image1.jpg',
-        isAsset: true,
-        fallback:
-            'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=500&auto=format&fit=crop&q=80',
-      ),
       lookbook: LookbookConfig(
         tag: 'STREETWEAR RUNWAY 2026',
         title: 'The New Generation',
@@ -141,20 +94,6 @@ class DepartmentRepository {
       departmentName: 'KIDS',
       slides: [
         HeroBannerSlide(
-          isRedSplit: true,
-          tag: 'JUNIOR DROP',
-          title: 'Up to 50%\nOff',
-          subtitle: 'Mini Streetwear Essentials\nExtra 20% Off',
-          image:
-              'https://images.unsplash.com/photo-1519457431-44ccd64a579b?w=800&auto=format&fit=crop&q=80',
-          isAsset: false,
-          fallback:
-              'https://images.unsplash.com/photo-1519457431-44ccd64a579b?w=800&auto=format&fit=crop&q=80',
-          cta: 'SHOP KIDS SALE',
-          category: 'Kids Sale',
-        ),
-        HeroBannerSlide(
-          isRedSplit: false,
           tag: 'MA MINI CAPSULE',
           title: 'Organic Cotton Basics',
           subtitle: 'Ultra-soft fleece hoodies, boxy tees & comfortable sets',
@@ -167,15 +106,6 @@ class DepartmentRepository {
           category: 'Kids Collection',
         ),
       ],
-      promoBox: PromoBoxConfig(
-        title: 'Kids\nDrop 40%',
-        subtitle: 'On organic cotton sweat sets & durable outerwear',
-        color: Color(0xFF27272A),
-        image:
-            'https://images.unsplash.com/photo-1519457431-44ccd64a579b?w=600&auto=format&fit=crop&q=80',
-        isAsset: false,
-        fallback: '',
-      ),
       lookbook: LookbookConfig(
         tag: 'KIDS ARCHIVE 2026',
         title: 'Playful & Timeless',
@@ -189,19 +119,6 @@ class DepartmentRepository {
       departmentName: 'HOME',
       slides: [
         HeroBannerSlide(
-          isRedSplit: true,
-          tag: 'LIMITED TIME DROP',
-          title: '30–70%\nOff',
-          subtitle: 'Sale Ends Soon\nExtra 30% Off',
-          image: 'assets/images/BannerWomen.jpg',
-          isAsset: true,
-          fallback:
-              'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=800&auto=format&fit=crop&q=80',
-          cta: 'SHOP SALE',
-          category: 'Sale Drop',
-        ),
-        HeroBannerSlide(
-          isRedSplit: false,
           tag: 'AUTUMN / WINTER 2026',
           title: 'Runway Capsule',
           subtitle: 'Double-faced virgin wool blazers & fluid pleated silk',
@@ -213,7 +130,6 @@ class DepartmentRepository {
           category: 'Featured Collection',
         ),
         HeroBannerSlide(
-          isRedSplit: false,
           tag: 'ATELIER LEATHER',
           title: 'Timeless Objects',
           subtitle:
@@ -226,16 +142,6 @@ class DepartmentRepository {
           category: 'Accessories Collection',
         ),
       ],
-      promoBox: PromoBoxConfig(
-        title: 'Exclusive\nDrop 50%',
-        subtitle:
-            'On curated tailoring, graphic streetwear & leather accessories',
-        color: Color(0xFF5C3A2E),
-        image: 'assets/images/products/product1.jpg',
-        isAsset: true,
-        fallback:
-            'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=600&auto=format&fit=crop&q=80',
-      ),
       lookbook: LookbookConfig(
         tag: 'MA ATELIER 2026',
         title: 'Contemporary Minimalism',
@@ -249,19 +155,6 @@ class DepartmentRepository {
       departmentName: 'ACCESSORY',
       slides: [
         HeroBannerSlide(
-          isRedSplit: true,
-          tag: 'ATELIER DETAILS',
-          title: 'Up to 50%\nOff',
-          subtitle: 'Leather & Hardware\nExtra 20% Off',
-          image: 'assets/images/products/image1.jpg',
-          isAsset: true,
-          fallback:
-              'https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=800&auto=format&fit=crop&q=80',
-          cta: 'SHOP ACCESSORIES',
-          category: 'Accessories Sale',
-        ),
-        HeroBannerSlide(
-          isRedSplit: false,
           tag: 'LEATHER & ACCESSORIES',
           title: 'Timeless Objects',
           subtitle:
@@ -274,15 +167,6 @@ class DepartmentRepository {
           category: 'Accessories Collection',
         ),
       ],
-      promoBox: PromoBoxConfig(
-        title: 'Accessory\nDrop 40%',
-        subtitle: 'On handcrafted leather wallets, silk scarves & jewelry',
-        color: Color(0xFF4A3423),
-        image: 'assets/images/products/image1.jpg',
-        isAsset: true,
-        fallback:
-            'https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=600&auto=format&fit=crop&q=80',
-      ),
       lookbook: LookbookConfig(
         tag: 'ACCESSOIRES ARCHIVE 2026',
         title: 'Sculptural Refinement',

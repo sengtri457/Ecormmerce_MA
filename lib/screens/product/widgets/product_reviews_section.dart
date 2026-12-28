@@ -17,6 +17,9 @@ class ProductReviewsSection extends StatelessWidget {
   final VoidCallback onSignInToReview;
   final VoidCallback? onLoadMore;
 
+  /// Set when the reviews could not be loaded.
+  final VoidCallback? onRetry;
+
   const ProductReviewsSection({
     super.key,
     required this.summary,
@@ -28,6 +31,7 @@ class ProductReviewsSection extends StatelessWidget {
     required this.onWriteOrEditReview,
     required this.onSignInToReview,
     this.onLoadMore,
+    this.onRetry,
   });
 
   @override
@@ -83,7 +87,16 @@ class ProductReviewsSection extends StatelessWidget {
                 ),
               ),
             )
-          else if (reviews.isEmpty)
+          else if (reviews.isEmpty && onRetry != null) ...[
+            Text(
+              'Unable to load reviews.',
+              style: AppTypography.bodySmall.copyWith(
+                color: AppColors.textSecondary,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            AppButton.outlined(text: 'RETRY', height: 44, onPressed: onRetry),
+          ] else if (reviews.isEmpty)
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(AppSpacing.md),

@@ -16,7 +16,6 @@ void main() {
       final content = repo.getContent('women');
       expect(content.departmentId, 'women');
       expect(content.slides.isNotEmpty, true);
-      expect(content.promoBox.title, contains('Women'));
       expect(content.lookbook.title.isNotEmpty, true);
     });
 
@@ -24,7 +23,6 @@ void main() {
       final content = repo.getContent('men');
       expect(content.departmentId, 'men');
       expect(content.slides.isNotEmpty, true);
-      expect(content.promoBox.title, contains('Men'));
     });
 
     test('should fallback to home if unknown department is passed', () {

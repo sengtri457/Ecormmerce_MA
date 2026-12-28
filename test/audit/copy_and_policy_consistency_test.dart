@@ -140,12 +140,7 @@ void main() {
       ),
     );
 
-    for (final title in [
-      'THE DETAIL',
-      'SIZE & FIT',
-      'DELIVERY & RETURNS',
-      'CUSTOMER CARE',
-    ]) {
+    for (final title in ['SIZE & FIT', 'DELIVERY & RETURNS', 'CUSTOMER CARE']) {
       await tester.ensureVisible(find.text(title));
       await tester.tap(find.text(title));
       await tester.pumpAndSettle();

@@ -115,6 +115,7 @@ class RefundController extends ChangeNotifier {
 
     _isSubmitting = true;
     _submitError = null;
+    _loadError = null;
     _lastErrorStatusCode = null;
     _safeNotify();
 

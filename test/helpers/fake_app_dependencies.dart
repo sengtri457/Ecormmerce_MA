@@ -484,6 +484,7 @@ class FakeCatalogRepository implements CatalogRepository {
 
 class FakeReviewRepository implements ReviewRepository {
   final bool eligibleToReview;
+  bool failLoad = false;
   final Map<int, List<ProductReview>> _reviews = {};
 
   FakeReviewRepository({this.eligibleToReview = true});
@@ -530,6 +531,13 @@ class FakeReviewRepository implements ReviewRepository {
     int page = 0,
     int size = 10,
   }) async {
+    if (failLoad) {
+      throw const ApiException(
+        statusCode: 500,
+        errorCode: 'INTERNAL_ERROR',
+        message: 'Server error',
+      );
+    }
     final list = _reviews[productId] ?? const [];
     return PaginationResponse<ProductReview>(
       statusCode: 200,
@@ -1254,14 +1262,23 @@ class FakePaymentRepository implements PaymentRepository {
 
 class FakeRefundRepository implements RefundRepository {
   final FakeOrderRepository orderRepo;
+  bool failLoad = false;
   final Map<String, RefundModel> refundsByOrder = {};
   final Map<String, RefundModel> refundsByIdemKey = {};
 
   FakeRefundRepository({required this.orderRepo});
 
   @override
-  Future<RefundModel?> getOrderRefund(String orderId) async =>
-      refundsByOrder[orderId];
+  Future<RefundModel?> getOrderRefund(String orderId) async {
+    if (failLoad) {
+      throw const ApiException(
+        statusCode: 500,
+        errorCode: 'INTERNAL_ERROR',
+        message: 'Server error',
+      );
+    }
+    return refundsByOrder[orderId];
+  }
 
   @override
   Future<PaginationResponse<RefundModel>> getRefunds({

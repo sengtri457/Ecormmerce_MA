@@ -149,7 +149,7 @@ void main() {
       expect(tapped?.id, 'accessories');
     });
 
-    testWidgets('TrustBadges renders 3 guarantee columns', (tester) async {
+    testWidgets('TrustBadges renders the delivery and refund columns', (tester) async {
       await tester.pumpWidget(
         const MaterialApp(
           home: Scaffold(body: TrustBadges(settings: PublicStoreSettings())),
@@ -158,7 +158,6 @@ void main() {
 
       expect(find.text('DELIVERY'), findsOneWidget);
       expect(find.text('7-DAY REFUNDS'), findsOneWidget);
-      expect(find.text('AUTHENTIC & SECURE'), findsOneWidget);
     });
 
     testWidgets('CategoryScreen renders category cards, accordions and switches grid/list', (

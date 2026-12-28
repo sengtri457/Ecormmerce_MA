@@ -76,6 +76,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   bool _didInitRemote = false;
   bool _didRecordView = false;
   bool _isLoadingReviews = false;
+  bool _reviewsFailed = false;
   List<RecommendedProductItem> _similarItems = const [];
   List<ProductReview> _reviews = const [];
   ProductRatingSummary? _ratingSummary;
@@ -219,6 +220,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           : const <RecommendedProductItem>[];
 
       setState(() {
+        _reviewsFailed = reviewsPage == null;
         if (reviewsPage != null) {
           _reviews = reviewsPage.payload;
           _reviewsHasNext = reviewsPage.hasNext;
@@ -305,8 +307,17 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         _reviewsNextPage = 1;
         _ratingSummary = summary;
         _myReviewStatus = myStatus;
+        _reviewsFailed = false;
       });
-    } catch (_) {}
+    } catch (_) {
+      if (mounted) setState(() => _reviewsFailed = true);
+    }
+  }
+
+  Future<void> _retryReviews() async {
+    setState(() => _isLoadingReviews = true);
+    await _refreshReviews();
+    if (mounted) setState(() => _isLoadingReviews = false);
   }
 
   Future<void> _loadMoreReviews() async {
@@ -324,7 +335,15 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         _reviewsHasNext = nextPage.hasNext;
         _reviewsNextPage += 1;
       });
-    } catch (_) {}
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Unable to load more reviews. Please try again.'),
+          backgroundColor: AppColors.alertRed,
+        ),
+      );
+    }
   }
 
   void _openSizeGuide() {
@@ -818,6 +837,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                             _openRateBottomSheet(_product),
                         onSignInToReview: _signInToReview,
                         onLoadMore: _loadMoreReviews,
+                        onRetry: _reviewsFailed ? _retryReviews : null,
                       );
                     },
                   ),
