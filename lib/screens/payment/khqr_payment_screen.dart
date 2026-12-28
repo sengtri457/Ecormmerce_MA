@@ -97,11 +97,7 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
     final leave = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: AppColors.white,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.card),
-        ),
-        title: Text('LEAVE PAYMENT?', style: AppTypography.headingSmall),
+        title: Text('Leave payment?', style: AppTypography.headingMedium),
         content: SingleChildScrollView(
           child: Text(
             'Order ${widget.order.orderNumber} $reserved. Pay before then from Profile > Order History, or it will be cancelled automatically.',
@@ -113,14 +109,18 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
             onPressed: () => Navigator.pop(dialogContext, false),
             child: Text(
               'STAY',
-              style: AppTypography.badge.copyWith(color: AppColors.black),
+              style: AppTypography.bodySmall.copyWith(
+                fontWeight: FontWeight.w600,
+                color: AppColors.black,
+              ),
             ),
           ),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
             child: Text(
               'LEAVE',
-              style: AppTypography.badge.copyWith(
+              style: AppTypography.bodySmall.copyWith(
+                fontWeight: FontWeight.w600,
                 color: AppColors.textSecondary,
               ),
             ),
@@ -493,6 +493,7 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
             variant: showDeepLink
                 ? AppButtonVariant.outlined
                 : AppButtonVariant.primary,
+            borderRadius: showDeepLink ? AppRadius.control : AppRadius.capsule,
             isLoading: controller.isVerifying,
             onPressed: controller.canVerifyManually
                 ? () => controller.verifyNow(isManual: true)
@@ -622,8 +623,9 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
             ),
             const SizedBox(height: 16),
             Text(
-              'PAYMENT EXPIRED',
-              style: AppTypography.headingMedium.copyWith(letterSpacing: 1.0),
+              'Payment expired',
+              textAlign: TextAlign.center,
+              style: AppTypography.displaySmall,
             ),
             const SizedBox(height: 8),
             Text(
@@ -666,8 +668,9 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
             ),
             const SizedBox(height: 16),
             Text(
-              isCancelled ? 'PAYMENT CANCELLED' : 'PAYMENT FAILED',
-              style: AppTypography.headingMedium.copyWith(letterSpacing: 1.0),
+              isCancelled ? 'Payment cancelled' : 'Payment failed',
+              textAlign: TextAlign.center,
+              style: AppTypography.displaySmall,
             ),
             const SizedBox(height: 8),
             Text(
@@ -712,8 +715,9 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
             ),
             const SizedBox(height: 16),
             Text(
-              'UNABLE TO START PAYMENT',
-              style: AppTypography.headingMedium.copyWith(letterSpacing: 1.0),
+              'Unable to start payment',
+              textAlign: TextAlign.center,
+              style: AppTypography.displaySmall,
             ),
             const SizedBox(height: 8),
             Text(

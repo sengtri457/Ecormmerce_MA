@@ -920,7 +920,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         ),
                         decoration: BoxDecoration(
                           color: AppColors.black,
-                          borderRadius: BorderRadius.circular(AppRadius.sm),
+                          borderRadius: BorderRadius.circular(AppRadius.micro),
                         ),
                         child: Text(
                           'DEFAULT',

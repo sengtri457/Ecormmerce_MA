@@ -254,7 +254,7 @@ class BagItemCard extends StatelessWidget {
                         ),
                         decoration: BoxDecoration(
                           color: AppColors.alertRed.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(AppRadius.sm),
+                          borderRadius: BorderRadius.circular(AppRadius.micro),
                         ),
                         child: Text(
                           item.availableStock <= 0

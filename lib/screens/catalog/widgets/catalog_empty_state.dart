@@ -31,10 +31,10 @@ class CatalogEmptyState extends StatelessWidget {
                 const SizedBox(height: 12),
                 Text(
                   canReset
-                      ? 'NO PRODUCTS MATCH YOUR FILTER'
-                      : 'NO PRODUCTS YET',
+                      ? 'No products match your filter'
+                      : 'No products yet',
                   textAlign: TextAlign.center,
-                  style: AppTypography.headingSmall,
+                  style: AppTypography.displaySmall,
                 ),
                 const SizedBox(height: 6),
                 Text(

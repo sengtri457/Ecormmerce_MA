@@ -31,8 +31,9 @@ class BagEmptyState extends StatelessWidget {
             ),
             const SizedBox(height: 20),
             Text(
-              'YOUR BAG IS EMPTY',
-              style: AppTypography.headingMedium.copyWith(letterSpacing: 1.0),
+              'Your bag is empty',
+              textAlign: TextAlign.center,
+              style: AppTypography.displaySmall,
             ),
             const SizedBox(height: 8),
             Text(

@@ -36,7 +36,7 @@ void main() {
         ),
       );
 
-      expect(find.text('SIGN IN REQUIRED'), findsOneWidget);
+      expect(find.text('Sign in required'), findsOneWidget);
       expect(find.text('SIGN IN'), findsOneWidget);
       expect(find.text('Sign Up'), findsOneWidget);
       expect(find.text('PERSONAL INFORMATION'), findsNothing);
@@ -54,7 +54,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('SIGN IN REQUIRED'), findsNothing);
+      expect(find.text('Sign in required'), findsNothing);
       expect(find.text('LOG OUT'), findsOneWidget);
       expect(find.text('Payment Methods'), findsNothing);
       expect(find.text('Notifications'), findsNothing);

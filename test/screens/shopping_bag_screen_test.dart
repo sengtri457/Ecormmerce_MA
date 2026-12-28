@@ -392,7 +392,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('SIGN IN TO VIEW YOUR BAG'), findsOneWidget);
+    expect(find.text('Sign in to view your bag'), findsOneWidget);
     await tester.tap(find.text('SIGN IN'));
     await tester.pumpAndSettle();
     expect(find.byType(SignInScreen), findsOneWidget);
@@ -455,7 +455,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(cartRepo.movedToWishlistId, 'ci-uuid-1');
-    expect(find.text('YOUR BAG IS EMPTY'), findsOneWidget);
+    expect(find.text('Your bag is empty'), findsOneWidget);
   });
 
   testWidgets('MainNavScreen binds bag badge to CartController and WishlistScreen dispatches variantId to CartController', (

@@ -261,7 +261,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('SIGN IN TO VIEW YOUR WISHLIST'), findsOneWidget);
+    expect(find.text('Sign in to view your wishlist'), findsOneWidget);
     await tester.tap(find.text('SIGN IN'));
     await tester.pumpAndSettle();
     expect(find.byType(SignInScreen), findsOneWidget);
@@ -335,7 +335,7 @@ void main() {
     // Remove item and verify empty state
     await tester.tap(find.byIcon(Icons.close));
     await tester.pumpAndSettle();
-    expect(find.text('YOUR WISHLIST IS EMPTY'), findsOneWidget);
+    expect(find.text('Your wishlist is empty'), findsOneWidget);
   });
 
   testWidgets('MainNavScreen binds GlassFloatingNavBar badge to live WishlistController count', (

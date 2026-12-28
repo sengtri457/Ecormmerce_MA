@@ -9,6 +9,7 @@ import '../../models/order_models.dart';
 import '../../models/storefront_models.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/policy_sheets.dart';
+import '../../widgets/sheet_handle.dart';
 import '../orders/order_history_screen.dart';
 import 'edit_profile_screen.dart';
 import 'saved_addresses_screen.dart';
@@ -46,10 +47,8 @@ class UserProfileScreen extends StatelessWidget {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => OrderHistoryScreen(
-          initialFilter: initialFilter,
-          title: title,
-        ),
+        builder: (_) =>
+            OrderHistoryScreen(initialFilter: initialFilter, title: title),
       ),
     );
   }
@@ -112,10 +111,9 @@ class UserProfileScreen extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                'CUSTOMER CONCIERGE',
-                style: AppTypography.headingSmall.copyWith(letterSpacing: 1.2),
-              ),
+              const SheetHandle(),
+              const SizedBox(height: AppSpacing.lg),
+              Text('Customer concierge', style: AppTypography.headingMedium),
               const SizedBox(height: 6),
               Text(
                 'Reach ${settings.storeName} support for order inquiries, sizing help, or refund assistance.',
@@ -234,10 +232,9 @@ class UserProfileScreen extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                'REFUND POLICY',
-                style: AppTypography.headingSmall.copyWith(letterSpacing: 1.2),
-              ),
+              const SheetHandle(),
+              const SizedBox(height: AppSpacing.lg),
+              Text('Refund policy', style: AppTypography.headingMedium),
               const SizedBox(height: 12),
               Container(
                 padding: const EdgeInsets.all(14),
@@ -283,8 +280,7 @@ class UserProfileScreen extends StatelessWidget {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.white,
-        title: Text('LOG OUT', style: AppTypography.headingSmall),
+        title: Text('Log out', style: AppTypography.headingMedium),
         content: Text(
           'Are you sure you want to log out?',
           style: AppTypography.bodySmall,
@@ -294,7 +290,8 @@ class UserProfileScreen extends StatelessWidget {
             onPressed: () => Navigator.pop(ctx),
             child: Text(
               'CANCEL',
-              style: AppTypography.badge.copyWith(
+              style: AppTypography.bodySmall.copyWith(
+                fontWeight: FontWeight.w600,
                 color: AppColors.textSecondary,
               ),
             ),
@@ -311,7 +308,10 @@ class UserProfileScreen extends StatelessWidget {
             },
             child: Text(
               'LOG OUT',
-              style: AppTypography.badge.copyWith(color: AppColors.white),
+              style: AppTypography.bodySmall.copyWith(
+                fontWeight: FontWeight.w600,
+                color: AppColors.white,
+              ),
             ),
           ),
         ],

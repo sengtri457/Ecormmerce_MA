@@ -13,6 +13,7 @@ import '../../models/refund_models.dart';
 import '../../repositories/order_repository.dart';
 import '../../repositories/refund_repository.dart';
 import '../../widgets/app_button.dart';
+import '../../widgets/app_wireframe.dart';
 import '../../widgets/cash_due_slip.dart';
 import '../../widgets/app_image.dart';
 import '../payment/khqr_payment_screen.dart';
@@ -270,12 +271,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
               final refund = refundController.currentRefund;
 
               if (orderController.isLoadingDetail && detail == null) {
-                return const Center(
-                  child: CircularProgressIndicator(
-                    color: AppColors.black,
-                    strokeWidth: 2,
-                  ),
-                );
+                return AppWireframe.list();
               }
 
               if (detail == null && orderController.detailError != null) {
@@ -305,7 +301,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                       ],
                       if (refund != null) ...[
                         const SizedBox(height: 14),
-                        _buildRefundBanner(detail, refund),
+                        _buildRefundBanner(refund),
                       ],
                       if (detail != null) ...[
                         _buildActionsSection(detail, refund, now),
@@ -335,7 +331,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                         detail,
                       ),
                       const SizedBox(height: 24),
-                      AppButton(
+                      AppButton.outlined(
                         text: 'CONTINUE SHOPPING',
                         onPressed: () => Navigator.popUntil(
                           context,
@@ -392,7 +388,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                     ),
                     decoration: BoxDecoration(
                       color: badgeColor.withValues(alpha: 0.10),
-                      borderRadius: BorderRadius.circular(AppRadius.sm),
+                      borderRadius: BorderRadius.circular(AppRadius.micro),
                     ),
                     child: Text(
                       detail.status.label.toUpperCase(),
@@ -409,12 +405,10 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
           ),
           if (detail != null) ...[
             const SizedBox(height: 12),
-            _row('Status', detail.status.label),
             if (detail.createdAt != null) ...[
-              const SizedBox(height: 8),
               _row('Order Date', _formatDate(detail.createdAt)),
+              const SizedBox(height: 8),
             ],
-            const SizedBox(height: 8),
             _row('Payment Method', paymentMethodLabel(detail.paymentMethod)),
             // For cash it only repeats the order number.
             if (!detail.isCashOnDelivery &&
@@ -439,7 +433,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     );
   }
 
-  Widget _buildRefundBanner(OrderDetail? detail, RefundModel refund) {
+  Widget _buildRefundBanner(RefundModel refund) {
     final color = refund.status == RefundStatus.rejected
         ? AppColors.alertRed
         : (refund.status == RefundStatus.completed
@@ -496,21 +490,6 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
               style: AppTypography.bodySmall.copyWith(
                 fontSize: 11,
                 color: AppColors.textSecondary,
-              ),
-            ),
-          ],
-          if (detail != null) ...[
-            const SizedBox(height: 8),
-            GestureDetector(
-              onTap: () => _openRefundScreen(detail, initialRefund: refund),
-              child: Text(
-                'VIEW REFUND DETAILS',
-                style: AppTypography.badge.copyWith(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: color,
-                  decoration: TextDecoration.underline,
-                ),
               ),
             ),
           ],
@@ -973,8 +952,9 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
             ),
             const SizedBox(height: 16),
             Text(
-              'UNABLE TO LOAD ORDER',
-              style: AppTypography.headingMedium.copyWith(letterSpacing: 1.0),
+              'Unable to load order',
+              textAlign: TextAlign.center,
+              style: AppTypography.displaySmall,
             ),
             const SizedBox(height: 8),
             Text(

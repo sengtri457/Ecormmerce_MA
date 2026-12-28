@@ -47,7 +47,7 @@ class AppButton extends StatelessWidget {
     double height = 46.0,
     double borderRadius = AppRadius.control,
     Color? borderColor,
-    bool uppercase = false,
+    bool uppercase = true,
     Widget? icon,
     bool isLoading = false,
   }) {

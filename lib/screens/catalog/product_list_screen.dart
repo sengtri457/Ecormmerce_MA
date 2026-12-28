@@ -515,74 +515,79 @@ class _ProductListScreenState extends State<ProductListScreen> {
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       // Otherwise a tap here closes the panel before it lands.
       child: TextFieldTapRegion(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (recent.isNotEmpty) ...[
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      'Recent searches',
-                      style: AppTypography.headingMedium,
+        child: SizedBox(
+          width: double.infinity,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (recent.isNotEmpty) ...[
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Recent searches',
+                        style: AppTypography.headingMedium,
+                      ),
                     ),
-                  ),
-                  TextButton(
-                    onPressed: () => setState(store.clear),
-                    child: Text('Clear', style: AppTypography.bodySmall),
-                  ),
-                ],
-              ),
-              for (final term in recent)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  dense: true,
-                  leading: const Icon(
-                    Icons.history,
-                    size: 20,
-                    color: AppColors.textMuted,
-                  ),
-                  minLeadingWidth: 20,
-                  title: Text(term, style: AppTypography.bodyMedium),
-                  trailing: IconButton(
-                    tooltip: 'Remove $term',
-                    icon: const Icon(
-                      Icons.close,
-                      size: 16,
+                    TextButton(
+                      onPressed: () => setState(store.clear),
+                      child: Text('Clear', style: AppTypography.bodySmall),
+                    ),
+                  ],
+                ),
+                for (final term in recent)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    dense: true,
+                    leading: const Icon(
+                      Icons.history,
+                      size: 20,
                       color: AppColors.textMuted,
                     ),
-                    onPressed: () => setState(() => store.remove(term)),
-                  ),
-                  onTap: () => _searchFor(term),
-                ),
-              const SizedBox(height: AppSpacing.xl),
-            ],
-            if (trending.isNotEmpty) ...[
-              Text('Trending', style: AppTypography.headingMedium),
-              const SizedBox(height: AppSpacing.md),
-              Wrap(
-                spacing: AppSpacing.sm,
-                runSpacing: AppSpacing.sm,
-                children: [
-                  for (final term in trending)
-                    ActionChip(
-                      label: Text(
-                        term,
-                        style: AppTypography.bodySmall.copyWith(
-                          color: AppColors.textPrimary,
-                        ),
+                    minLeadingWidth: 20,
+                    title: Text(term, style: AppTypography.bodyMedium),
+                    trailing: IconButton(
+                      tooltip: 'Remove $term',
+                      icon: const Icon(
+                        Icons.close,
+                        size: 16,
+                        color: AppColors.textMuted,
                       ),
-                      backgroundColor: AppColors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(AppRadius.control),
-                        side: const BorderSide(color: AppColors.border),
-                      ),
-                      onPressed: () => _searchFor(term),
+                      onPressed: () => setState(() => store.remove(term)),
                     ),
-                ],
-              ),
+                    onTap: () => _searchFor(term),
+                  ),
+                const SizedBox(height: AppSpacing.xl),
+              ],
+              if (trending.isNotEmpty) ...[
+                Text('Trending', style: AppTypography.headingMedium),
+                const SizedBox(height: AppSpacing.md),
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
+                  children: [
+                    for (final term in trending)
+                      ActionChip(
+                        label: Text(
+                          term,
+                          style: AppTypography.bodySmall.copyWith(
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                        backgroundColor: AppColors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(
+                            AppRadius.control,
+                          ),
+                          side: const BorderSide(color: AppColors.border),
+                        ),
+                        onPressed: () => _searchFor(term),
+                      ),
+                  ],
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -614,8 +619,9 @@ class _ProductListScreenState extends State<ProductListScreen> {
               ),
               const SizedBox(height: 12),
               Text(
-                'UNABLE TO LOAD PRODUCTS',
-                style: AppTypography.headingSmall,
+                'Unable to load products',
+                textAlign: TextAlign.center,
+                style: AppTypography.displaySmall,
               ),
               const SizedBox(height: 6),
               Text(

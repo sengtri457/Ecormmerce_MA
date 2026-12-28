@@ -433,14 +433,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
           final items = wishlist.items;
 
           if (wishlist.isLoading && items.isEmpty) {
-            return Semantics(
-              label: 'Loading',
-              child: ListView.builder(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-                itemCount: 3,
-                itemBuilder: (_, _) => AppWireframe.listTile(),
-              ),
-            );
+            return AppWireframe.list();
           }
 
           if (wishlist.errorMessage != null && items.isEmpty) {
@@ -729,9 +722,9 @@ class _WishlistScreenState extends State<WishlistScreen> {
             ),
             const SizedBox(height: 20),
             Text(
-              'SIGN IN TO VIEW YOUR WISHLIST',
+              'Sign in to view your wishlist',
               textAlign: TextAlign.center,
-              style: AppTypography.headingMedium.copyWith(letterSpacing: 1.0),
+              style: AppTypography.displaySmall,
             ),
             const SizedBox(height: 8),
             Text(
@@ -770,8 +763,9 @@ class _WishlistScreenState extends State<WishlistScreen> {
             ),
             const SizedBox(height: 16),
             Text(
-              'UNABLE TO LOAD WISHLIST',
-              style: AppTypography.headingMedium.copyWith(letterSpacing: 1.0),
+              'Unable to load wishlist',
+              textAlign: TextAlign.center,
+              style: AppTypography.displaySmall,
             ),
             const SizedBox(height: 8),
             Text(
@@ -813,8 +807,9 @@ class _WishlistScreenState extends State<WishlistScreen> {
             ),
             const SizedBox(height: 20),
             Text(
-              'YOUR WISHLIST IS EMPTY',
-              style: AppTypography.headingMedium.copyWith(letterSpacing: 1.0),
+              'Your wishlist is empty',
+              textAlign: TextAlign.center,
+              style: AppTypography.displaySmall,
             ),
             const SizedBox(height: 8),
             Text(

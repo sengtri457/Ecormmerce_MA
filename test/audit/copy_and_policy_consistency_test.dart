@@ -171,7 +171,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final texts = _visibleTexts(tester);
-    expect(texts, contains('Ready for Pickup'));
+    expect(texts, contains('READY FOR PICKUP'));
     expect(texts, contains('Bakong KHQR'));
     expect(texts.where(_rawEnum.hasMatch), isEmpty);
   });

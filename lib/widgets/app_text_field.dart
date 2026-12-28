@@ -11,6 +11,7 @@ class AppTextField extends StatefulWidget {
   final TextInputType keyboardType;
   final TextCapitalization textCapitalization;
   final int? maxLength;
+  final int maxLines;
   final Widget? rightAction;
   final Widget? prefixIcon;
   final String? helperText;
@@ -29,6 +30,7 @@ class AppTextField extends StatefulWidget {
     this.keyboardType = TextInputType.text,
     this.textCapitalization = TextCapitalization.none,
     this.maxLength,
+    this.maxLines = 1,
     this.rightAction,
     this.prefixIcon,
     this.helperText,
@@ -85,6 +87,7 @@ class _AppTextFieldState extends State<AppTextField> {
             keyboardType: widget.keyboardType,
             textCapitalization: widget.textCapitalization,
             maxLength: widget.maxLength,
+            maxLines: widget.maxLines,
             style: AppTypography.bodyLarge,
             validator: widget.validator,
             decoration: InputDecoration(

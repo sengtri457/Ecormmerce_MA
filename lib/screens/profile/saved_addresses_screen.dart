@@ -8,6 +8,8 @@ import '../../../models/user_profile.dart';
 import '../../../repositories/address_repository.dart';
 import '../../../widgets/app_button.dart';
 import '../../../widgets/min_tap_area.dart';
+import '../../widgets/app_wireframe.dart';
+import '../../widgets/sticky_bottom_bar.dart';
 import '../auth/sign_in_screen.dart';
 import 'widgets/address_form_bottom_sheet.dart';
 
@@ -107,11 +109,7 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.white,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.card),
-        ),
-        title: Text('DELETE ADDRESS', style: AppTypography.headingSmall),
+        title: Text('Delete address', style: AppTypography.headingMedium),
         content: Text(
           'Are you sure you want to delete "${address.label}"?',
           style: AppTypography.bodySmall,
@@ -121,7 +119,8 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
             onPressed: () => Navigator.pop(ctx, false),
             child: Text(
               'CANCEL',
-              style: AppTypography.badge.copyWith(
+              style: AppTypography.bodySmall.copyWith(
+                fontWeight: FontWeight.w600,
                 color: AppColors.textSecondary,
               ),
             ),
@@ -134,7 +133,10 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(
               'DELETE',
-              style: AppTypography.badge.copyWith(color: AppColors.white),
+              style: AppTypography.bodySmall.copyWith(
+                fontWeight: FontWeight.w600,
+                color: AppColors.white,
+              ),
             ),
           ),
         ],
@@ -188,7 +190,7 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
     final controller = deps.addressController;
 
     return Scaffold(
-      backgroundColor: AppColors.surfaceLight,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.background,
         elevation: 0,
@@ -234,12 +236,7 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
           }
 
           if (controller.isLoading && controller.addresses.isEmpty) {
-            return const Center(
-              child: CircularProgressIndicator(
-                color: AppColors.black,
-                strokeWidth: 2,
-              ),
-            );
+            return AppWireframe.list();
           }
 
           if (controller.errorMessage != null && controller.addresses.isEmpty) {
@@ -272,21 +269,13 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
                   ),
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
-                decoration: const BoxDecoration(
-                  color: AppColors.white,
-                  border: Border(
-                    top: BorderSide(color: AppColors.border, width: 1),
-                  ),
-                ),
-                child: SafeArea(
-                  top: false,
-                  child: AppButton(
+              StickyBottomBar(
+                children: [
+                  AppButton(
                     text: 'ADD NEW ADDRESS',
                     onPressed: () => _openAddressForm(controller: controller),
                   ),
-                ),
+                ],
               ),
             ],
           );
@@ -343,7 +332,9 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
                             ),
                             decoration: BoxDecoration(
                               color: AppColors.black,
-                              borderRadius: BorderRadius.circular(AppRadius.sm),
+                              borderRadius: BorderRadius.circular(
+                                AppRadius.micro,
+                              ),
                             ),
                             child: Text(
                               'DEFAULT',
@@ -470,9 +461,9 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
             ),
             const SizedBox(height: 16),
             Text(
-              'SIGN IN TO MANAGE ADDRESSES',
+              'Sign in to manage addresses',
               textAlign: TextAlign.center,
-              style: AppTypography.headingMedium.copyWith(letterSpacing: 1.0),
+              style: AppTypography.displaySmall,
             ),
             const SizedBox(height: 8),
             Text(
@@ -502,8 +493,9 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
             ),
             const SizedBox(height: 16),
             Text(
-              'UNABLE TO LOAD ADDRESSES',
-              style: AppTypography.headingMedium.copyWith(letterSpacing: 1.0),
+              'Unable to load addresses',
+              textAlign: TextAlign.center,
+              style: AppTypography.displaySmall,
             ),
             const SizedBox(height: 8),
             Text(
@@ -541,8 +533,9 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
             ),
             const SizedBox(height: 20),
             Text(
-              'NO SAVED ADDRESSES',
-              style: AppTypography.headingMedium.copyWith(letterSpacing: 1.0),
+              'No saved addresses',
+              textAlign: TextAlign.center,
+              style: AppTypography.displaySmall,
             ),
             const SizedBox(height: 8),
             Text(

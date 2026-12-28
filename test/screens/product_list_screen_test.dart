@@ -94,7 +94,7 @@ void main() {
     );
 
     await tester.pumpAndSettle();
-    expect(find.text('UNABLE TO LOAD PRODUCTS'), findsOneWidget);
+    expect(find.text('Unable to load products'), findsOneWidget);
     expect(find.text('Catalog offline'), findsOneWidget);
 
     await tester.tap(find.text('RETRY'));

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../core/di/app_scope.dart';
 import '../../helpers/app_colors.dart';
-import '../../helpers/app_dimensions.dart';
 import '../../helpers/app_typography.dart';
 import '../../helpers/validators.dart';
 import '../../widgets/app_button.dart';
@@ -275,11 +274,7 @@ class _ResetPasswordDialogState extends State<_ResetPasswordDialog> {
   Widget build(BuildContext context) {
     return AlertDialog(
       scrollable: true,
-      backgroundColor: AppColors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.card),
-      ),
-      title: Text('RESET PASSWORD', style: AppTypography.headingSmall),
+      title: Text('Reset password', style: AppTypography.headingMedium),
       content: Form(
         key: _formKey,
         child: AppTextField(
@@ -298,14 +293,20 @@ class _ResetPasswordDialogState extends State<_ResetPasswordDialog> {
           onPressed: () => Navigator.pop(context),
           child: Text(
             'CANCEL',
-            style: AppTypography.badge.copyWith(color: AppColors.textSecondary),
+            style: AppTypography.bodySmall.copyWith(
+              fontWeight: FontWeight.w600,
+              color: AppColors.textSecondary,
+            ),
           ),
         ),
         TextButton(
           onPressed: _submit,
           child: Text(
             'SEND LINK',
-            style: AppTypography.badge.copyWith(color: AppColors.black),
+            style: AppTypography.bodySmall.copyWith(
+              fontWeight: FontWeight.w600,
+              color: AppColors.black,
+            ),
           ),
         ),
       ],

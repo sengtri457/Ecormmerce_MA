@@ -124,7 +124,7 @@ void main() {
       await tester.enterText(find.byType(TextField), 'blazer');
       await tester.pump(const Duration(milliseconds: 400));
       await tester.pumpAndSettle();
-      expect(find.text('UNABLE TO LOAD PRODUCTS'), findsOneWidget);
+      expect(find.text('Unable to load products'), findsOneWidget);
       expect(find.text('0 ITEMS'), findsOneWidget);
     });
 
@@ -151,7 +151,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Service unavailable'), findsOneWidget);
-      expect(find.text('UNABLE TO LOAD PRODUCTS'), findsNothing);
+      expect(find.text('Unable to load products'), findsNothing);
     });
 
     test('does not load the same pages again', () async {
@@ -283,7 +283,7 @@ void main() {
       harness.catalogRepo.failProducts = true;
       await tester.tap(find.widgetWithText(ChoiceChip, 'Dresses'));
       await tester.pumpAndSettle();
-      expect(find.text('UNABLE TO LOAD PRODUCTS'), findsOneWidget);
+      expect(find.text('Unable to load products'), findsOneWidget);
     });
 
     testWidgets('toolbar shows how many are active', (tester) async {

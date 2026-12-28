@@ -9,6 +9,7 @@ import '../../../helpers/app_typography.dart';
 import '../../../helpers/currency_helper.dart';
 import '../../../models/product.dart';
 import '../../../widgets/app_button.dart';
+import '../../../widgets/sheet_handle.dart';
 
 class SelectedVariantResult {
   final String size;
@@ -317,13 +318,14 @@ class _SizePickerBottomSheetState extends State<SizePickerBottomSheet> {
         color: AppColors.white,
         borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
       ),
-      padding: const EdgeInsets.fromLTRB(20, 6, 20, 24),
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
       child: SafeArea(
         top: false,
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+            const SheetHandle(),
             Stack(
               alignment: Alignment.center,
               children: [

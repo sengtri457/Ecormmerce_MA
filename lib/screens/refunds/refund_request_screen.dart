@@ -10,6 +10,7 @@ import '../../models/order_models.dart';
 import '../../models/refund_models.dart';
 import '../../repositories/refund_repository.dart';
 import '../../widgets/app_button.dart';
+import '../../widgets/app_text_field.dart';
 
 class RefundRequestScreen extends StatefulWidget {
   final OrderDetail order;
@@ -135,7 +136,7 @@ class _RefundRequestScreenState extends State<RefundRequestScreen> {
         }
       },
       child: Scaffold(
-        backgroundColor: AppColors.surfaceLight,
+        backgroundColor: AppColors.background,
         appBar: AppBar(
           backgroundColor: AppColors.background,
           elevation: 0,
@@ -301,7 +302,7 @@ class _RefundRequestScreenState extends State<RefundRequestScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
                   color: color.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                  borderRadius: BorderRadius.circular(AppRadius.micro),
                 ),
                 child: Text(
                   refund.status.label.toUpperCase(),
@@ -414,18 +415,12 @@ class _RefundRequestScreenState extends State<RefundRequestScreen> {
               ),
             ),
             const SizedBox(height: 12),
-            TextFormField(
+            AppTextField(
+              label: 'Refund Reason *',
+              hint: 'Explain the issue with your order',
               controller: _reasonController,
               maxLength: 1000,
               maxLines: 4,
-              decoration: InputDecoration(
-                labelText: 'Refund Reason *',
-                hintText: 'Explain the issue with your order...',
-                alignLabelWithHint: true,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(AppRadius.sm),
-                ),
-              ),
               validator: (value) {
                 if (value == null || value.trim().isEmpty) {
                   return 'Please describe the reason for your refund request.';
@@ -433,17 +428,12 @@ class _RefundRequestScreenState extends State<RefundRequestScreen> {
                 return null;
               },
             ),
-            const SizedBox(height: 12),
-            TextFormField(
+            const SizedBox(height: 16),
+            AppTextField(
+              label: 'Refund Account (Optional)',
+              hint: 'Bakong ID or bank account for payout',
               controller: _accountController,
               maxLength: 120,
-              decoration: InputDecoration(
-                labelText: 'Refund Account (Optional)',
-                hintText: 'Bakong ID or bank account for payout',
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(AppRadius.sm),
-                ),
-              ),
             ),
             const SizedBox(height: 18),
             AppButton(

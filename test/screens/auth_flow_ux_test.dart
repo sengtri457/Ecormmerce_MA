@@ -173,7 +173,7 @@ void main() {
     await _tapText(tester, 'CLOSE');
 
     await _tapText(tester, 'Privacy Policy');
-    expect(find.text('PRIVACY & SECURITY'), findsOneWidget);
+    expect(find.text('Privacy & security'), findsOneWidget);
   });
 
   testWidgets('Forgot? opens a prefilled dialog and validates inline', (
@@ -188,7 +188,7 @@ void main() {
       of: find.byType(AlertDialog),
       matching: find.byType(TextFormField),
     );
-    expect(find.text('RESET PASSWORD'), findsOneWidget);
+    expect(find.text('Reset password'), findsOneWidget);
     expect(tester.widget<TextFormField>(dialogField).controller!.text, 'bad');
 
     await _tapText(tester, 'SEND LINK');
