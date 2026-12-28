@@ -96,7 +96,6 @@ class ProductBottomBar extends StatelessWidget {
                     : 'ADD TO BAG · ${price.toCurrency()}',
                 isLoading: isLoading,
                 isSuccess: isSuccess,
-                borderRadius: AppRadius.control,
                 onPressed: isBlocked ? null : onAddToBag,
               ),
             ),

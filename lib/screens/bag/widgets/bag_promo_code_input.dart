@@ -47,6 +47,13 @@ class BagPromoCodeInput extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                   child: TextField(
                     controller: controller,
+                    // Clear of the floating checkout bar when the keyboard opens.
+                    scrollPadding: EdgeInsets.fromLTRB(
+                      20,
+                      20,
+                      20,
+                      MediaQuery.paddingOf(context).bottom + 20,
+                    ),
                     textCapitalization: TextCapitalization.characters,
                     style: AppTypography.bodyMedium.copyWith(
                       color: AppColors.textPrimary,

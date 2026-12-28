@@ -293,7 +293,7 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
         ]),
         builder: (context, _) {
           if (!deps.authController.isLoggedIn) {
-            return _buildGuestPrompt();
+            return SafeArea(top: false, child: _buildGuestPrompt());
           }
 
           final cart = deps.cartController;
@@ -309,9 +309,12 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
           }
 
           if (cart.errorMessage != null && cart.items.isEmpty) {
-            return _buildErrorState(
-              cart.errorMessage!,
-              () => cart.loadCart(refresh: true),
+            return SafeArea(
+              top: false,
+              child: _buildErrorState(
+                cart.errorMessage!,
+                () => cart.loadCart(refresh: true),
+              ),
             );
           }
 
@@ -341,136 +344,137 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
 
           final crossSellFeed = deps.recommendationController.cartCrossSellFeed;
 
-          return Column(
-            children: [
-              Expanded(
-                child: RefreshIndicator(
-                  color: AppColors.black,
-                  onRefresh: () => cart.loadCart(refresh: true),
-                  child: SingleChildScrollView(
-                    controller: widget.scrollController,
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.only(bottom: 24),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _buildSelectAllHeader(
-                          isAllSelected: cart.isAllSelected,
-                          selectedCount: cart.selectedLineItemCount,
-                          totalCount: items.length,
-                          onToggleSelectAll: () async {
-                            final ok = await cart.selectAll(
-                              !cart.isAllSelected,
+          return Scaffold(
+            backgroundColor: Colors.transparent,
+            // On the tab, the items scroll behind the floating glass.
+            extendBody: !widget.showBackButton,
+            bottomNavigationBar: _buildCheckoutBar(cart),
+            body: Builder(
+              builder: (context) => RefreshIndicator(
+                color: AppColors.black,
+                onRefresh: () => cart.loadCart(refresh: true),
+                child: SingleChildScrollView(
+                  controller: widget.scrollController,
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: EdgeInsets.only(
+                    bottom: MediaQuery.paddingOf(context).bottom + 24,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildSelectAllHeader(
+                        isAllSelected: cart.isAllSelected,
+                        selectedCount: cart.selectedLineItemCount,
+                        totalCount: items.length,
+                        onToggleSelectAll: () async {
+                          final ok = await cart.selectAll(!cart.isAllSelected);
+                          if (!ok && context.mounted) {
+                            _showErrorSnack(
+                              cart.errorMessage ??
+                                  'Unable to update selection.',
                             );
-                            if (!ok && context.mounted) {
-                              _showErrorSnack(
-                                cart.errorMessage ??
-                                    'Unable to update selection.',
-                              );
-                            }
-                          },
+                          }
+                        },
+                      ),
+                      const Divider(color: AppColors.border, height: 1),
+                      ListView.separated(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        padding: const EdgeInsets.only(top: 8, bottom: 16),
+                        itemCount: items.length,
+                        separatorBuilder: (_, _) => const Divider(
+                          color: AppColors.border,
+                          height: 1,
+                          indent: 16,
+                          endIndent: 16,
                         ),
-                        const Divider(color: AppColors.border, height: 1),
-                        ListView.separated(
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          padding: const EdgeInsets.only(top: 8, bottom: 16),
-                          itemCount: items.length,
-                          separatorBuilder: (_, _) => const Divider(
-                            color: AppColors.border,
-                            height: 1,
-                            indent: 16,
-                            endIndent: 16,
-                          ),
-                          itemBuilder: (context, index) {
-                            final item = items[index];
-                            return BagItemCard(
-                              item: item,
-                              isSelected: item.isSelected,
-                              onTap: () => Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => ProductDetailScreen(
-                                    product: item.toProduct(),
-                                    keepInitialSelection: true,
-                                  ),
+                        itemBuilder: (context, index) {
+                          final item = items[index];
+                          return BagItemCard(
+                            item: item,
+                            isSelected: item.isSelected,
+                            onTap: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => ProductDetailScreen(
+                                  product: item.toProduct(),
+                                  keepInitialSelection: true,
                                 ),
                               ),
-                              onSelectedChanged: (val) async {
-                                final ok = await cart.toggleItemSelection(
-                                  item.id,
-                                  val,
+                            ),
+                            onSelectedChanged: (val) async {
+                              final ok = await cart.toggleItemSelection(
+                                item.id,
+                                val,
+                              );
+                              if (!ok && context.mounted) {
+                                _showErrorSnack(
+                                  cart.errorMessage ??
+                                      'Unable to update item selection.',
                                 );
-                                if (!ok && context.mounted) {
-                                  _showErrorSnack(
-                                    cart.errorMessage ??
-                                        'Unable to update item selection.',
-                                  );
-                                }
-                              },
-                              onQuantityChanged: (newQty) async {
-                                // Overlapping updates could settle on the wrong one.
-                                if (cart.isMutating) return;
-                                final ok = await cart.updateItemQuantity(
-                                  item.id,
-                                  newQty,
+                              }
+                            },
+                            onQuantityChanged: (newQty) async {
+                              // Overlapping updates could settle on the wrong one.
+                              if (cart.isMutating) return;
+                              final ok = await cart.updateItemQuantity(
+                                item.id,
+                                newQty,
+                              );
+                              if (!ok && context.mounted) {
+                                _showErrorSnack(
+                                  cart.errorMessage ??
+                                      'Unable to update item quantity.',
                                 );
-                                if (!ok && context.mounted) {
-                                  _showErrorSnack(
-                                    cart.errorMessage ??
-                                        'Unable to update item quantity.',
-                                  );
-                                }
-                              },
-                              onRemove: () => _showRemoveDialog(
-                                item: item,
-                                onConfirmRemove: () => cart.removeItem(item.id),
-                              ),
-                              onMoveToWishlist: () =>
-                                  _moveToWishlistBackend(cart, item),
-                            );
+                              }
+                            },
+                            onRemove: () => _showRemoveDialog(
+                              item: item,
+                              onConfirmRemove: () => cart.removeItem(item.id),
+                            ),
+                            onMoveToWishlist: () =>
+                                _moveToWishlistBackend(cart, item),
+                          );
+                        },
+                      ),
+                      const Divider(color: AppColors.border, height: 1),
+                      const SizedBox(height: 20),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: BagPromoCodeInput(
+                          controller: _promoController,
+                          onApply: () => _applyPromoBackend(cart),
+                          isLoading: cart.isValidatingPromo,
+                          appliedCode: cart.appliedPromo?.code,
+                          feedbackMessage: cart.promoFeedbackMessage,
+                          isError: cart.isPromoError,
+                          onClear: () {
+                            _promoController.clear();
+                            cart.clearPromo();
                           },
                         ),
-                        const Divider(color: AppColors.border, height: 1),
-                        const SizedBox(height: 20),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          child: BagPromoCodeInput(
-                            controller: _promoController,
-                            onApply: () => _applyPromoBackend(cart),
-                            isLoading: cart.isValidatingPromo,
-                            appliedCode: cart.appliedPromo?.code,
-                            feedbackMessage: cart.promoFeedbackMessage,
-                            isError: cart.isPromoError,
-                            onClear: () {
-                              _promoController.clear();
-                              cart.clearPromo();
-                            },
-                          ),
+                      ),
+                      const SizedBox(height: 24),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: BagOrderSummary(
+                          subtotal: cart.estimatedSubtotal,
+                          shippingFee: cart.estimatedShippingFee,
+                          discountAmount: cart.discountAmount,
+                          total: cart.estimatedTotal,
+                          freeShippingThreshold: cart.freeShippingThreshold,
+                          pricingNote: cart.cart.pricingNote,
                         ),
-                        const SizedBox(height: 24),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          child: BagOrderSummary(
-                            subtotal: cart.estimatedSubtotal,
-                            shippingFee: cart.estimatedShippingFee,
-                            discountAmount: cart.discountAmount,
-                            total: cart.estimatedTotal,
-                            freeShippingThreshold: cart.freeShippingThreshold,
-                            pricingNote: cart.cart.pricingNote,
-                          ),
-                        ),
-                        if (crossSellFeed.isNotEmpty) ...[
-                          const SizedBox(height: 28),
-                          _buildCrossSellSection(deps, crossSellFeed),
-                        ],
+                      ),
+                      if (crossSellFeed.isNotEmpty) ...[
+                        const SizedBox(height: 28),
+                        _buildCrossSellSection(deps, crossSellFeed),
                       ],
-                    ),
+                    ],
                   ),
                 ),
               ),
-              _buildCheckoutBar(cart),
-            ],
+            ),
           );
         },
       ),
@@ -481,29 +485,18 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
     final hasSelection = cart.selectedLineItemCount > 0;
     final isBlocked = cart.cart.hasUnavailableSelectedItem;
     return StickyBottomBar(
+      floating: !widget.showBackButton,
       children: [
         if (isBlocked) ...[
-          Text(
+          _barNotice(
             'Some selected items are unavailable or low in stock. '
             'Change or unselect them to check out.',
-            style: AppTypography.bodySmall.copyWith(
-              fontSize: 12,
-              color: AppColors.saleRed,
-              fontWeight: FontWeight.w500,
-            ),
           ),
           const SizedBox(height: 8),
         ],
         // The promo field is usually scrolled out of view here.
         if (cart.wasPromoDropped) ...[
-          Text(
-            cart.promoFeedbackMessage!,
-            style: AppTypography.bodySmall.copyWith(
-              fontSize: 12,
-              color: AppColors.saleRed,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
+          _barNotice(cart.promoFeedbackMessage!),
           const SizedBox(height: 8),
         ],
         AppButton(
@@ -519,6 +512,24 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
       ],
     );
   }
+
+  /// Dark text, because red is too faint on glass over a dark photo.
+  Widget _barNotice(String message) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: AppSpacing.sm,
+    children: [
+      const Icon(Icons.error_outline, size: 18, color: AppColors.saleRed),
+      Expanded(
+        child: Text(
+          message,
+          style: AppTypography.bodySmall.copyWith(
+            color: AppColors.textPrimary,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+      ),
+    ],
+  );
 
   Widget _buildSelectAllHeader({
     required bool isAllSelected,

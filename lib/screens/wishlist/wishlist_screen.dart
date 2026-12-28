@@ -11,6 +11,7 @@ import '../../repositories/wishlist_repository.dart';
 import '../../widgets/app_wireframe.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/min_tap_area.dart';
+import '../../widgets/sticky_bottom_bar.dart';
 import '../auth/sign_in_screen.dart';
 import '../bag/shopping_bag_screen.dart';
 import '../product/product_detail_screen.dart';
@@ -425,7 +426,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
               ? deps.cartController.totalQuantity
               : 0;
           if (!deps.authController.isLoggedIn) {
-            return _buildGuestPrompt();
+            return SafeArea(top: false, child: _buildGuestPrompt());
           }
 
           final wishlist = deps.wishlistController;
@@ -443,251 +444,263 @@ class _WishlistScreenState extends State<WishlistScreen> {
           }
 
           if (wishlist.errorMessage != null && items.isEmpty) {
-            return _buildErrorState(
-              wishlist.errorMessage!,
-              () => wishlist.loadWishlist(refresh: true),
+            return SafeArea(
+              top: false,
+              child: _buildErrorState(
+                wishlist.errorMessage!,
+                () => wishlist.loadWishlist(refresh: true),
+              ),
             );
           }
 
           if (items.isEmpty) {
-            return _buildEmptyState();
+            return SafeArea(top: false, child: _buildEmptyState());
           }
 
           final itemIds = items.map((e) => e.productId).toSet();
           final selectedIds = _selectedItemIds.intersection(itemIds);
           final isAllSelected = selectedIds.length == items.length;
 
-          return Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Row(
+          return Scaffold(
+            backgroundColor: Colors.transparent,
+            // On the tab, the list scrolls behind the floating glass.
+            extendBody: !widget.showBackButton,
+            bottomNavigationBar: StickyBottomBar(
+              floating: !widget.showBackButton,
+              children: [
+                Row(
                   children: [
-                    Semantics(
-                      container: true,
-                      checked: isAllSelected,
-                      child: InkWell(
-                        onTap: () => _toggleSelectAll(items),
-                        borderRadius: BorderRadius.circular(AppRadius.sm),
-                        child: MinTapArea(
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Container(
-                                width: 20,
-                                height: 20,
-                                decoration: BoxDecoration(
-                                  color: isAllSelected
-                                      ? AppColors.black
-                                      : Colors.transparent,
-                                  borderRadius: BorderRadius.circular(
-                                    AppRadius.micro,
-                                  ),
-                                  border: Border.all(
-                                    color: isAllSelected
-                                        ? AppColors.black
-                                        : AppColors.placeholder,
-                                    width: 1.4,
-                                  ),
-                                ),
-                                child: isAllSelected
-                                    ? const Icon(
-                                        Icons.check,
-                                        size: 14,
-                                        color: AppColors.white,
-                                      )
-                                    : null,
-                              ),
-                              const SizedBox(width: 10),
-                              Text(
-                                'SELECT ALL',
-                                style: AppTypography.badge.copyWith(
-                                  fontSize: 11,
-                                  letterSpacing: 1.0,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.textPrimary,
-                                ),
-                              ),
-                            ],
-                          ),
+                    if (selectedIds.isNotEmpty) ...[
+                      Expanded(
+                        child: AppButton(
+                          text: 'ADD (${selectedIds.length}) TO BAG',
+                          variant: AppButtonVariant.primary,
+                          isLoading: _isBulkAdding,
+                          onPressed: () => _addSelectedToBag(items),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        '${selectedIds.length} OF ${items.length} SELECTED',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.right,
-                        style: AppTypography.bodySmall.copyWith(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 0.5,
-                          color: AppColors.textSecondary,
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: AppButton(
+                          text: bagCount > 0
+                              ? 'GO TO BAG ($bagCount)'
+                              : 'GO TO BAG',
+                          variant: AppButtonVariant.outlined,
+                          onPressed: _navigateToBag,
                         ),
                       ),
-                    ),
+                    ] else ...[
+                      Expanded(
+                        child: AppButton(
+                          text: bagCount > 0
+                              ? 'GO TO BAG ($bagCount)'
+                              : 'GO TO BAG',
+                          variant: AppButtonVariant.primary,
+                          onPressed: _navigateToBag,
+                        ),
+                      ),
+                    ],
                   ],
                 ),
-              ),
-              const Divider(color: AppColors.border, height: 1),
-              Expanded(
-                child: RefreshIndicator(
-                  color: AppColors.black,
-                  onRefresh: () => wishlist.loadWishlist(refresh: true),
-                  child: ListView.separated(
-                    controller: _scrollController,
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.only(top: 8, bottom: 20),
-                    itemCount: items.length + (wishlist.isLoadingMore ? 1 : 0),
-                    separatorBuilder: (_, _) => const Divider(
-                      color: AppColors.border,
-                      height: 1,
-                      indent: 16,
-                      endIndent: 16,
-                    ),
-                    itemBuilder: (context, index) {
-                      if (index >= items.length) {
-                        return const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 16),
-                          child: Center(
-                            child: CircularProgressIndicator(
-                              color: AppColors.black,
-                              strokeWidth: 2,
-                            ),
-                          ),
-                        );
-                      }
-
-                      final item = items[index];
-                      final isSelected = selectedIds.contains(item.productId);
-                      final resolvedVariant = _resolveVariantForItem(item);
-
-                      return WishlistItemCard(
-                        item: item,
-                        selectedVariant: resolvedVariant,
-                        isSelected: isSelected,
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => ProductDetailScreen(
-                                product: item.toProduct(),
-                              ),
-                            ),
-                          );
-                        },
-                        onSelectedChanged: (val) {
-                          setState(() {
-                            if (val) {
-                              _selectedItemIds.add(item.productId);
-                            } else {
-                              _selectedItemIds.remove(item.productId);
-                            }
-                          });
-                        },
-                        onVariantSelected: (selection) {
-                          setState(() {
-                            _selectedVariants[item.productId] = selection;
-                          });
-                        },
-                        onGoToBag: _navigateToBag,
-                        onRemove: () async {
-                          setState(() {
-                            _selectedItemIds.remove(item.productId);
-                          });
-                          final messenger = ScaffoldMessenger.of(context);
-                          final ok = await wishlist.removeProduct(
-                            item.productId,
-                          );
-                          if (!mounted) return;
-                          if (!ok) {
-                            messenger.showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  wishlist.errorMessage ??
-                                      'Unable to remove item from wishlist.',
-                                ),
-                                backgroundColor: AppColors.alertRed,
-                              ),
-                            );
-                            return;
-                          }
-                          messenger
-                            ..hideCurrentSnackBar()
-                            ..showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  'Removed "${item.title}" from wishlist',
-                                  style: AppTypography.bodySmall.copyWith(
-                                    color: AppColors.white,
+              ],
+            ),
+            body: Builder(
+              builder: (context) => Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Row(
+                      children: [
+                        Semantics(
+                          container: true,
+                          checked: isAllSelected,
+                          child: InkWell(
+                            onTap: () => _toggleSelectAll(items),
+                            borderRadius: BorderRadius.circular(AppRadius.sm),
+                            child: MinTapArea(
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Container(
+                                    width: 20,
+                                    height: 20,
+                                    decoration: BoxDecoration(
+                                      color: isAllSelected
+                                          ? AppColors.black
+                                          : Colors.transparent,
+                                      borderRadius: BorderRadius.circular(
+                                        AppRadius.micro,
+                                      ),
+                                      border: Border.all(
+                                        color: isAllSelected
+                                            ? AppColors.black
+                                            : AppColors.placeholder,
+                                        width: 1.4,
+                                      ),
+                                    ),
+                                    child: isAllSelected
+                                        ? const Icon(
+                                            Icons.check,
+                                            size: 14,
+                                            color: AppColors.white,
+                                          )
+                                        : null,
                                   ),
-                                ),
-                                backgroundColor: AppColors.black,
-                                persist: false,
-                                action: SnackBarAction(
-                                  label: 'UNDO',
-                                  textColor: AppColors.white,
-                                  onPressed: () =>
-                                      _restoreItem(messenger, wishlist, item),
-                                ),
+                                  const SizedBox(width: 10),
+                                  Text(
+                                    'SELECT ALL',
+                                    style: AppTypography.badge.copyWith(
+                                      fontSize: 11,
+                                      letterSpacing: 1.0,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.textPrimary,
+                                    ),
+                                  ),
+                                ],
                               ),
-                            );
-                        },
-                        onMoveToBag: () => _moveToBag(item),
-                      );
-                    },
-                  ),
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-                decoration: const BoxDecoration(
-                  color: AppColors.white,
-                  border: Border(
-                    top: BorderSide(color: AppColors.border, width: 1),
-                  ),
-                ),
-                child: SafeArea(
-                  top: false,
-                  child: Row(
-                    children: [
-                      if (selectedIds.isNotEmpty) ...[
-                        Expanded(
-                          child: AppButton(
-                            text: 'ADD (${selectedIds.length}) TO BAG',
-                            variant: AppButtonVariant.primary,
-                            isLoading: _isBulkAdding,
-                            onPressed: () => _addSelectedToBag(items),
+                            ),
                           ),
                         ),
-                        const SizedBox(width: 12),
+                        const SizedBox(width: 8),
                         Expanded(
-                          child: AppButton(
-                            text: bagCount > 0
-                                ? 'GO TO BAG ($bagCount)'
-                                : 'GO TO BAG',
-                            variant: AppButtonVariant.outlined,
-                            onPressed: _navigateToBag,
-                          ),
-                        ),
-                      ] else ...[
-                        Expanded(
-                          child: AppButton(
-                            text: bagCount > 0
-                                ? 'GO TO BAG ($bagCount)'
-                                : 'GO TO BAG',
-                            variant: AppButtonVariant.primary,
-                            onPressed: _navigateToBag,
+                          child: Text(
+                            '${selectedIds.length} OF ${items.length} SELECTED',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.right,
+                            style: AppTypography.bodySmall.copyWith(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: 0.5,
+                              color: AppColors.textSecondary,
+                            ),
                           ),
                         ),
                       ],
-                    ],
+                    ),
                   ),
-                ),
+                  const Divider(color: AppColors.border, height: 1),
+                  Expanded(
+                    child: RefreshIndicator(
+                      color: AppColors.black,
+                      onRefresh: () => wishlist.loadWishlist(refresh: true),
+                      child: ListView.separated(
+                        controller: _scrollController,
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: EdgeInsets.only(
+                          top: 8,
+                          bottom: MediaQuery.paddingOf(context).bottom + 20,
+                        ),
+                        itemCount:
+                            items.length + (wishlist.isLoadingMore ? 1 : 0),
+                        separatorBuilder: (_, _) => const Divider(
+                          color: AppColors.border,
+                          height: 1,
+                          indent: 16,
+                          endIndent: 16,
+                        ),
+                        itemBuilder: (context, index) {
+                          if (index >= items.length) {
+                            return const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 16),
+                              child: Center(
+                                child: CircularProgressIndicator(
+                                  color: AppColors.black,
+                                  strokeWidth: 2,
+                                ),
+                              ),
+                            );
+                          }
+
+                          final item = items[index];
+                          final isSelected = selectedIds.contains(
+                            item.productId,
+                          );
+                          final resolvedVariant = _resolveVariantForItem(item);
+
+                          return WishlistItemCard(
+                            item: item,
+                            selectedVariant: resolvedVariant,
+                            isSelected: isSelected,
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => ProductDetailScreen(
+                                    product: item.toProduct(),
+                                  ),
+                                ),
+                              );
+                            },
+                            onSelectedChanged: (val) {
+                              setState(() {
+                                if (val) {
+                                  _selectedItemIds.add(item.productId);
+                                } else {
+                                  _selectedItemIds.remove(item.productId);
+                                }
+                              });
+                            },
+                            onVariantSelected: (selection) {
+                              setState(() {
+                                _selectedVariants[item.productId] = selection;
+                              });
+                            },
+                            onGoToBag: _navigateToBag,
+                            onRemove: () async {
+                              setState(() {
+                                _selectedItemIds.remove(item.productId);
+                              });
+                              final messenger = ScaffoldMessenger.of(context);
+                              final ok = await wishlist.removeProduct(
+                                item.productId,
+                              );
+                              if (!mounted) return;
+                              if (!ok) {
+                                messenger.showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      wishlist.errorMessage ??
+                                          'Unable to remove item from wishlist.',
+                                    ),
+                                    backgroundColor: AppColors.alertRed,
+                                  ),
+                                );
+                                return;
+                              }
+                              messenger
+                                ..hideCurrentSnackBar()
+                                ..showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      'Removed "${item.title}" from wishlist',
+                                      style: AppTypography.bodySmall.copyWith(
+                                        color: AppColors.white,
+                                      ),
+                                    ),
+                                    backgroundColor: AppColors.black,
+                                    persist: false,
+                                    action: SnackBarAction(
+                                      label: 'UNDO',
+                                      textColor: AppColors.white,
+                                      onPressed: () => _restoreItem(
+                                        messenger,
+                                        wishlist,
+                                        item,
+                                      ),
+                                    ),
+                                  ),
+                                );
+                            },
+                            onMoveToBag: () => _moveToBag(item),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           );
         },
       ),
