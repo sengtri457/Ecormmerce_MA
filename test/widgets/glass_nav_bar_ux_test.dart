@@ -7,6 +7,7 @@ import 'package:ecormmerce_ma/screens/home/home_screen.dart';
 import 'package:ecormmerce_ma/screens/main_nav_screen.dart';
 import 'package:ecormmerce_ma/screens/profile/user_profile_screen.dart';
 import 'package:ecormmerce_ma/screens/wishlist/wishlist_screen.dart';
+import 'package:ecormmerce_ma/widgets/atelier_glass_surface.dart';
 import 'package:ecormmerce_ma/widgets/glass_nav_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -107,23 +108,62 @@ void main() {
       expect(inNav(find.byIcon(Icons.shopping_bag_outlined)), findsOneWidget);
     });
 
-    testWidgets('the open tab has dark ink and a small dot, not a fill', (
-      tester,
-    ) async {
-      await pumpBar(tester, currentIndex: 3);
+    testWidgets(
+      'uses a floating Liquid Glass capsule with sliding obsidian active pill',
+      (tester) async {
+        await pumpBar(tester, currentIndex: 3);
 
-      expect(
-        tester.widget<Icon>(inNav(find.byIcon(Icons.shopping_bag))).color,
-        AppColors.black,
+        expect(find.byType(AtelierGlassSurface), findsOneWidget);
+        expect(find.byType(BackdropFilter), findsOneWidget);
+        final glassRect = tester.getRect(find.byType(AtelierGlassSurface));
+        expect(glassRect.left, greaterThanOrEqualTo(16));
+        expect(glassRect.right, lessThanOrEqualTo(390 - 16));
+        expect(glassRect.height, 64);
+
+        expect(
+          tester.widget<Icon>(inNav(find.byIcon(Icons.shopping_bag))).color,
+          AppColors.white,
+        );
+        expect(
+          tester.widget<Icon>(inNav(find.byIcon(Icons.favorite_border))).color,
+          AppColors.textSecondary,
+        );
+
+        Badge badgeOf(String count) => tester.widget<Badge>(
+          find.ancestor(of: find.text(count), matching: find.byType(Badge)),
+        );
+        expect(badgeOf('3').backgroundColor, AppColors.white);
+        expect(badgeOf('3').textColor, AppColors.black);
+        expect(badgeOf('99+').backgroundColor, AppColors.saleRed);
+        expect(badgeOf('99+').textColor, AppColors.white);
+
+        final pill = tester.widget<AnimatedPositioned>(
+          inNav(find.byType(AnimatedPositioned)),
+        );
+        expect(pill.left, greaterThan(0));
+      },
+    );
+
+    testWidgets('sliding active pill respects reduced motion', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: MediaQuery(
+            data: const MediaQueryData(disableAnimations: true),
+            child: Scaffold(
+              bottomNavigationBar: GlassFloatingNavBar(
+                currentIndex: 2,
+                onTap: (_) {},
+              ),
+            ),
+          ),
+        ),
       );
-      final dots = tester
-          .widgetList<AnimatedContainer>(inNav(find.byType(AnimatedContainer)))
-          .map((dot) => (dot.decoration! as BoxDecoration).color!.a);
-      expect(dots, [0, 0, 0, 1, 0]);
-      for (final badge in tester.widgetList<Badge>(inNav(find.byType(Badge)))) {
-        expect(badge.backgroundColor, AppColors.saleRed);
-        expect(badge.textColor, AppColors.white);
-      }
+      await tester.pumpAndSettle();
+
+      final pill = tester.widget<AnimatedPositioned>(
+        inNav(find.byType(AnimatedPositioned)),
+      );
+      expect(pill.duration, Duration.zero);
     });
 
     testWidgets('tapping the open tab again reports a reselect', (
@@ -198,6 +238,22 @@ void main() {
       }
     });
 
+    testWidgets('extends body behind the floating glass nav bar', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+
+      final scaffold = tester.widget<Scaffold>(
+        find
+            .descendant(
+              of: find.byType(MainNavScreen),
+              matching: find.byType(Scaffold),
+            )
+            .first,
+      );
+      expect(scaffold.extendBody, isTrue);
+    });
+
     testWidgets('system back returns to Home, then may leave the app', (
       tester,
     ) async {
@@ -254,6 +310,30 @@ void main() {
       await tester.tap(inNav(find.text('Home')));
       await tester.pumpAndSettle();
       expect(position.pixels, 0);
+    });
+
+    testWidgets('Account scrolls LOG OUT clear of the floating glass nav bar', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await tester.tap(inNav(find.text('Account')));
+      await tester.pumpAndSettle();
+
+      await tester.drag(
+        find.descendant(
+          of: find.byType(UserProfileScreen),
+          matching: find.byType(SingleChildScrollView),
+        ),
+        const Offset(0, -600),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.getRect(find.text('LOG OUT')).bottom,
+        lessThanOrEqualTo(
+          tester.getRect(find.byType(GlassFloatingNavBar)).top,
+        ),
+      );
     });
 
     testWidgets('WISHLIST on the profile opens the Wishlist tab', (

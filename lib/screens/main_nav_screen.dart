@@ -90,6 +90,7 @@ class _MainNavScreenState extends State<MainNavScreen> {
         }
       },
       child: Scaffold(
+        extendBody: true,
         body: IndexedStack(
           index: _currentIndex,
           children: [
