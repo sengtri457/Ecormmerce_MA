@@ -481,7 +481,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
                                       ? AppColors.black
                                       : Colors.transparent,
                                   borderRadius: BorderRadius.circular(
-                                    AppRadius.sm,
+                                    AppRadius.micro,
                                   ),
                                   border: Border.all(
                                     color: isAllSelected
