@@ -14,16 +14,16 @@ class FilterBottomSheet extends StatefulWidget {
 
   final RangeValues initialPrice;
   final String? initialCategory;
-  final String? initialSize;
+  final List<String> initialSizes;
   final String initialSort;
   final List<String>? availableCategories;
   final List<String>? availableSizes;
-  final void Function(RangeValues price, String? category, String? size)?
+  final void Function(RangeValues price, String? category, List<String> sizes)?
   onApply;
   final void Function(
     RangeValues price,
     String? category,
-    String? size,
+    List<String> sizes,
     String sort,
   )?
   onApplyWithSort;
@@ -32,7 +32,7 @@ class FilterBottomSheet extends StatefulWidget {
     super.key,
     required this.initialPrice,
     this.initialCategory,
-    this.initialSize,
+    this.initialSizes = const [],
     this.initialSort = CatalogSortOption.newest,
     this.availableCategories,
     this.availableSizes,
@@ -49,7 +49,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
 
   late RangeValues _currentRange;
   String? _selectedCategory;
-  String? _selectedSize;
+  late Set<String> _selectedSizes;
   late String _selectedSort;
 
   late final List<String> _categories;
@@ -60,7 +60,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
     super.initState();
     _currentRange = widget.initialPrice;
     _selectedCategory = widget.initialCategory ?? 'All';
-    _selectedSize = widget.initialSize;
+    _selectedSizes = widget.initialSizes.toSet();
     _selectedSort = widget.initialSort;
 
     if (widget.availableCategories != null &&
@@ -82,21 +82,22 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
     setState(() {
       _currentRange = FilterBottomSheet.fullPriceRange;
       _selectedCategory = 'All';
-      _selectedSize = null;
+      _selectedSizes = {};
       _selectedSort = CatalogSortOption.newest;
     });
   }
 
   void _apply() {
+    final sizes = _selectedSizes.toList();
     // Pop first: the callbacks may push a route, which pop would close instead.
     Navigator.pop(context);
     widget.onApplyWithSort?.call(
       _currentRange,
       _selectedCategory,
-      _selectedSize,
+      sizes,
       _selectedSort,
     );
-    widget.onApply?.call(_currentRange, _selectedCategory, _selectedSize);
+    widget.onApply?.call(_currentRange, _selectedCategory, sizes);
   }
 
   @override
@@ -191,9 +192,10 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                         for (final size in _sizes)
                           _choice(
                             size,
-                            isSelected: _selectedSize == size,
-                            onSelected: (isOn) =>
-                                _selectedSize = isOn ? size : null,
+                            isSelected: _selectedSizes.contains(size),
+                            onSelected: (isOn) => isOn
+                                ? _selectedSizes.add(size)
+                                : _selectedSizes.remove(size),
                           ),
                       ]),
                     ],

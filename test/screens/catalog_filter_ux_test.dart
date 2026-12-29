@@ -233,7 +233,7 @@ void main() {
           subcategories: _subs,
           subcategoryId: 'sub-dresses',
           initialPriceRange: RangeValues(50, 500),
-          initialSize: 'M',
+          initialSizes: ['M'],
           initialSort: CatalogSortOption.priceLowToHigh,
         ),
       );
@@ -327,7 +327,7 @@ void main() {
           categoryId: 'cat-1',
           subcategories: _subs,
           subcategoryId: 'sub-dresses',
-          initialSize: 'M',
+          initialSizes: ['M'],
         ),
       );
       await tester.enterText(find.byType(TextField), 'zzz');

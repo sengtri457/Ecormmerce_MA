@@ -9,6 +9,7 @@ class RefundController extends ChangeNotifier {
   final IdempotencyKeyGenerator _idempotency;
 
   RefundModel? _currentRefund;
+  List<RefundModel>? _refunds;
   bool _isLoading = false;
   bool _isSubmitting = false;
   String? _loadError;
@@ -26,6 +27,9 @@ class RefundController extends ChangeNotifier {
        _idempotency = idempotency;
 
   RefundModel? get currentRefund => _currentRefund;
+
+  /// All of the shopper's refunds, or null until they are loaded.
+  List<RefundModel>? get refunds => _refunds;
   bool get isLoading => _isLoading;
   bool get isSubmitting => _isSubmitting;
   String? get loadError => _loadError;
@@ -89,6 +93,24 @@ class RefundController extends ChangeNotifier {
         _isLoading = false;
         _safeNotify();
       }
+    }
+  }
+
+  Future<void> loadRefunds() async {
+    if (_isDisposed || _isLoading) return;
+    _isLoading = true;
+    _safeNotify();
+
+    try {
+      // shortcut: shows the latest 100, add paging when shoppers have more.
+      final response = await _refundRepository.getRefunds(size: 100);
+      _refunds = response.payload;
+      _loadError = null;
+    } catch (e) {
+      _loadError = _formatError(e);
+    } finally {
+      _isLoading = false;
+      _safeNotify();
     }
   }
 

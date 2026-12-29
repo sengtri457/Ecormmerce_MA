@@ -6,6 +6,7 @@ import 'package:ecormmerce_ma/models/category_item.dart';
 import 'package:ecormmerce_ma/models/checkout_models.dart';
 import 'package:ecormmerce_ma/models/department_taxonomy.dart';
 import 'package:ecormmerce_ma/models/order_models.dart';
+import 'package:ecormmerce_ma/models/refund_models.dart';
 import 'package:ecormmerce_ma/models/product.dart';
 import 'package:ecormmerce_ma/models/storefront_models.dart';
 import 'package:ecormmerce_ma/models/user_profile.dart';
@@ -30,6 +31,7 @@ import 'package:ecormmerce_ma/screens/product/product_detail_screen.dart';
 import 'package:ecormmerce_ma/screens/product/size_guide_sheet.dart';
 import 'package:ecormmerce_ma/screens/product/widgets/rate_product_bottom_sheet.dart';
 import 'package:ecormmerce_ma/screens/profile/saved_addresses_screen.dart';
+import 'package:ecormmerce_ma/screens/refunds/my_refunds_screen.dart';
 import 'package:ecormmerce_ma/screens/profile/user_profile_screen.dart';
 import 'package:ecormmerce_ma/screens/splash/splash_screen.dart';
 import 'package:ecormmerce_ma/screens/wishlist/widgets/size_picker_bottom_sheet.dart';
@@ -501,7 +503,7 @@ void main() {
               subcategories: [Subcategory(id: 'sub-1', name: 'Dresses')],
               subcategoryId: 'sub-1',
               initialPriceRange: RangeValues(50, 1500),
-              initialSize: 'M',
+              initialSizes: ['M'],
               initialSort: CatalogSortOption.priceLowToHigh,
             ),
             deps: buildFakeAppDependencies(products: const []),
@@ -652,6 +654,15 @@ void main() {
         await harness.dependencies.addressController.loadAddresses(
           refresh: true,
         );
+        harness.refundRepo.refundsByOrder['ord-stress'] = const RefundModel(
+          refundId: 'ref-stress',
+          orderId: 'ord-stress',
+          orderNumber: 'MA-20261226-000001',
+          status: RefundStatus.rejected,
+          amount: 12149.5,
+          reason: 'Too small',
+          reviewNote: 'The item was worn and washed, so it cannot be returned.',
+        );
 
         for (final screen in const [
           SignInScreen(),
@@ -659,6 +670,7 @@ void main() {
           NewPasswordScreen(),
           UserProfileScreen(),
           SavedAddressesScreen(),
+          MyRefundsScreen(),
         ]) {
           final errors = await pumpAndCollectFlutterErrors(
             tester,

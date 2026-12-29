@@ -677,6 +677,7 @@ class FakeCartRepository implements CartRepository {
   Completer<void>? addItemGate;
   int addItemCalls = 0;
   ApiException? addItemError;
+  final Set<String> soldOutVariantIds = {};
 
   /// When set, [getCurrentCart] waits on it.
   Completer<void>? loadGate;
@@ -724,6 +725,13 @@ class FakeCartRepository implements CartRepository {
     addItemCalls++;
     await addItemGate?.future;
     if (addItemError case final error?) throw error;
+    if (soldOutVariantIds.contains(variantId)) {
+      throw const ApiException(
+        statusCode: 409,
+        errorCode: 'CONFLICT',
+        message: 'Requested quantity exceeds available stock.',
+      );
+    }
     final idx = items.indexWhere((i) => i.variantId == variantId);
     if (idx != -1) {
       items[idx] = items[idx].copyWith(

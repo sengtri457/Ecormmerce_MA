@@ -22,7 +22,7 @@ class ProductListScreen extends StatefulWidget {
   final String? initialSubcategory;
   final String? initialPillar;
   final RangeValues? initialPriceRange;
-  final String? initialSize;
+  final List<String> initialSizes;
   final String? initialSort;
   final String? departmentId;
   final String? categoryId;
@@ -39,7 +39,7 @@ class ProductListScreen extends StatefulWidget {
     this.initialSubcategory,
     this.initialPillar,
     this.initialPriceRange,
-    this.initialSize,
+    this.initialSizes = const [],
     this.initialSort,
     this.departmentId,
     this.categoryId,
@@ -63,7 +63,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
   bool _isGridView = true;
   late String _selectedSubcategoryId;
   late RangeValues _priceRange;
-  String? _sizeFilter;
+  late List<String> _sizeFilters;
   late String _sort;
   List<Subcategory> _subcategories = const [];
   bool _didInit = false;
@@ -74,7 +74,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
     _selectedSubcategoryId =
         widget.subcategoryId ?? widget.initialSubcategory ?? 'all';
     _priceRange = widget.initialPriceRange ?? FilterBottomSheet.fullPriceRange;
-    _sizeFilter = widget.initialSize;
+    _sizeFilters = widget.initialSizes;
     _sort = widget.initialSort ?? CatalogSortOption.newest;
     _scrollController.addListener(_onScroll);
     _searchFocus.addListener(_onSearchFocusChanged);
@@ -122,7 +122,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
         maxPrice: _priceRange.end < FilterBottomSheet.maxPrice
             ? _priceRange.end
             : null,
-        sizes: _sizeFilter != null ? [_sizeFilter!] : const [],
+        sizes: _sizeFilters,
         isNew: widget.isNew,
         isFeatured: widget.isFeatured,
         sort: _sort,
@@ -183,7 +183,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
       clearMinPrice: minPrice <= 0,
       maxPrice: maxPrice < FilterBottomSheet.maxPrice ? maxPrice : null,
       clearMaxPrice: maxPrice >= FilterBottomSheet.maxPrice,
-      sizes: _sizeFilter != null ? [_sizeFilter!] : const [],
+      sizes: _sizeFilters,
       sort: _sort,
     );
   }
@@ -204,7 +204,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
     setState(() {
       _selectedSubcategoryId = 'all';
       _priceRange = FilterBottomSheet.fullPriceRange;
-      _sizeFilter = null;
+      _sizeFilters = const [];
       _sort = CatalogSortOption.newest;
     });
     _catalogController!.resetFilters();
@@ -228,7 +228,11 @@ class _ProductListScreenState extends State<ProductListScreen> {
               : 'Up to $max',
           () => _priceRange = FilterBottomSheet.fullPriceRange,
         ),
-      if (_sizeFilter != null) ('Size $_sizeFilter', () => _sizeFilter = null),
+      for (final size in _sizeFilters)
+        (
+          'Size $size',
+          () => _sizeFilters = [..._sizeFilters]..remove(size),
+        ),
       if (_sort != CatalogSortOption.newest)
         (
           CatalogSortOption.values
@@ -254,11 +258,11 @@ class _ProductListScreenState extends State<ProductListScreen> {
       builder: (_) => FilterBottomSheet(
         initialPrice: _priceRange,
         initialCategory: currentCategory,
-        initialSize: _sizeFilter,
+        initialSizes: _sizeFilters,
         initialSort: _sort,
         availableCategories: _subcategories.map((s) => s.name).toSet().toList(),
         availableSizes: controller.availableSizes,
-        onApplyWithSort: (price, cat, size, sort) => _updateFilters(() {
+        onApplyWithSort: (price, cat, sizes, sort) => _updateFilters(() {
           // Names can repeat, so only look the id up when the name changed.
           if (cat != currentCategory) {
             _selectedSubcategoryId =
@@ -266,7 +270,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
                 'all';
           }
           _priceRange = price;
-          _sizeFilter = size;
+          _sizeFilters = sizes;
           _sort = sort;
         }),
       ),

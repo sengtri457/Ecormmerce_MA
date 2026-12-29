@@ -1,4 +1,6 @@
+import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:khqr_sdk/khqr_sdk.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -13,6 +15,7 @@ import '../../helpers/date_helper.dart';
 import '../../models/checkout_models.dart';
 import '../../models/payment_models.dart';
 import '../../repositories/payment_repository.dart';
+import '../../services/image_saver.dart';
 import '../../services/khqr_payload_service.dart';
 import '../../widgets/app_button.dart';
 import '../main_nav_screen.dart';
@@ -22,11 +25,14 @@ import 'payment_success_screen.dart';
 class KhqrPaymentScreen extends StatefulWidget {
   final CheckoutOrder order;
   final Future<bool> Function(Uri uri)? onLaunchDeepLink;
+  final Future<bool> Function(Uint8List bytes, {required String name})
+  onSaveImage;
 
   const KhqrPaymentScreen({
     super.key,
     required this.order,
     this.onLaunchDeepLink,
+    this.onSaveImage = savePng,
   });
 
   @override
@@ -39,6 +45,8 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
   bool _didInit = false;
   bool _navigatedToSuccess = false;
   bool _shouldAutoInitiate = false;
+  bool _isSavingQr = false;
+  final _qrCardKey = GlobalKey();
   late final AppLifecycleListener _lifecycle;
 
   @override
@@ -102,6 +110,43 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
           ),
         );
     }
+  }
+
+  Future<void> _saveQr(KhqrPayment payment) async {
+    if (_isSavingQr) return;
+    setState(() => _isSavingQr = true);
+    var saved = false;
+    try {
+      final card =
+          _qrCardKey.currentContext!.findRenderObject()!
+              as RenderRepaintBoundary;
+      final image = await card.toImage(pixelRatio: 3);
+      final png = await image.toByteData(format: ui.ImageByteFormat.png);
+      image.dispose();
+      saved = await widget.onSaveImage(
+        png!.buffer.asUint8List(),
+        name: 'khqr-${widget.order.orderNumber}',
+      );
+    } catch (e) {
+      debugPrint('Saving the QR image failed: $e');
+    }
+    if (!mounted) return;
+    setState(() => _isSavingQr = false);
+    final expiresAt = payment.expiresAt;
+    final before = expiresAt == null ? '' : ' before ${_timeOf(expiresAt)}';
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            saved
+                ? 'QR image saved. Open it in your bank app and pay$before.'
+                : 'Unable to save the image. Allow access to your photos, or take a screenshot.',
+            style: AppTypography.bodySmall.copyWith(color: AppColors.white),
+          ),
+          backgroundColor: saved ? AppColors.black : AppColors.alertRed,
+        ),
+      );
   }
 
   /// False once this route is popped or replaced, even while it is still
@@ -380,7 +425,7 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
                   ? constraints.maxWidth
                   : 310.0;
               final cardWidth = maxWidth > 310.0 ? 310.0 : maxWidth;
-              return KhqrCardWidget(
+              final card = KhqrCardWidget(
                 width: cardWidth,
                 qr: hasValidQr ? payment.qrPayload : 'No Content',
                 qrTypeNumber: qrTypeNumber,
@@ -403,6 +448,7 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
                     ? _buildQrCardErrorOverlay(controller)
                     : null,
               );
+              return RepaintBoundary(key: _qrCardKey, child: card);
             },
           ),
           const SizedBox(height: 16),
@@ -443,12 +489,27 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
             const SizedBox(height: 6),
           ],
           Text(
-            'Scan with Bakong or any supported KHQR banking app.',
+            'Scan with Bakong or any supported KHQR banking app. Paying on this phone? Save the image and open it in your bank app.',
             textAlign: TextAlign.center,
             style: AppTypography.bodySmall.copyWith(
               color: AppColors.textSecondary,
             ),
           ),
+          if (hasValidQr)
+            Center(
+              child: TextButton.icon(
+                onPressed: _isSavingQr ? null : () => _saveQr(payment),
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.black,
+                  minimumSize: const Size(48, 48),
+                ),
+                icon: const Icon(Icons.download_outlined, size: 18),
+                label: Text(
+                  'SAVE QR IMAGE',
+                  style: AppTypography.button.copyWith(color: AppColors.black),
+                ),
+              ),
+            ),
           if (widget.order.estimatedShipDate != null &&
               widget.order.estimatedShipDate!.isNotEmpty) ...[
             const SizedBox(height: 6),

@@ -15,6 +15,8 @@ import '../../repositories/order_repository.dart';
 import '../../repositories/refund_repository.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_wireframe.dart';
+import '../../widgets/contact_sheet.dart';
+import '../bag/shopping_bag_screen.dart';
 import '../main_nav_screen.dart';
 import '../payment/khqr_payment_screen.dart';
 import '../product/product_detail_screen.dart';
@@ -48,6 +50,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   bool _didInit = false;
   bool _canFetchOrders = false;
   bool _canFetchRefunds = false;
+  bool _isBuyingAgain = false;
 
   @override
   void didChangeDependencies() {
@@ -108,6 +111,47 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     if (!mounted) return;
     widget.onChanged?.call();
     await _refreshAll();
+  }
+
+  Future<void> _buyAgain(OrderDetail detail) async {
+    setState(() => _isBuyingAgain = true);
+    final cart = AppScope.of(context).cartController;
+    final messenger = ScaffoldMessenger.of(context);
+    final missing = <String>[];
+    final reasons = <String>{};
+    for (final item in detail.items) {
+      final added = await cart.addItem(
+        variantId: item.variantId,
+        quantity: item.quantity,
+      );
+      if (added) continue;
+      missing.add(item.title);
+      reasons.add(cart.errorMessage ?? 'Please try again.');
+    }
+    if (!mounted) return;
+    setState(() => _isBuyingAgain = false);
+
+    if (missing.length < detail.items.length) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const ShoppingBagScreen()),
+      );
+    }
+    if (missing.isEmpty) return;
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            [
+              'Not added to your bag: ${missing.join(', ')}.',
+              if (reasons.length == 1) reasons.single,
+            ].join(' '),
+            style: AppTypography.bodySmall.copyWith(color: AppColors.white),
+          ),
+          backgroundColor: AppColors.alertRed,
+        ),
+      );
   }
 
   void _openProduct(CheckoutItemSnapshot item, {bool openReview = false}) {
@@ -262,6 +306,14 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                       onPressed: () => _openPayNow(detail),
                     ),
                   ],
+                  if (detail.status.isFinished && detail.items.isNotEmpty) ...[
+                    const SizedBox(height: 20),
+                    AppButton(
+                      text: 'BUY AGAIN',
+                      isLoading: _isBuyingAgain,
+                      onPressed: () => _buyAgain(detail),
+                    ),
+                  ],
                   if (refund != null) ...[
                     const SizedBox(height: 20),
                     _buildRefundBanner(refund),
@@ -296,6 +348,15 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                   now,
                 ),
                 const SizedBox(height: 16),
+                AppButton.outlined(
+                  text: 'GET HELP WITH THIS ORDER',
+                  onPressed: () => showContactSheet(
+                    context,
+                    settings,
+                    orderNumber: detail?.orderNumber,
+                  ),
+                ),
+                const SizedBox(height: 12),
                 AppButton.outlined(
                   text: 'CONTINUE SHOPPING',
                   onPressed: () => MainNavScreen.goHome(context),
