@@ -11,6 +11,7 @@ import 'package:ecormmerce_ma/models/storefront_models.dart';
 import 'package:ecormmerce_ma/models/user_profile.dart';
 import 'package:ecormmerce_ma/models/wishlist_item.dart';
 import 'package:ecormmerce_ma/repositories/storefront_repository.dart';
+import 'package:ecormmerce_ma/screens/auth/new_password_screen.dart';
 import 'package:ecormmerce_ma/screens/auth/sign_in_screen.dart';
 import 'package:ecormmerce_ma/screens/auth/sign_up_screen.dart';
 import 'package:ecormmerce_ma/screens/bag/shopping_bag_screen.dart';
@@ -655,6 +656,7 @@ void main() {
         for (final screen in const [
           SignInScreen(),
           SignUpScreen(),
+          NewPasswordScreen(),
           UserProfileScreen(),
           SavedAddressesScreen(),
         ]) {

@@ -40,6 +40,19 @@ class FakeAuthRepository implements AuthRepository {
   final _ctrl = StreamController<AuthSessionUser?>.broadcast();
   bool requireEmailConfirmation = false;
   String? lastResetEmail;
+  String? newPassword;
+
+  /// What the app sees when a reset link opens it.
+  void openResetLink() {
+    _user = const AuthSessionUser(
+      id: 'user-fake-1',
+      email: 'customer@ma-atelier.test',
+      isPasswordRecovery: true,
+    );
+    _ctrl.add(_user);
+  }
+
+  void openExpiredLink() => _ctrl.addError(const AuthLinkException());
 
   /// When set, [signUp] waits on it.
   Completer<void>? signUpGate;
@@ -111,6 +124,11 @@ class FakeAuthRepository implements AuthRepository {
   @override
   Future<void> resetPasswordForEmail(String email) async {
     lastResetEmail = email;
+  }
+
+  @override
+  Future<void> updatePassword(String password) async {
+    newPassword = password;
   }
 
   @override
@@ -658,6 +676,7 @@ class FakeCartRepository implements CartRepository {
   /// When set, [addItem] waits on it so tests can observe the in-flight state.
   Completer<void>? addItemGate;
   int addItemCalls = 0;
+  ApiException? addItemError;
 
   /// When set, [getCurrentCart] waits on it.
   Completer<void>? loadGate;
@@ -704,6 +723,7 @@ class FakeCartRepository implements CartRepository {
   }) async {
     addItemCalls++;
     await addItemGate?.future;
+    if (addItemError case final error?) throw error;
     final idx = items.indexWhere((i) => i.variantId == variantId);
     if (idx != -1) {
       items[idx] = items[idx].copyWith(
@@ -918,6 +938,7 @@ class FakeAddressRepository implements AddressRepository {
 class FakeOrderRepository implements OrderRepository {
   final Map<String, OrderDetail> orders = {};
   bool failCancel = false;
+  bool failDetail = false;
 
   /// When set, cancelOrder waits for it before answering.
   Completer<void>? cancelGate;
@@ -981,6 +1002,13 @@ class FakeOrderRepository implements OrderRepository {
 
   @override
   Future<OrderDetail> getOrderDetail(String orderId) async {
+    if (failDetail) {
+      throw const ApiException(
+        statusCode: 0,
+        errorCode: 'NETWORK_ERROR',
+        message: ApiException.connectionMessage,
+      );
+    }
     final existing = orders[orderId];
     if (existing == null) {
       throw const ApiException(

@@ -54,6 +54,9 @@ class _FakeAuthRepo implements AuthRepository {
   Future<void> resetPasswordForEmail(String email) async {}
 
   @override
+  Future<void> updatePassword(String password) async {}
+
+  @override
   Future<void> signOut() async {
     if (failSignOut) {
       throw Exception('Network error revoking token');

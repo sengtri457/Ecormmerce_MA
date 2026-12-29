@@ -14,6 +14,7 @@ class OrderController extends ChangeNotifier {
   bool _hasNext = false;
   int _nextPage = 0;
   String? _errorMessage;
+  String? _loadMoreError;
   bool _hasLoaded = false;
   // Incremented on every list (re)load; stale responses are discarded so a
   // slow request for an old status tab cannot overwrite the current tab.
@@ -42,6 +43,9 @@ class OrderController extends ChangeNotifier {
   bool get hasNext => _hasNext;
   int get nextPage => _nextPage;
   String? get errorMessage => _errorMessage;
+
+  /// Why the next page did not load. Scrolling does not retry it.
+  String? get loadMoreError => _loadMoreError;
   bool get hasLoaded => _hasLoaded;
 
   OrderDetail? get selectedOrder => _selectedOrder;
@@ -58,6 +62,7 @@ class OrderController extends ChangeNotifier {
     final generation = ++_listGeneration;
     _isLoading = true;
     _isLoadingMore = false;
+    _loadMoreError = null;
     _errorMessage = null;
     _nextPage = 0;
     _safeNotify();
@@ -117,7 +122,7 @@ class OrderController extends ChangeNotifier {
     if (!_hasNext || _isLoading || _isLoadingMore) return;
     final generation = _listGeneration;
     _isLoadingMore = true;
-    _errorMessage = null;
+    _loadMoreError = null;
     _safeNotify();
 
     try {
@@ -132,7 +137,7 @@ class OrderController extends ChangeNotifier {
       _nextPage = result.nextPage;
     } catch (e) {
       if (_isDisposed || generation != _listGeneration) return;
-      _errorMessage = _formatError(e);
+      _loadMoreError = _formatError(e);
     } finally {
       if (!_isDisposed && generation == _listGeneration) {
         _isLoadingMore = false;

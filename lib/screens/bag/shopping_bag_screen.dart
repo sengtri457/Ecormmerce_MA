@@ -408,8 +408,6 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
                               }
                             },
                             onQuantityChanged: (newQty) async {
-                              // Overlapping updates could settle on the wrong one.
-                              if (cart.isMutating) return;
                               final ok = await cart.updateItemQuantity(
                                 item.id,
                                 newQty,

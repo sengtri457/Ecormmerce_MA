@@ -66,6 +66,9 @@ class _TestAuthRepo implements AuthRepository {
   Future<void> resetPasswordForEmail(String email) async {}
 
   @override
+  Future<void> updatePassword(String password) async {}
+
+  @override
   Future<void> signOut() async {
     _user = null;
     _ctrl.add(null);

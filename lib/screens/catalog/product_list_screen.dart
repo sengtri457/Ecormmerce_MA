@@ -9,6 +9,7 @@ import '../../models/subcategory.dart';
 import '../../repositories/catalog_repository.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_wireframe.dart';
+import '../../widgets/load_more_footer.dart';
 import '../../widgets/product_card.dart';
 import '../product/product_detail_screen.dart';
 import 'filter_bottom_sheet.dart';
@@ -146,6 +147,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
   void _onScroll() {
     final controller = _catalogController;
     if (controller == null || !_scrollController.hasClients) return;
+    if (controller.loadMoreError != null) return;
     if (_scrollController.position.pixels >=
         _scrollController.position.maxScrollExtent - 240) {
       controller.loadMore();
@@ -648,6 +650,13 @@ class _ProductListScreenState extends State<ProductListScreen> {
       );
     }
 
+    final hasFooter =
+        controller.isLoadingMore || controller.loadMoreError != null;
+    final footer = LoadMoreFooter(
+      error: controller.loadMoreError,
+      onRetry: controller.loadMore,
+    );
+
     if (_isGridView) {
       return CustomScrollView(
         controller: _scrollController,
@@ -679,18 +688,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
               }, childCount: products.length),
             ),
           ),
-          if (controller.isLoadingMore)
-            const SliverToBoxAdapter(
-              child: Padding(
-                padding: EdgeInsets.symmetric(vertical: 20),
-                child: Center(
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: AppColors.black,
-                  ),
-                ),
-              ),
-            ),
+          if (hasFooter) SliverToBoxAdapter(child: footer),
         ],
       );
     }
@@ -699,20 +697,10 @@ class _ProductListScreenState extends State<ProductListScreen> {
       controller: _scrollController,
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-      itemCount: products.length + (controller.isLoadingMore ? 1 : 0),
+      itemCount: products.length + (hasFooter ? 1 : 0),
       separatorBuilder: (_, index) => const SizedBox(height: 12),
       itemBuilder: (context, index) {
-        if (index >= products.length) {
-          return const Padding(
-            padding: EdgeInsets.symmetric(vertical: 16),
-            child: Center(
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                color: AppColors.black,
-              ),
-            ),
-          );
-        }
+        if (index >= products.length) return footer;
         final prod = products[index];
         return ProductCard(
           product: prod,

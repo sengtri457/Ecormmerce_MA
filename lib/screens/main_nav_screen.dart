@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import '../controllers/auth_controller.dart';
 import '../core/di/app_scope.dart';
+import '../helpers/app_colors.dart';
 import '../widgets/glass_nav_bar.dart';
+import 'auth/new_password_screen.dart';
 import 'bag/shopping_bag_screen.dart';
 import 'category/category_screen.dart';
 import 'home/home_screen.dart';
@@ -16,6 +19,7 @@ class MainNavScreen extends StatefulWidget {
 
 class _MainNavScreenState extends State<MainNavScreen> {
   int _currentIndex = 0;
+  AuthController? _auth;
   late final List<Widget> _screens;
 
   // One per tab that scrolls back to the top when it is tapped again.
@@ -51,7 +55,41 @@ class _MainNavScreenState extends State<MainNavScreen> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_auth != null) return;
+    _auth = AppScope.of(context).authController..addListener(_onEmailLink);
+    // The link may have opened the app, before this screen existed.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _onEmailLink());
+  }
+
+  /// This screen stays under every other one, so it can react anywhere.
+  void _onEmailLink() {
+    if (!mounted) return;
+    if (_auth!.takePasswordRecovery()) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const NewPasswordScreen()),
+      );
+    }
+    if (_auth!.takeLinkError()) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text(
+              'This link has expired or was opened on another device. '
+              'Ask for a new one from the sign-in page.',
+            ),
+            backgroundColor: AppColors.alertRed,
+          ),
+        );
+    }
+  }
+
+  @override
   void dispose() {
+    _auth?.removeListener(_onEmailLink);
     for (final controller in _scrollControllers) {
       controller.dispose();
     }

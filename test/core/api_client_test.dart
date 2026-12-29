@@ -54,6 +54,34 @@ void main() {
       expect(captured?.headers['X-Request-ID'], isNotEmpty);
     });
 
+    test('a lost connection is explained in plain words', () async {
+      final dio = Dio(BaseOptions(baseUrl: 'http://localhost:8080/api/v1'));
+      dio.httpClientAdapter = _FakeHttpAdapter(
+        (options) => throw DioException.connectionError(
+          requestOptions: options,
+          reason: 'XMLHttpRequest onError',
+        ),
+      );
+      final client = ApiClient(
+        config: AppConfig.resolve(isAndroid: false),
+        dio: dio,
+        accessTokenProvider: () => null,
+      );
+
+      await expectLater(
+        client.get('/products'),
+        throwsA(
+          isA<ApiException>()
+              .having((e) => e.statusCode, 'statusCode', 0)
+              .having(
+                (e) => e.message,
+                'message',
+                ApiException.connectionMessage,
+              ),
+        ),
+      );
+    });
+
     test('retries once after 401 when session refresh succeeds', () async {
       var token = 'expired-token';
       var calls = 0;

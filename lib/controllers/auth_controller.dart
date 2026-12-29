@@ -14,6 +14,8 @@ class AuthController extends ChangeNotifier {
   bool _isInitialized = false;
   bool _isLoading = false;
   bool _isDisposed = false;
+  bool _isPasswordRecovery = false;
+  bool _hasLinkError = false;
   AuthSessionUser? _sessionUser;
   UserProfile? _userProfile;
   String? _errorMessage;
@@ -24,7 +26,31 @@ class AuthController extends ChangeNotifier {
   }) : _authRepository = authRepository,
        _userRepository = userRepository {
     _sessionUser = _authRepository.currentUser;
-    _authSub = _authRepository.authStateChanges.listen(_onAuthStateChanged);
+    _authSub = _authRepository.authStateChanges.listen(
+      _onAuthStateChanged,
+      onError: _onAuthStateError,
+    );
+  }
+
+  void _onAuthStateError(Object error) {
+    // Anything else is a background session refresh, which is tried again.
+    if (_isDisposed || error is! AuthLinkException) return;
+    _hasLinkError = true;
+    _safeNotify();
+  }
+
+  /// True once after a password reset link opened the app.
+  bool takePasswordRecovery() {
+    final taken = _isPasswordRecovery;
+    _isPasswordRecovery = false;
+    return taken;
+  }
+
+  /// True once after an email link did not work.
+  bool takeLinkError() {
+    final taken = _hasLinkError;
+    _hasLinkError = false;
+    return taken;
   }
 
   bool get isInitialized => _isInitialized;
@@ -36,6 +62,7 @@ class AuthController extends ChangeNotifier {
 
   Future<void> _onAuthStateChanged(AuthSessionUser? user) async {
     if (_isDisposed) return;
+    if (user?.isPasswordRecovery ?? false) _isPasswordRecovery = true;
     final previousId = _sessionUser?.id;
     _sessionUser = user;
     if (user == null) {
@@ -68,10 +95,7 @@ class AuthController extends ChangeNotifier {
     _safeNotify();
   }
 
-  Future<bool> signIn({
-    required String email,
-    required String password,
-  }) async {
+  Future<bool> signIn({required String email, required String password}) async {
     _isLoading = true;
     _errorMessage = null;
     _safeNotify();
@@ -134,12 +158,18 @@ class AuthController extends ChangeNotifier {
     }
   }
 
-  Future<bool> resetPassword(String email) async {
+  Future<bool> resetPassword(String email) =>
+      _run(() => _authRepository.resetPasswordForEmail(email));
+
+  Future<bool> updatePassword(String password) =>
+      _run(() => _authRepository.updatePassword(password));
+
+  Future<bool> _run(Future<void> Function() request) async {
     _isLoading = true;
     _errorMessage = null;
     _safeNotify();
     try {
-      await _authRepository.resetPasswordForEmail(email);
+      await request();
       if (_isDisposed) return false;
       return true;
     } catch (e) {
@@ -237,6 +267,9 @@ class AuthController extends ChangeNotifier {
 
   String _formatError(Object error) {
     if (error is ApiException) return error.displayMessage;
+    if (error is AuthRetryableFetchException) {
+      return ApiException.connectionMessage;
+    }
     if (error is AuthException) return error.message;
     if (error is StateError) return error.message;
     return error.toString();

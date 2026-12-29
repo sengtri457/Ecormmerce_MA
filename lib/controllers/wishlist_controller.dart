@@ -8,6 +8,10 @@ import '../repositories/wishlist_repository.dart';
 import 'auth_controller.dart';
 
 class WishlistController extends ChangeNotifier {
+  // shortcut: hearts are only right for this many saved items, until the
+  // backend can list just the saved product IDs.
+  static const _pageSize = 100;
+
   final WishlistRepository _wishlistRepository;
   final AuthController _authController;
   final bool _autoLoadOnAuth;
@@ -24,6 +28,7 @@ class WishlistController extends ChangeNotifier {
   bool _hasLoaded = false;
   bool _isDisposed = false;
   String? _errorMessage;
+  String? _loadMoreError;
   String? _lastAuthUserId;
 
   WishlistController({
@@ -51,6 +56,9 @@ class WishlistController extends ChangeNotifier {
   bool get hasNext => _hasNext;
   bool get hasLoaded => _hasLoaded;
   String? get errorMessage => _errorMessage;
+
+  /// Why the next page did not load. Scrolling does not retry it.
+  String? get loadMoreError => _loadMoreError;
 
   bool isFavorite(int productId) =>
       _authController.isLoggedIn && _productIds.contains(productId);
@@ -104,6 +112,7 @@ class WishlistController extends ChangeNotifier {
     _isLoadingMore = false;
     _hasLoaded = false;
     _errorMessage = null;
+    _loadMoreError = null;
   }
 
   Future<void> ensureLoaded() async {
@@ -122,11 +131,15 @@ class WishlistController extends ChangeNotifier {
 
     final requestUserId = _authController.sessionUser?.id;
     _isLoading = true;
+    _loadMoreError = null;
     _errorMessage = null;
     _safeNotify();
 
     try {
-      final pageResp = await _wishlistRepository.getWishlist(page: 0, size: 20);
+      final pageResp = await _wishlistRepository.getWishlist(
+        page: 0,
+        size: _pageSize,
+      );
       if (!_isSessionValid(requestUserId)) return;
       _items = pageResp.payload;
       _productIds = _items.map((item) => item.productId).toSet();
@@ -156,12 +169,13 @@ class WishlistController extends ChangeNotifier {
 
     final requestUserId = _authController.sessionUser?.id;
     _isLoadingMore = true;
+    _loadMoreError = null;
     _safeNotify();
 
     try {
       final pageResp = await _wishlistRepository.getWishlist(
         page: _nextPage,
-        size: 20,
+        size: _pageSize,
       );
       if (!_isSessionValid(requestUserId)) return;
       final existingIds = _items.map((e) => e.productId).toSet();
@@ -173,10 +187,9 @@ class WishlistController extends ChangeNotifier {
       _totalElements = pageResp.totalElements;
       _hasNext = pageResp.hasNext;
       _nextPage += 1;
-      _errorMessage = null;
     } catch (e) {
       if (!_isSessionValid(requestUserId)) return;
-      _errorMessage = _formatError(e);
+      _loadMoreError = _formatError(e);
     } finally {
       if (_isSessionValid(requestUserId)) {
         _isLoadingMore = false;

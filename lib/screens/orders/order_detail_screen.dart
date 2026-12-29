@@ -253,6 +253,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                       style: AppTypography.titleLarge,
                     )
                   else ...[
+                    if (orderController.detailError case final error?)
+                      _buildStaleNotice(error),
                     ..._buildHeader(detail),
                     if (detail.canPayNow(now: now)) ...[
                       const SizedBox(height: 20),
@@ -312,6 +314,27 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
       ),
     );
   }
+
+  Widget _buildStaleNotice(String error) => Semantics(
+    liveRegion: true,
+    child: Row(
+      children: [
+        Expanded(
+          child: Text(
+            'This may be out of date. $error',
+            style: AppTypography.bodySmall.copyWith(color: AppColors.alertRed),
+          ),
+        ),
+        TextButton(
+          onPressed: _refreshAll,
+          child: Text(
+            'RETRY',
+            style: AppTypography.badge.copyWith(color: AppColors.black),
+          ),
+        ),
+      ],
+    ),
+  );
 
   List<Widget> _buildHeader(OrderDetail detail) {
     // The one thing to know at this point; the rest is under Order info.

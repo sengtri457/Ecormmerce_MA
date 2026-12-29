@@ -19,12 +19,18 @@ class CartController extends ChangeNotifier {
   final bool _autoLoadOnAuth;
 
   CartModel _cart = const CartModel.empty();
+
+  /// The last answer from the server. [_cart] runs ahead of it while changes
+  /// are on their way, and falls back to it when they fail.
+  CartModel? _confirmedCart;
+  final Set<Object> _pendingChanges = {};
+  final Map<String, int> _wantedQuantities = {};
+  Future<void>? _lastRequest;
   PromotionValidation? _appliedPromo;
   String? _promoFeedbackMessage;
   bool _isPromoError = false;
   bool _isValidatingPromo = false;
   bool _isLoading = false;
-  bool _isMutating = false;
   bool _hasLoaded = false;
   bool _isDisposed = false;
   String? _errorMessage;
@@ -76,7 +82,7 @@ class CartController extends ChangeNotifier {
   bool get wasPromoDropped => _promoFeedbackMessage == _promoDroppedMessage;
   bool get isValidatingPromo => _isValidatingPromo;
   bool get isLoading => _isLoading;
-  bool get isMutating => _isMutating;
+  bool get isMutating => _pendingChanges.isNotEmpty;
   bool get hasLoaded => _hasLoaded;
   String? get errorMessage => _errorMessage;
 
@@ -118,12 +124,16 @@ class CartController extends ChangeNotifier {
 
   void _resetState() {
     _cart = const CartModel.empty();
+    _confirmedCart = null;
+    _pendingChanges.clear();
+    _wantedQuantities.clear();
+    // The next user must not wait for this user's requests.
+    _lastRequest = null;
     _appliedPromo = null;
     _promoFeedbackMessage = null;
     _isPromoError = false;
     _isValidatingPromo = false;
     _isLoading = false;
-    _isMutating = false;
     _hasLoaded = false;
     _errorMessage = null;
   }
@@ -147,6 +157,58 @@ class CartController extends ChangeNotifier {
     }
   }
 
+  /// Sends requests one at a time, so their answers cannot arrive out of order.
+  Future<T> _inTurn<T>(Future<T> Function() request) {
+    final previous = _lastRequest;
+    final current = previous == null
+        ? request()
+        : previous.then((_) => request());
+    late final Future<void> done;
+    done = current.then<void>((_) {}, onError: (_) {}).whenComplete(() {
+      if (identical(_lastRequest, done)) _lastRequest = null;
+    });
+    _lastRequest = done;
+    return current;
+  }
+
+  /// Shows [optimistic] at once, then sends the change when it is its turn.
+  /// The server's cart is only shown once no newer change is waiting.
+  Future<bool> _change(
+    Future<CartModel?> Function() send, {
+    CartModel? optimistic,
+  }) async {
+    if (!_authController.isLoggedIn) return false;
+
+    final requestUserId = _authController.sessionUser?.id;
+    final change = Object();
+    _pendingChanges.add(change);
+    if (optimistic != null) _cart = optimistic;
+    _errorMessage = null;
+    _safeNotify();
+
+    String? error;
+    try {
+      final serverCart = await _inTurn(
+        () async => _isSessionValid(requestUserId) ? await send() : null,
+      );
+      if (!_isSessionValid(requestUserId)) return false;
+      if (serverCart != null) _confirmedCart = serverCart;
+    } catch (e) {
+      if (!_isSessionValid(requestUserId)) return false;
+      error = _formatError(e);
+    }
+
+    _pendingChanges.remove(change);
+    final confirmed = _confirmedCart;
+    if (_pendingChanges.isEmpty) {
+      _wantedQuantities.clear();
+      if (confirmed != null) _applyServerCart(confirmed);
+    }
+    _errorMessage = error;
+    _safeNotify();
+    return error == null;
+  }
+
   Future<void> ensureLoaded() async {
     if (!_authController.isLoggedIn || _hasLoaded || _isLoading) return;
     await loadCart(refresh: true);
@@ -166,9 +228,14 @@ class CartController extends ChangeNotifier {
     _safeNotify();
 
     try {
-      final loaded = await _cartRepository.getCurrentCart();
-      if (!_isSessionValid(requestUserId)) return;
-      _applyServerCart(loaded);
+      final loaded = await _inTurn(
+        () async => _isSessionValid(requestUserId)
+            ? await _cartRepository.getCurrentCart()
+            : null,
+      );
+      if (loaded == null || !_isSessionValid(requestUserId)) return;
+      _confirmedCart = loaded;
+      if (_pendingChanges.isEmpty) _applyServerCart(loaded);
     } catch (e) {
       if (!_isSessionValid(requestUserId)) return;
       _errorMessage = _formatError(e);
@@ -180,36 +247,12 @@ class CartController extends ChangeNotifier {
     }
   }
 
-  Future<bool> addItem({required String variantId, int quantity = 1}) async {
-    if (!_authController.isLoggedIn) return false;
-
-    final requestUserId = _authController.sessionUser?.id;
-    _isMutating = true;
-    _errorMessage = null;
-    _safeNotify();
-
-    try {
-      final updated = await _cartRepository.addItem(
-        variantId: variantId,
-        quantity: quantity,
+  Future<bool> addItem({required String variantId, int quantity = 1}) =>
+      _change(
+        () => _cartRepository.addItem(variantId: variantId, quantity: quantity),
       );
-      if (!_isSessionValid(requestUserId)) return false;
-      _applyServerCart(updated);
-      return true;
-    } catch (e) {
-      if (!_isSessionValid(requestUserId)) return false;
-      _errorMessage = _formatError(e);
-      return false;
-    } finally {
-      if (_isSessionValid(requestUserId)) {
-        _isMutating = false;
-        _safeNotify();
-      }
-    }
-  }
 
   Future<bool> updateItemQuantity(String cartItemId, int quantity) async {
-    if (!_authController.isLoggedIn) return false;
     final index = _cart.items.indexWhere((i) => i.id == cartItemId);
     if (index == -1) return false;
 
@@ -219,234 +262,78 @@ class CartController extends ChangeNotifier {
         ? existing.availableStock.clamp(1, 99)
         : 1;
     final cappedQuantity = quantity.clamp(1, maxAllowed);
+    _wantedQuantities[cartItemId] = cappedQuantity;
 
-    final prevCart = _cart;
-    final prevPromo = _appliedPromo;
-    final prevPromoMsg = _promoFeedbackMessage;
-    final prevPromoErr = _isPromoError;
-
-    final updatedItems = List<CartItem>.from(_cart.items);
-    updatedItems[index] = existing.copyWith(quantity: cappedQuantity);
-    _cart = _cart.copyWith(items: updatedItems);
-    _isMutating = true;
-    _errorMessage = null;
-    _safeNotify();
-
-    try {
-      final serverCart = await _cartRepository.updateItem(
-        cartItemId,
-        quantity: cappedQuantity,
-      );
-      if (!_isSessionValid(requestUserId)) return false;
-      _applyServerCart(serverCart);
-      return true;
-    } catch (e) {
-      if (!_isSessionValid(requestUserId)) return false;
-      _cart = prevCart;
-      _appliedPromo = prevPromo;
-      _promoFeedbackMessage = prevPromoMsg;
-      _isPromoError = prevPromoErr;
-      if (e is ApiException && (e.isValidationError || e.isConflict)) {
-        // Rejected because the stock we show is old, so fetch it again.
+    return _change(
+      () async {
+        // Skipped when the shopper has tapped on to another quantity.
+        if (_wantedQuantities[cartItemId] != cappedQuantity) return null;
         try {
-          final fresh = await _cartRepository.getCurrentCart();
-          if (!_isSessionValid(requestUserId)) return false;
-          _applyServerCart(fresh);
-        } catch (_) {
-          if (!_isSessionValid(requestUserId)) return false;
+          return await _cartRepository.updateItem(
+            cartItemId,
+            quantity: cappedQuantity,
+          );
+        } on ApiException catch (e) {
+          if (e.isValidationError || e.isConflict) {
+            // Rejected because the stock we show is old, so fetch it again.
+            try {
+              final fresh = await _cartRepository.getCurrentCart();
+              if (_isSessionValid(requestUserId)) _confirmedCart = fresh;
+            } catch (_) {}
+          }
+          rethrow;
         }
-      }
-      _errorMessage = _formatError(e);
-      return false;
-    } finally {
-      if (_isSessionValid(requestUserId)) {
-        _isMutating = false;
-        _safeNotify();
-      }
-    }
+      },
+      optimistic: _withItem(index, existing.copyWith(quantity: cappedQuantity)),
+    );
   }
 
   Future<bool> toggleItemSelection(String cartItemId, bool selected) async {
-    if (!_authController.isLoggedIn) return false;
     final index = _cart.items.indexWhere((i) => i.id == cartItemId);
     if (index == -1) return false;
-
-    final requestUserId = _authController.sessionUser?.id;
-    final prevCart = _cart;
-    final prevPromo = _appliedPromo;
-    final prevPromoMsg = _promoFeedbackMessage;
-    final prevPromoErr = _isPromoError;
-
-    final updatedItems = List<CartItem>.from(_cart.items);
-    updatedItems[index] = updatedItems[index].copyWith(isSelected: selected);
-    _cart = _cart.copyWith(items: updatedItems);
-    _isMutating = true;
-    _errorMessage = null;
-    _safeNotify();
-
-    try {
-      final serverCart = await _cartRepository.updateItem(
-        cartItemId,
-        selected: selected,
-      );
-      if (!_isSessionValid(requestUserId)) return false;
-      _applyServerCart(serverCart);
-      return true;
-    } catch (e) {
-      if (!_isSessionValid(requestUserId)) return false;
-      _cart = prevCart;
-      _appliedPromo = prevPromo;
-      _promoFeedbackMessage = prevPromoMsg;
-      _isPromoError = prevPromoErr;
-      _errorMessage = _formatError(e);
-      return false;
-    } finally {
-      if (_isSessionValid(requestUserId)) {
-        _isMutating = false;
-        _safeNotify();
-      }
-    }
+    return _change(
+      () => _cartRepository.updateItem(cartItemId, selected: selected),
+      optimistic: _withItem(
+        index,
+        _cart.items[index].copyWith(isSelected: selected),
+      ),
+    );
   }
 
-  Future<bool> selectAll(bool selected) async {
-    if (!_authController.isLoggedIn) return false;
+  CartModel _withItem(int index, CartItem item) =>
+      _cart.copyWith(items: List<CartItem>.from(_cart.items)..[index] = item);
 
-    final requestUserId = _authController.sessionUser?.id;
-    final prevCart = _cart;
-    final prevPromo = _appliedPromo;
-    final prevPromoMsg = _promoFeedbackMessage;
-    final prevPromoErr = _isPromoError;
+  CartModel _withoutItem(String cartItemId) => _cart.copyWith(
+    items: _cart.items.where((i) => i.id != cartItemId).toList(),
+  );
 
-    _cart = _cart.copyWith(
+  Future<bool> selectAll(bool selected) => _change(
+    () => _cartRepository.selectAll(selected),
+    optimistic: _cart.copyWith(
       items: _cart.items
           .map((item) => item.copyWith(isSelected: selected))
           .toList(),
-    );
-    _isMutating = true;
-    _errorMessage = null;
-    _safeNotify();
+    ),
+  );
 
-    try {
-      final serverCart = await _cartRepository.selectAll(selected);
-      if (!_isSessionValid(requestUserId)) return false;
-      _applyServerCart(serverCart);
-      return true;
-    } catch (e) {
-      if (!_isSessionValid(requestUserId)) return false;
-      _cart = prevCart;
-      _appliedPromo = prevPromo;
-      _promoFeedbackMessage = prevPromoMsg;
-      _isPromoError = prevPromoErr;
-      _errorMessage = _formatError(e);
-      return false;
-    } finally {
-      if (_isSessionValid(requestUserId)) {
-        _isMutating = false;
-        _safeNotify();
-      }
-    }
-  }
-
-  Future<bool> removeItem(String cartItemId) async {
-    if (!_authController.isLoggedIn) return false;
-
-    final requestUserId = _authController.sessionUser?.id;
-    final prevCart = _cart;
-    final prevPromo = _appliedPromo;
-    final prevPromoMsg = _promoFeedbackMessage;
-    final prevPromoErr = _isPromoError;
-
-    _cart = _cart.copyWith(
-      items: _cart.items.where((i) => i.id != cartItemId).toList(),
-    );
-    _isMutating = true;
-    _errorMessage = null;
-    _safeNotify();
-
-    try {
-      final serverCart = await _cartRepository.removeItem(cartItemId);
-      if (!_isSessionValid(requestUserId)) return false;
-      _applyServerCart(serverCart);
-      return true;
-    } catch (e) {
-      if (!_isSessionValid(requestUserId)) return false;
-      _cart = prevCart;
-      _appliedPromo = prevPromo;
-      _promoFeedbackMessage = prevPromoMsg;
-      _isPromoError = prevPromoErr;
-      _errorMessage = _formatError(e);
-      return false;
-    } finally {
-      if (_isSessionValid(requestUserId)) {
-        _isMutating = false;
-        _safeNotify();
-      }
-    }
-  }
+  Future<bool> removeItem(String cartItemId) => _change(
+    () => _cartRepository.removeItem(cartItemId),
+    optimistic: _withoutItem(cartItemId),
+  );
 
   Future<bool> moveItemToWishlist(String cartItemId) async {
-    if (!_authController.isLoggedIn) return false;
-
-    final requestUserId = _authController.sessionUser?.id;
-    final prevCart = _cart;
-    final prevPromo = _appliedPromo;
-    final prevPromoMsg = _promoFeedbackMessage;
-    final prevPromoErr = _isPromoError;
-
-    _cart = _cart.copyWith(
-      items: _cart.items.where((i) => i.id != cartItemId).toList(),
+    final ok = await _change(
+      () => _cartRepository.moveItemToWishlist(cartItemId),
+      optimistic: _withoutItem(cartItemId),
     );
-    _isMutating = true;
-    _errorMessage = null;
-    _safeNotify();
-
-    try {
-      final serverCart = await _cartRepository.moveItemToWishlist(cartItemId);
-      if (!_isSessionValid(requestUserId)) return false;
-      _applyServerCart(serverCart);
-      if (_wishlistController != null) {
-        unawaited(_wishlistController.loadWishlist(refresh: true));
-      }
-      return true;
-    } catch (e) {
-      if (!_isSessionValid(requestUserId)) return false;
-      _cart = prevCart;
-      _appliedPromo = prevPromo;
-      _promoFeedbackMessage = prevPromoMsg;
-      _isPromoError = prevPromoErr;
-      _errorMessage = _formatError(e);
-      return false;
-    } finally {
-      if (_isSessionValid(requestUserId)) {
-        _isMutating = false;
-        _safeNotify();
-      }
-    }
+    if (ok) unawaited(_wishlistController?.loadWishlist(refresh: true));
+    return ok;
   }
 
-  Future<bool> clearCart() async {
-    if (!_authController.isLoggedIn) return false;
-    final requestUserId = _authController.sessionUser?.id;
-    _isMutating = true;
-    _errorMessage = null;
-    _safeNotify();
-
-    try {
-      await _cartRepository.clearCart();
-      if (!_isSessionValid(requestUserId)) return false;
-      _applyServerCart(const CartModel.empty());
-      return true;
-    } catch (e) {
-      if (!_isSessionValid(requestUserId)) return false;
-      _errorMessage = _formatError(e);
-      return false;
-    } finally {
-      if (_isSessionValid(requestUserId)) {
-        _isMutating = false;
-        _safeNotify();
-      }
-    }
-  }
+  Future<bool> clearCart() => _change(() async {
+    await _cartRepository.clearCart();
+    return const CartModel.empty();
+  });
 
   Future<PromotionValidation?> validatePromo(String rawCode) async {
     if (!_authController.isLoggedIn) return null;
