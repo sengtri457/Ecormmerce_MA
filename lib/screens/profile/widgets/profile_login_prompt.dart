@@ -11,99 +11,95 @@ class ProfileLoginPrompt extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(32, 24, 32, 110),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              width: 80,
-              height: 80,
-              decoration: const BoxDecoration(
-                color: AppColors.surfaceSubtle,
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.person_outline,
-                size: 40,
-                color: AppColors.placeholder,
-              ),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(32, 48, 32, 32),
+      child: Column(
+        children: [
+          Container(
+            width: 80,
+            height: 80,
+            decoration: const BoxDecoration(
+              color: AppColors.surfaceSubtle,
+              shape: BoxShape.circle,
             ),
-            const SizedBox(height: 20),
-            Text(
-              'Sign in required',
-              textAlign: TextAlign.center,
-              style: AppTypography.displaySmall,
+            child: const Icon(
+              Icons.person_outline,
+              size: 40,
+              color: AppColors.placeholder,
             ),
-            const SizedBox(height: 8),
-            Text(
-              'Please sign in or create an account to view your profile, orders, and saved addresses.',
-              style: AppTypography.bodySmall.copyWith(
-                color: AppColors.textSecondary,
-              ),
-              textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 20),
+          Text(
+            'Sign in required',
+            textAlign: TextAlign.center,
+            style: AppTypography.displaySmall,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Please sign in or create an account to view your profile, orders, and saved addresses.',
+            style: AppTypography.bodySmall.copyWith(
+              color: AppColors.textSecondary,
             ),
-            const SizedBox(height: 28),
-            ElevatedButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => const SignInScreen(returnOnSuccess: true),
-                  ),
-                );
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.black,
-                foregroundColor: AppColors.white,
-                minimumSize: const Size.fromHeight(48),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppRadius.sm),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 28),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const SignInScreen(returnOnSuccess: true),
                 ),
-                elevation: 0,
+              );
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.black,
+              foregroundColor: AppColors.white,
+              minimumSize: const Size.fromHeight(48),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadius.sm),
               ),
-              child: Text(
-                'SIGN IN',
-                style: AppTypography.button.copyWith(color: AppColors.white),
-              ),
+              elevation: 0,
             ),
-            const SizedBox(height: 4),
-            Wrap(
-              alignment: WrapAlignment.center,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Text(
-                  "Don't have an account? ",
-                  style: AppTypography.bodySmall.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
+            child: Text(
+              'SIGN IN',
+              style: AppTypography.button.copyWith(color: AppColors.white),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(
+                "Don't have an account? ",
+                style: AppTypography.bodySmall.copyWith(
+                  color: AppColors.textSecondary,
                 ),
-                InkWell(
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) =>
-                            const SignUpScreen(returnOnSuccess: true),
-                      ),
-                    );
-                  },
-                  child: MinTapArea(
-                    child: Text(
-                      'Sign Up',
-                      style: AppTypography.bodySmall.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
-                        decoration: TextDecoration.underline,
-                      ),
+              ),
+              InkWell(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const SignUpScreen(returnOnSuccess: true),
+                    ),
+                  );
+                },
+                child: MinTapArea(
+                  child: Text(
+                    'Sign Up',
+                    style: AppTypography.bodySmall.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                      decoration: TextDecoration.underline,
                     ),
                   ),
                 ),
-              ],
-            ),
-          ],
-        ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

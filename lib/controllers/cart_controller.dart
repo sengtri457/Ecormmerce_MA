@@ -9,9 +9,6 @@ import 'auth_controller.dart';
 import 'wishlist_controller.dart';
 
 class CartController extends ChangeNotifier {
-  static const _promoDroppedMessage =
-      'Cart changed — please re-apply promo code';
-
   final CartRepository _cartRepository;
   final PromotionRepository _promotionRepository;
   final AuthController _authController;
@@ -27,6 +24,10 @@ class CartController extends ChangeNotifier {
   final Map<String, int> _wantedQuantities = {};
   Future<void>? _lastRequest;
   PromotionValidation? _appliedPromo;
+
+  /// Waits for an item to be selected, as there is no subtotal to check.
+  String? _pausedPromoCode;
+  bool _isPromoRecheck = false;
   String? _promoFeedbackMessage;
   bool _isPromoError = false;
   bool _isValidatingPromo = false;
@@ -79,7 +80,10 @@ class CartController extends ChangeNotifier {
   PromotionValidation? get appliedPromo => _appliedPromo;
   String? get promoFeedbackMessage => _promoFeedbackMessage;
   bool get isPromoError => _isPromoError;
-  bool get wasPromoDropped => _promoFeedbackMessage == _promoDroppedMessage;
+
+  /// The code stopped working because the bag changed.
+  bool get wasPromoDropped =>
+      _isPromoRecheck && _isPromoError && _pausedPromoCode == null;
   bool get isValidatingPromo => _isValidatingPromo;
   bool get isLoading => _isLoading;
   bool get isMutating => _pendingChanges.isNotEmpty;
@@ -130,6 +134,7 @@ class CartController extends ChangeNotifier {
     // The next user must not wait for this user's requests.
     _lastRequest = null;
     _appliedPromo = null;
+    _pausedPromoCode = null;
     _promoFeedbackMessage = null;
     _isPromoError = false;
     _isValidatingPromo = false;
@@ -143,17 +148,19 @@ class CartController extends ChangeNotifier {
     _hasLoaded = true;
     _errorMessage = null;
     final promo = _appliedPromo;
+    final code = promo?.code ?? _pausedPromoCode;
     if (nextCart.isEmpty) {
       _appliedPromo = null;
+      _pausedPromoCode = null;
       _promoFeedbackMessage = null;
       _isPromoError = false;
-    } else if (promo != null &&
-        (nextCart.estimatedSubtotal <= 0 ||
+    } else if (code != null &&
+        (promo == null ||
             (nextCart.estimatedSubtotal - promo.evaluatedSubtotal).abs() >
                 0.009)) {
+      // The discount depends on the subtotal, so ask again.
       _appliedPromo = null;
-      _promoFeedbackMessage = _promoDroppedMessage;
-      _isPromoError = true;
+      unawaited(validatePromo(code, isRecheck: true));
     }
   }
 
@@ -335,8 +342,13 @@ class CartController extends ChangeNotifier {
     return const CartModel.empty();
   });
 
-  Future<PromotionValidation?> validatePromo(String rawCode) async {
+  Future<PromotionValidation?> validatePromo(
+    String rawCode, {
+    bool isRecheck = false,
+  }) async {
     if (!_authController.isLoggedIn) return null;
+    _isPromoRecheck = isRecheck;
+    _pausedPromoCode = null;
     final cleanCode = rawCode.trim().toUpperCase();
     if (cleanCode.isEmpty) {
       _appliedPromo = null;
@@ -347,6 +359,7 @@ class CartController extends ChangeNotifier {
     }
     if (_cart.estimatedSubtotal <= 0) {
       _appliedPromo = null;
+      _pausedPromoCode = cleanCode;
       _promoFeedbackMessage =
           'Select at least one available item to apply a promo code.';
       _isPromoError = true;
@@ -368,7 +381,9 @@ class CartController extends ChangeNotifier {
       );
       if (!_isSessionValid(requestUserId)) return null;
       if ((_cart.estimatedSubtotal - evaluatedSubtotal).abs() > 0.009) {
-        return null;
+        // The bag changed in the meantime.
+        if (_cart.isEmpty) return null;
+        return await validatePromo(cleanCode, isRecheck: isRecheck);
       }
       if (result.valid) {
         _appliedPromo = result;
@@ -400,6 +415,7 @@ class CartController extends ChangeNotifier {
 
   void clearPromo() {
     _appliedPromo = null;
+    _pausedPromoCode = null;
     _promoFeedbackMessage = null;
     _isPromoError = false;
     _safeNotify();

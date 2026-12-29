@@ -822,12 +822,23 @@ class FakeCartRepository implements CartRepository {
 }
 
 class FakePromotionRepository implements PromotionRepository {
+  /// When set, every code is refused with it.
+  String? rejection;
+
   @override
   Future<PromotionValidation> validatePromotion({
     required String code,
     required double subtotal,
   }) async {
     final normalized = code.trim().toUpperCase();
+    if (rejection case final message?) {
+      return PromotionValidation(
+        code: normalized,
+        valid: false,
+        evaluatedSubtotal: subtotal,
+        message: message,
+      );
+    }
     if (normalized == 'FIRST20') {
       final discount = subtotal < 20.0 ? subtotal : 20.0;
       return PromotionValidation(

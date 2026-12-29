@@ -7,7 +7,8 @@ import '../../../widgets/app_button.dart';
 
 /// Bottom bar with the chosen size and the Add to Bag button.
 class ProductBottomBar extends StatelessWidget {
-  final String selectedSize;
+  /// Null when a size still has to be picked.
+  final String? selectedSize;
   final bool isOneSize;
   final bool isOutOfStock;
   final bool isLoading;
@@ -34,6 +35,7 @@ class ProductBottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final size = selectedSize;
     final isBlocked = isUnavailable || isOutOfStock;
     final price = unitPrice;
 
@@ -66,9 +68,11 @@ class ProductBottomBar extends StatelessWidget {
                     ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 88),
                       child: Text(
-                        isOneSize || selectedSize.isEmpty
+                        size == null
+                            ? 'Size'
+                            : isOneSize || size.isEmpty
                             ? 'One size'
-                            : 'Size: $selectedSize',
+                            : 'Size: $size',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppTypography.headingSmall,

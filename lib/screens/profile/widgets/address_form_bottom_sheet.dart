@@ -10,25 +10,33 @@ import '../../../widgets/sheet_handle.dart';
 
 class AddressFormBottomSheet extends StatefulWidget {
   final UserAddress? existing;
+
+  /// Fills in the name and phone of a new address.
+  final UserProfile? profile;
   final Future<String?> Function(UserAddress draft) onSave;
 
   const AddressFormBottomSheet({
     super.key,
     this.existing,
+    this.profile,
     required this.onSave,
   });
 
   static Future<bool?> show(
     BuildContext context, {
     UserAddress? existing,
+    UserProfile? profile,
     required Future<String?> Function(UserAddress draft) onSave,
   }) {
     return showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) =>
-          AddressFormBottomSheet(existing: existing, onSave: onSave),
+      builder: (_) => AddressFormBottomSheet(
+        existing: existing,
+        profile: profile,
+        onSave: onSave,
+      ),
     );
   }
 
@@ -54,8 +62,12 @@ class _AddressFormBottomSheetState extends State<AddressFormBottomSheet> {
     super.initState();
     final e = widget.existing;
     _labelCtrl = TextEditingController(text: e?.label ?? '');
-    _recipientCtrl = TextEditingController(text: e?.recipientName ?? '');
-    _phoneCtrl = TextEditingController(text: e?.phone ?? '');
+    _recipientCtrl = TextEditingController(
+      text: e?.recipientName ?? widget.profile?.fullName ?? '',
+    );
+    _phoneCtrl = TextEditingController(
+      text: e?.phone ?? widget.profile?.phoneNumber ?? '',
+    );
     _streetCtrl = TextEditingController(text: e?.street ?? '');
     _cityCtrl = TextEditingController(text: e?.city ?? '');
     _countryCtrl = TextEditingController(text: e?.country ?? '');

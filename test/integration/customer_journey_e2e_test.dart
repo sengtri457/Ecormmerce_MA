@@ -68,10 +68,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(ProductDetailScreen), findsOneWidget);
 
-      // 2. Page opens on in-stock variant 'M'; guest signs in
-      expect(find.text('ONLY 5 LEFT'), findsOneWidget);
-
+      // 2. The size sheet starts on in-stock 'M'; guest signs in
       await tester.tap(find.textContaining('ADD TO BAG'));
+      await tester.pumpAndSettle();
+      expect(find.text('ONLY 5 LEFT'), findsOneWidget);
+      await tester.tap(find.text('ADD TO BAG'));
       await tester.pumpAndSettle();
       expect(find.byType(SignInScreen), findsOneWidget);
 
@@ -157,6 +158,7 @@ void main() {
         find.byType(TextFormField).first,
         'Need a different size',
       );
+      await tester.enterText(find.byType(TextFormField).last, 'dara@bkrt');
       await tester.tap(find.text('SUBMIT REFUND REQUEST'));
       await tester.pumpAndSettle();
       expect(find.text('REQUESTED'), findsOneWidget);

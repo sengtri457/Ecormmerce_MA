@@ -13,11 +13,20 @@ import 'wishlist/wishlist_screen.dart';
 class MainNavScreen extends StatefulWidget {
   const MainNavScreen({super.key});
 
+  /// Closes every pushed screen and shows the Home tab.
+  static void goHome(BuildContext context) {
+    Navigator.popUntil(context, (route) => route.isFirst);
+    _MainNavScreenState._current?._onTabTapped(0);
+  }
+
   @override
   State<MainNavScreen> createState() => _MainNavScreenState();
 }
 
 class _MainNavScreenState extends State<MainNavScreen> {
+  /// The one under the pushed screens, which cannot reach it by context.
+  static _MainNavScreenState? _current;
+
   int _currentIndex = 0;
   AuthController? _auth;
   late final List<Widget> _screens;
@@ -28,6 +37,7 @@ class _MainNavScreenState extends State<MainNavScreen> {
   @override
   void initState() {
     super.initState();
+    _current = this;
     _screens = [
       HomeScreen(scrollController: _scrollControllers[0]),
       CategoryScreen(
@@ -89,6 +99,7 @@ class _MainNavScreenState extends State<MainNavScreen> {
 
   @override
   void dispose() {
+    if (_current == this) _current = null;
     _auth?.removeListener(_onEmailLink);
     for (final controller in _scrollControllers) {
       controller.dispose();

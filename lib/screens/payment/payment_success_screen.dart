@@ -8,6 +8,7 @@ import '../../helpers/date_helper.dart';
 import '../../models/checkout_models.dart';
 import '../../models/payment_models.dart';
 import '../../widgets/app_button.dart';
+import '../main_nav_screen.dart';
 import '../orders/order_detail_screen.dart';
 import '../orders/widgets/order_overview.dart';
 
@@ -184,7 +185,7 @@ class PaymentSuccessScreen extends StatelessWidget {
                   if (onContinueShopping != null) {
                     onContinueShopping!();
                   } else {
-                    Navigator.popUntil(context, (route) => route.isFirst);
+                    MainNavScreen.goHome(context);
                   }
                 },
               ),

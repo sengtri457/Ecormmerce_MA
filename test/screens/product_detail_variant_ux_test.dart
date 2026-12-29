@@ -7,13 +7,19 @@ import 'package:ecormmerce_ma/screens/product/widgets/product_bottom_bar.dart';
 import 'package:ecormmerce_ma/screens/product/widgets/product_color_selector.dart';
 import 'package:ecormmerce_ma/screens/product/widgets/product_size_selector.dart';
 import 'package:ecormmerce_ma/screens/wishlist/widgets/size_picker_bottom_sheet.dart';
+import 'package:ecormmerce_ma/widgets/app_button.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/fake_app_dependencies.dart';
 
-Map<String, dynamic> _variant(String id, String color, String size, int stock) => {
+Map<String, dynamic> _variant(
+  String id,
+  String color,
+  String size,
+  int stock,
+) => {
   'id': id,
   'sku': id,
   'colorName': color,
@@ -22,20 +28,21 @@ Map<String, dynamic> _variant(String id, String color, String size, int stock) =
   'stockQuantity': stock,
 };
 
-Product _product([List<Map<String, dynamic>>? variants]) => Product.fromApiJson({
-  'id': 101,
-  'uuidId': 'prod-uuid-101',
-  'title': 'Structured Wool Blazer',
-  'brand': 'MA ATELIER',
-  'basePrice': 120.0,
-  'variants':
-      variants ??
-      [
-        _variant('black-s', 'Black', 'S', 0),
-        _variant('black-m', 'Black', 'M', 5),
-        _variant('ivory-l', 'Ivory', 'L', 4),
-      ],
-});
+Product _product([List<Map<String, dynamic>>? variants]) =>
+    Product.fromApiJson({
+      'id': 101,
+      'uuidId': 'prod-uuid-101',
+      'title': 'Structured Wool Blazer',
+      'brand': 'MA ATELIER',
+      'basePrice': 120.0,
+      'variants':
+          variants ??
+          [
+            _variant('black-s', 'Black', 'S', 0),
+            _variant('black-m', 'Black', 'M', 5),
+            _variant('ivory-l', 'Ivory', 'L', 4),
+          ],
+    });
 
 Future<void> _pumpScreen(
   WidgetTester tester,
@@ -70,6 +77,10 @@ void _selectColor(WidgetTester tester, String color) => tester
     .widget<ProductColorSelector>(find.byType(ProductColorSelector))
     .onColorSelected(color);
 
+void _selectSize(WidgetTester tester, String size) => tester
+    .widget<ProductSizeSelector>(find.byType(ProductSizeSelector))
+    .onSizeSelected(size);
+
 void main() {
   final sizePill = find.descendant(
     of: find.byType(ProductBottomBar),
@@ -79,11 +90,21 @@ void main() {
   FakeAppHarness harnessFor([Product? product]) =>
       buildFakeAppHarness(signedIn: true, products: [product ?? _product()]);
 
-  testWidgets('opens on the first in-stock variant', (tester) async {
-    await _pumpScreen(tester, harnessFor());
+  testWidgets('asks for a size before adding to the bag', (tester) async {
+    final harness = harnessFor();
+    await _pumpScreen(tester, harness);
+    expect(find.text('Size'), findsOneWidget);
+    expect(find.text('ONLY 5 LEFT'), findsNothing);
 
-    expect(find.textContaining('ADD TO BAG'), findsOneWidget);
+    await tester.tap(find.textContaining('ADD TO BAG'));
+    await tester.pumpAndSettle();
+    expect(harness.cartRepo.addItemCalls, 0);
+    // The wheel starts on a size that can be bought.
     expect(find.text('ONLY 5 LEFT'), findsOneWidget);
+    await tester.tap(find.widgetWithText(AppButton, 'ADD TO BAG'));
+    await tester.pumpAndSettle();
+    expect(harness.cartRepo.items.single.variantId, 'black-m');
+    expect(find.text('Size: M'), findsOneWidget);
   });
 
   testWidgets('a missing combination is UNAVAILABLE and cannot be added', (
@@ -92,6 +113,7 @@ void main() {
     final harness = harnessFor();
     await _pumpScreen(tester, harness);
 
+    _selectSize(tester, 'M');
     _selectColor(tester, 'Ivory');
     await tester.pumpAndSettle();
     await tester.tap(find.text('UNAVAILABLE'));
@@ -125,6 +147,8 @@ void main() {
     final harness = harnessFor();
     harness.cartRepo.addItemGate = Completer<void>();
     await _pumpScreen(tester, harness);
+    _selectSize(tester, 'M');
+    await tester.pump();
 
     final button = tester.getCenter(find.textContaining('ADD TO BAG'));
     await tester.tapAt(button);
@@ -198,12 +222,13 @@ void main() {
     expect(harness.cartRepo.items.single.variantId, 'ivory-l');
   });
 
-  testWidgets('a choice the fetched product lacks falls back to in stock', (
+  testWidgets('a choice the fetched product lacks is asked for again', (
     tester,
   ) async {
     final harness = await chooseWhileLoading(tester, 'Ivory', 'S');
 
-    expect(harness.cartRepo.items.single.variantId, 'black-m');
+    expect(harness.cartRepo.items, isEmpty);
+    expect(find.byType(SizePickerBottomSheet), findsOneWidget);
   });
 
   testWidgets('a failed detail request releases the lock', (tester) async {

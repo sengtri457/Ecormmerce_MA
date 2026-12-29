@@ -64,7 +64,9 @@ class ProductDetailScreen extends StatefulWidget {
 class _ProductDetailScreenState extends State<ProductDetailScreen> {
   late Product _product;
   late String _selectedColor;
-  late String _selectedSize;
+
+  /// Null until the shopper picks one of several sizes.
+  String? _selectedSize;
   final ScrollController _scrollController = ScrollController();
   Timer? _addedTimer;
   bool _justAdded = false;
@@ -89,18 +91,16 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     super.initState();
     _product = widget.product;
     _hasUserSelection = widget.keepInitialSelection;
-    _selectedColor = _product.colors.isNotEmpty
-        ? _product.colors.first.name
-        : 'Default';
-    _selectedSize = _product.sizes.isNotEmpty ? _product.sizes.first : 'M';
-    _selectFirstAvailableVariant();
+    _selectDefaults();
   }
 
-  void _selectFirstAvailableVariant() {
+  void _selectDefaults() {
     final variant = _product.firstAvailableVariant;
-    if (variant == null) return;
-    _selectedColor = variant.colorName;
-    _selectedSize = variant.size;
+    _selectedColor =
+        variant?.colorName ?? _product.colors.firstOrNull?.name ?? 'Default';
+    _selectedSize = _product.sizes.length > 1
+        ? null
+        : variant?.size ?? _product.sizes.firstOrNull ?? '';
   }
 
   @override
@@ -195,10 +195,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             (hadVariants ||
                 detail.findVariant(
                       colorName: _selectedColor,
-                      size: _selectedSize,
+                      size: _selectedSize ?? '',
                     ) !=
                     null);
-        if (!keepSelection) _selectFirstAvailableVariant();
+        if (!keepSelection) _selectDefaults();
       });
       // Without variants there is nothing on the page that can be bought.
       if (detailError != null && !detail.hasVariants) {
@@ -355,7 +355,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     );
   }
 
-  void _openSizePicker() async {
+  Future<void> _openSizePicker({bool addToBag = false}) async {
     // List data has no variants yet, so the sheet would offer made-up sizes.
     if (_isLoadingDetail) return;
     final result = await SizePickerBottomSheet.showForVariant(
@@ -363,7 +363,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       product: _product,
       initialSize: _selectedSize,
       initialColor: _selectedColor,
-      confirmButtonText: 'SELECT SIZE',
+      requireInStock: addToBag,
+      confirmButtonText: addToBag ? 'ADD TO BAG' : 'SELECT SIZE',
     );
     if (result == null || !mounted) return;
     setState(() {
@@ -374,6 +375,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           ? ''
           : result.color;
     });
+    if (addToBag) await _handleAddToCart(_product, result.variant);
   }
 
   Future<void> _openRateBottomSheet(Product currentProduct) async {
@@ -756,26 +758,35 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             size,
     };
 
-    final selectedVariant = _product.findVariant(
-      colorName: _selectedColor,
-      size: _selectedSize,
+    final selectedSize = _selectedSize;
+    final needsSize = _product.hasVariants && selectedSize == null;
+    final selectedVariant = selectedSize == null
+        ? null
+        : _product.findVariant(colorName: _selectedColor, size: selectedSize);
+    final effectivePrice = _product.effectivePriceFor(
+      needsSize ? _product.firstAvailableVariant : selectedVariant,
     );
-    final effectivePrice = _product.effectivePriceFor(selectedVariant);
-    final isOutOfStock = selectedVariant != null && !selectedVariant.inStock;
+    final isOutOfStock = needsSize
+        ? unavailableSizes.length == _product.sizes.length
+        : selectedVariant != null && !selectedVariant.inStock;
 
     return Scaffold(
       backgroundColor: AppColors.background,
       bottomNavigationBar: ProductBottomBar(
-        selectedSize: _selectedSize,
+        selectedSize: selectedSize,
         isOneSize: isOneSize,
         isOutOfStock: isOutOfStock,
         isLoading: _isLoadingDetail || _isAddingToBag,
         isSuccess: _justAdded,
         unitPrice: effectivePrice,
         isUnavailable:
-            (_product.hasVariants || _detailFailed) && selectedVariant == null,
+            !needsSize &&
+            (_product.hasVariants || _detailFailed) &&
+            selectedVariant == null,
         onOpenSizePicker: _openSizePicker,
-        onAddToBag: () => _handleAddToCart(_product, selectedVariant),
+        onAddToBag: needsSize
+            ? () => _openSizePicker(addToBag: true)
+            : () => _handleAddToCart(_product, selectedVariant),
       ),
       body: CustomScrollView(
         controller: _scrollController,
@@ -806,7 +817,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   ProductSizeSelector(
                     sizes: _product.sizes,
                     unavailableSizes: unavailableSizes,
-                    selectedSize: _selectedSize,
+                    selectedSize: selectedSize ?? '',
                     isOneSize: isOneSize,
                     isLoading: _isLoadingDetail,
                     onSizeSelected: (size) => setState(() {

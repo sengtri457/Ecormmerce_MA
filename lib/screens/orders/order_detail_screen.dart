@@ -15,6 +15,7 @@ import '../../repositories/order_repository.dart';
 import '../../repositories/refund_repository.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_wireframe.dart';
+import '../main_nav_screen.dart';
 import '../payment/khqr_payment_screen.dart';
 import '../product/product_detail_screen.dart';
 import '../refunds/refund_request_screen.dart';
@@ -26,11 +27,15 @@ class OrderDetailScreen extends StatefulWidget {
   final CheckoutOrder? initialOrder;
   final DateTime Function()? clock;
 
+  /// Called when the order was paid, cancelled or refunded here.
+  final VoidCallback? onChanged;
+
   const OrderDetailScreen({
     super.key,
     required this.orderId,
     this.initialOrder,
     this.clock,
+    this.onChanged,
   });
 
   @override
@@ -41,7 +46,6 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   OrderController? _orderController;
   RefundController? _refundController;
   bool _didInit = false;
-  bool _didMutate = false;
   bool _canFetchOrders = false;
   bool _canFetchRefunds = false;
 
@@ -102,7 +106,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
       ),
     );
     if (!mounted) return;
-    _didMutate = true;
+    widget.onChanged?.call();
     await _refreshAll();
   }
 
@@ -122,18 +126,20 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     OrderDetail detail, {
     RefundModel? initialRefund,
   }) async {
-    final result = await Navigator.push<bool>(
+    var changed = false;
+    await Navigator.push(
       context,
       MaterialPageRoute(
         builder: (_) => RefundRequestScreen(
           order: detail,
           initialRefund: initialRefund,
           clock: widget.clock,
+          onChanged: () => changed = true,
         ),
       ),
     );
-    if (result == true && mounted) {
-      _didMutate = true;
+    if (changed && mounted) {
+      widget.onChanged?.call();
       await _refreshAll();
     }
   }
@@ -159,7 +165,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     if (!mounted) return;
 
     if (updated != null) {
-      _didMutate = true;
+      widget.onChanged?.call();
       if (authController.isLoggedIn && config.hasSupabaseConfig) {
         authController.refreshProfile();
       }
@@ -195,122 +201,113 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     final orderController = _orderController!;
     final refundController = _refundController!;
 
-    return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) {
-          Navigator.pop(context, _didMutate);
-        }
-      },
-      child: Scaffold(
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
         backgroundColor: AppColors.background,
-        appBar: AppBar(
-          backgroundColor: AppColors.background,
-          elevation: 0,
-          centerTitle: true,
-          leading: IconButton(
-            icon: const Icon(
-              Icons.arrow_back_ios_new,
-              color: AppColors.black,
-              size: 18,
-            ),
-            tooltip: 'Back',
-            onPressed: () => Navigator.pop(context, _didMutate),
+        elevation: 0,
+        centerTitle: true,
+        leading: IconButton(
+          icon: const Icon(
+            Icons.arrow_back_ios_new,
+            color: AppColors.black,
+            size: 18,
           ),
-          title: Text(
-            'ORDER DETAILS',
-            style: AppTypography.headingSmall.copyWith(
-              letterSpacing: 1.6,
-              fontWeight: FontWeight.w700,
-              fontSize: 15,
-            ),
+          tooltip: 'Back',
+          onPressed: () => Navigator.maybePop(context),
+        ),
+        title: Text(
+          'ORDER DETAILS',
+          style: AppTypography.headingSmall.copyWith(
+            letterSpacing: 1.6,
+            fontWeight: FontWeight.w700,
+            fontSize: 15,
           ),
         ),
-        body: ListenableBuilder(
-          listenable: Listenable.merge([orderController, refundController]),
-          builder: (context, _) {
-            final detail = orderController.selectedOrder;
-            final refund = refundController.currentRefund;
+      ),
+      body: ListenableBuilder(
+        listenable: Listenable.merge([orderController, refundController]),
+        builder: (context, _) {
+          final detail = orderController.selectedOrder;
+          final refund = refundController.currentRefund;
 
-            if (orderController.isLoadingDetail && detail == null) {
-              return AppWireframe.list();
-            }
+          if (orderController.isLoadingDetail && detail == null) {
+            return AppWireframe.list();
+          }
 
-            if (detail == null && orderController.detailError != null) {
-              return _buildErrorState(orderController.detailError!);
-            }
+          if (detail == null && orderController.detailError != null) {
+            return _buildErrorState(orderController.detailError!);
+          }
 
-            final now = (widget.clock ?? DateTime.now)();
+          final now = (widget.clock ?? DateTime.now)();
 
-            return RefreshIndicator(
-              color: AppColors.black,
-              onRefresh: _refreshAll,
-              child: OrderPageBody(
-                children: [
-                  if (detail == null)
-                    Text(
-                      'Order ${widget.orderId}',
-                      style: AppTypography.titleLarge,
-                    )
-                  else ...[
-                    if (orderController.detailError case final error?)
-                      _buildStaleNotice(error),
-                    ..._buildHeader(detail),
-                    if (detail.canPayNow(now: now)) ...[
-                      const SizedBox(height: 20),
-                      AppButton(
-                        text: 'PAY NOW',
-                        onPressed: () => _openPayNow(detail),
-                      ),
-                    ],
-                    if (refund != null) ...[
-                      const SizedBox(height: 20),
-                      _buildRefundBanner(refund),
-                      const SizedBox(height: 10),
-                      AppButton.outlined(
-                        text: 'VIEW REFUND STATUS',
-                        onPressed: () =>
-                            _openRefundScreen(detail, initialRefund: refund),
-                      ),
-                    ],
-                    if (detail.items.isNotEmpty)
-                      OrderItemsSection(
-                        order: detail,
-                        onOpenItem: _openProduct,
-                        onReviewItem: (item) =>
-                            _openProduct(item, openReview: true),
-                      ),
-                    OrderPaymentSection(order: detail),
-                    if (detail.shippingAddress != null)
-                      OrderAddressSection(address: detail.shippingAddress!),
-                    _buildInfoSection(detail),
-                    const SizedBox(height: 16),
-                    if (detail.statusHistory.isNotEmpty)
-                      _buildUpdatesSection(detail.statusHistory),
-                  ],
-                  _buildRefundSection(
-                    settings.refundSummaryFor(
-                      isCashOnDelivery: detail?.isCashOnDelivery ?? false,
+          return RefreshIndicator(
+            color: AppColors.black,
+            onRefresh: _refreshAll,
+            child: OrderPageBody(
+              children: [
+                if (detail == null)
+                  Text(
+                    'Order ${widget.orderId}',
+                    style: AppTypography.titleLarge,
+                  )
+                else ...[
+                  if (orderController.detailError case final error?)
+                    _buildStaleNotice(error),
+                  ..._buildHeader(detail, now),
+                  if (detail.canPayNow(now: now)) ...[
+                    const SizedBox(height: 20),
+                    AppButton(
+                      text: 'PAY NOW',
+                      onPressed: () => _openPayNow(detail),
                     ),
-                    detail,
-                    refund,
-                    now,
-                  ),
-                  const SizedBox(height: 16),
-                  AppButton.outlined(
-                    text: 'CONTINUE SHOPPING',
-                    onPressed: () =>
-                        Navigator.popUntil(context, (route) => route.isFirst),
-                  ),
-                  if (detail != null && detail.canCancel) ...[
-                    const SizedBox(height: 8),
-                    _buildCancelButton(detail),
                   ],
+                  if (refund != null) ...[
+                    const SizedBox(height: 20),
+                    _buildRefundBanner(refund),
+                    const SizedBox(height: 10),
+                    AppButton.outlined(
+                      text: 'VIEW REFUND STATUS',
+                      onPressed: () =>
+                          _openRefundScreen(detail, initialRefund: refund),
+                    ),
+                  ],
+                  if (detail.items.isNotEmpty)
+                    OrderItemsSection(
+                      order: detail,
+                      onOpenItem: _openProduct,
+                      onReviewItem: (item) =>
+                          _openProduct(item, openReview: true),
+                    ),
+                  OrderPaymentSection(order: detail),
+                  if (detail.shippingAddress != null)
+                    OrderAddressSection(address: detail.shippingAddress!),
+                  _buildInfoSection(detail),
+                  const SizedBox(height: 16),
+                  if (detail.statusHistory.isNotEmpty)
+                    _buildUpdatesSection(detail.statusHistory),
                 ],
-              ),
-            );
-          },
-        ),
+                _buildRefundSection(
+                  settings.refundSummaryFor(
+                    isCashOnDelivery: detail?.isCashOnDelivery ?? false,
+                  ),
+                  detail,
+                  refund,
+                  now,
+                ),
+                const SizedBox(height: 16),
+                AppButton.outlined(
+                  text: 'CONTINUE SHOPPING',
+                  onPressed: () => MainNavScreen.goHome(context),
+                ),
+                if (detail != null && detail.canCancel) ...[
+                  const SizedBox(height: 8),
+                  _buildCancelButton(detail),
+                ],
+              ],
+            ),
+          );
+        },
       ),
     );
   }
@@ -336,9 +333,16 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     ),
   );
 
-  List<Widget> _buildHeader(OrderDetail detail) {
+  List<Widget> _buildHeader(OrderDetail detail, DateTime now) {
     // The one thing to know at this point; the rest is under Order info.
     final String? next = switch (detail) {
+      OrderDetail(
+        status: OrderStatus.paymentPending,
+        :final paymentExpiresAt?,
+      ) =>
+        detail.canPayNow(now: now)
+            ? 'Pay before ${TimeOfDay.fromDateTime(paymentExpiresAt.toLocal()).format(context)}, or it will be cancelled.'
+            : 'The time to pay has passed. This order will be cancelled.',
       _ when detail.hasVisibleEstimatedShipDate =>
         'Estimated ship date: ${DateHelper.formatIso(detail.estimatedShipDate)}',
       _ when detail.isCashDue => 'Pay the courier in cash when it arrives.',

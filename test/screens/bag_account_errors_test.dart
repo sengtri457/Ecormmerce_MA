@@ -211,7 +211,7 @@ void main() {
     final harness = buildFakeAppHarness(
       signedIn: true,
       initialWishlistItems: [
-        WishlistItem.fromProduct(defaultFakeProducts().first),
+        WishlistItem.fromProduct(defaultFakeProducts().last),
       ],
     );
     harness.cartRepo.addItemError = _offline;

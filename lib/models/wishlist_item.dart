@@ -113,6 +113,10 @@ class WishlistItem {
     return colors;
   }
 
+  /// True when the shopper has to say which one they want.
+  bool get hasOptions =>
+      availableSizes.length > 1 || availableColors.length > 1;
+
   double effectivePriceFor(ProductVariant? variant) {
     return variant?.priceOverride ?? basePrice;
   }
@@ -161,10 +165,7 @@ class WishlistItem {
       }
     }
 
-    return variants.firstWhere(
-      (v) => v.inStock,
-      orElse: () => variants.first,
-    );
+    return variants.firstWhere((v) => v.inStock, orElse: () => variants.first);
   }
 
   Product toProduct() {

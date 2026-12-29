@@ -73,6 +73,7 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
     final saved = await AddressFormBottomSheet.show(
       context,
       existing: existing,
+      profile: AppScope.of(context).authController.userProfile,
       onSave: (draft) async {
         if (existing != null) {
           final updated = await controller.updateAddress(existing.id, draft);

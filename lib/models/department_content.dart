@@ -5,6 +5,8 @@ class HeroBannerSlide {
   final String image;
   final bool isAsset;
   final String fallback;
+
+  /// Empty when the slide leads nowhere.
   final String cta;
   final String category;
 

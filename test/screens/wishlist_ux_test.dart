@@ -23,7 +23,8 @@ Future<FakeAppHarness> _pumpWishlistTab(WidgetTester tester) async {
   final harness = buildFakeAppHarness(
     signedIn: true,
     initialWishlistItems: [
-      WishlistItem.fromProduct(defaultFakeProducts().first),
+      // Has one size, so it can be added at once.
+      WishlistItem.fromProduct(defaultFakeProducts().last),
     ],
   );
   await tester.pumpWidget(
@@ -145,6 +146,6 @@ void main() {
 
     await tester.tap(find.text('UNDO'));
     await tester.pumpAndSettle();
-    expect(harness.wishlistRepo.items.single.productId, 101);
+    expect(harness.wishlistRepo.items.single.productId, 102);
   });
 }

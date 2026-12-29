@@ -15,6 +15,7 @@ import '../../models/payment_models.dart';
 import '../../repositories/payment_repository.dart';
 import '../../services/khqr_payload_service.dart';
 import '../../widgets/app_button.dart';
+import '../main_nav_screen.dart';
 import '../orders/widgets/cancel_order_dialog.dart';
 import 'payment_success_screen.dart';
 
@@ -107,12 +108,14 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
   /// mounted for its exit animation. Navigating then would pop other screens.
   bool get _isRouteActive => ModalRoute.of(context)?.isActive ?? false;
 
+  String _timeOf(DateTime date) =>
+      TimeOfDay.fromDateTime(date.toLocal()).format(context);
+
   Future<void> _confirmLeave(KhqrPayment payment) async {
     final expiresAt = payment.expiresAt;
     final reserved = expiresAt == null
         ? 'is reserved for a limited time'
-        : 'is reserved until '
-              '${TimeOfDay.fromDateTime(expiresAt.toLocal()).format(context)}';
+        : 'is reserved until ${_timeOf(expiresAt)}';
     final leave = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -521,9 +524,17 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
             text: 'PAY LATER & RETURN TO STORE',
             onPressed: () {
               controller.stopPolling();
-              Navigator.popUntil(context, (route) => route.isFirst);
+              MainNavScreen.goHome(context);
             },
           ),
+          if (payment.expiresAt case final expiresAt?) ...[
+            const SizedBox(height: 6),
+            Text(
+              'Your order is held until ${_timeOf(expiresAt)}. Pay from Profile > Order History.',
+              textAlign: TextAlign.center,
+              style: AppTypography.bodySmall,
+            ),
+          ],
           const SizedBox(height: 12),
           AppButton.outlined(
             text: 'CANCEL ORDER',

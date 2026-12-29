@@ -152,6 +152,9 @@ class _WishlistScreenState extends State<WishlistScreen> {
         item.resolveVariant(size: selection?.size, colorName: selection?.color);
   }
 
+  bool _needsChoice(WishlistItem item) =>
+      item.hasOptions && !_selectedVariants.containsKey(item.productId);
+
   bool _isOutOfStock(WishlistItem item) =>
       item.variants.isNotEmpty &&
       !(_resolveVariantForItem(item)?.inStock ?? false);
@@ -247,10 +250,15 @@ class _WishlistScreenState extends State<WishlistScreen> {
     final cart = AppScope.of(context).cartController;
     int addedCount = 0;
     int outOfStockCount = 0;
+    final undecided = <int>{};
     String? failure;
     setState(() => _isBulkAdding = true);
     try {
       for (final item in targets) {
+        if (_needsChoice(item) && !_isOutOfStock(item)) {
+          undecided.add(item.productId);
+          continue;
+        }
         final ok = await _dispatchAddToBag(item);
         if (ok) {
           addedCount++;
@@ -268,6 +276,8 @@ class _WishlistScreenState extends State<WishlistScreen> {
     final message = [
       if (addedCount > 0) 'Added $addedCount item(s) to your bag.',
       if (outOfStockCount > 0) '$outOfStockCount out of stock.',
+      if (undecided.isNotEmpty)
+        'Choose a size for ${undecided.length} item(s) first.',
       ?failure,
     ].join(' ');
 
@@ -295,7 +305,9 @@ class _WishlistScreenState extends State<WishlistScreen> {
 
     if (selected.isNotEmpty) {
       setState(() {
-        _selectedItemIds.clear();
+        _selectedItemIds
+          ..clear()
+          ..addAll(undecided);
       });
     }
   }
@@ -614,7 +626,9 @@ class _WishlistScreenState extends State<WishlistScreen> {
 
                           return WishlistItemCard(
                             item: item,
-                            selectedVariant: resolvedVariant,
+                            selectedVariant: _needsChoice(item)
+                                ? null
+                                : resolvedVariant,
                             isSelected: isSelected,
                             onTap: () {
                               Navigator.push(
