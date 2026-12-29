@@ -92,7 +92,7 @@ class _SignInScreenState extends State<SignInScreen> {
       SnackBar(
         content: Text(
           sent
-              ? 'Password reset instructions sent to $email.'
+              ? 'We sent a reset link to $email. Open it on this device.'
               : (auth.errorMessage ?? 'Unable to send reset email.'),
         ),
         backgroundColor: sent ? AppColors.black : AppColors.alertRed,

@@ -214,10 +214,11 @@ class ApiClient {
       );
     }
 
-    return ApiException(
+    // Dio's own message is written for developers.
+    return const ApiException(
       statusCode: 0,
       errorCode: 'NETWORK_ERROR',
-      message: e.message ?? 'Unable to connect to server.',
+      message: ApiException.connectionMessage,
     );
   }
 }

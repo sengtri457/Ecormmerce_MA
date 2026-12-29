@@ -106,6 +106,24 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
     AddressController controller,
     UserAddress address,
   ) async {
+    // The backend keeps the default address, so say what to do instead.
+    if (address.isDefault) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              controller.addresses.length == 1
+                  ? 'This is your only address. Edit it, or add another one first.'
+                  : 'This is your default address. Set another one as default first.',
+              style: AppTypography.bodySmall.copyWith(color: AppColors.white),
+            ),
+            backgroundColor: AppColors.black,
+          ),
+        );
+      return;
+    }
+
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(

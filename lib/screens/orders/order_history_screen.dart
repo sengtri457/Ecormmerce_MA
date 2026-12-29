@@ -10,6 +10,7 @@ import '../../models/order_models.dart';
 import '../../repositories/order_repository.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_wireframe.dart';
+import '../../widgets/load_more_footer.dart';
 import '../auth/sign_in_screen.dart';
 import 'order_detail_screen.dart';
 
@@ -79,10 +80,21 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
 
   void _onScroll() {
     if (!_scrollController.hasClients) return;
+    if (_controller?.loadMoreError != null) return;
     final position = _scrollController.position;
     if (position.pixels >= position.maxScrollExtent - 200) {
       _controller?.loadMore();
     }
+  }
+
+  Future<void> _refresh(OrderController controller) async {
+    await controller.loadOrders();
+    // With no orders on screen, the error page already says this.
+    final error = controller.errorMessage;
+    if (!mounted || error == null || controller.orders.isEmpty) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(error)));
   }
 
   Future<void> _signInToOrders() async {
@@ -240,7 +252,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
 
     return RefreshIndicator(
       color: AppColors.black,
-      onRefresh: () => controller.loadOrders(),
+      onRefresh: () => _refresh(controller),
       child: ListView.separated(
         controller: _scrollController,
         physics: const AlwaysScrollableScrollPhysics(),
@@ -352,19 +364,10 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
   }
 
   Widget _buildPaginationFooter(OrderController controller) {
-    if (controller.isLoadingMore) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 16),
-        child: Center(
-          child: SizedBox(
-            width: 22,
-            height: 22,
-            child: CircularProgressIndicator(
-              color: AppColors.black,
-              strokeWidth: 2,
-            ),
-          ),
-        ),
+    if (controller.isLoadingMore || controller.loadMoreError != null) {
+      return LoadMoreFooter(
+        error: controller.loadMoreError,
+        onRetry: controller.loadMore,
       );
     }
     return Padding(

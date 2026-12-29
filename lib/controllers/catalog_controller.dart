@@ -36,6 +36,7 @@ class CatalogController extends ChangeNotifier {
   int _nextPage = 0;
   int _totalElements = 0;
   String? _errorMessage;
+  String? _loadMoreError;
   CatalogProductQuery _query = const CatalogProductQuery();
   // Monotonic token: any response whose token != _requestGeneration is stale
   // (query changed while it was in flight) and must be discarded.
@@ -55,6 +56,9 @@ class CatalogController extends ChangeNotifier {
   int get nextPage => _nextPage;
   int get totalElements => _totalElements;
   String? get errorMessage => _errorMessage;
+
+  /// Why the next page did not load. Scrolling does not retry it.
+  String? get loadMoreError => _loadMoreError;
   CatalogProductQuery get query => _query;
 
   Future<void> initialize({CatalogProductQuery? initialQuery}) async {
@@ -83,6 +87,7 @@ class CatalogController extends ChangeNotifier {
     final generation = ++_requestGeneration;
     _isLoading = true;
     _isLoadingMore = false;
+    _loadMoreError = null;
     _errorMessage = null;
     _safeNotify();
 
@@ -111,7 +116,7 @@ class CatalogController extends ChangeNotifier {
     if (_debounceTimer?.isActive ?? false) return;
     final generation = _requestGeneration;
     _isLoadingMore = true;
-    _errorMessage = null;
+    _loadMoreError = null;
     _safeNotify();
 
     try {
@@ -128,7 +133,7 @@ class CatalogController extends ChangeNotifier {
       _totalElements = response.totalElements;
     } catch (e) {
       if (generation != _requestGeneration) return;
-      _errorMessage = _formatError(e);
+      _loadMoreError = _formatError(e);
     } finally {
       if (generation == _requestGeneration) {
         _isLoadingMore = false;

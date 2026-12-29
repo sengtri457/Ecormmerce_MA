@@ -56,6 +56,9 @@ class _TestAuthRepo implements AuthRepository {
   Future<void> resetPasswordForEmail(String email) async {}
 
   @override
+  Future<void> updatePassword(String password) async {}
+
+  @override
   Future<void> signOut() async {
     _user = null;
     _ctrl.add(null);
@@ -243,14 +246,12 @@ void main() {
     expect(find.text('DEFAULT'), findsOneWidget);
     expect(find.text('OFFICE'), findsOneWidget);
 
-    // Attempt to delete default address -> 409 conflict snackbar
+    // The backend refuses to delete the default address, so nothing is sent.
     await tester.tap(find.text('DELETE').first);
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(ElevatedButton, 'DELETE'));
     await tester.pumpAndSettle();
     expect(
       find.text(
-        'Please set another address as default before deleting this address.',
+        'This is your default address. Set another one as default first.',
       ),
       findsOneWidget,
     );

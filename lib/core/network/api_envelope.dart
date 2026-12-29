@@ -85,6 +85,9 @@ class PaginationResponse<T> {
 }
 
 class ApiException implements Exception {
+  static const String connectionMessage =
+      'Unable to reach the server. Check your internet connection and try again.';
+
   final int statusCode;
   final String errorCode;
   final String message;

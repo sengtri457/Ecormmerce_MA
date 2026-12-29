@@ -137,7 +137,7 @@ void main() {
       expect(isEnabled(tester, minus), isFalse);
     });
 
-    testWidgets('a second tap waits for the first; checkout waits too', (
+    testWidgets('fast taps all count, one request at a time; checkout waits', (
       tester,
     ) async {
       await pump(
@@ -157,9 +157,15 @@ void main() {
         isTrue,
       );
 
+      // The screen is ahead of the server.
+      expect(find.text('3'), findsOneWidget);
+      expect(quantity(), 1);
+
       gate.complete();
       await tester.pumpAndSettle();
-      expect(quantity(), 2);
+      expect(quantity(), 3);
+      expect(harness.cartRepo.items.single.quantity, 3);
+      expect(harness.cartRepo.updateItemCalls, 2);
       expect(buttonStartingWith('PROCEED TO CHECKOUT'), findsOneWidget);
     });
 

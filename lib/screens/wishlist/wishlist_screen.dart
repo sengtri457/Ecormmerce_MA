@@ -10,6 +10,7 @@ import '../../models/wishlist_item.dart';
 import '../../repositories/wishlist_repository.dart';
 import '../../widgets/app_wireframe.dart';
 import '../../widgets/app_button.dart';
+import '../../widgets/load_more_footer.dart';
 import '../../widgets/min_tap_area.dart';
 import '../../widgets/sticky_bottom_bar.dart';
 import '../auth/sign_in_screen.dart';
@@ -83,9 +84,11 @@ class _WishlistScreenState extends State<WishlistScreen> {
 
   void _onScroll() {
     if (!_scrollController.hasClients) return;
+    final wishlist = AppScope.of(context).wishlistController;
+    if (wishlist.loadMoreError != null) return;
     if (_scrollController.position.pixels >=
         _scrollController.position.maxScrollExtent - 240) {
-      AppScope.of(context).wishlistController.loadMore();
+      wishlist.loadMore();
     }
   }
 
@@ -149,13 +152,15 @@ class _WishlistScreenState extends State<WishlistScreen> {
         item.resolveVariant(size: selection?.size, colorName: selection?.color);
   }
 
+  bool _isOutOfStock(WishlistItem item) =>
+      item.variants.isNotEmpty &&
+      !(_resolveVariantForItem(item)?.inStock ?? false);
+
   Future<bool> _dispatchAddToBag(WishlistItem item) async {
     final selection = _selectedVariants[item.productId];
     final variant = _resolveVariantForItem(item);
 
-    if (item.variants.isNotEmpty && (variant == null || !variant.inStock)) {
-      return false;
-    }
+    if (_isOutOfStock(item)) return false;
 
     final size =
         variant?.size ??
@@ -189,15 +194,12 @@ class _WishlistScreenState extends State<WishlistScreen> {
     final added = await _dispatchAddToBag(item);
     if (!mounted) return;
     if (!added) {
-      final variant = _resolveVariantForItem(item);
-      final isOos =
-          item.variants.isNotEmpty && (variant == null || !variant.inStock);
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(
             content: Text(
-              isOos
+              _isOutOfStock(item)
                   ? 'Selected size/color is currently out of stock.'
                   : (deps.cartController.errorMessage ??
                         'Unable to add item to bag.'),
@@ -242,16 +244,20 @@ class _WishlistScreenState extends State<WishlistScreen> {
         .toList();
     final targets = selected.isEmpty ? items : selected;
 
+    final cart = AppScope.of(context).cartController;
     int addedCount = 0;
-    int skippedCount = 0;
+    int outOfStockCount = 0;
+    String? failure;
     setState(() => _isBulkAdding = true);
     try {
       for (final item in targets) {
         final ok = await _dispatchAddToBag(item);
         if (ok) {
           addedCount++;
+        } else if (_isOutOfStock(item)) {
+          outOfStockCount++;
         } else {
-          skippedCount++;
+          failure = cart.errorMessage ?? 'Some items could not be added.';
         }
       }
     } finally {
@@ -259,15 +265,11 @@ class _WishlistScreenState extends State<WishlistScreen> {
     }
 
     if (!mounted) return;
-    final String message;
-    if (addedCount == 0 && skippedCount > 0) {
-      message = 'Selected items are currently out of stock.';
-    } else if (skippedCount > 0) {
-      message =
-          'Added $addedCount item(s) to bag ($skippedCount out of stock skipped)';
-    } else {
-      message = 'Added $addedCount item(s) to your bag';
-    }
+    final message = [
+      if (addedCount > 0) 'Added $addedCount item(s) to your bag.',
+      if (outOfStockCount > 0) '$outOfStockCount out of stock.',
+      ?failure,
+    ].join(' ');
 
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -277,7 +279,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
             message,
             style: AppTypography.bodySmall.copyWith(color: AppColors.white),
           ),
-          backgroundColor: addedCount == 0
+          backgroundColor: addedCount == 0 || failure != null
               ? AppColors.alertRed
               : AppColors.black,
           persist: false,
@@ -585,7 +587,11 @@ class _WishlistScreenState extends State<WishlistScreen> {
                           bottom: MediaQuery.paddingOf(context).bottom + 20,
                         ),
                         itemCount:
-                            items.length + (wishlist.isLoadingMore ? 1 : 0),
+                            items.length +
+                            (wishlist.isLoadingMore ||
+                                    wishlist.loadMoreError != null
+                                ? 1
+                                : 0),
                         separatorBuilder: (_, _) => const Divider(
                           color: AppColors.border,
                           height: 1,
@@ -594,14 +600,9 @@ class _WishlistScreenState extends State<WishlistScreen> {
                         ),
                         itemBuilder: (context, index) {
                           if (index >= items.length) {
-                            return const Padding(
-                              padding: EdgeInsets.symmetric(vertical: 16),
-                              child: Center(
-                                child: CircularProgressIndicator(
-                                  color: AppColors.black,
-                                  strokeWidth: 2,
-                                ),
-                              ),
+                            return LoadMoreFooter(
+                              error: wishlist.loadMoreError,
+                              onRetry: wishlist.loadMore,
                             );
                           }
 
