@@ -141,6 +141,8 @@ class UserProfile {
   final String avatarUrl;
   final String tier;
   final String role;
+  final String authProvider;
+  final List<String> linkedProviders;
   final bool active;
   final int ordersCount;
   final int wishlistCount;
@@ -156,6 +158,8 @@ class UserProfile {
     required this.avatarUrl,
     required this.tier,
     this.role = 'ROLE_CUSTOMER',
+    this.authProvider = 'EMAIL',
+    this.linkedProviders = const ['EMAIL'],
     this.active = true,
     required this.ordersCount,
     required this.wishlistCount,
@@ -163,6 +167,12 @@ class UserProfile {
     this.addresses = const [],
     this.paymentMethods = const [],
   }) : addressesCount = addressesCount ?? addresses.length;
+
+  bool get hasPasswordLogin =>
+      linkedProviders.any((p) => p.trim().toUpperCase() == 'EMAIL');
+
+  bool get isGoogleLinked =>
+      linkedProviders.any((p) => p.trim().toUpperCase() == 'GOOGLE');
 
   UserProfile copyWith({
     String? id,
@@ -172,6 +182,8 @@ class UserProfile {
     String? avatarUrl,
     String? tier,
     String? role,
+    String? authProvider,
+    List<String>? linkedProviders,
     bool? active,
     int? ordersCount,
     int? wishlistCount,
@@ -187,6 +199,8 @@ class UserProfile {
       avatarUrl: avatarUrl ?? this.avatarUrl,
       tier: tier ?? this.tier,
       role: role ?? this.role,
+      authProvider: authProvider ?? this.authProvider,
+      linkedProviders: linkedProviders ?? this.linkedProviders,
       active: active ?? this.active,
       ordersCount: ordersCount ?? this.ordersCount,
       wishlistCount: wishlistCount ?? this.wishlistCount,
@@ -204,6 +218,28 @@ class UserProfile {
         .map((a) => UserAddress.fromJson(a))
         .toList();
 
+    final rawAuthProvider = (json['authProvider'] as String?)?.trim() ?? '';
+    final authProvider = rawAuthProvider.isEmpty
+        ? 'EMAIL'
+        : rawAuthProvider.toUpperCase();
+
+    final rawLinked = json['linkedProviders'];
+    final normalizedLinked = <String>{};
+    if (rawLinked is List) {
+      for (final entry in rawLinked) {
+        final token = entry?.toString().trim().toUpperCase() ?? '';
+        if (token.isNotEmpty) normalizedLinked.add(token);
+      }
+    } else if (rawLinked is String && rawLinked.trim().isNotEmpty) {
+      for (final entry in rawLinked.split(',')) {
+        final token = entry.trim().toUpperCase();
+        if (token.isNotEmpty) normalizedLinked.add(token);
+      }
+    }
+    if (normalizedLinked.isEmpty) {
+      normalizedLinked.add(authProvider);
+    }
+
     return UserProfile(
       id: json['id'] as String? ?? '',
       fullName: json['fullName'] as String? ?? '',
@@ -212,6 +248,8 @@ class UserProfile {
       avatarUrl: json['avatarUrl'] as String? ?? '',
       tier: json['tier'] as String? ?? 'Member',
       role: json['role'] as String? ?? 'ROLE_CUSTOMER',
+      authProvider: authProvider,
+      linkedProviders: List.unmodifiable(normalizedLinked),
       active: json['active'] as bool? ?? true,
       ordersCount: (json['ordersCount'] as num?)?.toInt() ?? 0,
       wishlistCount: (json['wishlistCount'] as num?)?.toInt() ?? 0,

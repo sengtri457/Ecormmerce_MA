@@ -11,6 +11,7 @@ import '../../widgets/app_text_field.dart';
 import '../../widgets/min_tap_area.dart';
 import '../../widgets/policy_sheets.dart';
 import '../main_nav_screen.dart';
+import 'widgets/google_sign_in_button.dart';
 
 class SignUpScreen extends StatefulWidget {
   final bool returnOnSuccess;
@@ -29,6 +30,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
   final _confirmPasswordController = TextEditingController();
   final _confirmPasswordFocus = FocusNode();
   bool _agreeTerms = false;
+  bool _isGoogleSigningIn = false;
 
   @override
   void dispose() {
@@ -96,6 +98,38 @@ class _SignUpScreenState extends State<SignUpScreen> {
     );
   }
 
+  Future<void> _handleGoogleSignIn() async {
+    final auth = AppScope.of(context).authController;
+    setState(() => _isGoogleSigningIn = true);
+    bool success = false;
+    try {
+      success = await auth.signInWithGoogle();
+    } finally {
+      if (mounted) setState(() => _isGoogleSigningIn = false);
+    }
+
+    if (!mounted) return;
+    if (!success) {
+      final error = auth.errorMessage;
+      if (error != null && error.isNotEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error), backgroundColor: AppColors.alertRed),
+        );
+      }
+      return;
+    }
+
+    if (widget.returnOnSuccess && Navigator.canPop(context)) {
+      Navigator.pop(context, true);
+      return;
+    }
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(builder: (_) => const MainNavScreen()),
+      (route) => false,
+    );
+  }
+
   Widget _policyLink(String text, VoidCallback? onTap) {
     return GestureDetector(
       onTap: onTap,
@@ -116,7 +150,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
     final termsStyle = AppTypography.bodySmall.copyWith(
       color: AppColors.textSecondary,
     );
-    final auth = AppScope.of(context).authController;
+    final scope = AppScope.of(context);
+    final auth = scope.authController;
+    final showGoogleSignIn = scope.config.hasGoogleSignInConfig;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -280,9 +316,18 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       const SizedBox(height: 32),
                       AppButton(
                         text: 'CREATE ACCOUNT',
-                        isLoading: auth.isLoading,
+                        isLoading: auth.isLoading && !_isGoogleSigningIn,
                         onPressed: auth.isLoading ? null : _handleSignUp,
                       ),
+                      if (showGoogleSignIn) ...[
+                        const SizedBox(height: 20),
+                        GoogleSignInSection(
+                          isLoading: auth.isLoading && _isGoogleSigningIn,
+                          onPressed: auth.isLoading
+                              ? null
+                              : _handleGoogleSignIn,
+                        ),
+                      ],
                       const SizedBox(height: 20),
                       Center(
                         child: Wrap(

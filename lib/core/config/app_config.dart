@@ -9,12 +9,14 @@ class AppConfig {
   final String apiBaseUrl;
   final String supabaseUrl;
   final String supabaseAnonKey;
+  final String googleWebClientId;
   final bool enableDevicePreview;
 
   const AppConfig({
     required this.apiBaseUrl,
     required this.supabaseUrl,
     required this.supabaseAnonKey,
+    this.googleWebClientId = '',
     this.enableDevicePreview = false,
   });
 
@@ -23,6 +25,24 @@ class AppConfig {
       supabaseAnonKey.trim().isNotEmpty &&
       !_isPlaceholder(supabaseUrl) &&
       !_isPlaceholder(supabaseAnonKey);
+
+  bool get hasGoogleWebClientId =>
+      googleWebClientId.trim().isNotEmpty &&
+      !_isPlaceholder(googleWebClientId);
+
+  bool get hasGoogleSignInConfig => isGoogleSignInEnabledFor(
+    isWeb: kIsWeb,
+    platform: defaultTargetPlatform,
+  );
+
+  bool isGoogleSignInEnabledFor({
+    required bool isWeb,
+    required TargetPlatform platform,
+  }) {
+    if (!hasSupabaseConfig) return false;
+    if (isWeb) return true;
+    return platform == TargetPlatform.android && hasGoogleWebClientId;
+  }
 
   factory AppConfig.fromEnvironment() {
     final isAndroid =
@@ -57,6 +77,7 @@ class AppConfig {
     String? apiBaseUrlOverride,
     String? supabaseUrlOverride,
     String? supabaseAnonKeyOverride,
+    String? googleWebClientIdOverride,
     bool? enableDevicePreviewOverride,
     bool? rewriteAndroidLocalhostOverride,
   }) {
@@ -66,6 +87,7 @@ class AppConfig {
     const envSupabasePublishableKey = String.fromEnvironment(
       'SUPABASE_PUBLISHABLE_KEY',
     );
+    const envGoogleWebClientId = String.fromEnvironment('GOOGLE_WEB_CLIENT_ID');
     const envEnableDevicePreview = String.fromEnvironment(
       'ENABLE_DEVICE_PREVIEW',
       defaultValue: 'false',
@@ -93,11 +115,15 @@ class AppConfig {
     final resolvedSupabaseAnonKey = _cleanValue(
       supabaseAnonKeyOverride ?? envKey,
     );
+    final resolvedGoogleWebClientId = _cleanValue(
+      googleWebClientIdOverride ?? envGoogleWebClientId,
+    );
 
     return AppConfig(
       apiBaseUrl: resolvedBaseUrl,
       supabaseUrl: resolvedSupabaseUrl,
       supabaseAnonKey: resolvedSupabaseAnonKey,
+      googleWebClientId: resolvedGoogleWebClientId,
       enableDevicePreview:
           enableDevicePreviewOverride ??
           _parseBool(envEnableDevicePreview, defaultValue: false),
@@ -132,6 +158,7 @@ class AppConfig {
       apiBaseUrl: resolvedBaseUrl,
       supabaseUrl: resolvedSupabaseUrl,
       supabaseAnonKey: resolvedSupabaseAnonKey,
+      googleWebClientId: _cleanValue(env['GOOGLE_WEB_CLIENT_ID'] ?? ''),
       enableDevicePreview: _parseBool(
         env['ENABLE_DEVICE_PREVIEW'] ?? 'false',
         defaultValue: false,

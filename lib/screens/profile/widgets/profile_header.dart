@@ -3,6 +3,7 @@ import '../../../helpers/app_colors.dart';
 import '../../../helpers/app_dimensions.dart';
 import '../../../helpers/app_typography.dart';
 import '../../../models/user_profile.dart';
+import '../../../widgets/app_image.dart';
 
 class ProfileHeader extends StatelessWidget {
   final UserProfile? profile;
@@ -26,14 +27,30 @@ class ProfileHeader extends StatelessWidget {
     this.onAddressesTap,
   });
 
-  ImageProvider? _getAvatarProvider(String? url) {
-    if (url == null || url.trim().isEmpty) return null;
-    final clean = url.trim();
-    if (clean.startsWith('http://') || clean.startsWith('https://')) {
-      return NetworkImage(clean);
-    }
-    final assetPath = clean.startsWith('/') ? clean.substring(1) : clean;
-    return AssetImage(assetPath);
+  Widget _buildAvatar() {
+    final avatarUrl = profile?.avatarUrl.trim() ?? '';
+    const fallbackIcon = Center(
+      child: Icon(Icons.person, size: 46, color: AppColors.textSecondary),
+    );
+    return Container(
+      width: 92,
+      height: 92,
+      decoration: const BoxDecoration(
+        color: AppColors.surfaceSubtle,
+        shape: BoxShape.circle,
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: avatarUrl.isEmpty
+          ? fallbackIcon
+          : AppImage(
+              imagePath: avatarUrl,
+              width: 92,
+              height: 92,
+              fit: BoxFit.cover,
+              placeholder: fallbackIcon,
+              errorWidget: fallbackIcon,
+            ),
+    );
   }
 
   @override
@@ -68,25 +85,7 @@ class ProfileHeader extends StatelessWidget {
                 onTap: onEditTap,
                 child: Stack(
                   children: [
-                    CircleAvatar(
-                      radius: 46,
-                      backgroundColor: AppColors.surfaceSubtle,
-                      backgroundImage:
-                          (profile != null && profile!.avatarUrl.isNotEmpty)
-                          ? _getAvatarProvider(profile!.avatarUrl)
-                          : null,
-                      onBackgroundImageError:
-                          (profile != null && profile!.avatarUrl.isNotEmpty)
-                          ? (_, _) {}
-                          : null,
-                      child: (profile == null || profile!.avatarUrl.isEmpty)
-                          ? const Icon(
-                              Icons.person,
-                              size: 46,
-                              color: AppColors.textSecondary,
-                            )
-                          : null,
-                    ),
+                    _buildAvatar(),
                     Positioned(
                       bottom: 0,
                       right: 0,

@@ -700,6 +700,26 @@ void main() {
             reason: '${screen.runtimeType}:\n${errors.join('\n')}',
           );
         }
+
+        final googleHarness = buildFakeAppHarness(
+          googleSignInEnabled: true,
+        );
+        for (final screen in const [SignInScreen(), SignUpScreen()]) {
+          final errors = await pumpAndCollectFlutterErrors(
+            tester,
+            screen,
+            deps: googleHarness.dependencies,
+            size: size,
+            textScale: scale,
+          );
+          await tester.pumpWidget(const SizedBox.shrink());
+          await tester.pump();
+          expect(
+            errors,
+            isEmpty,
+            reason: '${screen.runtimeType} (Google):\n${errors.join('\n')}',
+          );
+        }
       });
     }
   }

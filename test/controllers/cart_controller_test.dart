@@ -51,6 +51,9 @@ class _FakeAuthRepo implements AuthRepository {
   Future<void> resetPasswordForEmail(String email) async {}
 
   @override
+  Future<AuthSessionUser?> signInWithGoogle() async => null;
+
+  @override
   Future<void> updatePassword(String password) async {}
 
   @override

@@ -1,4 +1,5 @@
 import 'package:ecormmerce_ma/core/config/app_config.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -195,6 +196,120 @@ INVALID_LINE_WITHOUT_EQUALS
         apiBaseUrlOverride: 'http://localhost:8080/api/v1',
       );
       expect(emulatorOverride.apiBaseUrl, 'http://10.0.2.2:8080/api/v1');
+    });
+
+    test('parses GOOGLE_WEB_CLIENT_ID from resolve and fromEnvMap', () {
+      final resolved = AppConfig.resolve(
+        isAndroid: true,
+        supabaseUrlOverride: 'https://proj.supabase.co',
+        supabaseAnonKeyOverride: 'anon-key',
+        googleWebClientIdOverride:
+            '  "12345-web.apps.googleusercontent.com"  ',
+      );
+      expect(
+        resolved.googleWebClientId,
+        '12345-web.apps.googleusercontent.com',
+      );
+      expect(resolved.hasGoogleWebClientId, isTrue);
+
+      final fromEnv = AppConfig.fromEnvMap(const {
+        'SUPABASE_URL': 'https://proj.supabase.co',
+        'SUPABASE_ANON_KEY': 'anon-key',
+        'GOOGLE_WEB_CLIENT_ID': '98765-web.apps.googleusercontent.com',
+      }, isAndroid: true);
+      expect(fromEnv.googleWebClientId, '98765-web.apps.googleusercontent.com');
+      expect(fromEnv.hasGoogleWebClientId, isTrue);
+    });
+
+    test('isGoogleSignInEnabledFor enforces platform and config requirements', () {
+      final noSupabase = AppConfig.resolve(
+        isAndroid: true,
+        googleWebClientIdOverride: '12345-web.apps.googleusercontent.com',
+      );
+      expect(
+        noSupabase.isGoogleSignInEnabledFor(
+          isWeb: true,
+          platform: TargetPlatform.android,
+        ),
+        isFalse,
+      );
+      expect(
+        noSupabase.isGoogleSignInEnabledFor(
+          isWeb: false,
+          platform: TargetPlatform.android,
+        ),
+        isFalse,
+      );
+
+      final webOnly = AppConfig.resolve(
+        isAndroid: false,
+        supabaseUrlOverride: 'https://proj.supabase.co',
+        supabaseAnonKeyOverride: 'anon-key',
+      );
+      expect(
+        webOnly.isGoogleSignInEnabledFor(
+          isWeb: true,
+          platform: TargetPlatform.macOS,
+        ),
+        isTrue,
+      );
+      expect(
+        webOnly.isGoogleSignInEnabledFor(
+          isWeb: false,
+          platform: TargetPlatform.android,
+        ),
+        isFalse,
+      );
+
+      final placeholderClientId = AppConfig.resolve(
+        isAndroid: true,
+        supabaseUrlOverride: 'https://proj.supabase.co',
+        supabaseAnonKeyOverride: 'anon-key',
+        googleWebClientIdOverride: '<your-web-client-id>',
+      );
+      expect(placeholderClientId.hasGoogleWebClientId, isFalse);
+      expect(
+        placeholderClientId.isGoogleSignInEnabledFor(
+          isWeb: false,
+          platform: TargetPlatform.android,
+        ),
+        isFalse,
+      );
+
+      final fullConfig = AppConfig.resolve(
+        isAndroid: true,
+        supabaseUrlOverride: 'https://proj.supabase.co',
+        supabaseAnonKeyOverride: 'anon-key',
+        googleWebClientIdOverride: '12345-web.apps.googleusercontent.com',
+      );
+      expect(
+        fullConfig.isGoogleSignInEnabledFor(
+          isWeb: false,
+          platform: TargetPlatform.android,
+        ),
+        isTrue,
+      );
+      expect(
+        fullConfig.isGoogleSignInEnabledFor(
+          isWeb: false,
+          platform: TargetPlatform.iOS,
+        ),
+        isFalse,
+      );
+      expect(
+        fullConfig.isGoogleSignInEnabledFor(
+          isWeb: false,
+          platform: TargetPlatform.windows,
+        ),
+        isFalse,
+      );
+      expect(
+        fullConfig.isGoogleSignInEnabledFor(
+          isWeb: false,
+          platform: TargetPlatform.macOS,
+        ),
+        isFalse,
+      );
     });
   });
 }

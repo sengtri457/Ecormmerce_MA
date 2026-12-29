@@ -289,7 +289,10 @@ class AppDependencies {
       return NoOpAuthRepository();
     }
     try {
-      return SupabaseAuthRepository(Supabase.instance.client);
+      return SupabaseAuthRepository(
+        Supabase.instance.client,
+        googleWebClientId: config.googleWebClientId,
+      );
     } catch (_) {
       return NoOpAuthRepository();
     }

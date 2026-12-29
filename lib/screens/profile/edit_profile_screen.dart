@@ -3,6 +3,7 @@ import '../../core/di/app_scope.dart';
 import '../../helpers/app_colors.dart';
 import '../../helpers/app_dimensions.dart';
 import '../../helpers/app_typography.dart';
+import '../../models/user_profile.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_text_field.dart';
 import '../../widgets/app_wireframe.dart';
@@ -23,6 +24,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   bool _isReady = false;
   String? _loadError;
   bool _showAvatarField = false;
+  bool _avatarLoadFailed = false;
   String _previewUrl = '';
   String? _errorMessage;
 
@@ -52,6 +54,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       _nameController.text = profile.fullName;
       _phoneController.text = profile.phoneNumber;
       _avatarController.text = _previewUrl = profile.avatarUrl;
+      _avatarLoadFailed = false;
       _isReady = true;
     });
   }
@@ -90,7 +93,19 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       _formKey.currentState?.validate();
       return;
     }
-    setState(() => _previewUrl = _avatarController.text);
+    setState(() {
+      _previewUrl = _avatarController.text;
+      _avatarLoadFailed = false;
+    });
+  }
+
+  String _signInMethodLabel(UserProfile profile) {
+    final hasEmail = profile.hasPasswordLogin;
+    final hasGoogle = profile.isGoogleLinked;
+    if (hasEmail && hasGoogle) return 'Email & Google';
+    if (hasGoogle) return 'Google';
+    if (hasEmail) return 'Email';
+    return 'Other';
   }
 
   Future<void> _save() async {
@@ -187,9 +202,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       backgroundColor: AppColors.surfaceSubtle,
                       backgroundImage: avatarProvider,
                       onBackgroundImageError: avatarProvider != null
-                          ? (_, _) {}
+                          ? (_, _) {
+                              WidgetsBinding.instance.addPostFrameCallback((_) {
+                                if (mounted && !_avatarLoadFailed) {
+                                  setState(() => _avatarLoadFailed = true);
+                                }
+                              });
+                            }
                           : null,
-                      child: avatarProvider == null
+                      child: avatarProvider == null || _avatarLoadFailed
                           ? const Icon(
                               Icons.person,
                               size: 44,
@@ -214,6 +235,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           _infoRow(
                             'Membership Tier',
                             profile.tier.isNotEmpty ? profile.tier : 'Member',
+                          ),
+                          const SizedBox(height: 8),
+                          _infoRow(
+                            'Sign-in Method',
+                            _signInMethodLabel(profile),
                           ),
                         ],
                       ),
@@ -274,7 +300,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             label: 'Avatar URL',
                             hint: 'https://example.com/avatar.jpg',
                             controller: _avatarController,
-                            maxLength: 500,
+                            maxLength: 2048,
                             keyboardType: TextInputType.url,
                             validator: _validateAvatarUrl,
                           ),

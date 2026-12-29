@@ -41,6 +41,12 @@ class FakeAuthRepository implements AuthRepository {
   bool requireEmailConfirmation = false;
   String? lastResetEmail;
   String? newPassword;
+  AuthSessionUser? googleUser;
+  bool cancelGoogleSignIn = false;
+  Object? googleSignInError;
+  Completer<void>? googleSignInGate;
+  int googleSignInCalls = 0;
+  int signOutCalls = 0;
 
   /// What the app sees when a reset link opens it.
   void openResetLink() {
@@ -100,6 +106,28 @@ class FakeAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<AuthSessionUser?> signInWithGoogle() async {
+    googleSignInCalls++;
+    await googleSignInGate?.future;
+    if (googleSignInError != null) {
+      throw googleSignInError!;
+    }
+    if (cancelGoogleSignIn) {
+      return null;
+    }
+    _user =
+        googleUser ??
+        const AuthSessionUser(
+          id: 'user-google-1',
+          email: 'google@clothesdev.test',
+          fullName: 'Google Shopper',
+          avatarUrl: 'https://lh3.googleusercontent.com/a/avatar',
+        );
+    _ctrl.add(_user);
+    return _user;
+  }
+
+  @override
   Future<AuthSignUpResult> signUp({
     required String fullName,
     required String email,
@@ -133,6 +161,7 @@ class FakeAuthRepository implements AuthRepository {
 
   @override
   Future<void> signOut() async {
+    signOutCalls++;
     _user = null;
     _ctrl.add(null);
   }
@@ -1650,6 +1679,8 @@ class FakeAppHarness {
 
 FakeAppHarness buildFakeAppHarness({
   bool signedIn = false,
+  AppConfig? config,
+  bool googleSignInEnabled = false,
   PublicStoreSettings? settings,
   List<Product>? products,
   List<CartItem>? initialCartItems,
@@ -1691,8 +1722,20 @@ FakeAppHarness buildFakeAppHarness({
     catalog: resolvedProducts,
   );
 
+  final resolvedConfig =
+      config ??
+      (googleSignInEnabled
+          ? AppConfig.resolve(
+              isAndroid: true,
+              supabaseUrlOverride: 'https://proj.supabase.co',
+              supabaseAnonKeyOverride: 'anon-key',
+              googleWebClientIdOverride:
+                  'test-web-client.apps.googleusercontent.com',
+            )
+          : AppConfig.resolve(isAndroid: false));
+
   final deps = AppDependencies.createDefault(
-    config: AppConfig.resolve(isAndroid: false),
+    config: resolvedConfig,
     authRepository: authRepo,
     userRepository: userRepo,
     storefrontRepository: storefrontRepo,
@@ -1730,6 +1773,8 @@ FakeAppHarness buildFakeAppHarness({
 
 AppDependencies buildFakeAppDependencies({
   bool signedIn = false,
+  AppConfig? config,
+  bool googleSignInEnabled = false,
   List<Product>? products,
   List<CartItem>? initialCartItems,
   List<WishlistItem>? initialWishlistItems,
@@ -1738,6 +1783,8 @@ AppDependencies buildFakeAppDependencies({
   UserProfile? userProfile,
 }) => buildFakeAppHarness(
   signedIn: signedIn,
+  config: config,
+  googleSignInEnabled: googleSignInEnabled,
   products: products,
   initialCartItems: initialCartItems,
   initialWishlistItems: initialWishlistItems,
