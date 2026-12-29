@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:ecormmerce_ma/core/di/app_scope.dart';
+import 'package:ecormmerce_ma/core/network/api_envelope.dart';
 import 'package:ecormmerce_ma/models/cart_item.dart';
 import 'package:ecormmerce_ma/models/checkout_models.dart';
 import 'package:ecormmerce_ma/models/order_models.dart';
@@ -13,6 +14,7 @@ import 'package:ecormmerce_ma/screens/payment/khqr_payment_screen.dart';
 import 'package:ecormmerce_ma/screens/payment/payment_success_screen.dart';
 import 'package:ecormmerce_ma/widgets/app_button.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:khqr_sdk/khqr_sdk.dart';
 
@@ -405,6 +407,70 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Leave payment?'), findsNothing);
     _expectOnHost();
+  });
+
+  testWidgets('CHECK STATUS on an expired payment shows why it failed', (
+    tester,
+  ) async {
+    await _openKhqr(
+      tester,
+      configure: (h) => h.paymentRepo
+        ..startExpired = true
+        ..verifyError = const ApiException(
+          statusCode: 503,
+          errorCode: 'DOWN',
+          message: 'Bakong is not answering.',
+        ),
+    );
+
+    await _tapButton(tester, 'CHECK STATUS');
+    await tester.pumpAndSettle();
+    expect(find.text('Bakong is not answering.'), findsOneWidget);
+    expect(find.text('Payment expired'), findsOneWidget);
+  });
+
+  testWidgets('coming back to an expired payment checks it again', (
+    tester,
+  ) async {
+    await _openKhqr(
+      tester,
+      configure: (h) => h.paymentRepo.startExpired = true,
+    );
+    expect(find.text('Payment expired'), findsOneWidget);
+
+    for (final state in const [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await tester.pumpAndSettle();
+    expect(find.byType(PaymentSuccessScreen), findsOneWidget);
+  });
+
+  testWidgets('a missing Bakong app is explained', (tester) async {
+    final harness = _harness();
+    await _open(
+      tester,
+      harness,
+      KhqrPaymentScreen(
+        order: _order.toCheckoutOrder(),
+        onLaunchDeepLink: (_) async =>
+            throw PlatformException(code: 'ACTIVITY_NOT_FOUND'),
+      ),
+    );
+
+    await _tapButton(tester, 'OPEN IN BAKONG');
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    expect(
+      find.text('Unable to open Bakong app on this device.'),
+      findsOneWidget,
+    );
   });
 
   final screens = <String, (Widget, String)>{
