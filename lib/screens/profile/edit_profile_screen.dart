@@ -5,6 +5,7 @@ import '../../helpers/app_dimensions.dart';
 import '../../helpers/app_typography.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_text_field.dart';
+import '../../widgets/app_wireframe.dart';
 
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key});
@@ -19,6 +20,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   final _phoneController = TextEditingController();
   final _avatarController = TextEditingController();
   bool _didInit = false;
+  bool _isReady = false;
+  String? _loadError;
   bool _showAvatarField = false;
   String _previewUrl = '';
   String? _errorMessage;
@@ -28,11 +31,29 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     super.didChangeDependencies();
     if (_didInit) return;
     _didInit = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _load();
+    });
+  }
 
-    final profile = AppScope.of(context).authController.userProfile;
-    _nameController.text = profile?.fullName ?? '';
-    _phoneController.text = profile?.phoneNumber ?? '';
-    _avatarController.text = _previewUrl = profile?.avatarUrl ?? '';
+  /// Saving sends every field, so the form must start from the server's values.
+  /// The stored profile can be a stand-in without a phone number or photo.
+  Future<void> _load() async {
+    setState(() => _loadError = null);
+    final authController = AppScope.of(context).authController;
+    final loaded = await authController.refreshProfile();
+    if (!mounted) return;
+    final profile = authController.userProfile;
+    setState(() {
+      if (!loaded || profile == null) {
+        _loadError = authController.errorMessage ?? 'Please try again.';
+        return;
+      }
+      _nameController.text = profile.fullName;
+      _phoneController.text = profile.phoneNumber;
+      _avatarController.text = _previewUrl = profile.avatarUrl;
+      _isReady = true;
+    });
   }
 
   @override
@@ -148,6 +169,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       body: ListenableBuilder(
         listenable: authController,
         builder: (context, _) {
+          if (_loadError case final error?) return _buildLoadError(error);
+          if (!_isReady) return AppWireframe.list();
           final profile = authController.userProfile;
           final avatarProvider = _avatarProvider(_previewUrl);
 
@@ -295,6 +318,37 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             ),
           );
         },
+      ),
+    );
+  }
+
+  Widget _buildLoadError(String message) {
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          children: [
+            const Icon(
+              Icons.cloud_off_outlined,
+              size: 48,
+              color: AppColors.placeholder,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'Unable to load your profile',
+              textAlign: TextAlign.center,
+              style: AppTypography.displaySmall,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: AppTypography.bodySmall,
+            ),
+            const SizedBox(height: 24),
+            AppButton(text: 'RETRY', onPressed: _load),
+          ],
+        ),
       ),
     );
   }

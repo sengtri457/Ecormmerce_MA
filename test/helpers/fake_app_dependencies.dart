@@ -161,6 +161,9 @@ class FakeUserRepository implements UserRepository {
   String? deleteRefusal;
   bool deleted = false;
 
+  /// Makes loading the profile fail.
+  bool failProfile = false;
+
   @override
   Future<void> deleteCurrentUser() async {
     if (deleteRefusal case final message?) {
@@ -174,7 +177,16 @@ class FakeUserRepository implements UserRepository {
   }
 
   @override
-  Future<UserProfile> getCurrentUserProfile() async => profile;
+  Future<UserProfile> getCurrentUserProfile() async {
+    if (failProfile) {
+      throw const ApiException(
+        statusCode: 0,
+        errorCode: 'NETWORK_ERROR',
+        message: 'offline',
+      );
+    }
+    return profile;
+  }
 
   @override
   Future<UserProfile> updateCurrentUserProfile({

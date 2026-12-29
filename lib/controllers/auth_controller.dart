@@ -184,19 +184,22 @@ class AuthController extends ChangeNotifier {
     }
   }
 
-  Future<void> refreshProfile() async {
-    if (!isLoggedIn || _isDisposed) return;
+  Future<bool> refreshProfile() async {
+    if (!isLoggedIn || _isDisposed) return false;
     final requestUserId = _sessionUser?.id;
     try {
       final profile = await _userRepository.getCurrentUserProfile();
-      if (_isDisposed || _sessionUser?.id != requestUserId) return;
+      if (_isDisposed || _sessionUser?.id != requestUserId) return false;
       _userProfile = profile;
       _errorMessage = null;
+      _safeNotify();
+      return true;
     } catch (e) {
-      if (_isDisposed || _sessionUser?.id != requestUserId) return;
+      if (_isDisposed || _sessionUser?.id != requestUserId) return false;
       _errorMessage = _formatError(e);
+      _safeNotify();
+      return false;
     }
-    _safeNotify();
   }
 
   Future<bool> updateProfile({
@@ -204,6 +207,7 @@ class AuthController extends ChangeNotifier {
     String? phoneNumber,
     String? avatarUrl,
   }) async {
+    final requestUserId = _sessionUser?.id;
     _isLoading = true;
     _errorMessage = null;
     _safeNotify();
@@ -213,11 +217,11 @@ class AuthController extends ChangeNotifier {
         phoneNumber: phoneNumber,
         avatarUrl: avatarUrl,
       );
-      if (_isDisposed) return false;
+      if (_isDisposed || _sessionUser?.id != requestUserId) return false;
       _userProfile = profile;
       return true;
     } catch (e) {
-      if (_isDisposed) return false;
+      if (_isDisposed || _sessionUser?.id != requestUserId) return false;
       _errorMessage = _formatError(e);
       return false;
     } finally {
@@ -252,9 +256,13 @@ class AuthController extends ChangeNotifier {
   }
 
   Future<void> _safeRefreshProfile() async {
+    final requestUserId = _sessionUser?.id;
     try {
-      _userProfile = await _userRepository.getCurrentUserProfile();
+      final profile = await _userRepository.getCurrentUserProfile();
+      if (_isDisposed || _sessionUser?.id != requestUserId) return;
+      _userProfile = profile;
     } catch (e) {
+      if (_isDisposed || _sessionUser?.id != requestUserId) return;
       // Keep authenticated session if profile endpoint temporarily fails; surface fallback.
       _userProfile ??= _sessionUser == null
           ? null

@@ -90,6 +90,27 @@ class _StubUserRepo implements UserRepository {
   }) => getCurrentUserProfile();
 }
 
+/// Answers each profile request when the test says so.
+class _ControllableUserRepo extends _StubUserRepo {
+  final requests = <Completer<UserProfile>>[];
+
+  @override
+  Future<UserProfile> getCurrentUserProfile() {
+    requests.add(Completer());
+    return requests.last.future;
+  }
+}
+
+UserProfile _profile(String id) => UserProfile(
+  id: id,
+  fullName: id,
+  email: '$id@example.com',
+  avatarUrl: '',
+  tier: 'Member',
+  ordersCount: 0,
+  wishlistCount: 0,
+);
+
 class _ControllableCartRepo implements CartRepository {
   CartModel current;
   Completer<CartModel>? nextRemoveCompleter;
@@ -253,6 +274,53 @@ CartModel _sampleCart() => CartModel(
 );
 
 void main() {
+  group('AuthController session isolation', () {
+    late _ControllableAuthRepo authRepo;
+    late _ControllableUserRepo userRepo;
+    late AuthController auth;
+
+    setUp(() async {
+      authRepo = _ControllableAuthRepo();
+      userRepo = _ControllableUserRepo();
+      auth = AuthController(authRepository: authRepo, userRepository: userRepo);
+      for (final id in ['user-a', 'user-b']) {
+        authRepo.emitUser(AuthSessionUser(id: id, email: '$id@example.com'));
+        await pumpEventQueue();
+      }
+      expect(userRepo.requests, hasLength(2));
+    });
+
+    tearDown(() => auth.dispose());
+
+    test('a late profile of User A does not replace User B', () async {
+      userRepo.requests[1].complete(_profile('user-b'));
+      await pumpEventQueue();
+      userRepo.requests[0].complete(_profile('user-a'));
+      await pumpEventQueue();
+      expect(auth.userProfile?.id, 'user-b');
+    });
+
+    test('a late failure for User A shows User B no error', () async {
+      userRepo.requests[0].completeError(Exception('offline'));
+      await pumpEventQueue();
+      expect(auth.userProfile, isNull);
+      expect(auth.errorMessage, isNull);
+    });
+
+    test('a late update by User A does not replace User B', () async {
+      userRepo.requests[1].complete(_profile('user-b'));
+      await pumpEventQueue();
+      final updating = auth.updateProfile(fullName: 'B');
+      authRepo.emitUser(
+        const AuthSessionUser(id: 'user-c', email: 'c@example.com'),
+      );
+      await pumpEventQueue();
+      userRepo.requests[2].complete(_profile('user-b'));
+      expect(await updating, isFalse);
+      expect(auth.userProfile, isNull);
+    });
+  });
+
   group('CartController session isolation & CartItem.copyWith', () {
     test('sign-out during failing removeItem does not roll back User A cart', () async {
       final authRepo = _ControllableAuthRepo();
