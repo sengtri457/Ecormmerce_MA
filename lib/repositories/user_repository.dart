@@ -9,12 +9,16 @@ abstract class UserRepository {
     String? phoneNumber,
     String? avatarUrl,
   });
+  Future<void> deleteCurrentUser();
 }
 
 class RemoteUserRepository implements UserRepository {
   final ApiClient _apiClient;
 
   RemoteUserRepository(this._apiClient);
+
+  @override
+  Future<void> deleteCurrentUser() => _apiClient.delete('/users/me');
 
   @override
   Future<UserProfile> getCurrentUserProfile() async {

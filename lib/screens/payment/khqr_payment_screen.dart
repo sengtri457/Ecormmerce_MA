@@ -1,6 +1,4 @@
-import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:khqr_sdk/khqr_sdk.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -13,6 +11,7 @@ import '../../helpers/app_typography.dart';
 import '../../helpers/currency_helper.dart';
 import '../../helpers/date_helper.dart';
 import '../../models/checkout_models.dart';
+import '../../models/payment_method.dart';
 import '../../models/payment_models.dart';
 import '../../repositories/payment_repository.dart';
 import '../../services/image_saver.dart';
@@ -20,6 +19,8 @@ import '../../services/khqr_payload_service.dart';
 import '../../widgets/app_button.dart';
 import '../main_nav_screen.dart';
 import '../orders/widgets/cancel_order_dialog.dart';
+import '../orders/widgets/pay_in_cash_dialog.dart';
+import 'cash_order_placed_screen.dart';
 import 'payment_success_screen.dart';
 
 class KhqrPaymentScreen extends StatefulWidget {
@@ -117,14 +118,8 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
     setState(() => _isSavingQr = true);
     var saved = false;
     try {
-      final card =
-          _qrCardKey.currentContext!.findRenderObject()!
-              as RenderRepaintBoundary;
-      final image = await card.toImage(pixelRatio: 3);
-      final png = await image.toByteData(format: ui.ImageByteFormat.png);
-      image.dispose();
       saved = await widget.onSaveImage(
-        png!.buffer.asUint8List(),
+        await capturePng(_qrCardKey),
         name: 'khqr-${widget.order.orderNumber}',
       );
     } catch (e) {
@@ -237,6 +232,60 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
       );
   }
 
+  Future<void> _payInCash() async {
+    final order = widget.order;
+    final confirmed = await confirmPayInCash(
+      context,
+      orderNumber: order.orderNumber,
+      amount: order.totalAmount,
+      currency: order.currency,
+    );
+    if (!confirmed || !mounted || !_isRouteActive) return;
+
+    final controller = _controller!;
+    final messenger = ScaffoldMessenger.of(context);
+    // A check that lands after the switch would report an error.
+    controller.stopPolling();
+    final updated = await _orderController!.switchToCash(order.orderId);
+    if (!mounted || !_isRouteActive || controller.isPaid) return;
+
+    if (updated != null &&
+        updated.paymentMethod == PaymentMethod.cashOnDelivery.apiValue) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => CashOrderPlacedScreen(order: updated)),
+      );
+      return;
+    }
+    // Still a QR order: the next check shows that it is paid, or goes on waiting.
+    controller.verifyNow(isManual: false);
+    if (updated != null) return;
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            _orderController!.actionError ?? 'Unable to change the payment.',
+            style: AppTypography.bodySmall.copyWith(color: AppColors.white),
+          ),
+          backgroundColor: AppColors.alertRed,
+        ),
+      );
+  }
+
+  /// Empty when the shop does not take cash.
+  List<Widget> _payInCashButton() =>
+      AppScope.of(context).storefrontController.settings.offersCash
+      ? [
+          const SizedBox(height: 12),
+          AppButton.outlined(
+            text: 'PAY IN CASH INSTEAD',
+            isLoading: _orderController!.isSwitchingToCash,
+            onPressed: _orderController!.isCancelling ? null : _payInCash,
+          ),
+        ]
+      : const [];
+
   void _maybeNavigateToSuccess(KhqrPayment payment) {
     if (_navigatedToSuccess || !payment.isPaid) return;
     _navigatedToSuccess = true;
@@ -297,11 +346,13 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
             }
 
             return PopScope(
-              // No dialog during a cancel: it would say the order is reserved.
+              // No dialog during a cancel or a switch to cash: it would say the
+              // order is reserved.
               canPop:
                   payment == null ||
                   controller.isTerminal ||
-                  orderController.isCancelling,
+                  orderController.isCancelling ||
+                  orderController.isSwitchingToCash,
               onPopInvokedWithResult: (didPop, _) {
                 if (!didPop) _confirmLeave(payment!);
               },
@@ -580,6 +631,7 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
                 ? controller.verifyNow
                 : null,
           ),
+          ..._payInCashButton(),
           const SizedBox(height: 12),
           AppButton.outlined(
             text: 'PAY LATER & RETURN TO STORE',
@@ -841,6 +893,7 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
               onPressed: () =>
                   controller.initiate(orderId: widget.order.orderId),
             ),
+            ..._payInCashButton(),
             const SizedBox(height: 12),
             AppButton.outlined(
               text: 'BACK TO STORE',

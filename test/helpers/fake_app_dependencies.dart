@@ -157,6 +157,22 @@ class FakeUserRepository implements UserRepository {
             addressesCount: 0,
           );
 
+  /// The message the backend refuses to delete the account with.
+  String? deleteRefusal;
+  bool deleted = false;
+
+  @override
+  Future<void> deleteCurrentUser() async {
+    if (deleteRefusal case final message?) {
+      throw ApiException(
+        statusCode: 409,
+        errorCode: 'CONFLICT',
+        message: message,
+      );
+    }
+    deleted = true;
+  }
+
   @override
   Future<UserProfile> getCurrentUserProfile() async => profile;
 
@@ -431,6 +447,9 @@ class FakeCatalogRepository implements CatalogRepository {
   int productRequests = 0;
   bool hasNextPage = false;
   CatalogProductQuery? lastQuery;
+
+  @override
+  Future<List<String>> getAvailableColors() async => const ['Black', 'Ivory'];
 
   @override
   Future<List<String>> getAvailableSizes() async => const [
@@ -970,6 +989,27 @@ class FakeOrderRepository implements OrderRepository {
 
   void putOrder(OrderDetail detail) {
     orders[detail.orderId] = detail;
+  }
+
+  /// The QR was paid just before the shopper asked for cash.
+  bool paidBeforeSwitch = false;
+
+  @override
+  Future<CheckoutOrder> switchToCash(String orderId) async {
+    final old = orders[orderId]!;
+    final updated = CheckoutOrder(
+      orderId: old.orderId,
+      orderNumber: old.orderNumber,
+      status: paidBeforeSwitch ? 'PAID' : 'PROCESSING',
+      paymentMethod: paidBeforeSwitch ? 'BAKONG_KHQR' : 'CASH_ON_DELIVERY',
+      subtotal: old.subtotal,
+      shippingFee: old.shippingFee,
+      discountAmount: old.discountAmount,
+      totalAmount: old.totalAmount,
+      items: old.items,
+    );
+    orders[orderId] = OrderDetail.fromCheckoutOrder(updated);
+    return updated;
   }
 
   @override
@@ -1594,6 +1634,7 @@ class FakeAppHarness {
 
 FakeAppHarness buildFakeAppHarness({
   bool signedIn = false,
+  PublicStoreSettings? settings,
   List<Product>? products,
   List<CartItem>? initialCartItems,
   List<WishlistItem>? initialWishlistItems,
@@ -1604,7 +1645,10 @@ FakeAppHarness buildFakeAppHarness({
   final resolvedProducts = products ?? defaultFakeProducts();
   final authRepo = FakeAuthRepository(signedIn: signedIn);
   final userRepo = FakeUserRepository(profile: userProfile);
-  final storefrontRepo = FakeStorefrontRepository(products: resolvedProducts);
+  final storefrontRepo = FakeStorefrontRepository(
+    products: resolvedProducts,
+    settings: settings,
+  );
   final catalogRepo = FakeCatalogRepository(products: resolvedProducts);
   final reviewRepo = FakeReviewRepository();
   final wishlistRepo = FakeWishlistRepository(

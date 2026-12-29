@@ -21,8 +21,10 @@ import '../main_nav_screen.dart';
 import '../payment/khqr_payment_screen.dart';
 import '../product/product_detail_screen.dart';
 import '../refunds/refund_request_screen.dart';
+import 'receipt_screen.dart';
 import 'widgets/cancel_order_dialog.dart';
 import 'widgets/order_overview.dart';
+import 'widgets/pay_in_cash_dialog.dart';
 
 class OrderDetailScreen extends StatefulWidget {
   final String orderId;
@@ -110,6 +112,44 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     );
     if (!mounted) return;
     widget.onChanged?.call();
+    await _refreshAll();
+  }
+
+  Future<void> _payInCash(OrderDetail detail) async {
+    final confirmed = await confirmPayInCash(
+      context,
+      orderNumber: detail.orderNumber,
+      amount: detail.totalAmount,
+      currency: detail.currency,
+    );
+    if (!confirmed || !mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final updated = await _orderController!.switchToCash(detail.orderId);
+    if (!mounted) return;
+
+    final String message;
+    if (updated == null) {
+      message =
+          _orderController!.actionError ?? 'Unable to change the payment.';
+    } else if (OrderDetail.fromCheckoutOrder(updated).isCashOnDelivery) {
+      message = 'You will pay in cash when the order arrives.';
+    } else {
+      message = 'Your QR payment arrived, so this order is already paid.';
+    }
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            message,
+            style: AppTypography.bodySmall.copyWith(color: AppColors.white),
+          ),
+          backgroundColor: updated != null
+              ? AppColors.black
+              : AppColors.alertRed,
+        ),
+      );
+    if (updated != null) widget.onChanged?.call();
     await _refreshAll();
   }
 
@@ -305,6 +345,16 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                       text: 'PAY NOW',
                       onPressed: () => _openPayNow(detail),
                     ),
+                    if (settings.offersCash && !detail.isCashOnDelivery) ...[
+                      const SizedBox(height: 10),
+                      AppButton.outlined(
+                        text: 'PAY IN CASH INSTEAD',
+                        isLoading: orderController.isSwitchingToCash,
+                        onPressed: orderController.isCancelling
+                            ? null
+                            : () => _payInCash(detail),
+                      ),
+                    ],
                   ],
                   if (detail.status.isFinished && detail.items.isNotEmpty) ...[
                     const SizedBox(height: 20),
@@ -332,6 +382,18 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                           _openProduct(item, openReview: true),
                     ),
                   OrderPaymentSection(order: detail),
+                  if (detail.hasReceipt) ...[
+                    const SizedBox(height: 16),
+                    AppButton.outlined(
+                      text: 'VIEW RECEIPT',
+                      onPressed: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => ReceiptScreen(order: detail),
+                        ),
+                      ),
+                    ),
+                  ],
                   if (detail.shippingAddress != null)
                     OrderAddressSection(address: detail.shippingAddress!),
                   _buildInfoSection(detail),

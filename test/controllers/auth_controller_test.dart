@@ -67,6 +67,9 @@ class _FakeAuthRepo implements AuthRepository {
 }
 
 class _FakeUserRepo implements UserRepository {
+  @override
+  Future<void> deleteCurrentUser() async {}
+
   Map<String, UserProfile> profilesById = {};
   UserProfile profile = UserProfile(
     id: 'uid-1',

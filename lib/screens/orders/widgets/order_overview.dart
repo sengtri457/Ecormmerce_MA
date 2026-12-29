@@ -258,7 +258,7 @@ class OrderInfoRow extends StatelessWidget {
 }
 
 /// "$84.50", or "$82.00" so that a column of amounts lines up.
-String _money(double amount, String currency) => currency == 'USD'
+String orderMoney(double amount, String currency) => currency == 'USD'
     ? '\$${amount.toStringAsFixed(2)}'
     : '${amount.toStringAsFixed(2)} $currency';
 
@@ -331,7 +331,7 @@ class OrderItemsSection extends StatelessWidget {
                 Text(details, style: AppTypography.bodySmall),
                 const SizedBox(height: 6),
                 Text(
-                  _money(item.lineTotal, order.currency),
+                  orderMoney(item.lineTotal, order.currency),
                   style: AppTypography.price(fontWeight: FontWeight.w400),
                 ),
                 if (canOpen &&
@@ -391,17 +391,17 @@ class OrderPaymentSection extends StatelessWidget {
       title: 'Payment',
       children: [
         if (order.subtotal != order.totalAmount)
-          OrderInfoRow('Subtotal', _money(order.subtotal, order.currency)),
+          OrderInfoRow('Subtotal', orderMoney(order.subtotal, order.currency)),
         OrderInfoRow(
           'Shipping',
           order.shippingFee <= 0
               ? 'Free'
-              : _money(order.shippingFee, order.currency),
+              : orderMoney(order.shippingFee, order.currency),
         ),
         if (order.discountAmount > 0)
           OrderInfoRow(
             'Discount',
-            '-${_money(order.discountAmount, order.currency)}',
+            '-${orderMoney(order.discountAmount, order.currency)}',
           ),
         const SizedBox(height: 4),
         MergeSemantics(
@@ -416,7 +416,7 @@ class OrderPaymentSection extends StatelessWidget {
                 children: [
                   Text(_totalLabel, style: AppTypography.headingMedium),
                   Text(
-                    _money(order.totalAmount, order.currency),
+                    orderMoney(order.totalAmount, order.currency),
                     style: AppTypography.price(
                       fontSize: 18,
                       fontWeight: FontWeight.w600,

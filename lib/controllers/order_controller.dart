@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import '../core/network/api_envelope.dart';
+import '../models/checkout_models.dart';
 import '../models/order_models.dart';
 import '../repositories/order_repository.dart';
 
@@ -26,6 +27,7 @@ class OrderController extends ChangeNotifier {
   OrderDetail? _selectedOrder;
   bool _isLoadingDetail = false;
   bool _isCancelling = false;
+  bool _isSwitchingToCash = false;
   String? _detailError;
   String? _actionError;
 
@@ -51,6 +53,7 @@ class OrderController extends ChangeNotifier {
   OrderDetail? get selectedOrder => _selectedOrder;
   bool get isLoadingDetail => _isLoadingDetail;
   bool get isCancelling => _isCancelling;
+  bool get isSwitchingToCash => _isSwitchingToCash;
   String? get detailError => _detailError;
   String? get actionError => _actionError;
 
@@ -171,7 +174,7 @@ class OrderController extends ChangeNotifier {
   }
 
   Future<OrderDetail?> cancelOrder(String orderId, {String? note}) async {
-    if (_isCancelling || _isDisposed) return null;
+    if (_isCancelling || _isSwitchingToCash || _isDisposed) return null;
     _isCancelling = true;
     _actionError = null;
     _safeNotify();
@@ -191,6 +194,24 @@ class OrderController extends ChangeNotifier {
         _isCancelling = false;
         _safeNotify();
       }
+    }
+  }
+
+  Future<CheckoutOrder?> switchToCash(String orderId) async {
+    if (_isSwitchingToCash || _isCancelling || _isDisposed) return null;
+    _isSwitchingToCash = true;
+    _actionError = null;
+    _safeNotify();
+
+    try {
+      final updated = await _orderRepository.switchToCash(orderId);
+      return _isDisposed ? null : updated;
+    } catch (e) {
+      _actionError = _formatError(e);
+      return null;
+    } finally {
+      _isSwitchingToCash = false;
+      _safeNotify();
     }
   }
 

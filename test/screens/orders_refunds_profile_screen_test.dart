@@ -4,6 +4,7 @@ import 'package:ecormmerce_ma/core/di/app_scope.dart';
 import 'package:ecormmerce_ma/core/network/api_envelope.dart';
 import 'package:ecormmerce_ma/models/category_item.dart';
 import 'package:ecormmerce_ma/models/department_taxonomy.dart';
+import 'package:ecormmerce_ma/models/checkout_models.dart';
 import 'package:ecormmerce_ma/models/order_models.dart';
 import 'package:ecormmerce_ma/models/refund_models.dart';
 import 'package:ecormmerce_ma/models/storefront_models.dart';
@@ -66,6 +67,9 @@ class _FakeAuthRepo implements AuthRepository {
 }
 
 class _FakeUserRepo implements UserRepository {
+  @override
+  Future<void> deleteCurrentUser() async {}
+
   UserProfile profile;
   Map<String, String?>? lastUpdate;
 
@@ -128,6 +132,10 @@ class _FakeStorefrontRepo implements StorefrontRepository {
 }
 
 class _FakeOrderRepo implements OrderRepository {
+  @override
+  Future<CheckoutOrder> switchToCash(String orderId) =>
+      throw UnimplementedError();
+
   final List<OrderStatus?> requestedFilters = [];
   OrderDetail detailToReturn;
   final List<OrderSummary> page0;

@@ -69,6 +69,9 @@ class _ControllableAuthRepo implements AuthRepository {
 
 class _StubUserRepo implements UserRepository {
   @override
+  Future<void> deleteCurrentUser() async {}
+
+  @override
   Future<UserProfile> getCurrentUserProfile() async => UserProfile(
     id: 'user',
     fullName: 'Test User',

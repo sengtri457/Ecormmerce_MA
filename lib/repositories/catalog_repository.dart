@@ -10,6 +10,8 @@ class CatalogProductQuery {
   final double? minPrice;
   final double? maxPrice;
   final List<String> sizes;
+  final List<String> colors;
+  final bool inStock;
   final bool? isNew;
   final bool? isFeatured;
   final int page;
@@ -24,6 +26,8 @@ class CatalogProductQuery {
     this.minPrice,
     this.maxPrice,
     this.sizes = const [],
+    this.colors = const [],
+    this.inStock = false,
     this.isNew,
     this.isFeatured,
     this.page = 0,
@@ -45,6 +49,8 @@ class CatalogProductQuery {
     double? maxPrice,
     bool clearMaxPrice = false,
     List<String>? sizes,
+    List<String>? colors,
+    bool? inStock,
     bool? isNew,
     bool? isFeatured,
     int? page,
@@ -63,6 +69,8 @@ class CatalogProductQuery {
       minPrice: clearMinPrice ? null : (minPrice ?? this.minPrice),
       maxPrice: clearMaxPrice ? null : (maxPrice ?? this.maxPrice),
       sizes: sizes ?? this.sizes,
+      colors: colors ?? this.colors,
+      inStock: inStock ?? this.inStock,
       isNew: isNew ?? this.isNew,
       isFeatured: isFeatured ?? this.isFeatured,
       page: page ?? this.page,
@@ -84,6 +92,8 @@ class CatalogProductQuery {
       if (minPrice != null) 'minPrice': minPrice,
       if (maxPrice != null) 'maxPrice': maxPrice,
       if (sizes.isNotEmpty) 'sizes': sizes,
+      if (colors.isNotEmpty) 'colors': colors,
+      if (inStock) 'inStock': true,
       if (isNew != null) 'isNew': isNew,
       if (isFeatured != null) 'isFeatured': isFeatured,
       'page': page,
@@ -97,6 +107,7 @@ abstract class CatalogRepository {
   Future<PaginationResponse<Product>> getProducts(CatalogProductQuery query);
   Future<Product> getProductById(int id);
   Future<List<String>> getAvailableSizes();
+  Future<List<String>> getAvailableColors();
 }
 
 class RemoteCatalogRepository implements CatalogRepository {
@@ -129,8 +140,13 @@ class RemoteCatalogRepository implements CatalogRepository {
   }
 
   @override
-  Future<List<String>> getAvailableSizes() async {
-    final json = await _apiClient.get('/catalog/sizes');
+  Future<List<String>> getAvailableSizes() => _getNames('/catalog/sizes');
+
+  @override
+  Future<List<String>> getAvailableColors() => _getNames('/catalog/colors');
+
+  Future<List<String>> _getNames(String path) async {
+    final json = await _apiClient.get(path);
     final envelope = SuccessResponse<List<String>>.fromJson(
       json,
       (raw) => (raw as List? ?? const [])

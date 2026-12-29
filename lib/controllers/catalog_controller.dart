@@ -30,6 +30,7 @@ class CatalogController extends ChangeNotifier {
   Timer? _debounceTimer;
   List<Product> _products = const [];
   List<String> _availableSizes = const ['XS', 'S', 'M', 'L', 'XL'];
+  List<String> _availableColors = const [];
   bool _isLoading = false;
   bool _isLoadingMore = false;
   bool _hasNext = false;
@@ -50,6 +51,9 @@ class CatalogController extends ChangeNotifier {
 
   List<Product> get products => _products;
   List<String> get availableSizes => _availableSizes;
+
+  /// Empty until loaded, and when they could not be loaded.
+  List<String> get availableColors => _availableColors;
   bool get isLoading => _isLoading;
   bool get isLoadingMore => _isLoadingMore;
   bool get hasNext => _hasNext;
@@ -68,6 +72,7 @@ class CatalogController extends ChangeNotifier {
     await Future.wait([
       loadInitial(),
       _loadSizesSafely(),
+      _loadColorsSafely(),
     ]);
   }
 
@@ -80,6 +85,15 @@ class CatalogController extends ChangeNotifier {
       }
     } catch (_) {
       // Keep default size chips if size endpoint fails.
+    }
+  }
+
+  Future<void> _loadColorsSafely() async {
+    try {
+      _availableColors = await _repository.getAvailableColors();
+      _safeNotify();
+    } catch (_) {
+      // Without colors the filter sheet leaves that section out.
     }
   }
 
@@ -179,6 +193,8 @@ class CatalogController extends ChangeNotifier {
     double? maxPrice,
     bool clearMaxPrice = false,
     List<String>? sizes,
+    List<String>? colors,
+    bool? inStock,
     String? sort,
   }) async {
     _debounceTimer?.cancel();
@@ -192,6 +208,8 @@ class CatalogController extends ChangeNotifier {
       maxPrice: maxPrice,
       clearMaxPrice: clearMaxPrice,
       sizes: sizes,
+      colors: colors,
+      inStock: inStock,
       sort: sort,
       page: 0,
     );

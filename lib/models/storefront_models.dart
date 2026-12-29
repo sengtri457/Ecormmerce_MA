@@ -75,6 +75,11 @@ class PublicStoreSettings {
     this.availablePaymentMethods = const [],
   });
 
+  bool get offersCash => availablePaymentMethods.any(
+    (option) =>
+        option.enabled && option.method == PaymentMethod.cashOnDelivery,
+  );
+
   factory PublicStoreSettings.fromJson(Map<String, dynamic> json) {
     return PublicStoreSettings(
       storeName: json['storeName'] as String? ?? 'ClothesDev',

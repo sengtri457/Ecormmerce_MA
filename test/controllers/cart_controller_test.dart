@@ -62,6 +62,9 @@ class _FakeAuthRepo implements AuthRepository {
 
 class _FakeUserRepo implements UserRepository {
   @override
+  Future<void> deleteCurrentUser() async {}
+
+  @override
   Future<UserProfile> getCurrentUserProfile() async => UserProfile(
     id: 'uid-1',
     fullName: 'Dara',

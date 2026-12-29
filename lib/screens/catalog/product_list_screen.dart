@@ -23,6 +23,7 @@ class ProductListScreen extends StatefulWidget {
   final String? initialPillar;
   final RangeValues? initialPriceRange;
   final List<String> initialSizes;
+  final bool initialInStock;
   final String? initialSort;
   final String? departmentId;
   final String? categoryId;
@@ -40,6 +41,7 @@ class ProductListScreen extends StatefulWidget {
     this.initialPillar,
     this.initialPriceRange,
     this.initialSizes = const [],
+    this.initialInStock = false,
     this.initialSort,
     this.departmentId,
     this.categoryId,
@@ -64,6 +66,8 @@ class _ProductListScreenState extends State<ProductListScreen> {
   late String _selectedSubcategoryId;
   late RangeValues _priceRange;
   late List<String> _sizeFilters;
+  List<String> _colorFilters = const [];
+  late bool _inStock;
   late String _sort;
   List<Subcategory> _subcategories = const [];
   bool _didInit = false;
@@ -75,6 +79,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
         widget.subcategoryId ?? widget.initialSubcategory ?? 'all';
     _priceRange = widget.initialPriceRange ?? FilterBottomSheet.fullPriceRange;
     _sizeFilters = widget.initialSizes;
+    _inStock = widget.initialInStock;
     _sort = widget.initialSort ?? CatalogSortOption.newest;
     _scrollController.addListener(_onScroll);
     _searchFocus.addListener(_onSearchFocusChanged);
@@ -123,6 +128,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
             ? _priceRange.end
             : null,
         sizes: _sizeFilters,
+        inStock: _inStock,
         isNew: widget.isNew,
         isFeatured: widget.isFeatured,
         sort: _sort,
@@ -184,6 +190,8 @@ class _ProductListScreenState extends State<ProductListScreen> {
       maxPrice: maxPrice < FilterBottomSheet.maxPrice ? maxPrice : null,
       clearMaxPrice: maxPrice >= FilterBottomSheet.maxPrice,
       sizes: _sizeFilters,
+      colors: _colorFilters,
+      inStock: _inStock,
       sort: _sort,
     );
   }
@@ -205,6 +213,8 @@ class _ProductListScreenState extends State<ProductListScreen> {
       _selectedSubcategoryId = 'all';
       _priceRange = FilterBottomSheet.fullPriceRange;
       _sizeFilters = const [];
+      _colorFilters = const [];
+      _inStock = false;
       _sort = CatalogSortOption.newest;
     });
     _catalogController!.resetFilters();
@@ -233,6 +243,9 @@ class _ProductListScreenState extends State<ProductListScreen> {
           'Size $size',
           () => _sizeFilters = [..._sizeFilters]..remove(size),
         ),
+      for (final color in _colorFilters)
+        (color, () => _colorFilters = [..._colorFilters]..remove(color)),
+      if (_inStock) ('In stock', () => _inStock = false),
       if (_sort != CatalogSortOption.newest)
         (
           CatalogSortOption.values
@@ -259,10 +272,20 @@ class _ProductListScreenState extends State<ProductListScreen> {
         initialPrice: _priceRange,
         initialCategory: currentCategory,
         initialSizes: _sizeFilters,
+        initialColors: _colorFilters,
+        initialInStock: _inStock,
         initialSort: _sort,
         availableCategories: _subcategories.map((s) => s.name).toSet().toList(),
         availableSizes: controller.availableSizes,
-        onApplyWithSort: (price, cat, sizes, sort) => _updateFilters(() {
+        availableColors: controller.availableColors,
+        onApplyWithSort: (
+          price,
+          cat,
+          sizes,
+          sort, {
+          required colors,
+          required inStock,
+        }) => _updateFilters(() {
           // Names can repeat, so only look the id up when the name changed.
           if (cat != currentCategory) {
             _selectedSubcategoryId =
@@ -271,6 +294,8 @@ class _ProductListScreenState extends State<ProductListScreen> {
           }
           _priceRange = price;
           _sizeFilters = sizes;
+          _colorFilters = colors;
+          _inStock = inStock;
           _sort = sort;
         }),
       ),

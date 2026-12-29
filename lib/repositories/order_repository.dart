@@ -1,5 +1,6 @@
 import '../core/network/api_client.dart';
 import '../core/network/api_envelope.dart';
+import '../models/checkout_models.dart';
 import '../models/order_models.dart';
 
 abstract class OrderRepository {
@@ -14,6 +15,10 @@ abstract class OrderRepository {
   Future<OrderDetail> getOrderDetail(String orderId);
 
   Future<OrderDetail> cancelOrder(String orderId, {String? note});
+
+  /// Changes an unpaid KHQR order to cash on delivery. The answer is the paid
+  /// KHQR order when the QR was paid in the meantime.
+  Future<CheckoutOrder> switchToCash(String orderId);
 }
 
 class RemoteOrderRepository implements OrderRepository {
@@ -66,6 +71,16 @@ class RemoteOrderRepository implements OrderRepository {
     final envelope = SuccessResponse<OrderDetail>.fromJson(
       json,
       (raw) => OrderDetail.fromJson(Map<String, dynamic>.from(raw as Map)),
+    );
+    return envelope.payload;
+  }
+
+  @override
+  Future<CheckoutOrder> switchToCash(String orderId) async {
+    final json = await _apiClient.post('/orders/$orderId/pay-on-delivery');
+    final envelope = SuccessResponse<CheckoutOrder>.fromJson(
+      json,
+      (raw) => CheckoutOrder.fromJson(Map<String, dynamic>.from(raw as Map)),
     );
     return envelope.payload;
   }

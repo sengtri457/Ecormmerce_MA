@@ -291,6 +291,17 @@ class OrderDetail {
   /// The courier still has to collect the money.
   bool get isCashDue => _isCashDue(paymentMethod, status);
 
+  /// The shop has the money, or had it before a refund.
+  bool get hasReceipt =>
+      OrderFilter.receipts.statuses.contains(status) && !isCashDue;
+
+  DateTime? get paidAt => isCashOnDelivery
+      ? deliveredAt
+      : statusHistory
+            .where((entry) => entry.toStatus == OrderStatus.paid.apiValue)
+            .firstOrNull
+            ?.changedAt;
+
   /// A cash order is only paid once it is delivered.
   bool get isRefundableStatus => isCashOnDelivery
       ? status == OrderStatus.delivered

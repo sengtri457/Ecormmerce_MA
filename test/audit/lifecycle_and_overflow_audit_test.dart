@@ -24,6 +24,7 @@ import 'package:ecormmerce_ma/screens/home/home_screen.dart';
 import 'package:ecormmerce_ma/screens/home/widgets/department_tab_bar.dart';
 import 'package:ecormmerce_ma/screens/main_nav_screen.dart';
 import 'package:ecormmerce_ma/screens/orders/order_detail_screen.dart';
+import 'package:ecormmerce_ma/screens/orders/receipt_screen.dart';
 import 'package:ecormmerce_ma/screens/orders/order_history_screen.dart';
 import 'package:ecormmerce_ma/screens/payment/cash_order_placed_screen.dart';
 import 'package:ecormmerce_ma/screens/payment/khqr_payment_screen.dart';
@@ -33,6 +34,7 @@ import 'package:ecormmerce_ma/screens/product/widgets/rate_product_bottom_sheet.
 import 'package:ecormmerce_ma/screens/profile/saved_addresses_screen.dart';
 import 'package:ecormmerce_ma/screens/refunds/my_refunds_screen.dart';
 import 'package:ecormmerce_ma/screens/profile/user_profile_screen.dart';
+import 'package:ecormmerce_ma/screens/profile/widgets/delete_account_dialog.dart';
 import 'package:ecormmerce_ma/screens/splash/splash_screen.dart';
 import 'package:ecormmerce_ma/screens/wishlist/widgets/size_picker_bottom_sheet.dart';
 import 'package:ecormmerce_ma/screens/wishlist/wishlist_screen.dart';
@@ -578,6 +580,17 @@ void main() {
         await tester.pump();
         expect(detailErrors, isEmpty, reason: detailErrors.join('\n'));
 
+        final receiptErrors = await pumpAndCollectFlutterErrors(
+          tester,
+          ReceiptScreen(order: order),
+          deps: harness.dependencies,
+          size: size,
+          textScale: scale,
+        );
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump();
+        expect(receiptErrors, isEmpty, reason: receiptErrors.join('\n'));
+
         final cashDetailErrors = await pumpAndCollectFlutterErrors(
           tester,
           OrderDetailScreen(orderId: cashOrder.orderId),
@@ -701,7 +714,13 @@ void main() {
 
       final sheets = <Widget>[
         SizePickerBottomSheet(product: product),
-        const FilterBottomSheet(initialPrice: RangeValues(0, 600)),
+        const FilterBottomSheet(
+          initialPrice: RangeValues(0, 600),
+          availableColors: ['Black', 'Midnight Navy Pinstripe'],
+        ),
+        DeleteAccountDialog(
+          authController: harness.dependencies.authController,
+        ),
         const ProductListScreen(autofocusSearch: true),
         const SizeGuideSheet(),
         RateProductBottomSheet(
