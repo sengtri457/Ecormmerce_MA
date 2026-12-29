@@ -1,7 +1,9 @@
 import 'dart:convert';
+import 'dart:io' show HttpDate;
 import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:ecormmerce_ma/core/config/app_config.dart';
+import 'package:ecormmerce_ma/core/di/app_scope.dart';
 import 'package:ecormmerce_ma/core/network/api_client.dart';
 import 'package:ecormmerce_ma/core/network/api_envelope.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -80,6 +82,76 @@ void main() {
               ),
         ),
       );
+    });
+
+    test('serverNow follows the Date header when the clock is off', () async {
+      String? date;
+      var status = 200;
+      final dio = Dio(BaseOptions(baseUrl: 'http://localhost:8080/api/v1'));
+      dio.httpClientAdapter = _FakeHttpAdapter(
+        (options) async => _jsonBody({}, status)
+          ..headers.addAll({
+            if (date case final value?) 'date': [value],
+          }),
+      );
+      final client = ApiClient(
+        config: AppConfig.resolve(isAndroid: false),
+        dio: dio,
+      );
+      Future<int> secondsBehind(String? header) async {
+        date = header;
+        try {
+          await client.get('/store/settings');
+        } on ApiException catch (_) {}
+        return DateTime.now().difference(client.serverNow()).inSeconds;
+      }
+
+      String minutesAgo(int minutes) =>
+          HttpDate.format(DateTime.now().subtract(Duration(minutes: minutes)));
+
+      expect(await secondsBehind(null), 0);
+      expect(await secondsBehind(HttpDate.format(DateTime.now())), 0);
+      expect(await secondsBehind(minutesAgo(10)), closeTo(600, 2));
+      expect(await secondsBehind('not a date'), closeTo(600, 2));
+      status = 500;
+      expect(await secondsBehind(minutesAgo(20)), closeTo(1200, 2));
+      expect(await secondsBehind(HttpDate.format(DateTime.now())), closeTo(0, 2));
+    });
+
+    test('a fast phone clock does not expire a new payment', () async {
+      final deps = AppDependencies.createDefault(
+        config: AppConfig.resolve(isAndroid: false),
+      );
+      addTearDown(deps.authController.dispose);
+      // The phone is 10 minutes ahead, and the order is held for 5.
+      final serverNow = DateTime.now().toUtc().subtract(
+        const Duration(minutes: 10),
+      );
+      deps.apiClient.dio.httpClientAdapter = _FakeHttpAdapter(
+        (options) async => _jsonBody({
+          'statusCode': 200,
+          'payload': {
+            'paymentId': 'pay-1',
+            'orderId': 'ord-1',
+            'orderNumber': 'MA-1',
+            'orderStatus': 'PAYMENT_PENDING',
+            'paymentStatus': 'PENDING',
+            'amount': 10,
+            'currency': 'USD',
+            'qrPayload': '',
+            'expiresAt': serverNow
+                .add(const Duration(minutes: 5))
+                .toIso8601String(),
+          },
+        }, 200)..headers['date'] = [HttpDate.format(serverNow)],
+      );
+
+      final controller = deps.createKhqrPaymentController();
+      addTearDown(controller.dispose);
+      await controller.initiate(orderId: 'ord-1');
+      expect(controller.payment, isNotNull);
+      expect(controller.isExpired, isFalse);
+      expect(controller.remainingTime.inSeconds, closeTo(300, 3));
     });
 
     test('retries once after 401 when session refresh succeeds', () async {

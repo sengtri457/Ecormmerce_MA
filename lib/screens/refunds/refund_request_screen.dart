@@ -105,7 +105,7 @@ class _RefundRequestScreenState extends State<RefundRequestScreen> {
   Widget build(BuildContext context) {
     final controller = _controller!;
     final settings = AppScope.of(context).storefrontController.settings;
-    final now = (widget.clock ?? DateTime.now)();
+    final now = (widget.clock ?? AppScope.of(context).apiClient.serverNow)();
     final isEligible = widget.order.isRefundEligible(now: now);
 
     return Scaffold(

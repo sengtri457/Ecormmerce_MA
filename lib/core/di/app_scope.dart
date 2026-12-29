@@ -137,7 +137,7 @@ class AppDependencies {
       pollInterval: pollInterval ?? KhqrPaymentController.defaultPollInterval,
       verifyCooldown:
           verifyCooldown ?? KhqrPaymentController.defaultVerifyCooldown,
-      clock: clock,
+      clock: clock ?? apiClient.serverNow,
     );
   }
 
