@@ -59,17 +59,19 @@ void main() {
       expect(cart.estimatedTotal, 359.0);
     });
 
-    test('Unselecting one item recalculates subtotal and clears stale promo', () async {
+    test('Unselecting one item recalculates subtotal and keeps the promo', () async {
       final cart = harness.dependencies.cartController;
       await cart.toggleItemSelection('test_2', false);
+      // The promo is checked again for the new subtotal.
+      await pumpEventQueue();
 
       expect(cart.selectedLineItemCount, 1);
       expect(cart.isAllSelected, isFalse);
-      // Only item 1: 45 * 2 = $90 (+ $2.50 shipping under $100)
+      // Only item 1: 45 * 2 = $90 (+ $2.50 shipping under $100, - $20 promo)
       expect(cart.estimatedSubtotal, 90.0);
       expect(cart.estimatedShippingFee, 2.5);
-      expect(cart.discountAmount, 0.0);
-      expect(cart.estimatedTotal, 92.5);
+      expect(cart.discountAmount, 20.0);
+      expect(cart.estimatedTotal, 72.5);
     });
 
     test('Unselecting all items sets subtotal, shipping fee, and total to 0', () async {
@@ -116,7 +118,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('\$90'), findsWidgets);
-      expect(find.text('PROCEED TO CHECKOUT • \$92.50'), findsOneWidget);
+      expect(find.text('PROCEED TO CHECKOUT • \$72.50'), findsOneWidget);
       expect(find.text('1 OF 2 SELECTED'), findsOneWidget);
 
       await cart.selectAll(false);
