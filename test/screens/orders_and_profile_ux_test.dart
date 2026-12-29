@@ -273,6 +273,26 @@ void main() {
     expect(find.textContaining('ADD TO BAG'), findsOneWidget);
   });
 
+  testWidgets('saving never clears a phone number that failed to load', (
+    tester,
+  ) async {
+    final harness = harnessWith(const []);
+    final users = harness.userRepo..failProfile = true;
+    // Leaves the stand-in profile, which has no phone number.
+    await harness.dependencies.authController.restoreSession();
+    await pump(tester, harness, const EditProfileScreen());
+    expect(find.text('SAVE CHANGES'), findsNothing);
+
+    users.failProfile = false;
+    await tester.tap(find.text('RETRY'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).first, 'Chan Dara');
+    await tester.tap(find.text('SAVE CHANGES'));
+    await tester.pumpAndSettle();
+    expect(users.lastUpdate?['fullName'], 'Chan Dara');
+    expect(users.lastUpdate?['phoneNumber'], '+85512345678');
+  });
+
   testWidgets('the avatar only loads after PREVIEW', (tester) async {
     await pump(tester, harnessWith(const []), const EditProfileScreen());
     ImageProvider? avatar() =>
