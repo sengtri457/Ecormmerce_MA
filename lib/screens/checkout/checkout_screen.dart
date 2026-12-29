@@ -310,12 +310,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         checkoutController.previewError == null));
 
             final previewError = checkoutController.previewError;
-            final status = checkoutController.lastErrorStatusCode ?? 0;
+            // Stock and address errors share these status codes. Only the
+            // backend's wording tells a promo error apart.
             final isPromoError =
-                previewError != null &&
                 _appliedPromoCode != null &&
-                status >= 400 &&
-                status < 500;
+                (previewError?.toLowerCase().contains('promotion') ?? false);
             Widget previewErrorBanner() => _errorBanner(
               previewError!,
               actionLabel: 'RETRY PREVIEW',
@@ -853,6 +852,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
   Widget _buildShippingAddressCard(UserAddress? address) {
     if (address == null) {
+      final addresses = AppScope.of(context).addressController;
+      final failedToLoad =
+          !addresses.hasLoaded && addresses.errorMessage != null;
       return Container(
         width: double.infinity,
         padding: const EdgeInsets.all(16),
@@ -865,15 +867,22 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'No shipping address selected',
+              addresses.isLoading
+                  ? 'Loading your addresses...'
+                  : failedToLoad
+                  ? 'Unable to load your addresses.'
+                  : 'No shipping address selected',
               style: AppTypography.bodyMedium.copyWith(
                 color: AppColors.textSecondary,
               ),
             ),
             const SizedBox(height: 12),
             AppButton.outlined(
-              text: 'SELECT OR ADD ADDRESS',
-              onPressed: () => _pickAddress(null),
+              text: failedToLoad ? 'RETRY' : 'SELECT OR ADD ADDRESS',
+              isLoading: addresses.isLoading,
+              onPressed: failedToLoad
+                  ? () => addresses.loadAddresses(refresh: true)
+                  : () => _pickAddress(null),
             ),
           ],
         ),

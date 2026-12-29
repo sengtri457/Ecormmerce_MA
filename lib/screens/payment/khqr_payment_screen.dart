@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:khqr_sdk/khqr_sdk.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../controllers/khqr_payment_controller.dart';
@@ -37,6 +38,16 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
   bool _didInit = false;
   bool _navigatedToSuccess = false;
   bool _shouldAutoInitiate = false;
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    // The shopper may be coming back from paying in their bank app.
+    _lifecycle = AppLifecycleListener(
+      onResume: () => _controller?.verifyNow(isManual: false),
+    );
+  }
 
   @override
   void didChangeDependencies() {
@@ -61,6 +72,7 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     _controller?.dispose();
     _orderController?.dispose();
     super.dispose();
@@ -72,7 +84,13 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
     final launcher =
         widget.onLaunchDeepLink ??
         (target) => launchUrl(target, mode: LaunchMode.externalApplication);
-    final launched = await launcher(uri);
+    bool launched;
+    try {
+      launched = await launcher(uri);
+    } on PlatformException {
+      // Android throws when no app can open the link.
+      launched = false;
+    }
     if (!launched && mounted) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
@@ -296,10 +314,6 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
     final khrEquivalent = _formatKhrEquivalent(payment);
     final metadataCaption = _formatDecodedCaption(parsed);
     final showDeepLink = payment.hasDeepLink && hasValidQr;
-    final cooldownSeconds = controller.cooldownSecondsRemaining;
-    final verifyButtonLabel = controller.isInVerifyCooldown
-        ? 'WAIT ${cooldownSeconds}s...'
-        : 'CHECK PAYMENT STATUS';
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(AppSpacing.lg),
@@ -341,7 +355,9 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
                       ),
                       const SizedBox(width: 6),
                       Text(
-                        'Expires in ${controller.formattedCountdown}',
+                        controller.isTimeUp
+                            ? 'Checking payment'
+                            : 'Expires in ${controller.formattedCountdown}',
                         style: AppTypography.badge.copyWith(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
@@ -490,14 +506,14 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
             const SizedBox(height: 12),
           ],
           AppButton(
-            text: verifyButtonLabel,
+            text: 'CHECK PAYMENT STATUS',
             variant: showDeepLink
                 ? AppButtonVariant.outlined
                 : AppButtonVariant.primary,
             borderRadius: showDeepLink ? AppRadius.control : AppRadius.capsule,
-            isLoading: controller.isVerifying,
+            isLoading: controller.isCheckingManually,
             onPressed: controller.canVerifyManually
-                ? () => controller.verifyNow(isManual: true)
+                ? controller.verifyNow
                 : null,
           ),
           const SizedBox(height: 12),
@@ -608,6 +624,8 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
   }
 
   Widget _buildExpiredState(KhqrPaymentController controller) {
+    final checkError = controller.errorMessage;
+    final checkResult = checkError ?? controller.infoMessage;
     final supportEmail = AppScope.of(
       context,
     ).storefrontController.settings.supportEmail;
@@ -630,10 +648,26 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              'The payment window for order ${widget.order.orderNumber} has closed and your items are no longer reserved. If you already paid, contact $supportEmail with this order number.',
+              'The payment window for order ${widget.order.orderNumber} has closed and your items are no longer reserved. If you just paid, check the status again in two minutes. If it still shows expired, contact $supportEmail with this order number.',
               textAlign: TextAlign.center,
               style: AppTypography.bodySmall,
             ),
+            if (checkResult != null) ...[
+              const SizedBox(height: 16),
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  checkResult,
+                  textAlign: TextAlign.center,
+                  style: AppTypography.bodySmall.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: checkError != null
+                        ? AppColors.alertRed
+                        : AppColors.textPrimary,
+                  ),
+                ),
+              ),
+            ],
             const SizedBox(height: 24),
             AppButton(
               text: 'BACK TO STORE',
@@ -643,7 +677,10 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
             const SizedBox(height: 12),
             AppButton.outlined(
               text: 'CHECK STATUS',
-              onPressed: controller.refreshStatus,
+              isLoading: controller.isCheckingManually,
+              onPressed: controller.canVerifyManually
+                  ? controller.verifyNow
+                  : null,
             ),
           ],
         ),

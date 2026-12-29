@@ -69,7 +69,13 @@ class UserProfileScreen extends StatelessWidget {
 
   Future<void> _launchContactUri(BuildContext context, Uri uri) async {
     final messenger = ScaffoldMessenger.of(context);
-    final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    bool launched;
+    try {
+      launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } on PlatformException {
+      // Android throws when no app can open the link.
+      launched = false;
+    }
     if (!launched) {
       messenger
         ..hideCurrentSnackBar()

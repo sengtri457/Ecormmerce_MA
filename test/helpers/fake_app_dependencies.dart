@@ -845,6 +845,7 @@ class FakePromotionRepository implements PromotionRepository {
 
 class FakeAddressRepository implements AddressRepository {
   final List<UserAddress> addresses;
+  ApiException? loadError;
   int _nextId = 1;
 
   FakeAddressRepository({List<UserAddress>? addresses})
@@ -886,8 +887,10 @@ class FakeAddressRepository implements AddressRepository {
       addresses.firstWhere((a) => a.id == addressId);
 
   @override
-  Future<List<UserAddress>> getAddresses() async =>
-      List<UserAddress>.from(addresses);
+  Future<List<UserAddress>> getAddresses() async {
+    if (loadError case final error?) throw error;
+    return List<UserAddress>.from(addresses);
+  }
 
   @override
   Future<void> setDefaultAddress(String addressId) async {
@@ -1176,6 +1179,7 @@ class FakePaymentRepository implements PaymentRepository {
 
   /// When set, verifyPayment waits for it before answering.
   Completer<void>? verifyGate;
+  ApiException? verifyError;
 
   FakePaymentRepository({required this.orderRepo});
 
@@ -1223,6 +1227,7 @@ class FakePaymentRepository implements PaymentRepository {
   @override
   Future<KhqrPayment> verifyPayment(String orderId) async {
     if (verifyGate != null) await verifyGate!.future;
+    if (verifyError case final error?) throw error;
     final existing = orderRepo.orders[orderId];
     if (existing != null) {
       orderRepo.putOrder(

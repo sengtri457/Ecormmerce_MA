@@ -570,6 +570,34 @@ void main() {
       );
     });
 
+    testWidgets('a stock error is not blamed on the promo', (tester) async {
+      final top = await errorTop(tester, 409, 'Insufficient stock');
+      expect(
+        top,
+        greaterThan(tester.getTopLeft(find.text('ORDER NOTES (OPTIONAL)')).dy),
+      );
+    });
+
+    testWidgets('addresses that fail to load can be retried', (tester) async {
+      await pump(
+        tester,
+        const CheckoutScreen(),
+        configure: (h) => h.addressRepo.loadError = const ApiException(
+          statusCode: 503,
+          errorCode: 'ERROR',
+          message: 'Service unavailable',
+        ),
+      );
+      expect(find.text('No shipping address selected'), findsNothing);
+      expect(find.text('Unable to load your addresses.'), findsOneWidget);
+
+      harness.addressRepo.loadError = null;
+      await tester.tap(find.text('RETRY'));
+      await tester.pumpAndSettle();
+      expect(find.text('Unable to load your addresses.'), findsNothing);
+      expect(find.text('CHANGE'), findsOneWidget);
+    });
+
     testWidgets('a server error is not blamed on the promo', (tester) async {
       final top = await errorTop(tester, 503, 'Service unavailable');
       expect(

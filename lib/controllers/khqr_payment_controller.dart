@@ -10,6 +10,7 @@ class KhqrPaymentController extends ChangeNotifier {
   static const Duration defaultPollInterval = Duration(milliseconds: 3500);
   static const Duration defaultVerifyCooldown = Duration(milliseconds: 3500);
   static const Duration rateLimitBackoff = Duration(milliseconds: 5000);
+  static const String notReceivedMessage = 'No payment received yet.';
 
   final PaymentRepository _paymentRepository;
   final KhqrPayloadService _khqrPayloadService;
@@ -26,6 +27,7 @@ class KhqrPaymentController extends ChangeNotifier {
 
   bool _isInitiating = false;
   bool _isVerifying = false;
+  bool _isCheckingManually = false;
   bool _isExpiredLocally = false;
   bool _isDisposed = false;
   String? _errorMessage;
@@ -50,16 +52,18 @@ class KhqrPaymentController extends ChangeNotifier {
   KhqrPayment? get payment => _payment;
   ParsedKhqrPayload? get parsedQr => _parsedQr;
   bool get hasValidQr => _parsedQr?.isValid ?? false;
-  String? get qrValidationError =>
-      (_parsedQr != null && !_parsedQr!.isValid)
-          ? _parsedQr!.validationError
-          : null;
+  String? get qrValidationError => (_parsedQr != null && !_parsedQr!.isValid)
+      ? _parsedQr!.validationError
+      : null;
   bool get isInitiating => _isInitiating;
-  bool get isVerifying => _isVerifying;
+
+  /// True from the shopper's tap until its answer. Background checks are silent.
+  bool get isCheckingManually => _isCheckingManually;
   bool get isPolling => _pollTimer?.isActive ?? false;
   bool get isDisposed => _isDisposed;
   bool get isPaid => _payment?.isPaid ?? false;
-  bool get isExpired => _isExpiredLocally || (_payment?.isExpired ?? false);
+  bool get isExpired =>
+      !isPaid && (_isExpiredLocally || (_payment?.isExpired ?? false));
   bool get isCancelled => _payment?.isCancelled ?? false;
   bool get isFailed => _payment?.isFailed ?? false;
   bool get isTerminal =>
@@ -71,6 +75,13 @@ class KhqrPaymentController extends ChangeNotifier {
 
   String? get errorMessage => _errorMessage;
   String? get infoMessage => _infoMessage;
+
+  /// The countdown is over. The payment only counts as expired once a check
+  /// made after this moment has not found it.
+  bool get isTimeUp {
+    final expiresAt = _payment?.expiresAt;
+    return expiresAt != null && !expiresAt.isAfter(_clock());
+  }
 
   Duration get remainingTime {
     final expiresAt = _payment?.expiresAt;
@@ -91,21 +102,14 @@ class KhqrPaymentController extends ChangeNotifier {
     return until != null && _clock().isBefore(until);
   }
 
-  int get cooldownSecondsRemaining {
-    final until = _cooldownUntil;
-    if (until == null) return 0;
-    final diffMs = until.difference(_clock()).inMilliseconds;
-    if (diffMs <= 0) return 0;
-    return (diffMs / 1000).ceil();
-  }
-
-  bool get canVerifyManually =>
+  /// An expired payment can still be checked: it may have been paid in time.
+  bool get _canCheck =>
+      !_isDisposed &&
       !_isInitiating &&
-      !_isVerifying &&
-      !isTerminal &&
-      !isInVerifyCooldown &&
       _payment != null &&
-      hasValidQr;
+      (isExpired || (!isTerminal && hasValidQr));
+
+  bool get canVerifyManually => _canCheck && !_isCheckingManually;
 
   void _inspectPaymentPayload(KhqrPayment payment) {
     if (payment.isTerminal && payment.qrPayload.trim().isEmpty) {
@@ -131,6 +135,7 @@ class KhqrPaymentController extends ChangeNotifier {
     _stopTimers();
     _isInitiating = true;
     _isExpiredLocally = false;
+    _isCheckingManually = false;
     _parsedQr = null;
     _errorMessage = null;
     _infoMessage = null;
@@ -144,16 +149,14 @@ class KhqrPaymentController extends ChangeNotifier {
       _payment = res;
       _inspectPaymentPayload(res);
 
-      final alreadyExpired =
-          res.expiresAt != null && !res.expiresAt!.isAfter(_clock());
-      if (alreadyExpired) {
+      if (isTimeUp) {
         _isExpiredLocally = true;
         _stopTimers();
       } else if (isTerminal || !hasValidQr) {
         _stopTimers();
       } else {
         _startCountdownTimer();
-        _scheduleNextPoll(_pollInterval);
+        _scheduleCheck(_pollInterval);
       }
       return res;
     } catch (e) {
@@ -166,79 +169,67 @@ class KhqrPaymentController extends ChangeNotifier {
     }
   }
 
-  Future<KhqrPayment?> refreshStatus() async {
-    final orderId = _orderId;
-    if (_isDisposed || orderId == null) return null;
-    try {
-      final res = await _paymentRepository.getPaymentStatus(orderId);
-      if (_isDisposed) return null;
-      _payment = res;
-      if (res.qrPayload != _parsedQr?.rawPayload) {
-        _inspectPaymentPayload(res);
-      }
-      if (res.expiresAt != null) {
-        _isExpiredLocally = !res.expiresAt!.isAfter(_clock());
-      }
-      if (isTerminal || !hasValidQr) {
-        _stopTimers();
-      }
-      _errorMessage = null;
+  Future<KhqrPayment?> verifyNow({bool isManual = true}) async {
+    if (!_canCheck) return _payment;
+    if (isManual) _isCheckingManually = true;
+
+    if (_isVerifying || isInVerifyCooldown) {
+      // The backend refuses checks under 3 s apart, so the running check or
+      // the next allowed one answers this.
+      if (!_isVerifying) _scheduleCheck(_cooldownUntil!.difference(_clock()));
       _safeNotify();
-      return res;
-    } catch (e) {
-      if (_isDisposed) return null;
-      _errorMessage = _formatError(e);
-      _safeNotify();
-      return null;
+      return _payment;
     }
+    return _check();
   }
 
-  Future<KhqrPayment?> verifyNow({bool isManual = true}) async {
-    final orderId = _orderId;
-    if (_isDisposed || orderId == null || _isVerifying || isTerminal) {
-      return _payment;
-    }
-    if (isManual && isInVerifyCooldown) {
-      return _payment;
-    }
-
+  Future<KhqrPayment?> _check() async {
     _pollTimer?.cancel();
     _pollTimer = null;
 
+    final isLastCheck = isTimeUp;
     _isVerifying = true;
     _cooldownUntil = _clock().add(_verifyCooldown);
-    _errorMessage = null;
     _safeNotify();
 
     try {
-      final res = await _paymentRepository.verifyPayment(orderId);
+      final res = await _paymentRepository.verifyPayment(_orderId!);
       if (_isDisposed) return null;
       _payment = res;
       if (res.qrPayload != _parsedQr?.rawPayload) {
         _inspectPaymentPayload(res);
       }
-      _infoMessage = null;
-      if (res.expiresAt != null) {
-        _isExpiredLocally = !res.expiresAt!.isAfter(_clock());
+      _errorMessage = null;
+      if (_isCheckingManually) {
+        _infoMessage = notReceivedMessage;
+      } else if (_infoMessage != notReceivedMessage) {
+        _infoMessage = null;
       }
+      _isCheckingManually = false;
+      _isExpiredLocally = isLastCheck && isTimeUp;
       if (isTerminal || !hasValidQr) {
         _stopTimers();
       } else {
-        _scheduleNextPoll(_pollInterval);
+        _startCountdownTimer();
+        _scheduleCheck(_pollInterval);
       }
       return res;
     } catch (e) {
       if (_isDisposed) return null;
       if (e is ApiException && e.isRateLimited) {
-        _infoMessage = 'Checking payment status shortly...';
+        // Not an answer yet, so a waiting tap keeps waiting.
+        _infoMessage ??= 'Checking payment status shortly...';
         _cooldownUntil = _clock().add(rateLimitBackoff);
-        if (!isTerminal) {
-          _scheduleNextPoll(rateLimitBackoff);
-        }
+        _scheduleCheck(rateLimitBackoff);
       } else {
         _errorMessage = _formatError(e);
-        if (!isTerminal) {
-          _scheduleNextPoll(_pollInterval);
+        _infoMessage = null;
+        _isCheckingManually = false;
+        if (isLastCheck) {
+          _isExpiredLocally = true;
+          _stopTimers();
+        } else {
+          _scheduleCheck(_pollInterval);
         }
       }
       return _payment;
@@ -249,31 +240,23 @@ class KhqrPaymentController extends ChangeNotifier {
   }
 
   void _startCountdownTimer() {
-    _countdownTimer?.cancel();
-    if (_payment?.expiresAt == null || isTerminal || _isDisposed) return;
-
-    _countdownTimer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (_isDisposed || isTerminal) {
-        _stopTimers();
-        return;
-      }
-      if (remainingTime <= Duration.zero) {
-        _isExpiredLocally = true;
-        _stopTimers();
-        _safeNotify();
-        return;
+    if (_countdownTimer != null || isTimeUp || _payment?.expiresAt == null) {
+      return;
+    }
+    _countdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      // The next check is then the last one.
+      if (isTimeUp) {
+        timer.cancel();
+        _countdownTimer = null;
       }
       _safeNotify();
     });
   }
 
-  void _scheduleNextPoll(Duration delay) {
+  void _scheduleCheck(Duration delay) {
     _pollTimer?.cancel();
-    if (_isDisposed || isTerminal) return;
     _pollTimer = Timer(delay, () {
-      if (!_isDisposed && !isTerminal) {
-        unawaited(verifyNow(isManual: false));
-      }
+      if (_canCheck && !_isVerifying) unawaited(_check());
     });
   }
 
