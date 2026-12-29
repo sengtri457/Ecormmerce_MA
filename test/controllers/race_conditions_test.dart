@@ -40,6 +40,9 @@ PaginationResponse<T> _page<T>(List<T> items, {bool hasNext = false}) =>
 
 /// Catalog repo whose responses are completed manually by the test.
 class _ControlledCatalogRepo implements CatalogRepository {
+  @override
+  Future<List<String>> getAvailableColors() async => const [];
+
   final List<(CatalogProductQuery, Completer<PaginationResponse<Product>>)>
   pending = [];
 
@@ -58,6 +61,10 @@ class _ControlledCatalogRepo implements CatalogRepository {
 }
 
 class _ControlledOrderRepo implements OrderRepository {
+  @override
+  Future<CheckoutOrder> switchToCash(String orderId) =>
+      throw UnimplementedError();
+
   final List<(OrderStatus?, int, Completer<PaginationResponse<OrderSummary>>)>
   listCalls = [];
   final Map<String, Completer<OrderDetail>> detailCalls = {};

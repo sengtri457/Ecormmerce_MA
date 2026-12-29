@@ -5,6 +5,9 @@ import 'package:ecormmerce_ma/repositories/catalog_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _FakeCatalogRepository implements CatalogRepository {
+  @override
+  Future<List<String>> getAvailableColors() async => const [];
+
   final List<CatalogProductQuery> recordedQueries = [];
   bool shouldFailNext = false;
 

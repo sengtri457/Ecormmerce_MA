@@ -79,6 +79,9 @@ class _TestAuthRepo implements AuthRepository {
 
 class _FakeUserRepo implements UserRepository {
   @override
+  Future<void> deleteCurrentUser() async {}
+
+  @override
   Future<UserProfile> getCurrentUserProfile() async => UserProfile(
     id: 'uid-1',
     fullName: 'Dara',
@@ -126,6 +129,9 @@ class _FakeStorefrontRepo implements StorefrontRepository {
 }
 
 class _FakeCatalogRepo implements CatalogRepository {
+  @override
+  Future<List<String>> getAvailableColors() async => const [];
+
   @override
   Future<List<String>> getAvailableSizes() async => const ['M'];
 

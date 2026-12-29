@@ -15,17 +15,22 @@ class FilterBottomSheet extends StatefulWidget {
   final RangeValues initialPrice;
   final String? initialCategory;
   final List<String> initialSizes;
+  final List<String> initialColors;
+  final bool initialInStock;
   final String initialSort;
   final List<String>? availableCategories;
   final List<String>? availableSizes;
+  final List<String> availableColors;
   final void Function(RangeValues price, String? category, List<String> sizes)?
   onApply;
   final void Function(
     RangeValues price,
     String? category,
     List<String> sizes,
-    String sort,
-  )?
+    String sort, {
+    required List<String> colors,
+    required bool inStock,
+  })?
   onApplyWithSort;
 
   const FilterBottomSheet({
@@ -33,9 +38,12 @@ class FilterBottomSheet extends StatefulWidget {
     required this.initialPrice,
     this.initialCategory,
     this.initialSizes = const [],
+    this.initialColors = const [],
+    this.initialInStock = false,
     this.initialSort = CatalogSortOption.newest,
     this.availableCategories,
     this.availableSizes,
+    this.availableColors = const [],
     this.onApply,
     this.onApplyWithSort,
   });
@@ -50,6 +58,8 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
   late RangeValues _currentRange;
   String? _selectedCategory;
   late Set<String> _selectedSizes;
+  late Set<String> _selectedColors;
+  late bool _inStock;
   late String _selectedSort;
 
   late final List<String> _categories;
@@ -61,6 +71,8 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
     _currentRange = widget.initialPrice;
     _selectedCategory = widget.initialCategory ?? 'All';
     _selectedSizes = widget.initialSizes.toSet();
+    _selectedColors = widget.initialColors.toSet();
+    _inStock = widget.initialInStock;
     _selectedSort = widget.initialSort;
 
     if (widget.availableCategories != null &&
@@ -83,6 +95,8 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
       _currentRange = FilterBottomSheet.fullPriceRange;
       _selectedCategory = 'All';
       _selectedSizes = {};
+      _selectedColors = {};
+      _inStock = false;
       _selectedSort = CatalogSortOption.newest;
     });
   }
@@ -96,6 +110,8 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
       _selectedCategory,
       sizes,
       _selectedSort,
+      colors: _selectedColors.toList(),
+      inStock: _inStock,
     );
     widget.onApply?.call(_currentRange, _selectedCategory, sizes);
   }
@@ -197,6 +213,27 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                                 ? _selectedSizes.add(size)
                                 : _selectedSizes.remove(size),
                           ),
+                      ]),
+                      if (widget.availableColors.isNotEmpty) ...[
+                        const SizedBox(height: AppSpacing.xxl),
+                        _choices('COLOR', [
+                          for (final color in widget.availableColors)
+                            _choice(
+                              color,
+                              isSelected: _selectedColors.contains(color),
+                              onSelected: (isOn) => isOn
+                                  ? _selectedColors.add(color)
+                                  : _selectedColors.remove(color),
+                            ),
+                        ]),
+                      ],
+                      const SizedBox(height: AppSpacing.xxl),
+                      _choices('AVAILABILITY', [
+                        _choice(
+                          'In stock only',
+                          isSelected: _inStock,
+                          onSelected: (isOn) => _inStock = isOn,
+                        ),
                       ]),
                     ],
                   ),

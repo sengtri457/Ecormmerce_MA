@@ -14,6 +14,7 @@ import '../refunds/my_refunds_screen.dart';
 import 'edit_profile_screen.dart';
 import 'saved_addresses_screen.dart';
 import '../wishlist/wishlist_screen.dart';
+import 'widgets/delete_account_dialog.dart';
 import 'widgets/profile_header.dart';
 import 'widgets/profile_login_prompt.dart';
 import 'widgets/profile_menu_item.dart';
@@ -171,6 +172,23 @@ class UserProfileScreen extends StatelessWidget {
     );
   }
 
+  Future<void> _deleteAccount(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final deleted = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => DeleteAccountDialog(
+        authController: AppScope.of(context).authController,
+      ),
+    );
+    if (deleted != true) return;
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(content: Text('Your account was deleted.')),
+      );
+  }
+
   @override
   Widget build(BuildContext context) {
     final deps = AppScope.of(context);
@@ -307,6 +325,17 @@ class UserProfileScreen extends StatelessWidget {
                       style: AppTypography.button.copyWith(
                         color: AppColors.alertRed,
                       ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                TextButton(
+                  onPressed: () => _deleteAccount(context),
+                  style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+                  child: Text(
+                    'Delete account',
+                    style: AppTypography.bodyMedium.copyWith(
+                      decoration: TextDecoration.underline,
                     ),
                   ),
                 ),

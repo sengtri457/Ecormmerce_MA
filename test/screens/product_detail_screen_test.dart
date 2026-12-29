@@ -54,6 +54,9 @@ class _SignedInAuthRepo implements AuthRepository {
 
 class _FakeUserRepo implements UserRepository {
   @override
+  Future<void> deleteCurrentUser() async {}
+
+  @override
   Future<UserProfile> getCurrentUserProfile() async => UserProfile(
     id: 'uid-1',
     fullName: 'Dara',
@@ -73,6 +76,9 @@ class _FakeUserRepo implements UserRepository {
 }
 
 class _FakeCatalogRepo implements CatalogRepository {
+  @override
+  Future<List<String>> getAvailableColors() async => const [];
+
   final Product detail;
 
   _FakeCatalogRepo(this.detail);

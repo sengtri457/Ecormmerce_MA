@@ -59,6 +59,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
     String? pillar,
     RangeValues? priceRange,
     List<String> sizes = const [],
+    bool inStock = false,
     String? sort,
     String? categoryId,
     String? subcategoryId,
@@ -77,6 +78,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
           initialPillar: pillar,
           initialPriceRange: priceRange,
           initialSizes: sizes,
+          initialInStock: inStock,
           initialSort: sort,
           departmentId: dept?.id,
           categoryId: categoryId,
@@ -105,7 +107,15 @@ class _CategoryScreenState extends State<CategoryScreen> {
         initialPrice: FilterBottomSheet.fullPriceRange,
         initialCategory: 'All',
         availableCategories: categoryNames,
-        onApplyWithSort: (priceRange, category, sizes, sort) {
+        // No colors here: this page does not load them, the list it opens does.
+        onApplyWithSort: (
+          priceRange,
+          category,
+          sizes,
+          sort, {
+          required colors,
+          required inStock,
+        }) {
           final matchedCat =
               (category == null || category.toLowerCase() == 'all')
               ? null
@@ -125,6 +135,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
             pillar: normalizedPillar,
             priceRange: priceRange,
             sizes: sizes,
+            inStock: inStock,
             sort: sort,
             categoryId: matchedCat?.id,
           );

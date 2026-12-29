@@ -61,6 +61,9 @@ class _TestAuthRepo implements AuthRepository {
 
 class _TestUserRepo implements UserRepository {
   @override
+  Future<void> deleteCurrentUser() async {}
+
+  @override
   Future<UserProfile> getCurrentUserProfile() async => UserProfile(
     id: '1',
     fullName: 'Test User',

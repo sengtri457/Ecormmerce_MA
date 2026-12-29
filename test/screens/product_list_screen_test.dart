@@ -10,6 +10,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _WidgetFakeCatalogRepo implements CatalogRepository {
+  @override
+  Future<List<String>> getAvailableColors() async => const [];
+
   final List<CatalogProductQuery> queries = [];
   bool failFirst = false;
 

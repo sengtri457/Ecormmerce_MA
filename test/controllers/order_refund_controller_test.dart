@@ -2,6 +2,7 @@ import 'package:ecormmerce_ma/controllers/order_controller.dart';
 import 'package:ecormmerce_ma/controllers/refund_controller.dart';
 import 'package:ecormmerce_ma/core/network/api_envelope.dart';
 import 'package:ecormmerce_ma/core/network/idempotency.dart';
+import 'package:ecormmerce_ma/models/checkout_models.dart';
 import 'package:ecormmerce_ma/models/order_models.dart';
 import 'package:ecormmerce_ma/models/refund_models.dart';
 import 'package:ecormmerce_ma/repositories/order_repository.dart';
@@ -16,6 +17,10 @@ class _SequentialIdempotency extends IdempotencyKeyGenerator {
 }
 
 class _FakeOrderRepo implements OrderRepository {
+  @override
+  Future<CheckoutOrder> switchToCash(String orderId) =>
+      throw UnimplementedError();
+
   final List<OrderStatus?> statusCalls = [];
 
   @override

@@ -228,6 +228,12 @@ class AuthController extends ChangeNotifier {
     }
   }
 
+  /// Cannot be undone. Signs out when it worked.
+  Future<bool> deleteAccount() => _run(() async {
+    await _userRepository.deleteCurrentUser();
+    await signOut();
+  });
+
   Future<void> signOut() async {
     try {
       await _authRepository.signOut();

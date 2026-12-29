@@ -2,14 +2,9 @@ import 'package:flutter/material.dart';
 import '../helpers/app_colors.dart';
 import '../helpers/app_dimensions.dart';
 import '../helpers/app_typography.dart';
-import '../models/payment_method.dart';
 import '../models/storefront_models.dart';
 import 'app_button.dart';
 import 'sheet_handle.dart';
-
-bool _offersCash(PublicStoreSettings settings) => settings
-    .availablePaymentMethods
-    .any((o) => o.enabled && o.method == PaymentMethod.cashOnDelivery);
 
 void showPrivacySheet(BuildContext context, PublicStoreSettings settings) {
   _showPolicySheet(context, 'Privacy & security', [
@@ -19,11 +14,11 @@ void showPrivacySheet(BuildContext context, PublicStoreSettings settings) {
     ),
     (
       'Payment Privacy',
-      '${_offersCash(settings) ? 'Pay with Bakong KHQR or cash on delivery.' : 'All orders are processed via Bakong KHQR.'} ${settings.storeName} does not store card numbers on file.',
+      '${settings.offersCash ? 'Pay with Bakong KHQR or cash on delivery.' : 'All orders are processed via Bakong KHQR.'} ${settings.storeName} does not store card numbers on file.',
     ),
     (
       'Account Data',
-      'Your shipping addresses, wishlist, and order history are scoped privately to your account.',
+      'Your shipping addresses, wishlist, and order history are scoped privately to your account. You can delete your account at the bottom of the Account tab.',
     ),
   ]);
 }
@@ -32,7 +27,7 @@ void showTermsSheet(BuildContext context, PublicStoreSettings settings) {
   _showPolicySheet(context, 'Terms of service', [
     (
       'Orders & Payment',
-      _offersCash(settings)
+      settings.offersCash
           ? 'Pay with Bakong KHQR when you order, or in cash when it arrives. Unpaid KHQR orders are cancelled automatically when the payment window closes.'
           : 'Orders are paid with Bakong KHQR and reserved until the payment window shown at checkout closes. Unpaid orders are cancelled automatically.',
     ),
