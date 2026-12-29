@@ -18,11 +18,15 @@ class RefundRequestScreen extends StatefulWidget {
   final RefundModel? initialRefund;
   final DateTime Function()? clock;
 
+  /// Called when a request was sent.
+  final VoidCallback? onChanged;
+
   const RefundRequestScreen({
     super.key,
     required this.order,
     this.initialRefund,
     this.clock,
+    this.onChanged,
   });
 
   @override
@@ -36,7 +40,6 @@ class _RefundRequestScreenState extends State<RefundRequestScreen> {
 
   RefundController? _controller;
   bool _didInit = false;
-  bool _didMutate = false;
 
   @override
   void didChangeDependencies() {
@@ -77,7 +80,7 @@ class _RefundRequestScreenState extends State<RefundRequestScreen> {
     );
     if (!mounted) return;
     if (refund != null) {
-      _didMutate = true;
+      widget.onChanged?.call();
       messenger
         ..hideCurrentSnackBar()
         ..showSnackBar(
@@ -111,110 +114,102 @@ class _RefundRequestScreenState extends State<RefundRequestScreen> {
     final now = (widget.clock ?? DateTime.now)();
     final isEligible = widget.order.isRefundEligible(now: now);
 
-    return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) {
-          Navigator.pop(context, _didMutate);
-        }
-      },
-      child: Scaffold(
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
         backgroundColor: AppColors.background,
-        appBar: AppBar(
-          backgroundColor: AppColors.background,
-          elevation: 0,
-          centerTitle: true,
-          leading: IconButton(
-            icon: const Icon(
-              Icons.arrow_back_ios_new,
-              color: AppColors.black,
-              size: 18,
-            ),
-            tooltip: 'Back',
-            onPressed: () => Navigator.pop(context, _didMutate),
+        elevation: 0,
+        centerTitle: true,
+        leading: IconButton(
+          icon: const Icon(
+            Icons.arrow_back_ios_new,
+            color: AppColors.black,
+            size: 18,
           ),
-          title: Text(
-            'REFUND REQUEST',
-            style: AppTypography.headingSmall.copyWith(
-              letterSpacing: 1.4,
-              fontWeight: FontWeight.w700,
-              fontSize: 15,
-            ),
+          tooltip: 'Back',
+          onPressed: () => Navigator.maybePop(context),
+        ),
+        title: Text(
+          'REFUND REQUEST',
+          style: AppTypography.headingSmall.copyWith(
+            letterSpacing: 1.4,
+            fontWeight: FontWeight.w700,
+            fontSize: 15,
           ),
         ),
-        body: ListenableBuilder(
-          listenable: controller,
-          builder: (context, _) {
-            if (controller.isLoading && controller.currentRefund == null) {
-              return const Center(
-                child: CircularProgressIndicator(
-                  color: AppColors.black,
-                  strokeWidth: 2,
-                ),
-              );
-            }
-
-            final refund = controller.currentRefund;
-            // Without an answer there may already be a request for this order.
-            final loadFailed = refund == null && controller.loadError != null;
-            final error = controller.submitError ?? controller.loadError;
-            final showForm =
-                !loadFailed &&
-                (refund == null || refund.status.canResubmit) &&
-                isEligible;
-
-            return SingleChildScrollView(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _buildOrderHeader(
-                    settings.refundSummaryFor(
-                      isCashOnDelivery: widget.order.isCashOnDelivery,
-                    ),
-                  ),
-                  if (refund != null) ...[
-                    const SizedBox(height: 14),
-                    _buildRefundStatusCard(refund, controller),
-                  ],
-                  if (error != null) ...[
-                    const SizedBox(height: 14),
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: AppColors.alertRed.withValues(alpha: 0.08),
-                        borderRadius: BorderRadius.circular(AppRadius.sm),
-                        border: Border.all(
-                          color: AppColors.alertRed.withValues(alpha: 0.35),
-                        ),
-                      ),
-                      child: Text(
-                        error,
-                        style: AppTypography.bodySmall.copyWith(
-                          color: AppColors.alertRed,
-                        ),
-                      ),
-                    ),
-                  ],
-                  if (loadFailed) ...[
-                    const SizedBox(height: 14),
-                    AppButton.outlined(
-                      text: 'RETRY',
-                      onPressed: () =>
-                          controller.loadOrderRefund(widget.order.orderId),
-                    ),
-                  ] else if (showForm) ...[
-                    const SizedBox(height: 14),
-                    _buildFormCard(controller, isResubmit: refund != null),
-                  ] else if (refund == null && !isEligible) ...[
-                    const SizedBox(height: 14),
-                    _buildIneligibleNotice(),
-                  ],
-                ],
+      ),
+      body: ListenableBuilder(
+        listenable: controller,
+        builder: (context, _) {
+          if (controller.isLoading && controller.currentRefund == null) {
+            return const Center(
+              child: CircularProgressIndicator(
+                color: AppColors.black,
+                strokeWidth: 2,
               ),
             );
-          },
-        ),
+          }
+
+          final refund = controller.currentRefund;
+          // Without an answer there may already be a request for this order.
+          final loadFailed = refund == null && controller.loadError != null;
+          final error = controller.submitError ?? controller.loadError;
+          final showForm =
+              !loadFailed &&
+              (refund == null || refund.status.canResubmit) &&
+              isEligible;
+
+          return SingleChildScrollView(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _buildOrderHeader(
+                  settings.refundSummaryFor(
+                    isCashOnDelivery: widget.order.isCashOnDelivery,
+                  ),
+                ),
+                if (refund != null) ...[
+                  const SizedBox(height: 14),
+                  _buildRefundStatusCard(refund, controller),
+                ],
+                if (error != null) ...[
+                  const SizedBox(height: 14),
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: AppColors.alertRed.withValues(alpha: 0.08),
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
+                      border: Border.all(
+                        color: AppColors.alertRed.withValues(alpha: 0.35),
+                      ),
+                    ),
+                    child: Text(
+                      error,
+                      style: AppTypography.bodySmall.copyWith(
+                        color: AppColors.alertRed,
+                      ),
+                    ),
+                  ),
+                ],
+                if (loadFailed) ...[
+                  const SizedBox(height: 14),
+                  AppButton.outlined(
+                    text: 'RETRY',
+                    onPressed: () =>
+                        controller.loadOrderRefund(widget.order.orderId),
+                  ),
+                ] else if (showForm) ...[
+                  const SizedBox(height: 14),
+                  _buildFormCard(controller, isResubmit: refund != null),
+                ] else if (refund == null && !isEligible) ...[
+                  const SizedBox(height: 14),
+                  _buildIneligibleNotice(),
+                ],
+              ],
+            ),
+          );
+        },
       ),
     );
   }
@@ -428,10 +423,16 @@ class _RefundRequestScreenState extends State<RefundRequestScreen> {
             ),
             const SizedBox(height: 16),
             AppTextField(
-              label: 'Refund Account (Optional)',
-              hint: 'Bakong ID or bank account for payout',
+              label: 'Refund Account *',
+              hint: 'Bakong ID or bank account number',
               controller: _accountController,
               maxLength: 120,
+              validator: (value) {
+                if (value == null || value.trim().isEmpty) {
+                  return 'Please enter where to send your refund.';
+                }
+                return null;
+              },
             ),
             const SizedBox(height: 18),
             AppButton(

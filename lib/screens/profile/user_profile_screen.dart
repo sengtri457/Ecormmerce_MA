@@ -360,12 +360,20 @@ class UserProfileScreen extends StatelessWidget {
           deps.storefrontController,
         ]),
         builder: (context, _) {
+          final settings = deps.storefrontController.settings;
           if (!deps.authController.isLoggedIn) {
-            return const ProfileLoginPrompt();
+            return SingleChildScrollView(
+              child: Column(
+                children: [
+                  const ProfileLoginPrompt(),
+                  ..._supportSection(context, settings),
+                  SizedBox(height: MediaQuery.paddingOf(context).bottom + 32),
+                ],
+              ),
+            );
           }
 
           final profile = deps.authController.userProfile;
-          final settings = deps.storefrontController.settings;
           final ordersCount = profile?.ordersCount ?? 0;
           final wishlistCount = deps.wishlistController.hasLoaded
               ? deps.wishlistController.count
@@ -422,27 +430,7 @@ class UserProfileScreen extends StatelessWidget {
                   onTap: () => _openSavedAddresses(context),
                 ),
                 const SizedBox(height: 12),
-                _sectionHeader('SERVICES & SUPPORT'),
-                ProfileMenuItem(
-                  icon: Icons.chat_bubble_outline,
-                  title: 'Customer Concierge',
-                  subtitle: settings.supportEmail,
-                  onTap: () => _showConciergeSheet(context, settings),
-                ),
-                _divider(),
-                ProfileMenuItem(
-                  icon: Icons.assignment_return_outlined,
-                  title: 'Refund Policy',
-                  subtitle: '${settings.refundWindowDays}-day refund window',
-                  onTap: () => _showRefundPolicySheet(context, settings),
-                ),
-                _divider(),
-                ProfileMenuItem(
-                  icon: Icons.verified_user_outlined,
-                  title: 'Privacy & Security',
-                  subtitle: 'Account security & store policies',
-                  onTap: () => showPrivacySheet(context, settings),
-                ),
+                ..._supportSection(context, settings),
                 const SizedBox(height: 24),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -474,6 +462,33 @@ class UserProfileScreen extends StatelessWidget {
       ),
     );
   }
+
+  List<Widget> _supportSection(
+    BuildContext context,
+    PublicStoreSettings settings,
+  ) => [
+    _sectionHeader('SERVICES & SUPPORT'),
+    ProfileMenuItem(
+      icon: Icons.chat_bubble_outline,
+      title: 'Customer Concierge',
+      subtitle: settings.supportEmail,
+      onTap: () => _showConciergeSheet(context, settings),
+    ),
+    _divider(),
+    ProfileMenuItem(
+      icon: Icons.assignment_return_outlined,
+      title: 'Refund Policy',
+      subtitle: '${settings.refundWindowDays}-day refund window',
+      onTap: () => _showRefundPolicySheet(context, settings),
+    ),
+    _divider(),
+    ProfileMenuItem(
+      icon: Icons.verified_user_outlined,
+      title: 'Privacy & Security',
+      subtitle: 'Account security & store policies',
+      onTap: () => showPrivacySheet(context, settings),
+    ),
+  ];
 
   Widget _sectionHeader(String title) {
     return Container(

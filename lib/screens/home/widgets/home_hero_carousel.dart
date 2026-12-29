@@ -47,7 +47,7 @@ class HomeHeroCarousel extends StatelessWidget {
             itemBuilder: (context, index) {
               final slide = slides[index];
               return InkWell(
-                onTap: () => onSlideTap(slide),
+                onTap: slide.cta.isEmpty ? null : () => onSlideTap(slide),
                 child: _buildPhotoSlide(slide),
               );
             },
@@ -141,26 +141,28 @@ class HomeHeroCarousel extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: AppTypography.bodySmall.copyWith(color: AppColors.white),
           ),
-          const SizedBox(height: AppSpacing.lg),
           // The whole slide is the button. This names where it leads.
-          AtelierGlassSurface.lightweight(
-            borderRadius: AppRadius.capsule,
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.xl,
-              vertical: AppSpacing.md,
-            ),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                slide.cta,
-                maxLines: 1,
-                style: AppTypography.button.copyWith(
-                  color: AppColors.black,
-                  fontSize: 11,
+          if (slide.cta.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.lg),
+            AtelierGlassSurface.lightweight(
+              borderRadius: AppRadius.capsule,
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.xl,
+                vertical: AppSpacing.md,
+              ),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  slide.cta,
+                  maxLines: 1,
+                  style: AppTypography.button.copyWith(
+                    color: AppColors.black,
+                    fontSize: 11,
+                  ),
                 ),
               ),
             ),
-          ),
+          ],
         ],
       ),
     );

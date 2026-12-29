@@ -312,7 +312,7 @@ void main() {
       expect(controller.totalQuantity, 0);
     });
 
-    test('validates promo, clears applied promo when subtotal changes, and rolls back on failure', () async {
+    test('validates promo, checks it again when subtotal changes, and rolls back on failure', () async {
       final auth = AuthController(
         authRepository: _FakeAuthRepo(),
         userRepository: _FakeUserRepo(),
@@ -357,11 +357,12 @@ void main() {
       expect(controller.items.single.quantity, 1);
       expect(controller.appliedPromo?.code, 'VIP10');
 
-      // Successful quantity change changes selected subtotal and invalidates promo
+      // Successful quantity change changes the subtotal, so the promo is checked again
       await controller.updateItemQuantity('ci-1', 2);
       expect(controller.estimatedSubtotal, 160.0);
-      expect(controller.appliedPromo, isNull);
-      expect(controller.discountAmount, 0.0);
+      await pumpEventQueue();
+      expect(promoRepo.lastSubtotal, 160.0);
+      expect(controller.appliedPromo?.code, 'VIP10');
 
       // moveItemToWishlist updates cart and triggers wishlist refresh
       final beforeLoadCalls = wishlistRepo.loadCalls;

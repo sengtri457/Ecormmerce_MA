@@ -325,6 +325,8 @@ void main() {
 
       await tester.tap(find.textContaining('ADD TO BAG'));
       await tester.pumpAndSettle();
+      await tester.tap(find.text('ADD TO BAG'));
+      await tester.pumpAndSettle();
       expect(deps.cartController.totalQuantity, 1);
     });
   });

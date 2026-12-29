@@ -8,6 +8,7 @@ import 'package:ecormmerce_ma/screens/main_nav_screen.dart';
 import 'package:ecormmerce_ma/screens/profile/user_profile_screen.dart';
 import 'package:ecormmerce_ma/screens/wishlist/wishlist_screen.dart';
 import 'package:ecormmerce_ma/widgets/atelier_glass_surface.dart';
+import 'package:ecormmerce_ma/widgets/app_button.dart';
 import 'package:ecormmerce_ma/widgets/glass_nav_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -415,6 +416,8 @@ void main() {
       );
       await tester.pumpAndSettle();
       await tester.tap(find.text('ADD TO BAG'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(AppButton, 'ADD TO BAG'));
       await tester.pumpAndSettle();
       final goToBag = tester.widget<SnackBarAction>(
         find.byType(SnackBarAction),

@@ -6,6 +6,7 @@ import '../../models/checkout_models.dart';
 import '../../models/order_models.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/sticky_bottom_bar.dart';
+import '../main_nav_screen.dart';
 import '../orders/order_detail_screen.dart';
 import '../orders/widgets/order_overview.dart';
 
@@ -73,8 +74,7 @@ class CashOrderPlacedScreen extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           TextButton(
-            onPressed: () =>
-                Navigator.popUntil(context, (route) => route.isFirst),
+            onPressed: () => MainNavScreen.goHome(context),
             style: TextButton.styleFrom(minimumSize: const Size.fromHeight(44)),
             child: Text(
               'CONTINUE SHOPPING',

@@ -325,25 +325,24 @@ class _HomeScreenState extends State<HomeScreen> {
 
         final List<HeroBannerSlide> heroSlides =
             (isHomeTab && storefront.banners.isNotEmpty)
-            ? storefront.banners
-                  .map(
-                    (b) => HeroBannerSlide(
-                      tag: 'FEATURED',
-                      title: b.title,
-                      subtitle: b.subtitle,
-                      image: b.imageUrl,
-                      isAsset: b.imageUrl.startsWith('assets/'),
-                      fallback: department.slides.isNotEmpty
-                          ? department.slides.first.fallback
-                          : '',
-                      cta: 'EXPLORE',
-                      category: b.title,
-                      departmentSlug: b.linkType.toUpperCase() == 'DEPARTMENT'
-                          ? b.linkTarget
-                          : null,
-                    ),
-                  )
-                  .toList()
+            ? storefront.banners.map((b) {
+                final isLink =
+                    b.linkType.toUpperCase() == 'DEPARTMENT' &&
+                    storefront.findDepartmentBySlug(b.linkTarget) != null;
+                return HeroBannerSlide(
+                  tag: 'FEATURED',
+                  title: b.title,
+                  subtitle: b.subtitle,
+                  image: b.imageUrl,
+                  isAsset: b.imageUrl.startsWith('assets/'),
+                  fallback: department.slides.isNotEmpty
+                      ? department.slides.first.fallback
+                      : '',
+                  cta: isLink ? 'EXPLORE' : '',
+                  category: b.title,
+                  departmentSlug: isLink ? b.linkTarget : null,
+                );
+              }).toList()
             : department.slides;
 
         final List<Product> displayProducts;
@@ -446,11 +445,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ],
 
                       if (forYouFeed.isNotEmpty)
-                        _buildForYouSection(
-                          deps: deps,
-                          feed: forYouFeed,
-                          isHomeTab: isHomeTab,
-                        ),
+                        _buildForYouSection(deps: deps, feed: forYouFeed),
 
                       _buildProductSection(
                         storefront: storefront,
@@ -471,12 +466,14 @@ class _HomeScreenState extends State<HomeScreen> {
                         actionText: 'View all',
                         products: trendingProducts,
                         heroScope: 'home_trending',
-                        onActionTap: () => _navigateToCatalog(
-                          title: trendingTitle,
-                          slug: isHomeTab ? 'all' : _selectedGender,
-                          // The backend has no best-selling filter for Home.
-                          isFeatured: isHomeTab ? null : true,
-                        ),
+                        // The backend has no best-selling list to open.
+                        onActionTap: isHomeTab
+                            ? null
+                            : () => _navigateToCatalog(
+                                title: trendingTitle,
+                                slug: _selectedGender,
+                                isFeatured: true,
+                              ),
                       ),
                       if (tiles.isNotEmpty) ...[
                         const SizedBox(height: AppSpacing.xxl),
@@ -542,7 +539,6 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildForYouSection({
     required AppDependencies deps,
     required RecommendationFeed feed,
-    required bool isHomeTab,
   }) {
     if (deps.canFetchRecommendations) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -569,11 +565,6 @@ class _HomeScreenState extends State<HomeScreen> {
           subtitle: feed.strategy == RecommendationStrategy.trendingFallback
               ? 'Trending in stock right now'
               : 'Picked for your style',
-          actionText: 'View all',
-          onActionTap: () => _navigateToCatalog(
-            title: 'For You',
-            slug: isHomeTab ? 'all' : _selectedGender,
-          ),
         ),
         const SizedBox(height: 12),
         ProductHorizontalList(
@@ -600,7 +591,7 @@ class _HomeScreenState extends State<HomeScreen> {
     required String actionText,
     required List<Product> products,
     required String heroScope,
-    required VoidCallback onActionTap,
+    required VoidCallback? onActionTap,
   }) {
     if (products.isEmpty) {
       return Column(

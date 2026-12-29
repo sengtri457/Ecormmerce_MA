@@ -244,8 +244,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Opens on 'M', the first in-stock variant
-    expect(find.text('ONLY 3 LEFT'), findsOneWidget);
+    // No size is picked for the shopper
+    expect(find.text('ONLY 3 LEFT'), findsNothing);
 
     // One tap on the sold-out 'S' chip
     await tester.ensureVisible(find.text('S'));

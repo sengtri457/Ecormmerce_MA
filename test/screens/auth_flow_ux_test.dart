@@ -37,7 +37,7 @@ Future<void> _tapText(WidgetTester tester, String text) async {
   await tester.pumpAndSettle();
 }
 
-/// Guest on product 101 taps ADD TO BAG, then Sign Up on the auth gate.
+/// Guest on product 101 adds a size to the bag, then taps Sign Up on the auth gate.
 Future<FakeAppHarness> _openSignUpFromGate(WidgetTester tester) async {
   final harness = buildFakeAppHarness();
   await _pump(
@@ -46,6 +46,7 @@ Future<FakeAppHarness> _openSignUpFromGate(WidgetTester tester) async {
     ProductDetailScreen(product: harness.catalogRepo.products.first),
   );
   await _tapText(tester, r'ADD TO BAG · $120');
+  await _tapText(tester, 'ADD TO BAG');
   await _tapText(tester, 'Sign Up');
   return harness;
 }

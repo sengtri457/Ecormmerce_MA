@@ -127,7 +127,17 @@ class _SizePickerBottomSheetState extends State<SizePickerBottomSheet> {
     if (initial != null && _sizes.contains(initial)) {
       _selectedIndex = _sizes.indexOf(initial);
     } else {
-      _selectedIndex = 0;
+      final inStock = _sizes.indexWhere(
+        (size) =>
+            widget.product
+                .findVariant(
+                  colorName: _selectedColor == 'Standard' ? '' : _selectedColor,
+                  size: size,
+                )
+                ?.inStock ??
+            false,
+      );
+      _selectedIndex = inStock < 0 ? 0 : inStock;
     }
     _scrollController = FixedExtentScrollController(
       initialItem: _selectedIndex,

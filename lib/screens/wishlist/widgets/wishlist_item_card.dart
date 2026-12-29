@@ -11,6 +11,8 @@ import 'size_picker_bottom_sheet.dart';
 
 class WishlistItemCard extends StatelessWidget {
   final WishlistItem item;
+
+  /// Null when the shopper has not picked one yet.
   final ProductVariant? selectedVariant;
   final bool isSelected;
   final VoidCallback? onTap;
@@ -35,8 +37,9 @@ class WishlistItemCard extends StatelessWidget {
 
   Future<void> _openSizePicker(
     BuildContext context,
-    ProductVariant? effectiveVariant,
-  ) async {
+    ProductVariant? effectiveVariant, {
+    bool addToBag = false,
+  }) async {
     final result = await SizePickerBottomSheet.showForVariant(
       context,
       product: item.toProduct(),
@@ -44,10 +47,12 @@ class WishlistItemCard extends StatelessWidget {
       initialColor: effectiveVariant?.colorName,
       onGoToBag: onGoToBag,
       addToBagOnConfirm: false,
-      confirmButtonText: 'SELECT SIZE',
+      requireInStock: addToBag,
+      confirmButtonText: addToBag ? 'ADD TO BAG' : 'SELECT SIZE',
     );
     if (result != null) {
       onVariantSelected?.call(result);
+      if (addToBag) onMoveToBag?.call();
     }
   }
 
@@ -59,7 +64,10 @@ class WishlistItemCard extends StatelessWidget {
         !item.inStock ||
         (effectiveVariant != null && !effectiveVariant.inStock);
     final hasMultipleColors = item.availableColors.length > 1;
-    final pickerLabel = _buildVariantLabel(effectiveVariant, hasMultipleColors);
+    final needsChoice = item.hasOptions && selectedVariant == null;
+    final pickerLabel = needsChoice
+        ? (hasMultipleColors ? 'CHOOSE COLOR & SIZE' : 'CHOOSE SIZE')
+        : _buildVariantLabel(effectiveVariant, hasMultipleColors);
 
     return Dismissible(
       key: ValueKey('wishlist_${item.productId}'),
@@ -228,7 +236,8 @@ class WishlistItemCard extends StatelessWidget {
                         ),
 
                         if (isVariantOutOfStock ||
-                            (effectiveVariant != null &&
+                            (!needsChoice &&
+                                effectiveVariant != null &&
                                 effectiveVariant.stockQuantity > 0 &&
                                 effectiveVariant.stockQuantity <= 5)) ...[
                           const SizedBox(height: 6),
@@ -330,10 +339,15 @@ class WishlistItemCard extends StatelessWidget {
                               ),
                               InkWell(
                                 onTap: () {
-                                  if (onMoveToBag != null) {
-                                    onMoveToBag!();
+                                  if (onMoveToBag == null ||
+                                      (needsChoice && !isVariantOutOfStock)) {
+                                    _openSizePicker(
+                                      context,
+                                      effectiveVariant,
+                                      addToBag: onMoveToBag != null,
+                                    );
                                   } else {
-                                    _openSizePicker(context, effectiveVariant);
+                                    onMoveToBag!();
                                   }
                                 },
                                 borderRadius: BorderRadius.circular(

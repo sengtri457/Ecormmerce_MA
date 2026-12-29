@@ -23,8 +23,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/fake_app_dependencies.dart';
 
-const _reapply = 'Cart changed — please re-apply promo code';
-
 const _conflict = ApiException(
   statusCode: 409,
   errorCode: 'CONFLICT',
@@ -357,7 +355,7 @@ void main() {
       expect(find.byType(BagItemCard), findsNWidgets(2));
     });
 
-    testWidgets('says to re-apply the promo when the cart changes', (
+    testWidgets('checks the promo again when the cart changes', (
       tester,
     ) async {
       await pump(
@@ -371,10 +369,27 @@ void main() {
 
       await tester.tap(plus.first);
       await tester.pumpAndSettle();
+      expect(cart.appliedPromo?.evaluatedSubtotal, cart.estimatedSubtotal);
+
+      // Kept while nothing is selected.
+      await cart.selectAll(false);
+      await tester.pumpAndSettle();
       expect(cart.appliedPromo, isNull);
-      expect(cart.isPromoError, isTrue);
+      await cart.selectAll(true);
+      await tester.pumpAndSettle();
+      expect(cart.appliedPromo?.code, 'VIP10');
+
+      harness.promotionRepo.rejection = 'Spend \$2000 to use this code.';
+      await tester.tap(minus.first);
+      await tester.pumpAndSettle();
+      expect(cart.appliedPromo, isNull);
       // Next to the checkout button, as the promo field is off screen.
-      expect(find.text(_reapply).hitTestable(), findsOneWidget);
+      expect(
+        find
+            .text('Promo code removed. Spend \$2000 to use this code.')
+            .hitTestable(),
+        findsOneWidget,
+      );
 
       for (var i = 1; i < 7; i++) {
         await cart.removeItem('ci-$i');

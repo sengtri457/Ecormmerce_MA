@@ -487,7 +487,7 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
         ],
         // The promo field is usually scrolled out of view here.
         if (cart.wasPromoDropped) ...[
-          _barNotice(cart.promoFeedbackMessage!),
+          _barNotice('Promo code removed. ${cart.promoFeedbackMessage}'),
           const SizedBox(height: 8),
         ],
         AppButton(
@@ -495,7 +495,7 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
               ? 'PROCEED TO CHECKOUT • ${cart.estimatedTotal.toCurrency()}'
               : 'SELECT ITEMS TO CHECKOUT',
           // The total is only right once the server has answered.
-          isLoading: cart.isMutating,
+          isLoading: cart.isMutating || cart.isValidatingPromo,
           onPressed: hasSelection && !isBlocked
               ? () => _handleCheckout(promoCode: cart.appliedPromo?.code)
               : null,

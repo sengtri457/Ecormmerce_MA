@@ -294,11 +294,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Atelier Cashmere Overcoat'), findsOneWidget);
-    expect(find.text('ONLY 2 LEFT'), findsOneWidget);
-    expect(find.text('SIZE: S'), findsOneWidget);
+    expect(find.text('ONLY 2 LEFT'), findsNothing);
 
     // Open SizePickerBottomSheet and scroll to 'M' (index 1, priceOverride 310)
-    await tester.tap(find.text('SIZE: S'));
+    await tester.tap(find.text('CHOOSE SIZE'));
     await tester.pumpAndSettle();
 
     await tester.drag(find.byType(CupertinoPicker), const Offset(0, -44));

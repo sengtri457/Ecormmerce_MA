@@ -112,13 +112,17 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
 
   Future<void> _openOrderDetail(OrderSummary order) async {
     final controller = _controller;
-    final mutated = await Navigator.push<bool>(
+    var changed = false;
+    await Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => OrderDetailScreen(orderId: order.orderId),
+        builder: (_) => OrderDetailScreen(
+          orderId: order.orderId,
+          onChanged: () => changed = true,
+        ),
       ),
     );
-    if (mutated == true && mounted) {
+    if (changed && mounted) {
       await controller?.loadOrders();
     }
   }

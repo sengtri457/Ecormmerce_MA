@@ -370,7 +370,8 @@ void main() {
 
     expect(find.text('PAY NOW'), findsOneWidget);
     expect(find.text('CANCEL ORDER'), findsOneWidget);
-    expect(find.text('Estimated ship date: Dec 24, 2026'), findsOneWidget);
+    // The time left to pay matters more than the ship date.
+    expect(find.textContaining('Pay before'), findsOneWidget);
 
     await tester.ensureVisible(find.text('CANCEL ORDER'));
     await tester.tap(find.text('CANCEL ORDER'));
@@ -447,6 +448,14 @@ void main() {
       find.byType(TextFormField).first,
       'Zipper arrived broken',
     );
+    await tester.tap(find.text('SUBMIT REFUND REQUEST'));
+    await tester.pump();
+    expect(
+      find.text('Please enter where to send your refund.'),
+      findsOneWidget,
+    );
+    await tester.enterText(find.byType(TextFormField).last, 'dara@bkrt');
+    await tester.ensureVisible(find.text('SUBMIT REFUND REQUEST'));
     await tester.tap(find.text('SUBMIT REFUND REQUEST'));
     await tester.pumpAndSettle();
 

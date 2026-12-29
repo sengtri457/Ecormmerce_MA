@@ -124,8 +124,10 @@ void main() {
       expect(find.text('Style With'), findsOneWidget);
       expect(find.text('Cashmere Knit Sweater'), findsOneWidget);
 
-      // In-stock size 'M' is preselected; add to bag for ADD_TO_BAG attribution
+      // Add a size to the bag for ADD_TO_BAG attribution
       await tester.tap(find.textContaining('ADD TO BAG'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('ADD TO BAG'));
       await tester.pumpAndSettle();
 
       expect(
