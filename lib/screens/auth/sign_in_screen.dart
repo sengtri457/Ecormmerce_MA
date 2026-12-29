@@ -10,6 +10,7 @@ import '../../widgets/app_text_field.dart';
 import '../../widgets/min_tap_area.dart';
 import '../main_nav_screen.dart';
 import 'sign_up_screen.dart';
+import 'widgets/google_sign_in_button.dart';
 
 class SignInScreen extends StatefulWidget {
   final bool returnOnSuccess;
@@ -25,6 +26,7 @@ class _SignInScreenState extends State<SignInScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _passwordFocus = FocusNode();
+  bool _isGoogleSigningIn = false;
 
   @override
   void dispose() {
@@ -55,6 +57,37 @@ class _SignInScreenState extends State<SignInScreen> {
     }
 
     TextInput.finishAutofillContext();
+    if (widget.returnOnSuccess && Navigator.canPop(context)) {
+      Navigator.pop(context, true);
+      return;
+    }
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (_) => const MainNavScreen()),
+    );
+  }
+
+  Future<void> _handleGoogleSignIn() async {
+    final auth = AppScope.of(context).authController;
+    setState(() => _isGoogleSigningIn = true);
+    bool success = false;
+    try {
+      success = await auth.signInWithGoogle();
+    } finally {
+      if (mounted) setState(() => _isGoogleSigningIn = false);
+    }
+
+    if (!mounted) return;
+    if (!success) {
+      final error = auth.errorMessage;
+      if (error != null && error.isNotEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error), backgroundColor: AppColors.alertRed),
+        );
+      }
+      return;
+    }
+
     if (widget.returnOnSuccess && Navigator.canPop(context)) {
       Navigator.pop(context, true);
       return;
@@ -102,7 +135,9 @@ class _SignInScreenState extends State<SignInScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final auth = AppScope.of(context).authController;
+    final scope = AppScope.of(context);
+    final auth = scope.authController;
+    final showGoogleSignIn = scope.config.hasGoogleSignInConfig;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -202,9 +237,18 @@ class _SignInScreenState extends State<SignInScreen> {
                       const SizedBox(height: 32),
                       AppButton(
                         text: 'SIGN IN',
-                        isLoading: auth.isLoading,
+                        isLoading: auth.isLoading && !_isGoogleSigningIn,
                         onPressed: auth.isLoading ? null : _handleSignIn,
                       ),
+                      if (showGoogleSignIn) ...[
+                        const SizedBox(height: 20),
+                        GoogleSignInSection(
+                          isLoading: auth.isLoading && _isGoogleSigningIn,
+                          onPressed: auth.isLoading
+                              ? null
+                              : _handleGoogleSignIn,
+                        ),
+                      ],
                       const SizedBox(height: 28),
                       Center(
                         child: Wrap(

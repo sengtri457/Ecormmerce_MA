@@ -27,6 +27,9 @@ Future<void> main() async {
     debugPrint(
       '[AppConfig] SUPABASE=${config.hasSupabaseConfig ? '${config.supabaseUrl} (configured)' : 'not configured (guest mode)'}',
     );
+    debugPrint(
+      '[AppConfig] GOOGLE_SIGN_IN=${config.hasGoogleSignInConfig ? 'enabled' : 'disabled'}',
+    );
   }
   if (config.hasSupabaseConfig) {
     await Supabase.initialize(

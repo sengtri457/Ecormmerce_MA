@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../core/network/api_envelope.dart';
 import '../models/user_profile.dart';
@@ -109,6 +110,35 @@ class AuthController extends ChangeNotifier {
       _sessionUser = user;
       await _safeRefreshProfile();
       if (_isDisposed) return false;
+      _isInitialized = true;
+      return true;
+    } catch (e) {
+      if (_isDisposed) return false;
+      _errorMessage = _formatError(e);
+      return false;
+    } finally {
+      if (!_isDisposed) {
+        _isLoading = false;
+        _safeNotify();
+      }
+    }
+  }
+
+  Future<bool> signInWithGoogle() async {
+    _isLoading = true;
+    _errorMessage = null;
+    _safeNotify();
+
+    try {
+      final user = await _authRepository.signInWithGoogle();
+      if (_isDisposed) return false;
+      if (user == null) {
+        // User cancelled the picker or Web OAuth redirect is underway.
+        return false;
+      }
+      _sessionUser = user;
+      await _safeRefreshProfile();
+      if (_isDisposed || _sessionUser?.id != user.id) return false;
       _isInitialized = true;
       return true;
     } catch (e) {
@@ -270,7 +300,7 @@ class AuthController extends ChangeNotifier {
               id: _sessionUser!.id,
               fullName: _sessionUser!.fullName ?? _sessionUser!.email,
               email: _sessionUser!.email,
-              avatarUrl: '',
+              avatarUrl: _sessionUser!.avatarUrl ?? '',
               tier: 'Member',
               ordersCount: 0,
               wishlistCount: 0,
@@ -285,6 +315,12 @@ class AuthController extends ChangeNotifier {
       return ApiException.connectionMessage;
     }
     if (error is AuthException) return error.message;
+    if (error is PlatformException) {
+      final message = error.message?.trim() ?? '';
+      return message.isNotEmpty
+          ? message
+          : 'Unable to complete sign-in. Please try again.';
+    }
     if (error is StateError) return error.message;
     return error.toString();
   }

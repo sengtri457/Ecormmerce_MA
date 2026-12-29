@@ -72,6 +72,67 @@ void main() {
       expect(profile.ordersCount, 2);
       expect(profile.wishlistCount, 3);
       expect(profile.addressesCount, 4);
+      expect(profile.authProvider, 'EMAIL');
+      expect(profile.linkedProviders, ['EMAIL']);
+      expect(profile.hasPasswordLogin, isTrue);
+      expect(profile.isGoogleLinked, isFalse);
+    });
+
+    test('parses Google-only and linked auth providers accurately', () {
+      final googleOnly = UserProfile.fromJson({
+        'id': 'u-google',
+        'email': 'g@example.com',
+        'fullName': 'Google Shopper',
+        'authProvider': 'google',
+        'linkedProviders': ['google'],
+      });
+      expect(googleOnly.authProvider, 'GOOGLE');
+      expect(googleOnly.linkedProviders, ['GOOGLE']);
+      expect(googleOnly.hasPasswordLogin, isFalse);
+      expect(googleOnly.isGoogleLinked, isTrue);
+
+      final linked = UserProfile.fromJson({
+        'id': 'u-linked',
+        'email': 'linked@example.com',
+        'fullName': 'Linked Shopper',
+        'authProvider': 'EMAIL',
+        'linkedProviders': ['EMAIL', 'GOOGLE', 'email'],
+      });
+      expect(linked.authProvider, 'EMAIL');
+      expect(linked.linkedProviders, ['EMAIL', 'GOOGLE']);
+      expect(linked.hasPasswordLogin, isTrue);
+      expect(linked.isGoogleLinked, isTrue);
+
+      final googleOmittedList = UserProfile.fromJson({
+        'id': 'u-google-2',
+        'email': 'g2@example.com',
+        'authProvider': 'GOOGLE',
+      });
+      expect(googleOmittedList.authProvider, 'GOOGLE');
+      expect(googleOmittedList.linkedProviders, ['GOOGLE']);
+      expect(googleOmittedList.hasPasswordLogin, isFalse);
+
+      final csvLinked = UserProfile.fromJson({
+        'id': 'u-csv',
+        'email': 'csv@example.com',
+        'authProvider': 'EMAIL',
+        'linkedProviders': 'EMAIL, GOOGLE',
+      });
+      expect(csvLinked.linkedProviders, ['EMAIL', 'GOOGLE']);
+      expect(csvLinked.hasPasswordLogin, isTrue);
+      expect(csvLinked.isGoogleLinked, isTrue);
+
+      final copied = googleOnly.copyWith(
+        authProvider: 'EMAIL',
+        linkedProviders: const ['EMAIL', 'GOOGLE'],
+      );
+      expect(copied.authProvider, 'EMAIL');
+      expect(copied.hasPasswordLogin, isTrue);
+      expect(copied.isGoogleLinked, isTrue);
+      expect(copied.copyWith(fullName: 'Updated').linkedProviders, [
+        'EMAIL',
+        'GOOGLE',
+      ]);
     });
   });
 }

@@ -9,6 +9,7 @@ import '../../widgets/app_button.dart';
 import '../../widgets/contact_sheet.dart';
 import '../../widgets/policy_sheets.dart';
 import '../../widgets/sheet_handle.dart';
+import '../auth/new_password_screen.dart';
 import '../orders/order_history_screen.dart';
 import '../refunds/my_refunds_screen.dart';
 import 'edit_profile_screen.dart';
@@ -65,6 +66,15 @@ class UserProfileScreen extends StatelessWidget {
     Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => const SavedAddressesScreen()),
+    );
+  }
+
+  void _openChangePassword(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const NewPasswordScreen(isChangePassword: true),
+      ),
     );
   }
 
@@ -303,6 +313,15 @@ class UserProfileScreen extends StatelessWidget {
                   subtitle: '$addressesCount saved locations',
                   onTap: () => _openSavedAddresses(context),
                 ),
+                if (profile != null && profile.hasPasswordLogin) ...[
+                  _divider(),
+                  ProfileMenuItem(
+                    icon: Icons.lock_outline,
+                    title: 'Change Password',
+                    subtitle: 'Update your account password',
+                    onTap: () => _openChangePassword(context),
+                  ),
+                ],
                 const SizedBox(height: 12),
                 ..._supportSection(context, settings),
                 const SizedBox(height: 24),

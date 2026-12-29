@@ -9,6 +9,8 @@ class _FakeAuthRepo implements AuthRepository {
   AuthSessionUser? _user;
   String? lastSignUpFullName;
   bool failSignOut = false;
+  bool cancelGoogleSignIn = false;
+  Object? googleSignInError;
   final _controller = StreamController<AuthSessionUser?>.broadcast();
 
   void emitAuthState(AuthSessionUser? user) {
@@ -36,6 +38,24 @@ class _FakeAuthRepo implements AuthRepository {
     _user = AuthSessionUser(id: 'uid-1', email: email, fullName: 'Dara Sok');
     _controller.add(_user);
     return _user!;
+  }
+
+  @override
+  Future<AuthSessionUser?> signInWithGoogle() async {
+    if (googleSignInError != null) {
+      throw googleSignInError!;
+    }
+    if (cancelGoogleSignIn) {
+      return null;
+    }
+    _user = const AuthSessionUser(
+      id: 'uid-google',
+      email: 'google@example.com',
+      fullName: 'Google User',
+      avatarUrl: 'https://lh3.googleusercontent.com/a/photo',
+    );
+    _controller.add(_user);
+    return _user;
   }
 
   @override
@@ -226,6 +246,72 @@ void main() {
       expect(controller.userProfile?.tier, 'VIP');
       expect(notifications, contains(null));
       expect(notifications.last, 'Bob Two');
+      controller.dispose();
+    });
+
+    test('signInWithGoogle hydrates Google profile and sets logged-in state', () async {
+      final authRepo = _FakeAuthRepo();
+      final userRepo = _FakeUserRepo()
+        ..profile = UserProfile(
+          id: 'uid-google',
+          fullName: 'Google User',
+          email: 'google@example.com',
+          avatarUrl: 'https://lh3.googleusercontent.com/a/photo',
+          tier: 'Member',
+          authProvider: 'GOOGLE',
+          linkedProviders: const ['GOOGLE'],
+          ordersCount: 0,
+          wishlistCount: 0,
+        );
+      final controller = AuthController(
+        authRepository: authRepo,
+        userRepository: userRepo,
+      );
+
+      final ok = await controller.signInWithGoogle();
+
+      expect(ok, isTrue);
+      expect(controller.isLoggedIn, isTrue);
+      expect(controller.isLoading, isFalse);
+      expect(controller.errorMessage, isNull);
+      expect(controller.userProfile?.authProvider, 'GOOGLE');
+      expect(controller.userProfile?.linkedProviders, ['GOOGLE']);
+      expect(controller.userProfile?.hasPasswordLogin, isFalse);
+      controller.dispose();
+    });
+
+    test('signInWithGoogle cancellation returns false without error', () async {
+      final authRepo = _FakeAuthRepo()..cancelGoogleSignIn = true;
+      final userRepo = _FakeUserRepo();
+      final controller = AuthController(
+        authRepository: authRepo,
+        userRepository: userRepo,
+      );
+
+      final ok = await controller.signInWithGoogle();
+
+      expect(ok, isFalse);
+      expect(controller.isLoggedIn, isFalse);
+      expect(controller.isLoading, isFalse);
+      expect(controller.errorMessage, isNull);
+      controller.dispose();
+    });
+
+    test('signInWithGoogle error surfaces message and clears loading state', () async {
+      final authRepo = _FakeAuthRepo()
+        ..googleSignInError = StateError('Google Sign-In is not configured.');
+      final userRepo = _FakeUserRepo();
+      final controller = AuthController(
+        authRepository: authRepo,
+        userRepository: userRepo,
+      );
+
+      final ok = await controller.signInWithGoogle();
+
+      expect(ok, isFalse);
+      expect(controller.isLoggedIn, isFalse);
+      expect(controller.isLoading, isFalse);
+      expect(controller.errorMessage, 'Google Sign-In is not configured.');
       controller.dispose();
     });
   });
