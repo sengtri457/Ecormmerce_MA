@@ -13,6 +13,12 @@ import '../../repositories/refund_repository.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_text_field.dart';
 
+Color refundStatusColor(RefundStatus status) => switch (status) {
+  RefundStatus.requested => AppColors.terracotta,
+  RefundStatus.approved || RefundStatus.completed => AppColors.success,
+  RefundStatus.rejected => AppColors.alertRed,
+};
+
 class RefundRequestScreen extends StatefulWidget {
   final OrderDetail order;
   final RefundModel? initialRefund;
@@ -92,18 +98,6 @@ class _RefundRequestScreenState extends State<RefundRequestScreen> {
             backgroundColor: AppColors.black,
           ),
         );
-    }
-  }
-
-  Color _statusColor(RefundStatus status) {
-    switch (status) {
-      case RefundStatus.requested:
-        return AppColors.terracotta;
-      case RefundStatus.approved:
-      case RefundStatus.completed:
-        return AppColors.success;
-      case RefundStatus.rejected:
-        return AppColors.alertRed;
     }
   }
 
@@ -267,7 +261,7 @@ class _RefundRequestScreenState extends State<RefundRequestScreen> {
     RefundModel refund,
     RefundController controller,
   ) {
-    final color = _statusColor(refund.status);
+    final color = refundStatusColor(refund.status);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(

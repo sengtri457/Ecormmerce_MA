@@ -58,7 +58,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
     String? subcategory,
     String? pillar,
     RangeValues? priceRange,
-    String? size,
+    List<String> sizes = const [],
     String? sort,
     String? categoryId,
     String? subcategoryId,
@@ -76,7 +76,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
           initialSubcategory: subcategory,
           initialPillar: pillar,
           initialPriceRange: priceRange,
-          initialSize: size,
+          initialSizes: sizes,
           initialSort: sort,
           departmentId: dept?.id,
           categoryId: categoryId,
@@ -104,9 +104,8 @@ class _CategoryScreenState extends State<CategoryScreen> {
       builder: (_) => FilterBottomSheet(
         initialPrice: FilterBottomSheet.fullPriceRange,
         initialCategory: 'All',
-        initialSize: null,
         availableCategories: categoryNames,
-        onApplyWithSort: (priceRange, category, size, sort) {
+        onApplyWithSort: (priceRange, category, sizes, sort) {
           final matchedCat =
               (category == null || category.toLowerCase() == 'all')
               ? null
@@ -125,7 +124,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
                 '${_selectedDepartment.toUpperCase()} ${matchedCat?.title ?? 'Filtered'}',
             pillar: normalizedPillar,
             priceRange: priceRange,
-            size: size,
+            sizes: sizes,
             sort: sort,
             categoryId: matchedCat?.id,
           );

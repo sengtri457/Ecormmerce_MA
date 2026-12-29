@@ -15,6 +15,7 @@ import '../../repositories/catalog_repository.dart';
 import '../../repositories/review_repository.dart';
 import '../../repositories/wishlist_repository.dart';
 import '../../widgets/atelier_glass_surface.dart';
+import '../../widgets/contact_sheet.dart';
 import '../../widgets/product_card.dart';
 import '../../widgets/wishlist_heart_button.dart';
 import '../auth/sign_in_screen.dart';
@@ -488,35 +489,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     );
   }
 
-  void _contactSupport() {
-    final settings = AppScope.of(context).storefrontController.settings;
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(
-          'Customer Care',
-          style: AppTypography.headingSmall.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        content: Text(
-          'Our client advisors are available Monday to Saturday, 9am - 8pm.\n\n'
-          'Email: ${settings.supportEmail}\n'
-          'Tel: ${settings.supportPhone}',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text(
-              'CLOSE',
-              style: TextStyle(color: AppColors.black),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Future<void> _handleAddToCart(
     Product currentProduct,
     ProductVariant? variant,
@@ -832,7 +804,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                       context,
                     ).storefrontController.settings,
                     onOpenSizeGuide: _openSizeGuide,
-                    onContactSupport: _contactSupport,
+                    onContactSupport: () => showContactSheet(
+                      context,
+                      AppScope.of(context).storefrontController.settings,
+                    ),
                   ),
                   ListenableBuilder(
                     listenable: deps.authController,

@@ -37,6 +37,11 @@ enum OrderStatus {
       this == OrderStatus.processing ||
       this == OrderStatus.readyForPickup;
 
+  bool get isFinished =>
+      this == OrderStatus.delivered ||
+      this == OrderStatus.cancelled ||
+      this == OrderStatus.refunded;
+
   bool get isRefundEligibleStatus =>
       this == OrderStatus.paid ||
       this == OrderStatus.processing ||

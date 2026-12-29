@@ -561,9 +561,9 @@ void main() {
     expect(find.text('Payment Methods'), findsNothing);
     expect(find.text('Notifications'), findsNothing);
 
-    // Customer Concierge sheet
-    await tester.ensureVisible(find.text('Customer Concierge'));
-    await tester.tap(find.text('Customer Concierge'));
+    // Contact Us sheet
+    await tester.ensureVisible(find.text('Contact Us'));
+    await tester.tap(find.text('Contact Us'));
     await tester.pumpAndSettle();
     expect(find.text('help@ma-atelier.test'), findsWidgets);
     expect(find.text('+855 23 888 999'), findsOneWidget);
