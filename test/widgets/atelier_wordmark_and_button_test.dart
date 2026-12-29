@@ -11,7 +11,7 @@ import '../helpers/fake_app_dependencies.dart';
 
 void main() {
   for (final screen in const [SignInScreen(), SignUpScreen()]) {
-    testWidgets('${screen.runtimeType} shows the store name as its logo', (
+    testWidgets('${screen.runtimeType} shows the logo beside the store name', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -22,7 +22,7 @@ void main() {
       );
 
       expect(find.text('ClothesDev'), findsOneWidget);
-      expect(find.byType(Image), findsNothing);
+      expect(find.byType(Image), findsOneWidget);
     });
   }
 

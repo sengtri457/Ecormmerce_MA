@@ -20,7 +20,7 @@ Design System v2 elevates that functional baseline into a cohesive **Quiet Luxur
 
 | Surface | Previous State | v2 Standard |
 | --- | --- | --- |
-| Header / Splash logo | `assets/images/logoDevs.png` (hanger graphic reading "Dev Clothes") | **`AtelierWordmark`** typographic wordmark reading **`ClothesDev`** |
+| Header / Splash logo | `assets/images/logoDevs.png` (hanger graphic reading "Dev Clothes") | **`AtelierWordmark`**: hanger mark (`assets/images/logo_mark.png`, no lettering) beside **`ClothesDev`** |
 | App title & copy | Mixed `MA Studio`, `MA Atelier`, and `Dev Clothes` | Unified **`ClothesDev`** (matching `PublicStoreSettings.storeName`) |
 | Accent strategy | Heavy terracotta nav pill + bright `#D32F2F` promo boxes | Warm alabaster canvas, Obsidian ink, muted editorial promos, terracotta reserved as a rare signature accent |
 
@@ -267,7 +267,7 @@ All animations **must** check `MediaQuery.disableAnimationsOf(context)` and coll
 ### 6.1 `AtelierWordmark` (`lib/widgets/atelier_wordmark.dart`)
 
 - Replaces all `assets/images/logoDevs.png` usages (Splash, Home, Category, Sign In, Sign Up).
-- Displays `storeName` (defaulting to `'ClothesDev'`) as written, in `Inter` `w700`, with size presets (`compact` for AppBars, `display` for Splash).
+- Displays the hanger mark, brown and black on light headers and white over photos, beside `storeName` (defaulting to `'ClothesDev'`) as written, in `Inter` `w700`, with size presets (`compact` for AppBars, `display` for Splash).
 - Accepts an optional `color` so it works cleanly on both translucent dark hero overlays and opaque alabaster headers.
 
 ### 6.2 Floating Liquid Glass Capsule Bottom Navbar (`lib/widgets/glass_nav_bar.dart`)
