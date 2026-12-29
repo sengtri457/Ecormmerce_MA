@@ -323,7 +323,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
             return _buildErrorState(orderController.detailError!);
           }
 
-          final now = (widget.clock ?? DateTime.now)();
+          final now =
+              (widget.clock ?? AppScope.of(context).apiClient.serverNow)();
 
           return RefreshIndicator(
             color: AppColors.black,

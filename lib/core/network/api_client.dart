@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show HttpDate;
 import 'package:dio/dio.dart';
 import 'package:uuid/uuid.dart';
 import '../config/app_config.dart';
@@ -13,6 +14,7 @@ class ApiClient {
   AccessTokenProvider? _accessTokenProvider;
   SessionRefresher? _sessionRefresher;
   Future<bool>? _inFlightRefresh;
+  Duration _serverOffset = Duration.zero;
 
   ApiClient({
     required AppConfig config,
@@ -44,7 +46,12 @@ class ApiClient {
           }
           handler.next(options);
         },
+        onResponse: (response, handler) {
+          _syncServerTime(response);
+          handler.next(response);
+        },
         onError: (error, handler) async {
+          _syncServerTime(error.response);
           final status = error.response?.statusCode;
           final alreadyRetried = error.requestOptions.extra['_retried401'] == true;
           if (status == 401 && !alreadyRetried && _sessionRefresher != null) {
@@ -74,6 +81,25 @@ class ApiClient {
   }
 
   Dio get dio => _dio;
+
+  /// The current time by the server's clock, because the phone's can be wrong.
+  DateTime serverNow() => DateTime.now().add(_serverOffset);
+
+  // shortcut: browsers hide this header, so web uses its own clock. Add Date to
+  // the backend's exposed CORS headers if web needs it.
+  void _syncServerTime(Response<dynamic>? response) {
+    final header = response?.headers.value('date');
+    if (header == null) return;
+    try {
+      final offset = HttpDate.parse(header).difference(DateTime.now());
+      // Small differences are only network delay and would make countdowns jump.
+      if ((offset - _serverOffset).abs() > const Duration(seconds: 5)) {
+        _serverOffset = offset;
+      }
+    } catch (_) {
+      // An unreadable date must not fail the request.
+    }
+  }
 
   void updateAuthCallbacks({
     AccessTokenProvider? accessTokenProvider,
