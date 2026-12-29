@@ -203,17 +203,13 @@ class CheckoutController extends ChangeNotifier {
         notes: notes,
         paymentMethod: paymentMethods.isEmpty ? null : paymentMethod.apiValue,
       );
+      // The bag outlives this screen, so it is refreshed even after disposal.
+      // Not awaited, because the time to pay is already running.
+      _cartController?.clearPromo();
+      unawaited(_cartController?.loadCart(refresh: true));
       if (_isDisposed) return order;
       _placedOrder = order;
       resetIdempotencyKey();
-
-      final cart = _cartController;
-      if (cart != null) {
-        cart.clearPromo();
-        try {
-          await cart.loadCart(refresh: true);
-        } catch (_) {}
-      }
       return order;
     } catch (e) {
       if (_isDisposed) return null;

@@ -215,7 +215,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             size: 20,
           ),
           tooltip: 'Back',
-          onPressed: () => Navigator.pop(context),
+          onPressed: () => Navigator.maybePop(context),
         ),
         title: Text(
           'CHECKOUT',
@@ -322,280 +322,290 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   _maybeRequestPreview(deps, activeAddress, force: true),
             );
 
-            return Column(
-              children: [
-                Expanded(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.all(AppSpacing.lg),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const CheckoutStepHeader(),
-                        const SizedBox(height: 20),
-                        _sectionTitle('SHIPPING ADDRESS'),
-                        const SizedBox(height: 10),
-                        _buildShippingAddressCard(activeAddress),
-                        const SizedBox(height: 20),
-                        _sectionTitle('PAYMENT METHOD'),
-                        const SizedBox(height: 10),
-                        PaymentMethodSelector(
-                          options: checkoutController.paymentMethods,
-                          selected: paymentMethod,
-                          total: total,
-                          onChanged: checkoutController.isPlacingOrder
-                              ? null
-                              : checkoutController.selectPaymentMethod,
-                        ),
-                        const SizedBox(height: 20),
-                        _disclosure(
-                          title: 'PROMO CODE',
-                          summary: _appliedPromoCode,
-                          isExpanded: _promoExpanded,
-                          onTap: () =>
-                              setState(() => _promoExpanded = !_promoExpanded),
-                          children: [_buildPromoRow(deps, activeAddress)],
-                        ),
-                        // Never hidden, because it blocks the order.
-                        if (isPromoError) ...[
-                          previewErrorBanner(),
+            return PopScope(
+              // The order may already exist, so wait to show its outcome.
+              canPop: !checkoutController.isPlacingOrder,
+              child: Column(
+                children: [
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.all(AppSpacing.lg),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const CheckoutStepHeader(),
+                          const SizedBox(height: 20),
+                          _sectionTitle('SHIPPING ADDRESS'),
                           const SizedBox(height: 10),
-                        ],
-                        _disclosure(
-                          title: 'ORDER NOTES (OPTIONAL)',
-                          summary: _notesController.text.trim().isEmpty
-                              ? null
-                              : 'Added',
-                          isExpanded: _notesExpanded,
-                          onTap: () =>
-                              setState(() => _notesExpanded = !_notesExpanded),
-                          children: [
-                            TextField(
-                              controller: _notesController,
-                              maxLines: 2,
-                              maxLength: 500,
-                              style: AppTypography.bodySmall.copyWith(
-                                color: AppColors.textPrimary,
-                              ),
-                              decoration: InputDecoration(
-                                hintText:
-                                    'Delivery instructions or gift note...',
-                                hintStyle: AppTypography.bodySmall.copyWith(
-                                  color: AppColors.placeholder,
-                                ),
-                                filled: true,
-                                fillColor: AppColors.white,
-                                contentPadding: const EdgeInsets.all(12),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(
-                                    AppRadius.sm,
-                                  ),
-                                  borderSide: const BorderSide(
-                                    color: AppColors.border,
-                                  ),
-                                ),
-                                enabledBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(
-                                    AppRadius.sm,
-                                  ),
-                                  borderSide: const BorderSide(
-                                    color: AppColors.border,
-                                  ),
-                                ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(
-                                    AppRadius.sm,
-                                  ),
-                                  borderSide: const BorderSide(
-                                    color: AppColors.black,
-                                  ),
-                                ),
-                              ),
+                          _buildShippingAddressCard(activeAddress),
+                          const SizedBox(height: 20),
+                          _sectionTitle('PAYMENT METHOD'),
+                          const SizedBox(height: 10),
+                          PaymentMethodSelector(
+                            options: checkoutController.paymentMethods,
+                            selected: paymentMethod,
+                            total: total,
+                            onChanged: checkoutController.isPlacingOrder
+                                ? null
+                                : checkoutController.selectPaymentMethod,
+                          ),
+                          const SizedBox(height: 20),
+                          _disclosure(
+                            title: 'PROMO CODE',
+                            summary: _appliedPromoCode,
+                            isExpanded: _promoExpanded,
+                            onTap: () => setState(
+                              () => _promoExpanded = !_promoExpanded,
                             ),
+                            children: [_buildPromoRow(deps, activeAddress)],
+                          ),
+                          // Never hidden, because it blocks the order.
+                          if (isPromoError) ...[
+                            previewErrorBanner(),
+                            const SizedBox(height: 10),
                           ],
-                        ),
-                        if (itemTiles.isEmpty)
+                          _disclosure(
+                            title: 'ORDER NOTES (OPTIONAL)',
+                            summary: _notesController.text.trim().isEmpty
+                                ? null
+                                : 'Added',
+                            isExpanded: _notesExpanded,
+                            onTap: () => setState(
+                              () => _notesExpanded = !_notesExpanded,
+                            ),
+                            children: [
+                              TextField(
+                                controller: _notesController,
+                                maxLines: 2,
+                                maxLength: 500,
+                                style: AppTypography.bodySmall.copyWith(
+                                  color: AppColors.textPrimary,
+                                ),
+                                decoration: InputDecoration(
+                                  hintText:
+                                      'Delivery instructions or gift note...',
+                                  hintStyle: AppTypography.bodySmall.copyWith(
+                                    color: AppColors.placeholder,
+                                  ),
+                                  filled: true,
+                                  fillColor: AppColors.white,
+                                  contentPadding: const EdgeInsets.all(12),
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(
+                                      AppRadius.sm,
+                                    ),
+                                    borderSide: const BorderSide(
+                                      color: AppColors.border,
+                                    ),
+                                  ),
+                                  enabledBorder: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(
+                                      AppRadius.sm,
+                                    ),
+                                    borderSide: const BorderSide(
+                                      color: AppColors.border,
+                                    ),
+                                  ),
+                                  focusedBorder: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(
+                                      AppRadius.sm,
+                                    ),
+                                    borderSide: const BorderSide(
+                                      color: AppColors.black,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          if (itemTiles.isEmpty)
+                            Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.all(16),
+                              decoration: BoxDecoration(
+                                color: AppColors.surfaceLight,
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.card,
+                                ),
+                                border: Border.all(color: AppColors.border),
+                              ),
+                              child: Text(
+                                'No selected items in your shopping bag.',
+                                style: AppTypography.bodySmall,
+                              ),
+                            )
+                          else
+                            _disclosure(
+                              title: 'ORDER ITEMS (${itemTiles.length})',
+                              isExpanded: _itemsExpanded,
+                              onTap: () => setState(
+                                () => _itemsExpanded = !_itemsExpanded,
+                              ),
+                              collapsed: _buildItemStrip(itemTiles),
+                              children: [
+                                for (final item in itemTiles)
+                                  _buildOrderItemCard(item),
+                              ],
+                            ),
+                          const SizedBox(height: 16),
                           Container(
                             width: double.infinity,
                             padding: const EdgeInsets.all(16),
                             decoration: BoxDecoration(
-                              color: AppColors.surfaceLight,
+                              color: AppColors.white,
                               borderRadius: BorderRadius.circular(
                                 AppRadius.card,
                               ),
                               border: Border.all(color: AppColors.border),
                             ),
-                            child: Text(
-                              'No selected items in your shopping bag.',
-                              style: AppTypography.bodySmall,
-                            ),
-                          )
-                        else
-                          _disclosure(
-                            title: 'ORDER ITEMS (${itemTiles.length})',
-                            isExpanded: _itemsExpanded,
-                            onTap: () => setState(
-                              () => _itemsExpanded = !_itemsExpanded,
-                            ),
-                            collapsed: _buildItemStrip(itemTiles),
-                            children: [
-                              for (final item in itemTiles)
-                                _buildOrderItemCard(item),
-                            ],
-                          ),
-                        const SizedBox(height: 16),
-                        Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            color: AppColors.white,
-                            borderRadius: BorderRadius.circular(AppRadius.card),
-                            border: Border.all(color: AppColors.border),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      'ORDER SUMMARY',
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: AppTypography.badge.copyWith(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w700,
-                                        letterSpacing: 1.0,
-                                        color: AppColors.textPrimary,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        'ORDER SUMMARY',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: AppTypography.badge.copyWith(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w700,
+                                          letterSpacing: 1.0,
+                                          color: AppColors.textPrimary,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  if (checkoutController.isLoadingPreview)
-                                    const SizedBox(
-                                      width: 14,
-                                      height: 14,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        color: AppColors.black,
+                                    const SizedBox(width: 8),
+                                    if (checkoutController.isLoadingPreview)
+                                      const SizedBox(
+                                        width: 14,
+                                        height: 14,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          color: AppColors.black,
+                                        ),
                                       ),
-                                    ),
-                                ],
-                              ),
-                              const SizedBox(height: 12),
-                              _summaryRow('Subtotal', subtotal.toCurrency()),
-                              const SizedBox(height: 8),
-                              _summaryRow(
-                                'Estimated Shipping',
-                                subtotal > 0 && shipping == 0
-                                    ? 'FREE'
-                                    : shipping.toCurrency(),
-                              ),
-                              if (discount > 0) ...[
+                                  ],
+                                ),
+                                const SizedBox(height: 12),
+                                _summaryRow('Subtotal', subtotal.toCurrency()),
                                 const SizedBox(height: 8),
                                 _summaryRow(
-                                  promoCode != null && promoCode.isNotEmpty
-                                      ? 'Promo ($promoCode)'
-                                      : 'Discount',
-                                  discount.toDiscountCurrency(),
-                                  highlightColor: AppColors.saleRed,
+                                  'Estimated Shipping',
+                                  subtotal > 0 && shipping == 0
+                                      ? 'FREE'
+                                      : shipping.toCurrency(),
                                 ),
-                              ],
-                              const Padding(
-                                padding: EdgeInsets.symmetric(vertical: 12),
-                                child: Divider(
-                                  color: AppColors.border,
-                                  height: 1,
-                                ),
-                              ),
-                              _summaryRow(
-                                preview != null
-                                    ? 'Total Amount'
-                                    : 'Estimated Total',
-                                total.toCurrency(),
-                                isTotal: true,
-                              ),
-                              if (preview != null) ...[
-                                if (preview.estimatedShipDate != null &&
-                                    preview.estimatedShipDate!.isNotEmpty) ...[
+                                if (discount > 0) ...[
                                   const SizedBox(height: 8),
                                   _summaryRow(
-                                    'Estimated Ship Date',
-                                    DateHelper.formatIso(
-                                      preview.estimatedShipDate,
-                                    ),
+                                    promoCode != null && promoCode.isNotEmpty
+                                        ? 'Promo ($promoCode)'
+                                        : 'Discount',
+                                    discount.toDiscountCurrency(),
+                                    highlightColor: AppColors.saleRed,
                                   ),
                                 ],
-                                if (preview.refundWindowDays != null) ...[
-                                  const SizedBox(height: 8),
-                                  Text(
-                                    'Refund window: ${preview.refundWindowDays} days from '
-                                    '${paymentMethod == PaymentMethod.cashOnDelivery ? 'delivery' : 'payment'}.'
-                                    '${paymentMethod != PaymentMethod.cashOnDelivery && refundSummary.isNotEmpty ? ' $refundSummary' : ''}',
-                                    style: AppTypography.bodySmall.copyWith(
-                                      fontSize: 11,
-                                      color: AppColors.textSecondary,
-                                      height: 1.35,
-                                    ),
-                                  ),
-                                ],
-                              ] else if (pricingNote.isNotEmpty) ...[
-                                const SizedBox(height: 10),
-                                Text(
-                                  pricingNote,
-                                  style: AppTypography.bodySmall.copyWith(
-                                    fontSize: 11,
-                                    color: AppColors.textMuted,
+                                const Padding(
+                                  padding: EdgeInsets.symmetric(vertical: 12),
+                                  child: Divider(
+                                    color: AppColors.border,
+                                    height: 1,
                                   ),
                                 ),
+                                _summaryRow(
+                                  preview != null
+                                      ? 'Total Amount'
+                                      : 'Estimated Total',
+                                  total.toCurrency(),
+                                  isTotal: true,
+                                ),
+                                if (preview != null) ...[
+                                  if (preview.estimatedShipDate != null &&
+                                      preview
+                                          .estimatedShipDate!
+                                          .isNotEmpty) ...[
+                                    const SizedBox(height: 8),
+                                    _summaryRow(
+                                      'Estimated Ship Date',
+                                      DateHelper.formatIso(
+                                        preview.estimatedShipDate,
+                                      ),
+                                    ),
+                                  ],
+                                  if (preview.refundWindowDays != null) ...[
+                                    const SizedBox(height: 8),
+                                    Text(
+                                      'Refund window: ${preview.refundWindowDays} days from '
+                                      '${paymentMethod == PaymentMethod.cashOnDelivery ? 'delivery' : 'payment'}.'
+                                      '${paymentMethod != PaymentMethod.cashOnDelivery && refundSummary.isNotEmpty ? ' $refundSummary' : ''}',
+                                      style: AppTypography.bodySmall.copyWith(
+                                        fontSize: 11,
+                                        color: AppColors.textSecondary,
+                                        height: 1.35,
+                                      ),
+                                    ),
+                                  ],
+                                ] else if (pricingNote.isNotEmpty) ...[
+                                  const SizedBox(height: 10),
+                                  Text(
+                                    pricingNote,
+                                    style: AppTypography.bodySmall.copyWith(
+                                      fontSize: 11,
+                                      color: AppColors.textMuted,
+                                    ),
+                                  ),
+                                ],
                               ],
-                            ],
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
-                ),
-                if (useBackend || activeAddress != null)
-                  StickyBottomBar(
-                    children: [
-                      if (previewError != null && !isPromoError) ...[
-                        previewErrorBanner(),
-                        const SizedBox(height: 10),
-                      ],
-                      if (checkoutController.placeOrderError != null) ...[
-                        _errorBanner(
-                          checkoutController.placeOrderError!,
-                          actionLabel: checkoutController.isConflictError
-                              ? 'REFRESH PREVIEW'
-                              : null,
-                          onAction: checkoutController.isConflictError
-                              ? () => _maybeRequestPreview(
-                                  deps,
-                                  activeAddress,
-                                  force: true,
-                                )
+                  if (useBackend || activeAddress != null)
+                    StickyBottomBar(
+                      children: [
+                        if (previewError != null && !isPromoError) ...[
+                          previewErrorBanner(),
+                          const SizedBox(height: 10),
+                        ],
+                        if (checkoutController.placeOrderError != null) ...[
+                          _errorBanner(
+                            checkoutController.placeOrderError!,
+                            actionLabel: checkoutController.isConflictError
+                                ? 'REFRESH PREVIEW'
+                                : null,
+                            onAction: checkoutController.isConflictError
+                                ? () => _maybeRequestPreview(
+                                    deps,
+                                    activeAddress,
+                                    force: true,
+                                  )
+                                : null,
+                          ),
+                          const SizedBox(height: 10),
+                        ],
+                        AppButton(
+                          text: activeAddress == null
+                              ? 'SELECT SHIPPING ADDRESS'
+                              : paymentMethod == null
+                              ? 'CHOOSE A PAYMENT METHOD'
+                              : 'PLACE ORDER • ${total.toCurrency()}',
+                          isLoading: checkoutController.isPlacingOrder,
+                          onPressed: (activeAddress == null || canPlaceOrder)
+                              ? () => _handlePlaceOrder(deps, activeAddress)
                               : null,
                         ),
-                        const SizedBox(height: 10),
                       ],
-                      AppButton(
-                        text: activeAddress == null
-                            ? 'SELECT SHIPPING ADDRESS'
-                            : paymentMethod == null
-                            ? 'CHOOSE A PAYMENT METHOD'
-                            : 'PLACE ORDER • ${total.toCurrency()}',
-                        isLoading: checkoutController.isPlacingOrder,
-                        onPressed: (activeAddress == null || canPlaceOrder)
-                            ? () => _handlePlaceOrder(deps, activeAddress)
-                            : null,
-                      ),
-                    ],
-                  )
-                else
-                  SizedBox(height: MediaQuery.paddingOf(context).bottom),
-              ],
+                    )
+                  else
+                    SizedBox(height: MediaQuery.paddingOf(context).bottom),
+                ],
+              ),
             );
           },
         ),

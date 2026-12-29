@@ -1134,6 +1134,9 @@ class FakeCheckoutRepository implements CheckoutRepository {
   /// When set, previewing and placing an order both fail with it.
   ApiException? previewError;
 
+  /// When set, [placeOrder] waits on it.
+  Completer<void>? placeOrderGate;
+
   FakeCheckoutRepository({
     required this.cartRepo,
     required this.addressRepo,
@@ -1149,6 +1152,7 @@ class FakeCheckoutRepository implements CheckoutRepository {
     String? notes,
     String? paymentMethod,
   }) async {
+    await placeOrderGate?.future;
     final existing = _ordersByIdemKey[idempotencyKey];
     if (existing != null) return existing;
 

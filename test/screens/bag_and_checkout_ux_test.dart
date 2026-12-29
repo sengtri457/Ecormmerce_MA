@@ -11,6 +11,7 @@ import 'package:ecormmerce_ma/screens/bag/widgets/bag_order_summary.dart';
 import 'package:ecormmerce_ma/screens/bag/widgets/bag_promo_code_input.dart';
 import 'package:ecormmerce_ma/screens/checkout/checkout_screen.dart';
 import 'package:ecormmerce_ma/screens/main_nav_screen.dart';
+import 'package:ecormmerce_ma/screens/payment/khqr_payment_screen.dart';
 import 'package:ecormmerce_ma/screens/product/product_detail_screen.dart';
 import 'package:ecormmerce_ma/screens/product/widgets/product_size_selector.dart';
 import 'package:ecormmerce_ma/widgets/app_button.dart';
@@ -464,6 +465,55 @@ void main() {
       await tester.tap(notes);
       await tester.pumpAndSettle();
       expect(find.text('Added'), findsOneWidget);
+    });
+
+    testWidgets('cannot be left while the order is being placed', (
+      tester,
+    ) async {
+      final gate = Completer<void>();
+      await pump(
+        tester,
+        const ShoppingBagScreen(),
+        configure: (h) => h.checkoutRepo.placeOrderGate = gate,
+      );
+      await tester.tap(buttonStartingWith('PROCEED TO CHECKOUT'));
+      await tester.pumpAndSettle();
+      await tester.tap(buttonStartingWith('PLACE ORDER'));
+      await tester.pump();
+
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(CheckoutScreen), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(CheckoutScreen), findsOneWidget);
+
+      gate.complete();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(KhqrPaymentScreen), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    test('the bag is refreshed even if checkout closed first', () async {
+      final h = buildFakeAppHarness(
+        signedIn: true,
+        initialCartItems: [_item()],
+      );
+      final gate = h.checkoutRepo.placeOrderGate = Completer<void>();
+      final cart = h.dependencies.cartController;
+      await cart.loadCart(refresh: true);
+      expect(cart.items, isNotEmpty);
+
+      final checkout = h.dependencies.createCheckoutController();
+      final placing = checkout.placeOrder(shippingAddressId: 'addr-1');
+      checkout.dispose();
+      gate.complete();
+      await placing;
+      await pumpEventQueue();
+      expect(cart.items, isEmpty);
     });
 
     testWidgets('PLACE ORDER is visible without scrolling', (tester) async {
