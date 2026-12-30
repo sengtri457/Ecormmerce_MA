@@ -30,10 +30,7 @@ class ProfileMenuItem extends StatelessWidget {
         ),
         child: Icon(icon, size: 20, color: AppColors.black),
       ),
-      title: Text(
-        title,
-        style: AppTypography.headingSmall.copyWith(fontSize: 14),
-      ),
+      title: Text(title, style: AppTypography.headingSmall),
       subtitle: Text(subtitle, style: AppTypography.bodySmall),
       trailing: const Icon(
         Icons.arrow_forward_ios,

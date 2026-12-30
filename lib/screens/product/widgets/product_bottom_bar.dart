@@ -66,13 +66,13 @@ class ProductBottomBar extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 88),
+                      constraints: const BoxConstraints(maxWidth: 92),
                       child: Text(
                         size == null
-                            ? 'Size'
+                            ? 'Choose size'
                             : isOneSize || size.isEmpty
                             ? 'One size'
-                            : 'Size: $size',
+                            : 'Size $size',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppTypography.headingSmall,
@@ -92,12 +92,12 @@ class ProductBottomBar extends StatelessWidget {
             Expanded(
               child: AppButton(
                 text: isUnavailable
-                    ? 'UNAVAILABLE'
+                    ? 'Unavailable'
                     : isOutOfStock
-                    ? 'OUT OF STOCK'
+                    ? 'Out of stock'
                     : price == null
-                    ? 'ADD TO BAG'
-                    : 'ADD TO BAG · ${price.toCurrency()}',
+                    ? 'Add to bag'
+                    : 'Add to bag · ${price.toCurrency()}',
                 isLoading: isLoading,
                 isSuccess: isSuccess,
                 onPressed: isBlocked ? null : onAddToBag,

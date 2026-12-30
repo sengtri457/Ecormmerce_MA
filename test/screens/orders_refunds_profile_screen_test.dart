@@ -340,7 +340,7 @@ void main() {
     expect(find.text('Estimated ship date: Dec 25, 2026'), findsOneWidget);
     expect(find.text('Estimated ship date: Dec 26, 2026'), findsNothing);
 
-    await tester.tap(find.text('LOAD MORE'));
+    await tester.tap(find.text('Load more'));
     await tester.pumpAndSettle();
     expect(find.text('MA-PAGE2'), findsOneWidget);
 
@@ -379,19 +379,19 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('PAY NOW'), findsOneWidget);
-    expect(find.text('CANCEL ORDER'), findsOneWidget);
+    expect(find.text('Pay now'), findsOneWidget);
+    expect(find.text('Cancel order'), findsOneWidget);
     // The time left to pay matters more than the ship date.
     expect(find.textContaining('Pay before'), findsOneWidget);
 
-    await tester.ensureVisible(find.text('CANCEL ORDER'));
-    await tester.tap(find.text('CANCEL ORDER'));
+    await tester.ensureVisible(find.text('Cancel order').last);
+    await tester.tap(find.text('Cancel order').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('CONFIRM CANCEL'));
+    await tester.tap(find.text('Cancel order').last);
     await tester.pumpAndSettle();
 
     expect(find.text('Order cancelled'), findsOneWidget);
-    expect(find.text('PAY NOW'), findsNothing);
+    expect(find.text('Pay now'), findsNothing);
     expect(find.text('Estimated ship date: Dec 24, 2026'), findsNothing);
   });
 
@@ -424,7 +424,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('REQUEST REFUND'), findsNothing);
+    expect(find.text('Request refund'), findsNothing);
     expect(find.textContaining('Refund window expired on'), findsOneWidget);
 
     // Eligible window shows REQUEST REFUND and navigates cleanly
@@ -441,14 +441,14 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('REQUEST REFUND'), findsOneWidget);
-    await tester.ensureVisible(find.text('REQUEST REFUND'));
-    await tester.tap(find.text('REQUEST REFUND'));
+    expect(find.text('Request refund'), findsOneWidget);
+    await tester.ensureVisible(find.text('Request refund'));
+    await tester.tap(find.text('Request refund'));
     await tester.pumpAndSettle();
     expect(find.byType(RefundRequestScreen), findsOneWidget);
 
     // Submit validation and success flow
-    await tester.tap(find.text('SUBMIT REFUND REQUEST'));
+    await tester.tap(find.text('Submit refund request'));
     await tester.pump();
     expect(
       find.text('Please describe the reason for your refund request.'),
@@ -459,19 +459,19 @@ void main() {
       find.byType(TextFormField).first,
       'Zipper arrived broken',
     );
-    await tester.tap(find.text('SUBMIT REFUND REQUEST'));
+    await tester.tap(find.text('Submit refund request'));
     await tester.pump();
     expect(
       find.text('Please enter where to send your refund.'),
       findsOneWidget,
     );
     await tester.enterText(find.byType(TextFormField).last, 'dara@bkrt');
-    await tester.ensureVisible(find.text('SUBMIT REFUND REQUEST'));
-    await tester.tap(find.text('SUBMIT REFUND REQUEST'));
+    await tester.ensureVisible(find.text('Submit refund request'));
+    await tester.tap(find.text('Submit refund request'));
     await tester.pumpAndSettle();
 
-    expect(find.text('CURRENT REFUND STATUS'), findsOneWidget);
-    expect(find.text('REQUESTED'), findsOneWidget);
+    expect(find.text('Current refund status'), findsOneWidget);
+    expect(find.text('Requested'), findsOneWidget);
     expect(find.text('Zipper arrived broken'), findsOneWidget);
   });
 
@@ -514,9 +514,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('REJECTED'), findsOneWidget);
+    expect(find.text('Rejected'), findsOneWidget);
     expect(find.text('Please include photo reference'), findsOneWidget);
-    expect(find.text('SUBMIT NEW REQUEST'), findsOneWidget);
+    expect(find.text('Submit new request'), findsOneWidget);
   });
 
   testWidgets('UserProfileScreen shows live counts, hides Payment Methods & Notifications, and wires rows', (
@@ -573,23 +573,23 @@ void main() {
     expect(find.text('Notifications'), findsNothing);
 
     // Contact Us sheet
-    await tester.ensureVisible(find.text('Contact Us'));
-    await tester.tap(find.text('Contact Us'));
+    await tester.ensureVisible(find.text('Contact us'));
+    await tester.tap(find.text('Contact us'));
     await tester.pumpAndSettle();
     expect(find.text('help@ma-atelier.test'), findsWidgets);
     expect(find.text('+855 23 888 999'), findsOneWidget);
-    await tester.tap(find.text('CLOSE'));
+    await tester.tap(find.text('Close'));
     await tester.pumpAndSettle();
 
     // Refund Policy sheet
-    await tester.ensureVisible(find.text('Refund Policy'));
-    await tester.tap(find.text('Refund Policy'));
+    await tester.ensureVisible(find.text('Refund policy'));
+    await tester.tap(find.text('Refund policy'));
     await tester.pumpAndSettle();
     expect(
       find.text('Refunds accepted within 14 days of payment.'),
       findsOneWidget,
     );
-    await tester.tap(find.text('CLOSE'));
+    await tester.tap(find.text('Close'));
     await tester.pumpAndSettle();
 
     // Invoices & Receipts
@@ -597,20 +597,20 @@ void main() {
     await tester.tap(find.text('Invoices & Receipts'));
     await tester.pumpAndSettle();
     expect(find.byType(OrderHistoryScreen), findsOneWidget);
-    expect(find.text('INVOICES & RECEIPTS'), findsOneWidget);
+    expect(find.text('Invoices & receipts'), findsOneWidget);
     expect(find.text('MA-001'), findsOneWidget);
     await tester.tap(find.byIcon(Icons.arrow_back_ios_new));
     await tester.pumpAndSettle();
 
     // Personal Information -> EditProfileScreen updates ProfileHeader
-    await tester.ensureVisible(find.text('Personal Information'));
-    await tester.tap(find.text('Personal Information'));
+    await tester.ensureVisible(find.text('Personal information'));
+    await tester.tap(find.text('Personal information'));
     await tester.pumpAndSettle();
     expect(find.byType(EditProfileScreen), findsOneWidget);
 
     await tester.enterText(find.byType(TextFormField).first, 'Chan Dara');
-    await tester.ensureVisible(find.text('SAVE CHANGES'));
-    await tester.tap(find.text('SAVE CHANGES'));
+    await tester.ensureVisible(find.text('Save changes'));
+    await tester.tap(find.text('Save changes'));
     await tester.pumpAndSettle();
 
     expect(userRepo.lastUpdate?['fullName'], 'Chan Dara');

@@ -103,7 +103,7 @@ void main() {
       ),
     );
 
-    await tester.tap(find.text('SIGN IN'));
+    await tester.tap(find.text('Sign in').last);
     await tester.pump();
 
     expect(find.text('Email is required'), findsOneWidget);
@@ -133,8 +133,8 @@ void main() {
     await tester.enterText(find.byType(TextFormField).at(2), 'Password123');
     await tester.enterText(find.byType(TextFormField).at(3), 'Mismatch123');
 
-    await tester.ensureVisible(find.text('CREATE ACCOUNT'));
-    await tester.tap(find.text('CREATE ACCOUNT'));
+    await tester.ensureVisible(find.text('Create account').last);
+    await tester.tap(find.text('Create account').last);
     await tester.pump();
 
     expect(find.text('Passwords do not match'), findsOneWidget);

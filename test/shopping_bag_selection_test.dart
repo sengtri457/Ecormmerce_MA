@@ -109,24 +109,24 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Sub-Total'), findsOneWidget);
-      expect(find.text('\$379'), findsOneWidget);
-      expect(find.text('PROCEED TO CHECKOUT • \$359'), findsOneWidget);
+      expect(find.text('Subtotal'), findsOneWidget);
+      expect(find.text('\$379.00'), findsOneWidget);
+      expect(find.text('Proceed to checkout · \$359.00'), findsOneWidget);
       expect(find.byIcon(Icons.check), findsNWidgets(3));
 
       await cart.toggleItemSelection('test_2', false);
       await tester.pumpAndSettle();
 
-      expect(find.text('\$90'), findsWidgets);
-      expect(find.text('PROCEED TO CHECKOUT • \$72.50'), findsOneWidget);
-      expect(find.text('1 OF 2 SELECTED'), findsOneWidget);
+      expect(find.text('\$90.00'), findsWidgets);
+      expect(find.text('Proceed to checkout · \$72.50'), findsOneWidget);
+      expect(find.text('1 of 2 selected'), findsOneWidget);
 
       await cart.selectAll(false);
       await tester.pumpAndSettle();
 
-      expect(find.text('0 OF 2 SELECTED'), findsOneWidget);
-      expect(find.text('SELECT ITEMS TO CHECKOUT'), findsOneWidget);
-      expect(find.text('\$0'), findsWidgets);
+      expect(find.text('0 of 2 selected'), findsOneWidget);
+      expect(find.text('Select items to checkout'), findsOneWidget);
+      expect(find.text('\$0.00'), findsWidgets);
     });
   });
 }

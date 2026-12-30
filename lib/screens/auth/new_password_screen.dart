@@ -122,7 +122,7 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
                       ),
                       const SizedBox(height: 32),
                       AppTextField(
-                        label: 'New Password',
+                        label: 'New password',
                         hint: '••••••••',
                         controller: _passwordController,
                         isPassword: true,
@@ -134,7 +134,7 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
                       ),
                       const SizedBox(height: 20),
                       AppTextField(
-                        label: 'Confirm Password',
+                        label: 'Confirm password',
                         hint: '••••••••',
                         controller: _confirmController,
                         focusNode: _confirmFocus,
@@ -153,7 +153,7 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
                       ),
                       const SizedBox(height: 32),
                       AppButton(
-                        text: 'SAVE PASSWORD',
+                        text: 'Save password',
                         isLoading: auth.isLoading,
                         onPressed: auth.isLoading || isDisabledForGoogleOnly
                             ? null

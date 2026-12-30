@@ -52,7 +52,7 @@ void main() {
 
   final womenTab = find.descendant(
     of: find.byType(DepartmentTabBar),
-    matching: find.text('WOMEN'),
+    matching: find.text('Women'),
   );
 
   Finder headerAction(String title) => find.descendant(
@@ -82,7 +82,7 @@ void main() {
     testWidgets('EXCLUSIVE OFFERS opens featured products', (tester) async {
       await pumpHome(tester);
 
-      await tapVisible(tester, headerAction('Exclusive Offers'));
+      await tapVisible(tester, headerAction('Exclusive offers'));
 
       expect(harness.catalogRepo.lastQuery?.isFeatured, isTrue);
     });
@@ -215,7 +215,7 @@ void main() {
 
     testWidgets('the search field opens search ready to type', (tester) async {
       await pumpHome(tester);
-      await tapVisible(tester, find.text('Search pieces, designers'));
+      await tapVisible(tester, find.text('Search clothes or brands'));
       expect(
         tester
             .widget<ProductListScreen>(find.byType(ProductListScreen))
@@ -287,20 +287,20 @@ void main() {
     testWidgets('header shows how many categories there are', (tester) async {
       harness.storefrontRepo.categories = categoriesOf(4);
       await pumpScreen(tester, const CategoryScreen());
-      expect(find.text('WOMEN • 4 CURATED PILLARS'), findsOneWidget);
+      expect(find.text('Women · 4 categories'), findsOneWidget);
     });
 
     testWidgets('header uses the singular for one category', (tester) async {
       harness.storefrontRepo.categories = categoriesOf(1);
       await pumpScreen(tester, const CategoryScreen());
-      expect(find.text('WOMEN • 1 CURATED PILLAR'), findsOneWidget);
+      expect(find.text('Women · 1 category'), findsOneWidget);
     });
 
     testWidgets('unknown item counts are hidden, not invented', (tester) async {
       harness.storefrontRepo.categories = categoriesOf(2);
       await pumpScreen(tester, const CategoryScreen());
       expect(find.byType(CategoryPillarCard), findsNWidgets(2));
-      expect(find.textContaining('ITEMS'), findsNothing);
+      expect(find.textContaining('items'), findsNothing);
 
       await tester.tap(find.byIcon(Icons.grid_view_sharp));
       await tester.pumpAndSettle();
@@ -310,11 +310,11 @@ void main() {
     testWidgets('known item counts are shown exactly', (tester) async {
       harness.storefrontRepo.categories = categoriesOf(1, itemCount: 12);
       await pumpScreen(tester, const CategoryScreen());
-      expect(find.text('12 ITEMS'), findsOneWidget);
+      expect(find.text('12 items'), findsOneWidget);
 
       await tester.tap(find.byIcon(Icons.grid_view_sharp));
       await tester.pumpAndSettle();
-      expect(find.text('12 Items'), findsOneWidget);
+      expect(find.text('12 items'), findsOneWidget);
     });
 
     testWidgets('grid view shows every category', (tester) async {
@@ -331,7 +331,7 @@ void main() {
       await tester.tap(find.byIcon(Icons.grid_view_sharp));
       await tester.pumpAndSettle();
 
-      await tapVisible(tester, find.text('New In'));
+      await tapVisible(tester, find.text('New in'));
 
       expect(harness.catalogRepo.lastQuery?.isNew, isTrue);
       expect(harness.catalogRepo.lastQuery?.departmentId, 'dept-women');

@@ -29,12 +29,11 @@ class CatalogToolbar extends StatelessWidget {
         children: [
           Expanded(
             child: Text(
-              '$itemCount ITEMS',
+              '$itemCount items',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: AppTypography.formLabel.copyWith(
                 color: AppColors.textSecondary,
-                letterSpacing: 0.8,
               ),
             ),
           ),
@@ -74,10 +73,10 @@ class CatalogToolbar extends StatelessWidget {
                         const SizedBox(width: 6),
                         Text(
                           activeFilterCount > 0
-                              ? 'FILTER ($activeFilterCount)'
-                              : 'FILTER',
-                          style: AppTypography.badge.copyWith(
-                            letterSpacing: 0.8,
+                              ? 'Filter ($activeFilterCount)'
+                              : 'Filter',
+                          style: AppTypography.bodySmall.copyWith(
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ],

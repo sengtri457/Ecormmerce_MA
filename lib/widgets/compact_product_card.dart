@@ -77,9 +77,7 @@ class CompactProductCard extends StatelessWidget {
                 product.title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTypography.headingSmall.copyWith(
-                  color: AppColors.textPrimary,
-                ),
+                style: AppTypography.headingSmall,
               ),
 
               // Brand / Subcategory
@@ -89,9 +87,7 @@ class CompactProductCard extends StatelessWidget {
                   subtitle,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTypography.bodySmall.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
+                  style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
                 ),
               ],
 
@@ -113,10 +109,7 @@ class CompactProductCard extends StatelessWidget {
                       CurrencyHelper.format(product.price),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.headingMedium.copyWith(
-                        color: AppColors.textPrimary,
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: AppTypography.headingMedium,
                     ),
                   ),
                   InkWell(

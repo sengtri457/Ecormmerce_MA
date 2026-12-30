@@ -3,10 +3,10 @@ import 'package:ecormmerce_ma/helpers/currency_helper.dart';
 
 void main() {
   group('CurrencyHelper Tests', () {
-    test('formats whole numbers without decimal places', () {
-      expect(CurrencyHelper.format(160), '\$160');
-      expect(CurrencyHelper.format(160.0), '\$160');
-      expect(CurrencyHelper.format(0), '\$0');
+    test('formats whole numbers with cents', () {
+      expect(CurrencyHelper.format(160), '\$160.00');
+      expect(CurrencyHelper.format(160.0), '\$160.00');
+      expect(CurrencyHelper.format(0), '\$0.00');
     });
 
     test('formats fractional numbers with two decimal places', () {
@@ -16,10 +16,10 @@ void main() {
     });
 
     test('formats discount amounts with negative sign', () {
-      expect(CurrencyHelper.formatDiscount(50), '-\$50');
-      expect(CurrencyHelper.formatDiscount(50.0), '-\$50');
+      expect(CurrencyHelper.formatDiscount(50), '-\$50.00');
+      expect(CurrencyHelper.formatDiscount(50.0), '-\$50.00');
       expect(CurrencyHelper.formatDiscount(50.25), '-\$50.25');
-      expect(CurrencyHelper.formatDiscount(0), '\$0');
+      expect(CurrencyHelper.formatDiscount(0), '\$0.00');
     });
 
     test('shows riel rounded to 100, only when it can be calculated', () {
@@ -33,9 +33,9 @@ void main() {
     });
 
     test('CurrencyExtension works seamlessly on num', () {
-      expect(160.toCurrency(), '\$160');
+      expect(160.toCurrency(), '\$160.00');
       expect(289.5.toCurrency(), '\$289.50');
-      expect(50.toDiscountCurrency(), '-\$50');
+      expect(50.toDiscountCurrency(), '-\$50.00');
     });
   });
 }

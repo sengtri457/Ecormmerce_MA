@@ -35,8 +35,8 @@ OrderDetail _order(OrderStatus status) => OrderDetail(
 void main() {
   test('shipping and refund copy follow the settings', () {
     const s = PublicStoreSettings();
-    expect(s.shippingSummary, 'Free over \$100, otherwise \$2.50');
-    expect(s.refundWindowTitle, '7-DAY REFUNDS');
+    expect(s.shippingSummary, 'Free over \$100.00, otherwise \$2.50');
+    expect(s.refundWindowTitle, '7-day refunds');
     expect(
       const PublicStoreSettings(standardShippingFee: 0).shippingSummary,
       'Free on every order',
@@ -47,7 +47,7 @@ void main() {
     );
     expect(
       const PublicStoreSettings(refundWindowDays: 0).refundWindowTitle,
-      'REFUND POLICY',
+      'Refund policy',
     );
   });
 
@@ -118,8 +118,8 @@ void main() {
     );
 
     final texts = _visibleTexts(tester);
-    expect(texts, contains('Free over \$50, otherwise \$5'));
-    expect(texts, contains('14-DAY REFUNDS'));
+    expect(texts, contains('Free over \$50.00, otherwise \$5.00'));
+    expect(texts, contains('14-day refunds'));
   });
 
   testWidgets('Product accordion makes no invented delivery or model claims', (
@@ -140,7 +140,7 @@ void main() {
       ),
     );
 
-    for (final title in ['SIZE & FIT', 'DELIVERY & RETURNS', 'CUSTOMER CARE']) {
+    for (final title in ['Size & fit', 'Delivery & returns', 'Customer care']) {
       await tester.ensureVisible(find.text(title));
       await tester.tap(find.text(title));
       await tester.pumpAndSettle();
@@ -150,7 +150,7 @@ void main() {
     expect(texts, isNot(contains('14-day')));
     expect(texts, isNot(contains('Complimentary')));
     expect(texts, isNot(contains('188cm')));
-    expect(texts, contains('• Delivery: Free over \$100, otherwise \$2.50.'));
+    expect(texts, contains('Delivery: Free over \$100.00, otherwise \$2.50.'));
   });
 
   testWidgets('OrderDetailScreen shows labels, not enum names', (tester) async {

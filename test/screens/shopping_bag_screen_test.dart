@@ -405,7 +405,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Sign in to view your bag'), findsOneWidget);
-    await tester.tap(find.text('SIGN IN'));
+    await tester.tap(find.text('Sign in').last);
     await tester.pumpAndSettle();
     expect(find.byType(SignInScreen), findsOneWidget);
   });
@@ -435,24 +435,24 @@ void main() {
 
     // Server values + empty initial promo field (no prefilled FIRST20)
     expect(find.text('Atelier Wool Coat'), findsOneWidget);
-    expect(find.text('BLACK · SIZE: M'), findsOneWidget);
-    expect(find.text('Add \$20 more for FREE shipping'), findsOneWidget);
+    expect(find.text('Black, size M'), findsOneWidget);
+    expect(find.text('Add \$20.00 more for free shipping'), findsOneWidget);
     expect(find.text('\$2.50'), findsOneWidget);
-    expect(find.text('PROCEED TO CHECKOUT • \$82.50'), findsOneWidget);
+    expect(find.text('Proceed to checkout · \$82.50'), findsOneWidget);
     expect(find.text('FIRST20'), findsNothing);
 
     // Validate promo code
     await tester.enterText(find.byType(TextField).first, 'VIP10');
-    await tester.tap(find.text('APPLY'));
+    await tester.tap(find.text('Apply'));
     await tester.pumpAndSettle();
 
     expect(find.text('10% VIP discount applied'), findsOneWidget);
-    expect(find.text('-\$8'), findsOneWidget);
-    expect(find.text('PROCEED TO CHECKOUT • \$74.50'), findsOneWidget);
+    expect(find.text('-\$8.00'), findsOneWidget);
+    expect(find.text('Proceed to checkout · \$74.50'), findsOneWidget);
 
     // Checkout navigates to CheckoutScreen (never fake #MA-99214 dialog)
-    await tester.ensureVisible(find.text('PROCEED TO CHECKOUT • \$74.50'));
-    await tester.tap(find.text('PROCEED TO CHECKOUT • \$74.50'));
+    await tester.ensureVisible(find.text('Proceed to checkout · \$74.50'));
+    await tester.tap(find.text('Proceed to checkout · \$74.50'));
     await tester.pumpAndSettle();
     expect(find.byType(CheckoutScreen), findsOneWidget);
     expect(find.text('Promo (VIP10)'), findsOneWidget);
@@ -462,8 +462,8 @@ void main() {
     await tester.tap(find.byIcon(Icons.arrow_back_ios_new));
     await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.text('MOVE TO WISHLIST'));
-    await tester.tap(find.text('MOVE TO WISHLIST'));
+    await tester.ensureVisible(find.text('Move to wishlist'));
+    await tester.tap(find.text('Move to wishlist'));
     await tester.pumpAndSettle();
 
     expect(cartRepo.movedToWishlistId, 'ci-uuid-1');
@@ -531,7 +531,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('ADD TO BAG'));
+    await tester.tap(find.text('Add to bag'));
     await tester.pumpAndSettle();
 
     expect(cartRepo.addedVariantIds, ['var-uuid-m']);

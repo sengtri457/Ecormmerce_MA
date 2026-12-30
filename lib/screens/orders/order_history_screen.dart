@@ -21,7 +21,7 @@ class OrderHistoryScreen extends StatefulWidget {
   const OrderHistoryScreen({
     super.key,
     this.initialFilter = OrderFilter.all,
-    this.title = 'ORDER HISTORY',
+    this.title = 'Order history',
   });
 
   @override
@@ -165,14 +165,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
           tooltip: 'Back',
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text(
-          widget.title,
-          style: AppTypography.headingSmall.copyWith(
-            letterSpacing: 1.4,
-            fontWeight: FontWeight.w700,
-            fontSize: 15,
-          ),
-        ),
+        title: Text(widget.title),
       ),
       body: ListenableBuilder(
         listenable: Listenable.merge([deps.authController, controller]),
@@ -211,9 +204,8 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
                   option.label,
                   // A chip measures its label before the web font arrives.
                   overflow: TextOverflow.visible,
-                  style: AppTypography.badge.copyWith(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
+                  style: AppTypography.bodySmall.copyWith(
+                    fontWeight: FontWeight.w600,
                     color: isSelected ? AppColors.white : AppColors.textPrimary,
                   ),
                 ),
@@ -310,7 +302,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
                     order.currency == 'USD'
                         ? order.totalAmount.toCurrency()
                         : '${order.totalAmount.toCurrency()} ${order.currency}',
-                    style: AppTypography.price(fontSize: 15),
+                    style: AppTypography.price(fontSize: 16),
                   ),
                 ],
               ),
@@ -377,7 +369,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: AppButton.outlined(
-        text: 'LOAD MORE',
+        text: 'Load more',
         onPressed: controller.loadMore,
       ),
     );
@@ -408,7 +400,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
               style: AppTypography.bodySmall,
             ),
             const SizedBox(height: 24),
-            AppButton(text: 'SIGN IN', onPressed: _signInToOrders),
+            AppButton(text: 'Sign in', onPressed: _signInToOrders),
           ],
         ),
       ),
@@ -440,7 +432,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
               style: AppTypography.bodySmall,
             ),
             const SizedBox(height: 24),
-            AppButton(text: 'RETRY', onPressed: onRetry),
+            AppButton(text: 'Retry', onPressed: onRetry),
           ],
         ),
       ),
@@ -498,7 +490,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
                 filter != OrderFilter.receipts) ...[
               const SizedBox(height: 24),
               AppButton.outlined(
-                text: 'SHOW ALL ORDERS',
+                text: 'Show all orders',
                 onPressed: () => controller.setFilter(OrderFilter.all),
               ),
             ],

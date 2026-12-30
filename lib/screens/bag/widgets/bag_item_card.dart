@@ -100,8 +100,8 @@ class BagItemCard extends StatelessWidget {
     final displayPrice = itemTotal.toCurrency();
     final originalTotal = item.originalPrice * item.quantity;
     final variantMeta = item.colorName.isNotEmpty
-        ? '${item.colorName.toUpperCase()} · SIZE: ${item.size.toUpperCase()}'
-        : 'SIZE: ${item.size.toUpperCase()}';
+        ? '${item.colorName}, size ${item.size}'
+        : 'Size ${item.size}';
 
     return Dismissible(
       key: ValueKey(item.id),
@@ -202,10 +202,8 @@ class BagItemCard extends StatelessWidget {
                     const SizedBox(height: 3),
 
                     Text(
-                      item.brand.toUpperCase(),
+                      item.brand,
                       style: AppTypography.bodySmall.copyWith(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w400,
                         color: AppColors.textSecondary,
                       ),
                       maxLines: 1,
@@ -226,7 +224,6 @@ class BagItemCard extends StatelessWidget {
                           Text(
                             originalTotal.toCurrency(),
                             style: AppTypography.bodySmall.copyWith(
-                              fontSize: 12,
                               decoration: TextDecoration.lineThrough,
                               color: AppColors.placeholder,
                             ),
@@ -237,10 +234,8 @@ class BagItemCard extends StatelessWidget {
 
                     Text(
                       variantMeta,
-                      style: AppTypography.badge.copyWith(
-                        fontSize: 10,
+                      style: AppTypography.bodySmall.copyWith(
                         fontWeight: FontWeight.w600,
-                        letterSpacing: 0.8,
                         color: AppColors.textSecondary,
                       ),
                     ),
@@ -258,14 +253,12 @@ class BagItemCard extends StatelessWidget {
                         ),
                         child: Text(
                           item.availableStock <= 0
-                              ? 'OUT OF STOCK'
+                              ? 'Out of stock'
                               : (item.quantity > item.availableStock
-                                    ? 'ONLY ${item.availableStock} IN STOCK'
-                                    : 'UNAVAILABLE'),
-                          style: AppTypography.badge.copyWith(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 0.6,
+                                    ? 'Only ${item.availableStock} in stock'
+                                    : 'Unavailable'),
+                          style: AppTypography.bodySmall.copyWith(
+                            fontWeight: FontWeight.w600,
                             color: AppColors.alertRed,
                           ),
                         ),
@@ -295,13 +288,11 @@ class BagItemCard extends StatelessWidget {
                                     const SizedBox(width: 4),
                                     Flexible(
                                       child: Text(
-                                        'MOVE TO WISHLIST',
+                                        'Move to wishlist',
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: AppTypography.badge.copyWith(
-                                          fontSize: 10,
-                                          fontWeight: FontWeight.w700,
-                                          letterSpacing: 0.6,
+                                        style: AppTypography.bodySmall.copyWith(
+                                          fontWeight: FontWeight.w600,
                                           color: AppColors.textPrimary,
                                         ),
                                       ),
@@ -325,11 +316,9 @@ class BagItemCard extends StatelessWidget {
                                     ),
                                     const SizedBox(width: 4),
                                     Text(
-                                      'REMOVE',
-                                      style: AppTypography.badge.copyWith(
-                                        fontSize: 10,
-                                        fontWeight: FontWeight.w700,
-                                        letterSpacing: 0.6,
+                                      'Remove',
+                                      style: AppTypography.bodySmall.copyWith(
+                                        fontWeight: FontWeight.w600,
                                         color: AppColors.textSecondary,
                                       ),
                                     ),

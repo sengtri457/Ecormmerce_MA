@@ -35,7 +35,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('For You'), findsOneWidget);
+      expect(find.text('For you'), findsOneWidget);
       expect(harness.recommendationRepo.forYouCalls, 1);
 
       final impressions = harness.recommendationRepo.recordedEvents
@@ -90,8 +90,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('For You'), findsNothing);
-      expect(find.text('Exclusive Offers'), findsOneWidget);
+      expect(find.text('For you'), findsNothing);
+      expect(find.text('Exclusive offers'), findsOneWidget);
     });
   });
 
@@ -121,13 +121,13 @@ void main() {
       expect(deps.recentViewsStore.recentProductIds, contains(product.id));
       expect(harness.recommendationRepo.recordedViews, contains(product.id));
       expect(harness.recommendationRepo.similarCalls, 1);
-      expect(find.text('Style With'), findsOneWidget);
+      expect(find.text('Style with'), findsOneWidget);
       expect(find.text('Cashmere Knit Sweater'), findsOneWidget);
 
       // Add a size to the bag for ADD_TO_BAG attribution
-      await tester.tap(find.textContaining('ADD TO BAG'));
+      await tester.tap(find.textContaining('Add to bag'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('ADD TO BAG'));
+      await tester.tap(find.text('Add to bag'));
       await tester.pumpAndSettle();
 
       expect(
@@ -183,7 +183,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Style With'), findsNothing);
+      expect(find.text('Style with'), findsNothing);
     });
   });
 
@@ -204,7 +204,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('COMPLETE YOUR LOOK'), findsOneWidget);
+      expect(find.text('Complete your look'), findsOneWidget);
       final crossSellCard = find.text('Cashmere Knit Sweater');
       expect(crossSellCard, findsOneWidget);
 
@@ -241,7 +241,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('COMPLETE YOUR LOOK'), findsNothing);
+      expect(find.text('Complete your look'), findsNothing);
       expect(find.text('Structured Wool Blazer'), findsWidgets);
     });
   });

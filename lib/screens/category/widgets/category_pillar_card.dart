@@ -74,15 +74,14 @@ class CategoryPillarCard extends StatelessWidget {
                             if (category.itemCount > 0) ...[
                               const SizedBox(height: 2),
                               Text(
-                                '${category.itemCount} ${category.itemCount == 1 ? 'ITEM' : 'ITEMS'}',
+                                '${category.itemCount} ${category.itemCount == 1 ? 'item' : 'items'}',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: AppTypography.badge.copyWith(
+                                style: AppTypography.bodySmall.copyWith(
                                   color: AppColors.white.withValues(
                                     alpha: 0.85,
                                   ),
-                                  fontSize: 10,
-                                  letterSpacing: 1.0,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                             ],
@@ -135,7 +134,7 @@ class CategoryPillarCard extends StatelessWidget {
                           subName,
                           style: AppTypography.bodySmall.copyWith(
                             fontWeight: isAll
-                                ? FontWeight.w700
+                                ? FontWeight.w600
                                 : FontWeight.w500,
                             color: isAll
                                 ? AppColors.white

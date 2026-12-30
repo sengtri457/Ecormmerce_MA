@@ -57,7 +57,7 @@ class _CancelOrderDialogState extends State<CancelOrderDialog> {
         TextButton(
           onPressed: () => Navigator.pop(context),
           child: Text(
-            'KEEP ORDER',
+            'Keep order',
             style: AppTypography.bodySmall.copyWith(
               fontWeight: FontWeight.w600,
               color: AppColors.textSecondary,
@@ -71,7 +71,7 @@ class _CancelOrderDialogState extends State<CancelOrderDialog> {
           ),
           onPressed: () => Navigator.pop(context, _noteController.text.trim()),
           child: Text(
-            'CONFIRM CANCEL',
+            'Cancel order',
             style: AppTypography.bodySmall.copyWith(
               fontWeight: FontWeight.w600,
               color: AppColors.white,

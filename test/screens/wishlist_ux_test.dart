@@ -95,7 +95,7 @@ void main() {
   ) async {
     await _pumpWishlistTab(tester);
 
-    await tester.tap(find.text('ADD TO BAG'));
+    await tester.tap(find.text('Add to bag'));
     await tester.pumpAndSettle();
     expect(find.byType(SnackBar), findsOneWidget);
 
@@ -103,7 +103,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(SnackBar), findsNothing);
     expect(
-      find.widgetWithText(AppButton, 'GO TO BAG (1)').hitTestable(),
+      find.widgetWithText(AppButton, 'View bag (1)').hitTestable(),
       findsOneWidget,
     );
   });
@@ -114,9 +114,9 @@ void main() {
     final harness = await _pumpWishlistTab(tester);
     harness.cartRepo.addItemGate = Completer<void>();
 
-    await tester.tap(find.text('SELECT ALL'));
+    await tester.tap(find.text('Select all'));
     await tester.pump();
-    final center = tester.getCenter(find.text('ADD (1) TO BAG'));
+    final center = tester.getCenter(find.text('Add (1) to bag'));
     await tester.tapAt(center);
     await tester.pump();
     await tester.tapAt(center);
@@ -144,7 +144,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(harness.wishlistRepo.items, isEmpty);
 
-    await tester.tap(find.text('UNDO'));
+    await tester.tap(find.text('Undo'));
     await tester.pumpAndSettle();
     expect(harness.wishlistRepo.items.single.productId, 102);
   });

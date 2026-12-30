@@ -24,17 +24,15 @@ class CategoryPillarsGrid extends StatelessWidget {
         return _buildGridCard(
           title: cat.name,
           subtitle: cat.itemCount > 0
-              ? '${cat.itemCount} ${cat.itemCount == 1 ? 'Item' : 'Items'}'
+              ? '${cat.itemCount} ${cat.itemCount == 1 ? 'item' : 'items'}'
               : null,
           image: cat.image,
           onTap: () => onCategoryTap(cat),
         );
       }),
       _buildGridCard(
-        title: 'New In',
-        subtitle: 'Curated SS26 Edit',
+        title: 'New in',
         image: 'assets/images/products/image1.jpg',
-        badge: 'LIMITED',
         onTap: onNewInTap,
       ),
     ];
@@ -56,7 +54,6 @@ class CategoryPillarsGrid extends StatelessWidget {
     required String image,
     String? fallback,
     required VoidCallback onTap,
-    String? badge,
   }) {
     return InkWell(
       onTap: onTap,
@@ -77,30 +74,6 @@ class CategoryPillarsGrid extends StatelessWidget {
             Container(
               decoration: const BoxDecoration(gradient: AppColors.photoScrim),
             ),
-            if (badge != null)
-              Positioned(
-                top: 8,
-                left: 8,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 6,
-                    vertical: 3,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.black,
-                    borderRadius: BorderRadius.circular(AppRadius.micro),
-                  ),
-                  child: Text(
-                    badge,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.6,
-                    ),
-                  ),
-                ),
-              ),
             Positioned(
               left: 12,
               right: 12,
@@ -125,7 +98,6 @@ class CategoryPillarsGrid extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.bodySmall.copyWith(
                         color: AppColors.white.withValues(alpha: 0.85),
-                        fontSize: 10,
                       ),
                     ),
                   ],

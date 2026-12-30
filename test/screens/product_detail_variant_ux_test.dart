@@ -93,18 +93,18 @@ void main() {
   testWidgets('asks for a size before adding to the bag', (tester) async {
     final harness = harnessFor();
     await _pumpScreen(tester, harness);
-    expect(find.text('Size'), findsOneWidget);
-    expect(find.text('ONLY 5 LEFT'), findsNothing);
+    expect(find.text('Choose size'), findsOneWidget);
+    expect(find.text('Only 5 left'), findsNothing);
 
-    await tester.tap(find.textContaining('ADD TO BAG'));
+    await tester.tap(find.textContaining('Add to bag'));
     await tester.pumpAndSettle();
     expect(harness.cartRepo.addItemCalls, 0);
     // The wheel starts on a size that can be bought.
-    expect(find.text('ONLY 5 LEFT'), findsOneWidget);
-    await tester.tap(find.widgetWithText(AppButton, 'ADD TO BAG'));
+    expect(find.text('Only 5 left'), findsOneWidget);
+    await tester.tap(find.widgetWithText(AppButton, 'Add to bag'));
     await tester.pumpAndSettle();
     expect(harness.cartRepo.items.single.variantId, 'black-m');
-    expect(find.text('Size: M'), findsOneWidget);
+    expect(find.text('Size M'), findsOneWidget);
   });
 
   testWidgets('a missing combination is UNAVAILABLE and cannot be added', (
@@ -116,7 +116,7 @@ void main() {
     _selectSize(tester, 'M');
     _selectColor(tester, 'Ivory');
     await tester.pumpAndSettle();
-    await tester.tap(find.text('UNAVAILABLE'));
+    await tester.tap(find.text('Unavailable'));
     await tester.pumpAndSettle();
 
     expect(harness.cartRepo.addItemCalls, 0);
@@ -132,11 +132,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(ChoiceChip, 'Ivory'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('SELECT SIZE'));
+    await tester.tap(find.text('Select size'));
     await tester.pumpAndSettle();
 
-    expect(find.text('COLOR: IVORY'), findsOneWidget);
-    await tester.tap(find.textContaining('ADD TO BAG'));
+    expect(find.text('Color: Ivory'), findsOneWidget);
+    await tester.tap(find.textContaining('Add to bag'));
     await tester.pumpAndSettle();
     expect(harness.cartRepo.items.single.variantId, 'ivory-l');
   });
@@ -150,7 +150,7 @@ void main() {
     _selectSize(tester, 'M');
     await tester.pump();
 
-    final button = tester.getCenter(find.textContaining('ADD TO BAG'));
+    final button = tester.getCenter(find.textContaining('Add to bag'));
     await tester.tapAt(button);
     await tester.pump();
     await tester.tapAt(button);
@@ -176,11 +176,11 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.textContaining('ADD TO BAG'), findsNothing);
+    expect(find.textContaining('Add to bag'), findsNothing);
 
     harness.catalogRepo.detailGate!.complete();
     await tester.pumpAndSettle();
-    expect(find.textContaining('ADD TO BAG'), findsOneWidget);
+    expect(find.textContaining('Add to bag'), findsOneWidget);
   });
 
   // A list card: colors and sizes are known, variants are not yet.
@@ -211,7 +211,7 @@ void main() {
     harness.catalogRepo.detailGate!.complete();
     await tester.pumpAndSettle();
 
-    await tester.tap(find.textContaining('ADD TO BAG'));
+    await tester.tap(find.textContaining('Add to bag'));
     await tester.pumpAndSettle();
     return harness;
   }
@@ -236,7 +236,7 @@ void main() {
     harness.catalogRepo.failDetail = true;
     await _pumpScreen(tester, harness);
 
-    expect(find.textContaining('ADD TO BAG'), findsOneWidget);
+    expect(find.textContaining('Add to bag'), findsOneWidget);
   });
 
   // A real list response: no variants, colors or sizes.
@@ -275,9 +275,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.drag(find.byType(CupertinoPicker), const Offset(0, -44));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('SELECT SIZE'));
+    await tester.tap(find.text('Select size'));
     await tester.pumpAndSettle();
-    await tester.tap(find.textContaining('ADD TO BAG'));
+    await tester.tap(find.textContaining('Add to bag'));
     await tester.pumpAndSettle();
 
     expect(harness.cartRepo.items.single.variantId, 'black-l');
@@ -309,10 +309,10 @@ void main() {
     // Confirming the size sheet must not pick a placeholder color.
     await tester.tap(sizePill);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('SELECT SIZE'));
+    await tester.tap(find.text('Select size'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.textContaining('ADD TO BAG'));
+    await tester.tap(find.textContaining('Add to bag'));
     await tester.pumpAndSettle();
 
     expect(harness.cartRepo.addItemCalls, 1);

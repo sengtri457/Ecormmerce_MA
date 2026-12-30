@@ -64,11 +64,11 @@ void main() {
 
   Future<void> buyAgain(WidgetTester tester, FakeAppHarness harness) async {
     await _pump(tester, harness, const OrderDetailScreen(orderId: 'o-1'));
-    await tester.tap(find.text('BUY AGAIN'));
+    await tester.tap(find.text('Buy again'));
     await tester.pumpAndSettle();
   }
 
-  group('BUY AGAIN', () {
+  group('Buy again', () {
     testWidgets('puts the items in the bag and opens it', (tester) async {
       final harness = withOrder(OrderStatus.delivered)..cartRepo.items.clear();
       await buyAgain(tester, harness);
@@ -106,7 +106,7 @@ void main() {
         withOrder(OrderStatus.processing),
         const OrderDetailScreen(orderId: 'o-1'),
       );
-      expect(find.text('BUY AGAIN'), findsNothing);
+      expect(find.text('Buy again'), findsNothing);
     });
   });
 
@@ -116,8 +116,8 @@ void main() {
       withOrder(OrderStatus.processing),
       const OrderDetailScreen(orderId: 'o-1'),
     );
-    await tester.ensureVisible(find.text('GET HELP WITH THIS ORDER'));
-    await tester.tap(find.text('GET HELP WITH THIS ORDER'));
+    await tester.ensureVisible(find.text('Get help with this order'));
+    await tester.tap(find.text('Get help with this order'));
     await tester.pumpAndSettle();
     expect(find.textContaining('about order MA-0001'), findsOneWidget);
 
@@ -152,7 +152,7 @@ void main() {
   ) async {
     final harness = buildFakeAppHarness();
     await _pump(tester, harness, const ProductListScreen());
-    await tester.tap(find.text('FILTER'));
+    await tester.tap(find.text('Filter'));
     await tester.pumpAndSettle();
     for (final size in ['S', 'M']) {
       final chip = find.widgetWithText(ChoiceChip, size);
@@ -161,7 +161,7 @@ void main() {
       await tester.tap(chip);
       await tester.pump();
     }
-    await tester.tap(find.text('APPLY FILTERS'));
+    await tester.tap(find.text('Apply filters'));
     await tester.pumpAndSettle();
     expect(harness.catalogRepo.lastQuery!.sizes, ['S', 'M']);
 
@@ -187,10 +187,10 @@ void main() {
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
-    await tester.ensureVisible(find.text('SAVE QR IMAGE'));
+    await tester.ensureVisible(find.text('Save QR image'));
     await tester.pump();
     await tester.runAsync(() async {
-      await tester.tap(find.text('SAVE QR IMAGE'));
+      await tester.tap(find.text('Save QR image'));
       for (var i = 0; i < 50 && saved == null; i++) {
         await Future<void>.delayed(const Duration(milliseconds: 100));
       }

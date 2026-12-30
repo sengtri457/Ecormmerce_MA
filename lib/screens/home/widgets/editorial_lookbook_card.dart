@@ -45,9 +45,9 @@ class EditorialLookbookCard extends StatelessWidget {
                   lookbook.tag,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTypography.badge.copyWith(
+                  style: AppTypography.bodySmall.copyWith(
                     color: AppColors.white,
-                    letterSpacing: 2.0,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -61,7 +61,7 @@ class EditorialLookbookCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 AppButton(
-                  text: 'VIEW LOOKBOOK',
+                  text: 'View lookbook',
                   variant: AppButtonVariant.secondary,
                   height: 46,
                   onPressed: onViewLookbook,

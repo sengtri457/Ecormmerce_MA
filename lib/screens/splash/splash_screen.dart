@@ -166,19 +166,14 @@ class _SplashScreenState extends State<SplashScreen>
                                   scale: _reduceMotion
                                       ? 1
                                       : _scaleAnimation.value,
-                                  child: const AtelierWordmark(
-                                    fontSize: 34,
-                                    letterSpacing: -0.8,
-                                  ),
+                                  child: const AtelierWordmark(fontSize: 34),
                                 ),
                                 const SizedBox(height: 14),
                                 Text(
-                                  'CURATED FASHION & LIFESTYLE',
+                                  'Fashion & lifestyle',
                                   textAlign: TextAlign.center,
-                                  style: AppTypography.badge.copyWith(
-                                    fontSize: 10,
+                                  style: AppTypography.bodySmall.copyWith(
                                     fontWeight: FontWeight.w500,
-                                    letterSpacing: 2.4,
                                     color: AppColors.textSecondary,
                                   ),
                                 ),
@@ -208,10 +203,8 @@ class _SplashScreenState extends State<SplashScreen>
                                       ),
                                       const SizedBox(height: 14),
                                       Text(
-                                        'LOADING COLLECTION',
-                                        style: AppTypography.badge.copyWith(
-                                          fontSize: 10,
-                                          letterSpacing: 1.6,
+                                        'Loading',
+                                        style: AppTypography.bodySmall.copyWith(
                                           fontWeight: FontWeight.w600,
                                           color: AppColors.textMuted,
                                         ),
@@ -226,12 +219,10 @@ class _SplashScreenState extends State<SplashScreen>
                           Padding(
                             padding: const EdgeInsets.only(bottom: 24),
                             child: Text(
-                              'EST. 2026',
+                              'Est. 2026',
                               textAlign: TextAlign.center,
-                              style: AppTypography.badge.copyWith(
-                                fontSize: 10,
+                              style: AppTypography.bodySmall.copyWith(
                                 fontWeight: FontWeight.w500,
-                                letterSpacing: 2.0,
                                 color: AppColors.textMuted,
                               ),
                             ),

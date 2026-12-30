@@ -300,14 +300,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
           tooltip: 'Back',
           onPressed: () => Navigator.maybePop(context),
         ),
-        title: Text(
-          'ORDER DETAILS',
-          style: AppTypography.headingSmall.copyWith(
-            letterSpacing: 1.6,
-            fontWeight: FontWeight.w700,
-            fontSize: 15,
-          ),
-        ),
+        title: const Text('Order details'),
       ),
       body: ListenableBuilder(
         listenable: Listenable.merge([orderController, refundController]),
@@ -334,7 +327,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                 if (detail == null)
                   Text(
                     'Order ${widget.orderId}',
-                    style: AppTypography.titleLarge,
+                    style: AppTypography.displayMedium,
                   )
                 else ...[
                   if (orderController.detailError case final error?)
@@ -343,13 +336,13 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                   if (detail.canPayNow(now: now)) ...[
                     const SizedBox(height: 20),
                     AppButton(
-                      text: 'PAY NOW',
+                      text: 'Pay now',
                       onPressed: () => _openPayNow(detail),
                     ),
                     if (settings.offersCash && !detail.isCashOnDelivery) ...[
                       const SizedBox(height: 10),
                       AppButton.outlined(
-                        text: 'PAY IN CASH INSTEAD',
+                        text: 'Pay in cash instead',
                         isLoading: orderController.isSwitchingToCash,
                         onPressed: orderController.isCancelling
                             ? null
@@ -360,7 +353,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                   if (detail.status.isFinished && detail.items.isNotEmpty) ...[
                     const SizedBox(height: 20),
                     AppButton(
-                      text: 'BUY AGAIN',
+                      text: 'Buy again',
                       isLoading: _isBuyingAgain,
                       onPressed: () => _buyAgain(detail),
                     ),
@@ -370,7 +363,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                     _buildRefundBanner(refund),
                     const SizedBox(height: 10),
                     AppButton.outlined(
-                      text: 'VIEW REFUND STATUS',
+                      text: 'View refund status',
                       onPressed: () =>
                           _openRefundScreen(detail, initialRefund: refund),
                     ),
@@ -386,7 +379,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                   if (detail.hasReceipt) ...[
                     const SizedBox(height: 16),
                     AppButton.outlined(
-                      text: 'VIEW RECEIPT',
+                      text: 'View receipt',
                       onPressed: () => Navigator.push(
                         context,
                         MaterialPageRoute(
@@ -412,7 +405,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                 ),
                 const SizedBox(height: 16),
                 AppButton.outlined(
-                  text: 'GET HELP WITH THIS ORDER',
+                  text: 'Get help with this order',
                   onPressed: () => showContactSheet(
                     context,
                     settings,
@@ -421,7 +414,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                 ),
                 const SizedBox(height: 12),
                 AppButton.outlined(
-                  text: 'CONTINUE SHOPPING',
+                  text: 'Continue shopping',
                   onPressed: () => MainNavScreen.goHome(context),
                 ),
                 if (detail != null && detail.canCancel) ...[
@@ -448,10 +441,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
         ),
         TextButton(
           onPressed: _refreshAll,
-          child: Text(
-            'RETRY',
-            style: AppTypography.badge.copyWith(color: AppColors.black),
-          ),
+          child: Text('Retry', style: AppTypography.headingSmall),
         ),
       ],
     ),
@@ -476,7 +466,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     };
     return [
       const SizedBox(height: 8),
-      Text(detail.status.headline, style: AppTypography.titleLarge),
+      Text(detail.status.headline, style: AppTypography.displayMedium),
       if (next != null) ...[
         const SizedBox(height: 4),
         Text(next, style: AppTypography.bodyMedium),
@@ -527,19 +517,17 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
             children: [
               Expanded(
                 child: Text(
-                  'REFUND ${refund.status.label.toUpperCase()}',
-                  style: AppTypography.badge.copyWith(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
+                  'Refund ${refund.status.label.toLowerCase()}',
+                  style: AppTypography.bodySmall.copyWith(
+                    fontWeight: FontWeight.w600,
                     color: color,
-                    letterSpacing: 0.8,
                   ),
                 ),
               ),
               Text(
                 '${refund.amount.toCurrency()} ${refund.currency}',
                 style: AppTypography.bodySmall.copyWith(
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                   color: AppColors.textPrimary,
                 ),
               ),
@@ -561,7 +549,6 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
             Text(
               'Payout Ref: ${refund.payoutReference}',
               style: AppTypography.bodySmall.copyWith(
-                fontSize: 11,
                 color: AppColors.textSecondary,
               ),
             ),
@@ -586,7 +573,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
               ),
             )
           : Text(
-              'CANCEL ORDER',
+              'Cancel order',
               style: AppTypography.button.copyWith(color: AppColors.alertRed),
             ),
     );
@@ -644,7 +631,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: AppTypography.bodySmall.copyWith(
-                                  fontWeight: FontWeight.w700,
+                                  fontWeight: FontWeight.w600,
                                   color: AppColors.textPrimary,
                                 ),
                               ),
@@ -652,7 +639,6 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                 Text(
                                   DateHelper.formatWithTime(item.changedAt),
                                   style: AppTypography.bodySmall.copyWith(
-                                    fontSize: 11,
                                     color: AppColors.textSecondary,
                                   ),
                                 ),
@@ -665,7 +651,6 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                           Text(
                             item.note!,
                             style: AppTypography.bodySmall.copyWith(
-                              fontSize: 12,
                               color: AppColors.textSecondary,
                             ),
                           ),
@@ -711,7 +696,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
             detail.isRefundEligible(now: now)) ...[
           const SizedBox(height: 12),
           AppButton.outlined(
-            text: 'REQUEST REFUND',
+            text: 'Request refund',
             onPressed: () => _openRefundScreen(detail),
           ),
         ],
@@ -744,7 +729,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
               style: AppTypography.bodySmall,
             ),
             const SizedBox(height: 24),
-            AppButton(text: 'RETRY', onPressed: _refreshAll),
+            AppButton(text: 'Retry', onPressed: _refreshAll),
           ],
         ),
       ),

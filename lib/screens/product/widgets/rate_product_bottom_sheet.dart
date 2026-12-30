@@ -81,16 +81,16 @@ class _RateProductBottomSheetState extends State<RateProductBottomSheet> {
   String _getRatingFeedback(double rating) {
     switch (rating.toInt()) {
       case 1:
-        return 'Needs Improvement';
+        return 'Needs improvement';
       case 2:
-        return 'Fair Quality';
+        return 'Fair quality';
       case 3:
-        return 'Good Experience';
+        return 'Good experience';
       case 4:
-        return 'Very Good';
+        return 'Very good';
       case 5:
       default:
-        return 'Exceptional Quality';
+        return 'Exceptional quality';
     }
   }
 
@@ -141,7 +141,7 @@ class _RateProductBottomSheetState extends State<RateProductBottomSheet> {
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
             child: Text(
-              'CANCEL',
+              'Cancel',
               style: AppTypography.bodySmall.copyWith(
                 fontWeight: FontWeight.w600,
                 color: AppColors.textSecondary,
@@ -155,7 +155,7 @@ class _RateProductBottomSheetState extends State<RateProductBottomSheet> {
             ),
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(
-              'DELETE',
+              'Delete',
               style: AppTypography.bodySmall.copyWith(
                 fontWeight: FontWeight.w600,
                 color: AppColors.white,
@@ -235,21 +235,16 @@ class _RateProductBottomSheetState extends State<RateProductBottomSheet> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          widget.product.brand.toUpperCase(),
+                          widget.product.brand,
                           style: AppTypography.bodySmall.copyWith(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                             color: AppColors.textSecondary,
-                            letterSpacing: 0.8,
                           ),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           widget.product.title,
-                          style: AppTypography.headingSmall.copyWith(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style: AppTypography.headingSmall,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -268,7 +263,6 @@ class _RateProductBottomSheetState extends State<RateProductBottomSheet> {
                 'Tap a star to give your score',
                 style: AppTypography.bodySmall.copyWith(
                   color: AppColors.textSecondary,
-                  fontSize: 12,
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),
@@ -290,8 +284,6 @@ class _RateProductBottomSheetState extends State<RateProductBottomSheet> {
                   _getRatingFeedback(_currentRating),
                   key: ValueKey<double>(_currentRating),
                   style: AppTypography.headingSmall.copyWith(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
                     color: AppColors.terracotta,
                   ),
                 ),
@@ -344,7 +336,7 @@ class _RateProductBottomSheetState extends State<RateProductBottomSheet> {
               ],
               const SizedBox(height: AppSpacing.xl),
               AppButton(
-                text: isEditing ? 'UPDATE REVIEW' : 'SUBMIT RATING',
+                text: isEditing ? 'Update review' : 'Submit review',
                 isLoading: _isSubmitting,
                 onPressed: _isSubmitting ? null : _submitRating,
                 width: double.infinity,
@@ -354,10 +346,9 @@ class _RateProductBottomSheetState extends State<RateProductBottomSheet> {
                 TextButton(
                   onPressed: _isSubmitting ? null : _deleteReview,
                   child: Text(
-                    'DELETE REVIEW',
-                    style: AppTypography.badge.copyWith(
+                    'Delete review',
+                    style: AppTypography.headingSmall.copyWith(
                       color: AppColors.alertRed,
-                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),

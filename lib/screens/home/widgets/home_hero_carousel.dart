@@ -155,10 +155,7 @@ class HomeHeroCarousel extends StatelessWidget {
                 child: Text(
                   slide.cta,
                   maxLines: 1,
-                  style: AppTypography.button.copyWith(
-                    color: AppColors.black,
-                    fontSize: 11,
-                  ),
+                  style: AppTypography.button.copyWith(color: AppColors.black),
                 ),
               ),
             ),

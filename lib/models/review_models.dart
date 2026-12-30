@@ -31,7 +31,7 @@ class ProductReview {
       productId: (json['productId'] as num?)?.toInt() ?? 0,
       productTitle: json['productTitle'] as String? ?? '',
       userId: json['userId']?.toString() ?? '',
-      reviewerName: json['reviewerName'] as String? ?? 'Verified Client',
+      reviewerName: json['reviewerName'] as String? ?? 'Verified buyer',
       rating: (json['rating'] as num?)?.toDouble() ?? 5.0,
       title: json['title'] as String?,
       comment: json['comment'] as String?,

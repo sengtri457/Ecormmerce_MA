@@ -36,11 +36,9 @@ class ProductColorSelector extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4),
             child: Text(
-              'COLOR: ${selectedColor.toUpperCase()}',
+              'Color: $selectedColor',
               style: AppTypography.formLabel.copyWith(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.6,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),

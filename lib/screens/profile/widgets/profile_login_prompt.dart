@@ -62,7 +62,7 @@ class ProfileLoginPrompt extends StatelessWidget {
               elevation: 0,
             ),
             child: Text(
-              'SIGN IN',
+              'Sign in',
               style: AppTypography.button.copyWith(color: AppColors.white),
             ),
           ),
@@ -88,9 +88,9 @@ class ProfileLoginPrompt extends StatelessWidget {
                 },
                 child: MinTapArea(
                   child: Text(
-                    'Sign Up',
+                    'Sign up',
                     style: AppTypography.bodySmall.copyWith(
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       color: AppColors.textPrimary,
                       decoration: TextDecoration.underline,
                     ),

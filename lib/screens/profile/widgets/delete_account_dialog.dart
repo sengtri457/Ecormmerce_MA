@@ -73,7 +73,7 @@ class _DeleteAccountDialogState extends State<DeleteAccountDialog> {
           TextButton(
             onPressed: _isDeleting ? null : () => Navigator.pop(context, false),
             child: Text(
-              'KEEP ACCOUNT',
+              'Keep account',
               style: AppTypography.bodySmall.copyWith(
                 fontWeight: FontWeight.w600,
                 color: AppColors.textSecondary,
@@ -87,7 +87,7 @@ class _DeleteAccountDialogState extends State<DeleteAccountDialog> {
             ),
             onPressed: _isDeleting ? null : _delete,
             child: Text(
-              _isDeleting ? 'DELETING...' : 'DELETE ACCOUNT',
+              _isDeleting ? 'Deleting...' : 'Delete account',
               style: AppTypography.bodySmall.copyWith(
                 fontWeight: FontWeight.w600,
                 color: _isDeleting ? AppColors.textSecondary : AppColors.white,

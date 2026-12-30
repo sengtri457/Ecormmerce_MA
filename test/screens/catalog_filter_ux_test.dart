@@ -47,7 +47,7 @@ void main() {
       .hasFocus;
 
   Future<void> applySort(WidgetTester tester, String label) async {
-    await tester.tap(find.textContaining('FILTER').first);
+    await tester.tap(find.textContaining('Filter').first);
     await tester.pumpAndSettle();
     await tester.tap(
       find.descendant(
@@ -55,9 +55,9 @@ void main() {
         matching: find.text(label),
       ),
     );
-    await tester.ensureVisible(find.text('APPLY FILTERS'));
+    await tester.ensureVisible(find.text('Apply filters'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('APPLY FILTERS'));
+    await tester.tap(find.text('Apply filters'));
     await tester.pumpAndSettle();
   }
 
@@ -93,7 +93,7 @@ void main() {
     ) async {
       await pump(tester, const ProductListScreen(autofocusSearch: true));
       expect(searchHasFocus(tester), isTrue);
-      await tester.tap(find.textContaining('ITEMS'));
+      await tester.tap(find.textContaining('items'));
       await tester.pumpAndSettle();
       expect(searchHasFocus(tester), isFalse);
     });
@@ -119,13 +119,13 @@ void main() {
 
     testWidgets('when a search fails', (tester) async {
       await pump(tester, const ProductListScreen());
-      expect(find.text('0 ITEMS'), findsNothing);
+      expect(find.text('0 items'), findsNothing);
       harness.catalogRepo.failProducts = true;
       await tester.enterText(find.byType(TextField), 'blazer');
       await tester.pump(const Duration(milliseconds: 400));
       await tester.pumpAndSettle();
       expect(find.text('Unable to load products'), findsOneWidget);
-      expect(find.text('0 ITEMS'), findsOneWidget);
+      expect(find.text('0 items'), findsOneWidget);
     });
 
     test('when more products are asked for before the search runs', () async {
@@ -187,9 +187,9 @@ void main() {
         matching: find.text(category),
       ),
     );
-    await tester.ensureVisible(find.text('APPLY FILTERS'));
+    await tester.ensureVisible(find.text('Apply filters'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('APPLY FILTERS'));
+    await tester.tap(find.text('Apply filters'));
     await tester.pumpAndSettle();
     expect(harness.catalogRepo.lastQuery!.categoryId, isNotNull);
     expect(
@@ -237,11 +237,11 @@ void main() {
           initialSort: CatalogSortOption.priceLowToHigh,
         ),
       );
-      expect(find.text('FILTER (4)'), findsOneWidget);
+      expect(find.text('Filter (4)'), findsOneWidget);
       expect(find.text(r'$50 – $500'), findsOneWidget);
 
       await removeFilter(tester, 'Remove Size M');
-      expect(find.text('FILTER (3)'), findsOneWidget);
+      expect(find.text('Filter (3)'), findsOneWidget);
       var query = harness.catalogRepo.lastQuery!;
       expect(query.sizes, isEmpty);
       expect(query.maxPrice, 500);
@@ -250,7 +250,7 @@ void main() {
       await removeFilter(tester, 'Remove Dresses');
       await removeFilter(tester, r'Remove $50 – $500');
       await removeFilter(tester, 'Remove Price: Low to High');
-      expect(find.text('FILTER'), findsOneWidget);
+      expect(find.text('Filter'), findsOneWidget);
       query = harness.catalogRepo.lastQuery!;
       expect(query.subcategoryId, isNull);
       expect(query.minPrice, isNull);
@@ -266,12 +266,12 @@ void main() {
       expect(harness.catalogRepo.lastQuery!.maxPrice, 1500);
       expect(find.text(r'Up to $1500'), findsOneWidget);
 
-      await tester.tap(find.text('FILTER (1)'));
+      await tester.tap(find.text('Filter (1)'));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       expect(tester.widget<RangeSlider>(find.byType(RangeSlider)).max, 2000);
       expect(find.text(r'$1500'), findsOneWidget);
-      await tester.tap(find.text('RESET'));
+      await tester.tap(find.text('Reset'));
       await tester.pumpAndSettle();
       expect(find.text(r'$2000+'), findsOneWidget);
     });
@@ -300,7 +300,7 @@ void main() {
           ),
         ),
       );
-      expect(find.text('FILTER (2)'), findsOneWidget);
+      expect(find.text('Filter (2)'), findsOneWidget);
     });
   });
 
@@ -314,7 +314,7 @@ void main() {
           ),
         ),
       );
-      await tester.tap(find.text('RESET FILTERS'));
+      await tester.tap(find.text('Reset filters'));
       expect(resets, 1);
     });
 
@@ -334,11 +334,11 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('RESET FILTERS'));
+      await tester.tap(find.text('Reset filters'));
       await tester.pumpAndSettle();
       expect(find.byType(CatalogEmptyState), findsNothing);
       expect(find.text('zzz'), findsNothing);
-      expect(find.text('FILTER'), findsOneWidget);
+      expect(find.text('Filter'), findsOneWidget);
       final query = harness.catalogRepo.lastQuery!;
       expect(query.categoryId, 'cat-1');
       expect(query.subcategoryId, isNull);
@@ -348,7 +348,7 @@ void main() {
     testWidgets('with nothing to reset have no reset button', (tester) async {
       await pump(tester, const ProductListScreen(), products: const []);
       expect(find.byType(CatalogEmptyState), findsOneWidget);
-      expect(find.text('RESET FILTERS'), findsNothing);
+      expect(find.text('Reset filters'), findsNothing);
       expect(find.textContaining('resetting filters'), findsNothing);
     });
   });
@@ -434,7 +434,7 @@ void main() {
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('APPLY FILTERS'));
+    await tester.tap(find.text('Apply filters'));
     await tester.pumpAndSettle();
     expect(applied, isTrue);
     expect(tester.takeException(), isNull);

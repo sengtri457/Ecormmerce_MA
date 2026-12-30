@@ -24,7 +24,7 @@ class TrustBadges extends StatelessWidget {
     final items = [
       TrustBadgeItem(
         icon: Icons.local_shipping_outlined,
-        title: 'DELIVERY',
+        title: 'Delivery',
         subtitle: settings.shippingSummary,
       ),
       TrustBadgeItem(
@@ -72,10 +72,8 @@ class _TrustBadgeTile extends StatelessWidget {
           Text(
             item.title,
             textAlign: TextAlign.center,
-            style: AppTypography.badge.copyWith(
-              fontSize: 10,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.6,
+            style: AppTypography.bodySmall.copyWith(
+              fontWeight: FontWeight.w600,
               color: AppColors.textPrimary,
               height: 1.2,
             ),
@@ -85,7 +83,6 @@ class _TrustBadgeTile extends StatelessWidget {
             item.subtitle,
             textAlign: TextAlign.center,
             style: AppTypography.bodySmall.copyWith(
-              fontSize: 10,
               color: AppColors.textSecondary,
               height: 1.2,
             ),

@@ -42,14 +42,7 @@ class PaymentSuccessScreen extends StatelessWidget {
         elevation: 0,
         automaticallyImplyLeading: false,
         centerTitle: true,
-        title: Text(
-          'ORDER CONFIRMED',
-          style: AppTypography.headingSmall.copyWith(
-            letterSpacing: 1.8,
-            fontWeight: FontWeight.w700,
-            fontSize: 15,
-          ),
-        ),
+        title: const Text('Order confirmed'),
       ),
       body: SafeArea(
         top: false,
@@ -74,10 +67,10 @@ class PaymentSuccessScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _detailRow('Order Number', orderNumber),
+                    _detailRow('Order number', orderNumber),
                     const SizedBox(height: 10),
                     _detailRow(
-                      'Total Paid',
+                      'Total paid',
                       '${payment.amount.toCurrency()} ${payment.currency}',
                       emphasize: true,
                     ),
@@ -106,7 +99,7 @@ class PaymentSuccessScreen extends StatelessWidget {
                             child: Text(
                               'Estimated Ship Date: ${DateHelper.formatIso(shipDate)}',
                               style: AppTypography.bodyMedium.copyWith(
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w600,
                                 color: AppColors.textPrimary,
                               ),
                             ),
@@ -128,15 +121,7 @@ class PaymentSuccessScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'REFUND POLICY',
-                      style: AppTypography.badge.copyWith(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 1.0,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
+                    Text('Refund policy', style: AppTypography.headingMedium),
                     const SizedBox(height: 6),
                     Text(
                       refundSummary,
@@ -150,7 +135,6 @@ class PaymentSuccessScreen extends StatelessWidget {
                       Text(
                         'Refund eligibility window: ${order.refundWindowDays} days from payment confirmation.',
                         style: AppTypography.bodySmall.copyWith(
-                          fontSize: 11,
                           fontWeight: FontWeight.w600,
                           color: AppColors.textPrimary,
                         ),
@@ -161,7 +145,7 @@ class PaymentSuccessScreen extends StatelessWidget {
               ),
               const SizedBox(height: 28),
               AppButton(
-                text: 'VIEW ORDER DETAILS',
+                text: 'View order details',
                 onPressed: () {
                   if (onViewOrderDetails != null) {
                     onViewOrderDetails!();
@@ -180,7 +164,7 @@ class PaymentSuccessScreen extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               AppButton.outlined(
-                text: 'CONTINUE SHOPPING',
+                text: 'Continue shopping',
                 onPressed: () {
                   if (onContinueShopping != null) {
                     onContinueShopping!();
@@ -213,11 +197,7 @@ class PaymentSuccessScreen extends StatelessWidget {
             value,
             textAlign: TextAlign.end,
             style: emphasize
-                ? AppTypography.headingSmall.copyWith(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
-                  )
+                ? AppTypography.headingMedium
                 : AppTypography.bodySmall.copyWith(
                     fontWeight: FontWeight.w600,
                     color: AppColors.textPrimary,

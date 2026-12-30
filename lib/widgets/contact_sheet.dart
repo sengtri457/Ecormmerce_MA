@@ -67,7 +67,7 @@ void showContactSheet(
             ),
             const SizedBox(height: 18),
             AppButton.outlined(
-              text: 'CLOSE',
+              text: 'Close',
               onPressed: () => Navigator.pop(ctx),
             ),
           ],
@@ -103,11 +103,10 @@ Widget _contactTile({
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  label.toUpperCase(),
-                  style: AppTypography.badge.copyWith(
-                    fontSize: 10,
+                  label,
+                  style: AppTypography.bodySmall.copyWith(
                     color: AppColors.textSecondary,
-                    letterSpacing: 0.8,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 const SizedBox(height: 2),

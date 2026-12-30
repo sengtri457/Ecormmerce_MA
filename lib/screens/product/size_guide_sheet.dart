@@ -75,9 +75,9 @@ class SizeGuideSheet extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
                         const Icon(Icons.accessibility_new, size: 40, color: AppColors.textSecondary),
-                        Text('CHEST', style: AppTypography.badge.copyWith(fontSize: 10, color: AppColors.terracotta)),
-                        Text('WAIST', style: AppTypography.badge.copyWith(fontSize: 10, color: AppColors.terracotta)),
-                        Text('HIPS', style: AppTypography.badge.copyWith(fontSize: 10, color: AppColors.terracotta)),
+                        Text('Chest', style: AppTypography.bodySmall.copyWith(color: AppColors.terracotta, fontWeight: FontWeight.w600,)),
+                        Text('Waist', style: AppTypography.bodySmall.copyWith(color: AppColors.terracotta, fontWeight: FontWeight.w600,)),
+                        Text('Hips', style: AppTypography.bodySmall.copyWith(color: AppColors.terracotta, fontWeight: FontWeight.w600,)),
                       ],
                     ),
                   ),
@@ -108,10 +108,10 @@ class SizeGuideSheet extends StatelessWidget {
                 TableRow(
                   decoration: const BoxDecoration(color: AppColors.surfaceLight),
                   children: [
-                    _headerCell('SIZE'),
-                    _headerCell('CHEST'),
-                    _headerCell('WAIST'),
-                    _headerCell('HIPS'),
+                    _headerCell('Size'),
+                    _headerCell('Chest'),
+                    _headerCell('Waist'),
+                    _headerCell('Hips'),
                   ],
                 ),
                 _dataRow('S (36)', (36, 38), (28, 30), (36, 38)),
@@ -123,7 +123,7 @@ class SizeGuideSheet extends StatelessWidget {
             ),
             const SizedBox(height: 28),
             AppButton(
-              text: 'GOT IT',
+              text: 'Got it',
               variant: AppButtonVariant.primary,
               onPressed: () => Navigator.pop(context),
             ),
@@ -139,8 +139,8 @@ class SizeGuideSheet extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: AppTypography.badge.copyWith(fontWeight: FontWeight.w700, color: AppColors.black)),
-        Text(desc, style: AppTypography.bodySmall.copyWith(fontSize: 11)),
+        Text(title, style: AppTypography.bodySmall.copyWith(fontWeight: FontWeight.w600, color: AppColors.black,)),
+        Text(desc, style: AppTypography.bodySmall),
       ],
     );
   }
@@ -151,7 +151,7 @@ class SizeGuideSheet extends StatelessWidget {
       child: Text(
         text,
         textAlign: TextAlign.center,
-        style: AppTypography.badge.copyWith(fontWeight: FontWeight.w700),
+        style: AppTypography.bodySmall.copyWith(fontWeight: FontWeight.w600),
       ),
     );
   }
@@ -183,14 +183,12 @@ class SizeGuideSheet extends StatelessWidget {
           Text(
             '$from - $to"',
             textAlign: TextAlign.center,
-            style: AppTypography.bodySmall.copyWith(
-              color: AppColors.textPrimary,
-            ),
+            style: AppTypography.bodySmall.copyWith(color: AppColors.textPrimary),
           ),
           Text(
             '${cm(from)} - ${cm(to)} cm',
             textAlign: TextAlign.center,
-            style: AppTypography.bodySmall.copyWith(fontSize: 11),
+            style: AppTypography.bodySmall,
           ),
         ],
       ),
@@ -203,10 +201,7 @@ class SizeGuideSheet extends StatelessWidget {
       child: Text(
         text,
         textAlign: TextAlign.center,
-        style: AppTypography.bodySmall.copyWith(
-          color: AppColors.textPrimary,
-          fontWeight: isBold ? FontWeight.w600 : FontWeight.w400,
-        ),
+        style: AppTypography.bodySmall.copyWith(color: AppColors.textPrimary, fontWeight: isBold ? FontWeight.w600 : FontWeight.w400,),
       ),
     );
   }

@@ -86,17 +86,14 @@ class EcormmerceApp extends StatelessWidget {
             error: AppColors.alertRed,
             outlineVariant: AppColors.border,
           ),
-          appBarTheme: const AppBarTheme(
+          appBarTheme: AppBarTheme(
             backgroundColor: AppColors.background,
             surfaceTintColor: Colors.transparent,
             elevation: 0,
             scrolledUnderElevation: 0,
-            iconTheme: IconThemeData(color: AppColors.black),
-            titleTextStyle: TextStyle(
-              color: AppColors.black,
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
-            ),
+            iconTheme: const IconThemeData(color: AppColors.black),
+            centerTitle: true,
+            titleTextStyle: AppTypography.headingMedium,
           ),
           dividerTheme: const DividerThemeData(
             color: AppColors.border,
@@ -112,7 +109,7 @@ class EcormmerceApp extends StatelessWidget {
           ),
           extensions: const [AtelierThemeTokens()],
           chipTheme: const ChipThemeData(checkmarkColor: AppColors.white),
-          fontFamily: AppTypography.inter,
+          fontFamily: AppTypography.fontFamily,
         ),
         home: const SplashScreen(),
       ),

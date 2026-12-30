@@ -79,9 +79,9 @@ Future<void> _pump(
 }
 
 Future<void> _tap(WidgetTester tester, String text) async {
-  await tester.ensureVisible(find.text(text));
+  await tester.ensureVisible(find.text(text).last);
   await tester.pump();
-  await tester.tap(find.text(text));
+  await tester.tap(find.text(text).last);
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 400));
 }
@@ -94,7 +94,7 @@ void main() {
       buildFakeAppHarness(signedIn: true, settings: settings)
         ..orderRepo.putOrder(order);
 
-  group('PAY IN CASH INSTEAD', () {
+  group('Pay in cash instead', () {
     final unpaid = _order(OrderStatus.paymentPending);
 
     testWidgets('on the QR page opens the cash confirmation', (tester) async {
@@ -106,9 +106,9 @@ void main() {
       );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
-      await _tap(tester, 'PAY IN CASH INSTEAD');
+      await _tap(tester, 'Pay in cash instead');
       expect(find.textContaining(r'$102.50'), findsWidgets);
-      await _tap(tester, 'PAY IN CASH');
+      await _tap(tester, 'Pay in cash');
       await tester.pumpAndSettle();
       expect(find.byType(CashOrderPlacedScreen), findsOneWidget);
       expect(find.byType(KhqrPaymentScreen), findsNothing);
@@ -119,14 +119,14 @@ void main() {
     ) async {
       final harness = withOrder(unpaid)..orderRepo.paidBeforeSwitch = true;
       await _pump(tester, harness, const OrderDetailScreen(orderId: 'o-1'));
-      await _tap(tester, 'PAY IN CASH INSTEAD');
-      await _tap(tester, 'PAY IN CASH');
+      await _tap(tester, 'Pay in cash instead');
+      await _tap(tester, 'Pay in cash');
       await tester.pumpAndSettle();
       expect(
         find.text('Your QR payment arrived, so this order is already paid.'),
         findsOneWidget,
       );
-      expect(find.text('PAY NOW'), findsNothing);
+      expect(find.text('Pay now'), findsNothing);
     });
 
     testWidgets('is hidden when the shop does not take cash', (tester) async {
@@ -135,8 +135,8 @@ void main() {
         withOrder(unpaid, settings: const PublicStoreSettings()),
         const OrderDetailScreen(orderId: 'o-1'),
       );
-      expect(find.text('PAY NOW'), findsOneWidget);
-      expect(find.text('PAY IN CASH INSTEAD'), findsNothing);
+      expect(find.text('Pay now'), findsOneWidget);
+      expect(find.text('Pay in cash instead'), findsNothing);
     });
   });
 
@@ -147,7 +147,7 @@ void main() {
         withOrder(_order(OrderStatus.paid)),
         const OrderDetailScreen(orderId: 'o-1'),
       );
-      await _tap(tester, 'VIEW RECEIPT');
+      await _tap(tester, 'View receipt');
       await tester.pumpAndSettle();
       expect(find.byType(ReceiptScreen), findsOneWidget);
       expect(find.text('2 x Linen shirt, Black, Size M'), findsOneWidget);
@@ -171,7 +171,7 @@ void main() {
         ),
       );
       await tester.runAsync(() async {
-        await tester.tap(find.text('SAVE AS IMAGE'));
+        await tester.tap(find.text('Save as image'));
         for (var i = 0; i < 50 && saved == null; i++) {
           await Future<void>.delayed(const Duration(milliseconds: 100));
         }
@@ -194,7 +194,7 @@ void main() {
   testWidgets('colors and stock can be filtered and removed', (tester) async {
     final harness = buildFakeAppHarness();
     await _pump(tester, harness, const ProductListScreen());
-    await tester.tap(find.text('FILTER'));
+    await tester.tap(find.text('Filter'));
     await tester.pumpAndSettle();
     for (final label in ['Ivory', 'In stock only']) {
       final chip = find.widgetWithText(ChoiceChip, label);
@@ -203,7 +203,7 @@ void main() {
       await tester.tap(chip);
       await tester.pump();
     }
-    await tester.tap(find.text('APPLY FILTERS'));
+    await tester.tap(find.text('Apply filters'));
     await tester.pumpAndSettle();
     expect(
       harness.catalogRepo.lastQuery!.toQueryParameters(),
@@ -224,12 +224,12 @@ void main() {
     harness.userRepo.deleteRefusal = 'You still have an order in progress.';
     await _pump(tester, harness, const UserProfileScreen());
     await _tap(tester, 'Delete account');
-    await _tap(tester, 'DELETE ACCOUNT');
+    await _tap(tester, 'Delete account');
     expect(find.text('You still have an order in progress.'), findsOneWidget);
     expect(auth.isLoggedIn, isTrue);
 
     harness.userRepo.deleteRefusal = null;
-    await _tap(tester, 'DELETE ACCOUNT');
+    await _tap(tester, 'Delete account');
     await tester.pumpAndSettle();
     expect(harness.userRepo.deleted, isTrue);
     expect(auth.isLoggedIn, isFalse);

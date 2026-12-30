@@ -9,15 +9,15 @@ import 'sheet_handle.dart';
 void showPrivacySheet(BuildContext context, PublicStoreSettings settings) {
   _showPolicySheet(context, 'Privacy & security', [
     (
-      'Session Security',
+      'Session security',
       'Authentication tokens are managed securely through Supabase Auth and automatically refreshed.',
     ),
     (
-      'Payment Privacy',
+      'Payment privacy',
       '${settings.offersCash ? 'Pay with Bakong KHQR or cash on delivery.' : 'All orders are processed via Bakong KHQR.'} ${settings.storeName} does not store card numbers on file.',
     ),
     (
-      'Account Data',
+      'Account data',
       'Your shipping addresses, wishlist, and order history are scoped privately to your account. You can delete your account at the bottom of the Account tab.',
     ),
   ]);
@@ -67,7 +67,7 @@ void _showPolicySheet(
             ],
             const SizedBox(height: 18),
             AppButton.outlined(
-              text: 'CLOSE',
+              text: 'Close',
               onPressed: () => Navigator.pop(ctx),
             ),
           ],
@@ -88,13 +88,7 @@ Widget _policyBullet(String title, String description) {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          title,
-          style: AppTypography.headingSmall.copyWith(
-            fontSize: 13,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
+        Text(title, style: AppTypography.headingSmall),
         const SizedBox(height: 4),
         Text(
           description,

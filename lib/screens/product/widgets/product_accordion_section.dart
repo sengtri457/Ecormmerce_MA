@@ -60,7 +60,6 @@ class ProductAccordionSection extends StatelessWidget {
                   child: Text(
                     'Delivery: ${settings.shippingSummary}. ${settings.refundPolicySummary}',
                     style: AppTypography.bodySmall.copyWith(
-                      fontSize: 11,
                       color: AppColors.textSecondary,
                     ),
                   ),
@@ -75,7 +74,7 @@ class ProductAccordionSection extends StatelessWidget {
         if (details.isNotEmpty)
           _buildAccordionItem(
             context,
-            title: 'THE DETAIL',
+            title: 'Details',
             content: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: AppSpacing.xs,
@@ -88,17 +87,17 @@ class ProductAccordionSection extends StatelessWidget {
 
         _buildAccordionItem(
           context,
-          title: 'SIZE & FIT',
+          title: 'Size & fit',
           content: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               GestureDetector(
                 onTap: onOpenSizeGuide,
                 child: Text(
-                  'View size guide →',
+                  'View size guide',
                   style: AppTypography.bodySmall.copyWith(
                     color: AppColors.black,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     decoration: TextDecoration.underline,
                   ),
                 ),
@@ -109,17 +108,17 @@ class ProductAccordionSection extends StatelessWidget {
 
         _buildAccordionItem(
           context,
-          title: 'DELIVERY & RETURNS',
+          title: 'Delivery & returns',
           content: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                '• Delivery: ${settings.shippingSummary}.',
+                'Delivery: ${settings.shippingSummary}.',
                 style: AppTypography.bodySmall,
               ),
               const SizedBox(height: AppSpacing.xs),
               Text(
-                '• ${settings.refundPolicySummary}',
+                settings.refundPolicySummary,
                 style: AppTypography.bodySmall,
               ),
             ],
@@ -128,7 +127,7 @@ class ProductAccordionSection extends StatelessWidget {
 
         _buildAccordionItem(
           context,
-          title: 'CUSTOMER CARE',
+          title: 'Customer care',
           content: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -140,10 +139,10 @@ class ProductAccordionSection extends StatelessWidget {
               GestureDetector(
                 onTap: onContactSupport,
                 child: Text(
-                  'Contact Client Advisors →',
+                  'Contact us',
                   style: AppTypography.bodySmall.copyWith(
                     color: AppColors.black,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     decoration: TextDecoration.underline,
                   ),
                 ),
@@ -171,15 +170,7 @@ class ProductAccordionSection extends StatelessWidget {
         margin: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
         child: ExpansionTile(
           tilePadding: EdgeInsets.zero,
-          title: Text(
-            title,
-            style: AppTypography.headingSmall.copyWith(
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.5,
-              color: AppColors.black,
-            ),
-          ),
+          title: Text(title, style: AppTypography.headingSmall),
           iconColor: AppColors.black,
           collapsedIconColor: AppColors.black,
           childrenPadding: const EdgeInsets.only(bottom: AppSpacing.md),

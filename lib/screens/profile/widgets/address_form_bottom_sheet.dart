@@ -215,7 +215,7 @@ class _AddressFormBottomSheetState extends State<AddressFormBottomSheet> {
                   ),
                   const SizedBox(height: 14),
                   AppTextField(
-                    label: 'Recipient Name',
+                    label: 'Recipient name',
                     hint: 'Full name',
                     controller: _recipientCtrl,
                     autofillHints: const [AutofillHints.name],
@@ -228,7 +228,7 @@ class _AddressFormBottomSheetState extends State<AddressFormBottomSheet> {
                   ),
                   const SizedBox(height: 14),
                   AppTextField(
-                    label: 'Phone Number',
+                    label: 'Phone number',
                     hint: '+855 12 345 678',
                     controller: _phoneCtrl,
                     autofillHints: const [AutofillHints.telephoneNumber],
@@ -245,7 +245,7 @@ class _AddressFormBottomSheetState extends State<AddressFormBottomSheet> {
                   ),
                   const SizedBox(height: 14),
                   AppTextField(
-                    label: 'Street Address',
+                    label: 'Street address',
                     hint: 'Street, building, apartment',
                     controller: _streetCtrl,
                     autofillHints: const [AutofillHints.fullStreetAddress],
@@ -323,7 +323,7 @@ class _AddressFormBottomSheetState extends State<AddressFormBottomSheet> {
                   ),
                   const SizedBox(height: 12),
                   AppButton(
-                    text: isEditing ? 'UPDATE ADDRESS' : 'SAVE ADDRESS',
+                    text: isEditing ? 'Update address' : 'Save address',
                     isLoading: _isSubmitting,
                     onPressed: _isSubmitting ? null : _handleSubmit,
                   ),

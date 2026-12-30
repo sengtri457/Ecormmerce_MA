@@ -224,7 +224,7 @@ void main() {
       // Changed input generates a new key.
       repo.nextSubmitError = const ApiException(
         statusCode: 503,
-        errorCode: 'UNAVAILABLE',
+        errorCode: 'Unavailable',
         message: 'Down',
       );
       await controller.submitRefundRequest(

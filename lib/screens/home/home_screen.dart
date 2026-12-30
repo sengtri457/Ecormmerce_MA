@@ -189,8 +189,8 @@ class _HomeScreenState extends State<HomeScreen> {
     final isHomeTab = _selectedGender == 'home';
     _navigateToCatalog(
       title: isHomeTab
-          ? 'Search Store'
-          : 'Search ${_selectedGender.toUpperCase()}',
+          ? 'Search'
+          : 'Search ${_deptRepo.getContent(_selectedGender).departmentName}',
       slug: isHomeTab ? 'all' : _selectedGender,
       autofocusSearch: true,
     );
@@ -286,7 +286,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: Text(
-                      'Search pieces, designers',
+                      'Search clothes or brands',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.bodyMedium.copyWith(
@@ -319,10 +319,6 @@ class _HomeScreenState extends State<HomeScreen> {
         );
 
         final bool isHomeTab = _selectedGender == 'home';
-        final bool isAccessoryTab =
-            StorefrontController.normalizeDepartmentSlug(_selectedGender) ==
-            'accessories';
-
         final List<HeroBannerSlide> heroSlides =
             (isHomeTab && storefront.banners.isNotEmpty)
             ? storefront.banners.map((b) {
@@ -330,7 +326,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     b.linkType.toUpperCase() == 'DEPARTMENT' &&
                     storefront.findDepartmentBySlug(b.linkTarget) != null;
                 return HeroBannerSlide(
-                  tag: 'FEATURED',
+                  tag: 'Featured',
                   title: b.title,
                   subtitle: b.subtitle,
                   image: b.imageUrl,
@@ -338,7 +334,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   fallback: department.slides.isNotEmpty
                       ? department.slides.first.fallback
                       : '',
-                  cta: isLink ? 'EXPLORE' : '',
+                  cta: isLink ? 'Shop now' : '',
                   category: b.title,
                   departmentSlug: isLink ? b.linkTarget : null,
                 );
@@ -380,25 +376,18 @@ class _HomeScreenState extends State<HomeScreen> {
             ? storefront.departments.map(_departmentTile).toList()
             : allCategories.map(DepartmentCategoryGrid.bannerFor).toList();
 
-        final departmentName =
-            _selectedGender[0].toUpperCase() + _selectedGender.substring(1);
+        final departmentName = department.departmentName;
         final String newArrivalsTitle = isHomeTab
-            ? 'Exclusive Offers'
-            : (isAccessoryTab
-                  ? 'New in Accessories'
-                  : 'New in $departmentName');
+            ? 'Exclusive offers'
+            : 'New in $departmentName';
 
         final String trendingTitle = isHomeTab
-            ? 'Best Selling'
-            : (isAccessoryTab
-                  ? 'Trending Accessories'
-                  : 'Trending in $departmentName');
+            ? 'Best selling'
+            : 'Trending in $departmentName';
 
         final String categoriesTitle = isHomeTab
-            ? 'Shop by Department'
-            : (isAccessoryTab
-                  ? 'Accessory Categories'
-                  : '$departmentName Categories');
+            ? 'Shop by department'
+            : '$departmentName categories';
 
         final hero = HomeHeroCarousel(
           controller: _carouselController,
@@ -481,7 +470,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           title: categoriesTitle,
                           actionText: 'Explore',
                           onActionTap: () => _navigateToCatalog(
-                            title: isHomeTab ? 'All Products' : categoriesTitle,
+                            title: isHomeTab ? 'All products' : categoriesTitle,
                             slug: isHomeTab ? 'all' : _selectedGender,
                           ),
                         ),
@@ -561,7 +550,7 @@ class _HomeScreenState extends State<HomeScreen> {
       children: [
         const SizedBox(height: AppSpacing.xxxl),
         HomeSectionHeader(
-          title: 'For You',
+          title: 'For you',
           subtitle: feed.strategy == RecommendationStrategy.trendingFallback
               ? 'Trending in stock right now'
               : 'Picked for your style',
@@ -640,7 +629,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     if (storefront.errorMessage != null) ...[
                       const SizedBox(height: 12),
                       AppButton.outlined(
-                        text: 'REFRESH',
+                        text: 'Refresh',
                         onPressed: _refresh,
                         height: 40,
                       ),

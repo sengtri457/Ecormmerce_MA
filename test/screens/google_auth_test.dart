@@ -232,11 +232,11 @@ void main() {
       await harness.dependencies.authController.restoreSession();
 
       await _pump(tester, harness, const UserProfileScreen());
-      expect(find.text('Change Password'), findsNothing);
+      expect(find.text('Change password'), findsNothing);
       final avatarImage = tester.widget<AppImage>(find.byType(AppImage));
       expect(avatarImage.imagePath, avatarUrl);
 
-      await _tapText(tester, 'Personal Information');
+      await _tapText(tester, 'Personal information');
       expect(find.byType(EditProfileScreen), findsOneWidget);
       expect(find.text('Sign-in Method'), findsOneWidget);
       expect(find.text('Google'), findsOneWidget);
@@ -263,16 +263,16 @@ void main() {
       await harness.dependencies.authController.restoreSession();
 
       await _pump(tester, harness, const UserProfileScreen());
-      expect(find.text('Change Password'), findsOneWidget);
+      expect(find.text('Change password'), findsOneWidget);
 
-      await _tapText(tester, 'Personal Information');
+      await _tapText(tester, 'Personal information');
       expect(find.text('Sign-in Method'), findsOneWidget);
       // Both the Email row label and the Sign-in Method value display "Email".
       expect(find.text('Email'), findsNWidgets(2));
       await tester.tap(find.byIcon(Icons.arrow_back_ios_new));
       await tester.pumpAndSettle();
 
-      await _tapText(tester, 'Change Password');
+      await _tapText(tester, 'Change password');
       expect(find.byType(NewPasswordScreen), findsOneWidget);
       expect(find.text('Change password'), findsOneWidget);
       final screen = tester.widget<NewPasswordScreen>(
@@ -302,9 +302,9 @@ void main() {
       await harness.dependencies.authController.restoreSession();
 
       await _pump(tester, harness, const UserProfileScreen());
-      expect(find.text('Change Password'), findsOneWidget);
+      expect(find.text('Change password'), findsOneWidget);
 
-      await _tapText(tester, 'Personal Information');
+      await _tapText(tester, 'Personal information');
       expect(find.text('Sign-in Method'), findsOneWidget);
       expect(find.text('Email & Google'), findsOneWidget);
     },

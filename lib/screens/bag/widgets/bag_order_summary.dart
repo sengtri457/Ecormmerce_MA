@@ -56,10 +56,9 @@ class BagOrderSummary extends StatelessWidget {
                     Expanded(
                       child: Text(
                         subtotal >= threshold
-                            ? 'You unlocked FREE standard shipping!'
-                            : 'Add ${(threshold - subtotal).toCurrency()} more for FREE shipping',
+                            ? 'You have free standard shipping'
+                            : 'Add ${(threshold - subtotal).toCurrency()} more for free shipping',
                         style: AppTypography.bodySmall.copyWith(
-                          fontSize: 12,
                           fontWeight: FontWeight.w600,
                           color: subtotal >= threshold
                               ? AppColors.success
@@ -94,11 +93,11 @@ class BagOrderSummary extends StatelessWidget {
             ),
           ),
         ],
-        _priceRow('Sub-Total', subtotal.toCurrency()),
+        _priceRow('Subtotal', subtotal.toCurrency()),
         const SizedBox(height: 10),
         _priceRow(
-          'Delivery Fee',
-          isFreeShipping ? 'FREE' : shippingFee.toCurrency(),
+          'Shipping',
+          isFreeShipping ? 'Free' : shippingFee.toCurrency(),
           valueColor: isFreeShipping ? AppColors.success : null,
         ),
         const SizedBox(height: 10),
@@ -111,16 +110,13 @@ class BagOrderSummary extends StatelessWidget {
           padding: EdgeInsets.symmetric(vertical: 14),
           child: Divider(color: AppColors.border, height: 1),
         ),
-        _priceRow('Total Cost', total.toCurrency(), isTotal: true),
+        _priceRow('Total', total.toCurrency(), isTotal: true),
         if (pricingNote != null && pricingNote!.isNotEmpty) ...[
           const SizedBox(height: 10),
           Text(
             pricingNote!,
             textAlign: TextAlign.center,
-            style: AppTypography.bodySmall.copyWith(
-              fontSize: 11,
-              color: AppColors.textMuted,
-            ),
+            style: AppTypography.bodySmall.copyWith(color: AppColors.textMuted),
           ),
         ],
       ],
@@ -143,22 +139,15 @@ class BagOrderSummary extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: isTotal
-                ? AppTypography.headingSmall.copyWith(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
-                  )
-                : AppTypography.bodySmall.copyWith(
-                    fontSize: 13,
-                    color: AppColors.textSecondary,
-                  ),
+                ? AppTypography.headingSmall
+                : AppTypography.bodyMedium,
           ),
         ),
         const SizedBox(width: 12),
         Text(
           value,
           style: AppTypography.price(
-            fontSize: isTotal ? 18 : 13,
+            fontSize: isTotal ? 18 : 14,
             color:
                 valueColor ??
                 (isDiscount ? AppColors.saleRed : AppColors.textPrimary),

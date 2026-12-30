@@ -27,8 +27,8 @@ void main() {
 
       await tester.tap(find.byTooltip('Filter'));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('APPLY FILTERS'));
-      await tester.tap(find.text('APPLY FILTERS'));
+      await tester.ensureVisible(find.text('Apply filters'));
+      await tester.tap(find.text('Apply filters'));
       await tester.pumpAndSettle();
 
       expect(find.byType(ProductListScreen), findsOneWidget);

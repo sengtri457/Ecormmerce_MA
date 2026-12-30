@@ -27,14 +27,7 @@ class CashOrderPlacedScreen extends StatelessWidget {
         elevation: 0,
         automaticallyImplyLeading: false,
         centerTitle: true,
-        title: Text(
-          'ORDER PLACED',
-          style: AppTypography.headingSmall.copyWith(
-            letterSpacing: 1.8,
-            fontWeight: FontWeight.w700,
-            fontSize: 15,
-          ),
-        ),
+        title: const Text('Order placed'),
       ),
       body: OrderPageBody(
         children: [
@@ -60,7 +53,7 @@ class CashOrderPlacedScreen extends StatelessWidget {
       bottomNavigationBar: StickyBottomBar(
         children: [
           AppButton(
-            text: 'VIEW ORDER DETAILS',
+            text: 'View order details',
             // Replaced, because the order can be cancelled from its details.
             onPressed: () => Navigator.pushReplacement(
               context,
@@ -77,7 +70,7 @@ class CashOrderPlacedScreen extends StatelessWidget {
             onPressed: () => MainNavScreen.goHome(context),
             style: TextButton.styleFrom(minimumSize: const Size.fromHeight(44)),
             child: Text(
-              'CONTINUE SHOPPING',
+              'Continue shopping',
               style: AppTypography.button.copyWith(color: AppColors.black),
             ),
           ),

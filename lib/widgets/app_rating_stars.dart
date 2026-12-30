@@ -72,8 +72,7 @@ class AppRatingStars extends StatelessWidget {
     final effectiveTextStyle =
         textStyle ??
         AppTypography.bodySmall.copyWith(
-          fontSize: 11,
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w600,
           color: AppColors.textPrimary,
         );
 
@@ -94,7 +93,6 @@ class AppRatingStars extends StatelessWidget {
               style: effectiveTextStyle.copyWith(
                 fontWeight: FontWeight.w400,
                 color: AppColors.textSecondary,
-                fontSize: (effectiveTextStyle.fontSize ?? 11) - 1,
               ),
             ),
           ],
@@ -104,13 +102,7 @@ class AppRatingStars extends StatelessWidget {
   }
 
   Widget _buildFullStarView(BuildContext context) {
-    final effectiveTextStyle =
-        textStyle ??
-        AppTypography.headingSmall.copyWith(
-          fontSize: 13,
-          fontWeight: FontWeight.w700,
-          color: AppColors.textPrimary,
-        );
+    final effectiveTextStyle = textStyle ?? AppTypography.headingSmall;
 
     final stars = List.generate(5, (index) {
       final starNumber = index + 1;
@@ -173,7 +165,6 @@ class AppRatingStars extends StatelessWidget {
                 style: effectiveTextStyle.copyWith(
                   fontWeight: FontWeight.w400,
                   color: AppColors.textSecondary,
-                  fontSize: (effectiveTextStyle.fontSize ?? 13) - 1,
                 ),
               ),
             ],

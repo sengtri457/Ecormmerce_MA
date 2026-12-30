@@ -11,43 +11,43 @@ class DepartmentRepository {
   DepartmentRepository._internal();
 
   static const List<DepartmentTabItem> departments = [
-    DepartmentTabItem(id: 'home', name: 'HOME'),
-    DepartmentTabItem(id: 'women', name: 'WOMEN'),
-    DepartmentTabItem(id: 'men', name: 'MEN'),
-    DepartmentTabItem(id: 'kids', name: 'KIDS'),
-    DepartmentTabItem(id: 'accessory', name: 'ACCESSORY'),
+    DepartmentTabItem(id: 'home', name: 'Home'),
+    DepartmentTabItem(id: 'women', name: 'Women'),
+    DepartmentTabItem(id: 'men', name: 'Men'),
+    DepartmentTabItem(id: 'kids', name: 'Kids'),
+    DepartmentTabItem(id: 'accessory', name: 'Accessories'),
   ];
 
   final Map<String, DepartmentContent> _departmentsData = {
     'women': const DepartmentContent(
       departmentId: 'women',
-      departmentName: 'WOMEN',
+      departmentName: 'Women',
       slides: [
         HeroBannerSlide(
-          tag: 'AUTUMN / WINTER 2026',
+          tag: 'Autumn / winter 2026',
           title: 'Women Runway Edit',
           subtitle: 'Double-faced virgin wool blazers & fluid pleated silk',
           image: 'assets/images/products/product1.jpg',
           isAsset: true,
           fallback:
               'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=1000&auto=format&fit=crop&q=80',
-          cta: 'EXPLORE EDIT',
+          cta: 'Shop the edit',
           category: 'Women Collection',
         ),
         HeroBannerSlide(
-          tag: 'LEATHER & ACCESSORIES',
+          tag: 'Leather & accessories',
           title: 'Atelier Épure',
           subtitle: 'Minimalist full-grain calfskin shoulder bags & totes',
           image: 'assets/images/products/image1.jpg',
           isAsset: true,
           fallback:
               'https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=1000&auto=format&fit=crop&q=80',
-          cta: 'DISCOVER BAGS',
+          cta: 'Shop bags',
           category: 'Women Bags',
         ),
       ],
       lookbook: LookbookConfig(
-        tag: 'WOMEN RUNWAY 2026',
+        tag: 'Women runway 2026',
         title: 'The Contemporary Feminine',
         image:
             'https://images.unsplash.com/photo-1509631179647-0177331693ae?w=1000&auto=format&fit=crop&q=80',
@@ -56,33 +56,33 @@ class DepartmentRepository {
     ),
     'men': const DepartmentContent(
       departmentId: 'men',
-      departmentName: 'MEN',
+      departmentName: 'Men',
       slides: [
         HeroBannerSlide(
-          tag: 'STREETWEAR 2026',
+          tag: 'Streetwear 2026',
           title: 'Heavyweight Box Cuts',
           subtitle: '280gsm graphic tees, raw selvedge denim & washed hoodies',
           image: 'assets/images/products/image1.jpg',
           isAsset: true,
           fallback:
               'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=1000&auto=format&fit=crop&q=80',
-          cta: 'SHOP TEES',
+          cta: 'Shop tees',
           category: 'Men Streetwear',
         ),
         HeroBannerSlide(
-          tag: 'ELEVATED SUITING',
+          tag: 'Elevated suiting',
           title: 'Contemporary Men',
           subtitle: 'Relaxed unstructured blazers & wide straight trousers',
           image: 'assets/images/bannerMen.gif',
           isAsset: true,
           fallback:
               'https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=1000&auto=format&fit=crop&q=80',
-          cta: 'DISCOVER SUITING',
+          cta: 'Shop suiting',
           category: 'Men Tailoring',
         ),
       ],
       lookbook: LookbookConfig(
-        tag: 'STREETWEAR RUNWAY 2026',
+        tag: 'Streetwear runway 2026',
         title: 'The New Generation',
         image:
             'https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=1000&auto=format&fit=crop&q=80',
@@ -91,10 +91,10 @@ class DepartmentRepository {
     ),
     'kids': const DepartmentContent(
       departmentId: 'kids',
-      departmentName: 'KIDS',
+      departmentName: 'Kids',
       slides: [
         HeroBannerSlide(
-          tag: 'MA MINI CAPSULE',
+          tag: 'Mini capsule',
           title: 'Organic Cotton Basics',
           subtitle: 'Ultra-soft fleece hoodies, boxy tees & comfortable sets',
           image:
@@ -102,12 +102,12 @@ class DepartmentRepository {
           isAsset: false,
           fallback:
               'https://images.unsplash.com/photo-1503919545889-aef636e10ad4?w=1000&auto=format&fit=crop&q=80',
-          cta: 'EXPLORE KIDS',
+          cta: 'Shop kids',
           category: 'Kids Collection',
         ),
       ],
       lookbook: LookbookConfig(
-        tag: 'KIDS ARCHIVE 2026',
+        tag: 'Kids 2026',
         title: 'Playful & Timeless',
         image:
             'https://images.unsplash.com/photo-1519457431-44ccd64a579b?w=1000&auto=format&fit=crop&q=80',
@@ -116,21 +116,21 @@ class DepartmentRepository {
     ),
     'home': const DepartmentContent(
       departmentId: 'home',
-      departmentName: 'HOME',
+      departmentName: 'Home',
       slides: [
         HeroBannerSlide(
-          tag: 'AUTUMN / WINTER 2026',
+          tag: 'Autumn / winter 2026',
           title: 'Runway Capsule',
           subtitle: 'Double-faced virgin wool blazers & fluid pleated silk',
           image: 'assets/images/bannerMen.gif',
           isAsset: true,
           fallback:
               'https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=1000&auto=format&fit=crop&q=80',
-          cta: 'EXPLORE EDIT',
+          cta: 'Shop the edit',
           category: 'Featured Collection',
         ),
         HeroBannerSlide(
-          tag: 'ATELIER LEATHER',
+          tag: 'Leather',
           title: 'Timeless Objects',
           subtitle:
               'Full-grain calfskin shoulder bags, sculpted jewelry & eyewear',
@@ -138,12 +138,12 @@ class DepartmentRepository {
           isAsset: true,
           fallback:
               'https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=1000&auto=format&fit=crop&q=80',
-          cta: 'DISCOVER ACCESSORIES',
+          cta: 'Shop accessories',
           category: 'Accessories Collection',
         ),
       ],
       lookbook: LookbookConfig(
-        tag: 'CLOTHESDEV 2026',
+        tag: 'ClothesDev 2026',
         title: 'Contemporary Minimalism',
         image:
             'https://images.unsplash.com/photo-1509631179647-0177331693ae?w=1000&auto=format&fit=crop&q=80',
@@ -152,10 +152,10 @@ class DepartmentRepository {
     ),
     'accessory': const DepartmentContent(
       departmentId: 'accessory',
-      departmentName: 'ACCESSORY',
+      departmentName: 'Accessories',
       slides: [
         HeroBannerSlide(
-          tag: 'LEATHER & ACCESSORIES',
+          tag: 'Leather & accessories',
           title: 'Timeless Objects',
           subtitle:
               'Full-grain calfskin belts, sculpted jewelry & minimalist eyewear',
@@ -163,12 +163,12 @@ class DepartmentRepository {
           isAsset: true,
           fallback:
               'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=1000&auto=format&fit=crop&q=80',
-          cta: 'DISCOVER ACCESSORIES',
+          cta: 'Shop accessories',
           category: 'Accessories Collection',
         ),
       ],
       lookbook: LookbookConfig(
-        tag: 'ACCESSOIRES ARCHIVE 2026',
+        tag: 'Accessories 2026',
         title: 'Sculptural Refinement',
         image:
             'https://images.unsplash.com/photo-1509631179647-0177331693ae?w=1000&auto=format&fit=crop&q=80',

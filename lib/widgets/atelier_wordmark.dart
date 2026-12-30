@@ -9,14 +9,12 @@ class AtelierWordmark extends StatelessWidget {
   final String? text;
   final double fontSize;
   final Color color;
-  final double letterSpacing;
 
   const AtelierWordmark({
     super.key,
     this.text,
     this.fontSize = 19,
     this.color = AppColors.textPrimary,
-    this.letterSpacing = -0.2,
   });
 
   @override
@@ -42,11 +40,9 @@ class AtelierWordmark extends StatelessWidget {
           Text(
             name,
             maxLines: 1,
-            style: AppTypography.titleLarge.copyWith(
+            style: AppTypography.displayMedium.copyWith(
               fontSize: fontSize,
-              fontWeight: FontWeight.w700,
               color: color,
-              letterSpacing: letterSpacing,
             ),
           ),
         ],

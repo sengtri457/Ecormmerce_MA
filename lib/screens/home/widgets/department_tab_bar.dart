@@ -40,11 +40,9 @@ class DepartmentTabBar extends StatelessWidget {
                     dept.name,
                     maxLines: 1,
                     softWrap: false,
-                    style: AppTypography.badge.copyWith(
-                      fontSize: 12,
-                      letterSpacing: 1.1,
+                    style: AppTypography.headingSmall.copyWith(
                       fontWeight: isSelected
-                          ? FontWeight.w700
+                          ? FontWeight.w600
                           : FontWeight.w500,
                       color: isSelected
                           ? AppColors.black

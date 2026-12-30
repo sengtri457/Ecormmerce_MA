@@ -42,6 +42,8 @@ class ShoppingBagScreen extends StatefulWidget {
 }
 
 class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
+  static const _crossSellHeading = 'Complete your look';
+
   final _promoController = TextEditingController();
   bool _didInit = false;
   String? _requestedCrossSellSig;
@@ -137,7 +139,7 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
           TextButton(
             onPressed: () => Navigator.pop(ctx),
             child: Text(
-              'CANCEL',
+              'Cancel',
               style: AppTypography.bodySmall.copyWith(
                 fontWeight: FontWeight.w600,
                 color: AppColors.textSecondary,
@@ -175,7 +177,7 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
                 );
             },
             child: Text(
-              'REMOVE',
+              'Remove',
               style: AppTypography.bodySmall.copyWith(
                 fontWeight: FontWeight.w600,
                 color: AppColors.white,
@@ -207,7 +209,7 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
           persist: false,
           action: ok
               ? SnackBarAction(
-                  label: 'VIEW WISHLIST',
+                  label: 'View wishlist',
                   textColor: AppColors.white,
                   onPressed: _navigateToWishlist,
                 )
@@ -262,15 +264,7 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
                 onPressed: _handleBack,
               )
             : null,
-        title: Text(
-          'SHOPPING BAG',
-          style: AppTypography.headingSmall.copyWith(
-            letterSpacing: 2.0,
-            fontWeight: FontWeight.w700,
-            fontSize: 15,
-            color: AppColors.textPrimary,
-          ),
-        ),
+        title: const Text('Bag'),
         actions: [
           if (widget.showBackButton)
             IconButton(
@@ -492,8 +486,8 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
         ],
         AppButton(
           text: hasSelection
-              ? 'PROCEED TO CHECKOUT • ${cart.estimatedTotal.toCurrency()}'
-              : 'SELECT ITEMS TO CHECKOUT',
+              ? 'Proceed to checkout · ${cart.estimatedTotal.toCurrency()}'
+              : 'Select items to checkout',
           // The total is only right once the server has answered.
           isLoading: cart.isMutating || cart.isValidatingPromo,
           onPressed: hasSelection && !isBlocked
@@ -566,15 +560,7 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
                           : null,
                     ),
                     const SizedBox(width: 10),
-                    Text(
-                      'SELECT ALL',
-                      style: AppTypography.badge.copyWith(
-                        fontSize: 11,
-                        letterSpacing: 1.0,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
+                    Text('Select all', style: AppTypography.headingSmall),
                   ],
                 ),
               ),
@@ -583,14 +569,12 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              '$selectedCount OF $totalCount SELECTED',
+              '$selectedCount of $totalCount selected',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.right,
               style: AppTypography.bodySmall.copyWith(
-                fontSize: 11,
                 fontWeight: FontWeight.w600,
-                letterSpacing: 0.5,
                 color: AppColors.textSecondary,
               ),
             ),
@@ -634,15 +618,12 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
             ),
             const SizedBox(height: 28),
             AppButton(
-              text: 'SIGN IN',
+              text: 'Sign in',
               variant: AppButtonVariant.primary,
               onPressed: _signInToBag,
             ),
             const SizedBox(height: 12),
-            AppButton.outlined(
-              text: 'EXPLORE COLLECTIONS',
-              onPressed: _handleBack,
-            ),
+            AppButton.outlined(text: 'Start shopping', onPressed: _handleBack),
           ],
         ),
       ),
@@ -675,7 +656,7 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
             ),
             const SizedBox(height: 24),
             AppButton(
-              text: 'RETRY',
+              text: 'Retry',
               variant: AppButtonVariant.primary,
               onPressed: onRetry,
             ),
@@ -706,15 +687,7 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Text(
-            'COMPLETE YOUR LOOK',
-            style: AppTypography.headingSmall.copyWith(
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1.0,
-              color: AppColors.textPrimary,
-            ),
-          ),
+          child: Text(_crossSellHeading, style: AppTypography.headingMedium),
         ),
         const SizedBox(height: 12),
         SizedBox(
@@ -772,21 +745,19 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
                         ),
                       ),
                       const SizedBox(height: 6),
-                      if (item.reason.isNotEmpty)
+                      if (item.reasonUnder(_crossSellHeading).isNotEmpty)
                         Text(
                           item.reason,
                           style: AppTypography.bodySmall.copyWith(
-                            fontSize: 10,
                             color: AppColors.textSecondary,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
                       Text(
-                        product.brand.toUpperCase(),
-                        style: AppTypography.badge.copyWith(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
+                        product.brand,
+                        style: AppTypography.bodySmall.copyWith(
+                          fontWeight: FontWeight.w600,
                           color: AppColors.black,
                         ),
                         maxLines: 1,
@@ -795,7 +766,6 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
                       Text(
                         product.title,
                         style: AppTypography.bodySmall.copyWith(
-                          fontSize: 11,
                           color: AppColors.textSecondary,
                         ),
                         maxLines: 1,
@@ -804,9 +774,8 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
                       const SizedBox(height: 2),
                       Text(
                         product.price.toCurrency(),
-                        style: AppTypography.badge.copyWith(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
+                        style: AppTypography.bodySmall.copyWith(
+                          fontWeight: FontWeight.w600,
                           color: AppColors.black,
                         ),
                       ),

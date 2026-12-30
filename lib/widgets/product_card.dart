@@ -90,7 +90,7 @@ class ProductCard extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           spacing: AppSpacing.xs,
                           children: [
-                            if (product.isNew) _tag('NEW', AppColors.black),
+                            if (product.isNew) _tag('New', AppColors.black),
                             if (product.discountPercent > 0)
                               _tag(
                                 '-${product.discountPercent}%',
@@ -124,7 +124,7 @@ class ProductCard extends StatelessWidget {
               const SizedBox(height: 6),
             ],
             Text(
-              product.brand.toUpperCase(),
+              product.brand,
               style: AppTypography.formLabel.copyWith(
                 color: AppColors.textMuted,
               ),
@@ -215,10 +215,7 @@ class ProductCard extends StatelessWidget {
               Text(
                 '+$hidden',
                 textScaler: TextScaler.noScaling,
-                style: AppTypography.badge.copyWith(
-                  color: AppColors.textMuted,
-                  letterSpacing: 0,
-                ),
+                style: AppTypography.badge.copyWith(color: AppColors.textMuted),
               ),
           ],
         ),

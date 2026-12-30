@@ -36,7 +36,7 @@ class ProductListScreen extends StatefulWidget {
   const ProductListScreen({
     super.key,
     this.categorySlug = 'women',
-    this.categoryTitle = 'Women Collection',
+    this.categoryTitle = 'Women collection',
     this.initialSubcategory,
     this.initialPillar,
     this.initialPriceRange,
@@ -325,10 +325,9 @@ class _ProductListScreenState extends State<ProductListScreen> {
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          widget.categoryTitle.toUpperCase(),
+          widget.categoryTitle,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: AppTypography.headingSmall.copyWith(letterSpacing: 1.2),
         ),
         centerTitle: true,
       ),
@@ -385,7 +384,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
                             controller.onSearchChanged(value);
                           },
                           decoration: const InputDecoration(
-                            hintText: 'Search collection, designer...',
+                            hintText: 'Search clothes or brands',
                             hintStyle: TextStyle(color: AppColors.placeholder),
                             border: InputBorder.none,
                             isDense: true,
@@ -431,14 +430,11 @@ class _ProductListScreenState extends State<ProductListScreen> {
                             sub.name,
                             // A chip measures its label before the web font arrives.
                             overflow: TextOverflow.visible,
-                            style: AppTypography.bodySmall.copyWith(
-                              color: isSel
+                            style: AppTypography.bodySmall.copyWith(color: isSel
                                   ? AppColors.white
-                                  : AppColors.textPrimary,
-                              fontWeight: isSel
+                                  : AppColors.textPrimary, fontWeight: isSel
                                   ? FontWeight.w600
-                                  : FontWeight.w400,
-                            ),
+                                  : FontWeight.w400,),
                           ),
                           selected: isSel,
                           selectedColor: AppColors.black,
@@ -601,9 +597,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
                       ActionChip(
                         label: Text(
                           term,
-                          style: AppTypography.bodySmall.copyWith(
-                            color: AppColors.textPrimary,
-                          ),
+                          style: AppTypography.bodySmall.copyWith(color: AppColors.textPrimary),
                         ),
                         backgroundColor: AppColors.white,
                         shape: RoundedRectangleBorder(
@@ -663,7 +657,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
               const SizedBox(height: 20),
               SizedBox(
                 width: 160,
-                child: AppButton(text: 'RETRY', onPressed: controller.retry),
+                child: AppButton(text: 'Retry', onPressed: controller.retry),
               ),
             ],
           ),

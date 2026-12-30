@@ -277,7 +277,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         action: isGone
             ? null
             : SnackBarAction(
-                label: 'RETRY',
+                label: 'Retry',
                 textColor: AppColors.white,
                 onPressed: () {
                   if (!mounted || _isLoadingDetail) return;
@@ -365,7 +365,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       initialSize: _selectedSize,
       initialColor: _selectedColor,
       requireInStock: addToBag,
-      confirmButtonText: addToBag ? 'ADD TO BAG' : 'SELECT SIZE',
+      confirmButtonText: addToBag ? 'Add to bag' : 'Select size',
     );
     if (result == null || !mounted) return;
     setState(() {
@@ -600,7 +600,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         behavior: SnackBarBehavior.floating,
         persist: false,
         action: SnackBarAction(
-          label: 'VIEW BAG',
+          label: 'View bag',
           textColor: AppColors.white,
           onPressed: () {
             Navigator.push(

@@ -1,9 +1,6 @@
 class CurrencyHelper {
   CurrencyHelper._();
   static String format(num price) {
-    if (price == price.toInt()) {
-      return '\$${price.toInt()}';
-    }
     return '\$${price.toStringAsFixed(2)}';
   }
 
@@ -28,10 +25,7 @@ class CurrencyHelper {
 
   /// negative discount formatting helper.
   static String formatDiscount(num discount) {
-    if (discount == 0) return '\$0';
-    if (discount == discount.toInt()) {
-      return '-\$${discount.toInt()}';
-    }
+    if (discount == 0) return format(0);
     return '-\$${discount.toStringAsFixed(2)}';
   }
 }

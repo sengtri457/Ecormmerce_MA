@@ -170,21 +170,15 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
             child: Text(
-              'STAY',
-              style: AppTypography.bodySmall.copyWith(
-                fontWeight: FontWeight.w600,
-                color: AppColors.black,
-              ),
+              'Stay',
+              style: AppTypography.bodySmall.copyWith(fontWeight: FontWeight.w600, color: AppColors.black,),
             ),
           ),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
             child: Text(
-              'LEAVE',
-              style: AppTypography.bodySmall.copyWith(
-                fontWeight: FontWeight.w600,
-                color: AppColors.textSecondary,
-              ),
+              'Leave',
+              style: AppTypography.bodySmall.copyWith(fontWeight: FontWeight.w600, color: AppColors.textSecondary,),
             ),
           ),
         ],
@@ -279,7 +273,7 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
       ? [
           const SizedBox(height: 12),
           AppButton.outlined(
-            text: 'PAY IN CASH INSTEAD',
+            text: 'Pay in cash instead',
             isLoading: _orderController!.isSwitchingToCash,
             onPressed: _orderController!.isCancelling ? null : _payInCash,
           ),
@@ -326,13 +320,7 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
           onPressed: () => Navigator.maybePop(context),
         ),
         title: Text(
-          'BAKONG KHQR PAYMENT',
-          style: AppTypography.headingSmall.copyWith(
-            letterSpacing: 1.6,
-            fontWeight: FontWeight.w700,
-            fontSize: 15,
-            color: AppColors.textPrimary,
-          ),
+          'Bakong KHQR payment',
         ),
       ),
       body: SafeArea(
@@ -427,12 +415,7 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
             children: [
               Text(
                 'Order ${widget.order.orderNumber}',
-                style: AppTypography.badge.copyWith(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.8,
-                  color: AppColors.textSecondary,
-                ),
+                style: AppTypography.bodySmall.copyWith(fontWeight: FontWeight.w600, color: AppColors.textSecondary,),
               ),
               if (payment.expiresAt != null) ...[
                 Container(
@@ -457,11 +440,7 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
                         controller.isTimeUp
                             ? 'Checking payment'
                             : 'Expires in ${controller.formattedCountdown}',
-                        style: AppTypography.badge.copyWith(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
-                        ),
+                        style: AppTypography.bodySmall.copyWith(fontWeight: FontWeight.w600, color: AppColors.textPrimary,),
                       ),
                     ],
                   ),
@@ -517,11 +496,7 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
                 ),
                 child: Text(
                   khrEquivalent,
-                  style: AppTypography.badge.copyWith(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
-                  ),
+                  style: AppTypography.bodySmall.copyWith(fontWeight: FontWeight.w600, color: AppColors.textPrimary,),
                 ),
               ),
             ),
@@ -531,20 +506,14 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
             Text(
               metadataCaption,
               textAlign: TextAlign.center,
-              style: AppTypography.bodySmall.copyWith(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: AppColors.textPrimary,
-              ),
+              style: AppTypography.bodySmall.copyWith(fontWeight: FontWeight.w600, color: AppColors.textPrimary,),
             ),
             const SizedBox(height: 6),
           ],
           Text(
             'Scan with Bakong or any supported KHQR banking app. Paying on this phone? Save the image and open it in your bank app.',
             textAlign: TextAlign.center,
-            style: AppTypography.bodySmall.copyWith(
-              color: AppColors.textSecondary,
-            ),
+            style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
           ),
           if (hasValidQr)
             Center(
@@ -556,7 +525,7 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
                 ),
                 icon: const Icon(Icons.download_outlined, size: 18),
                 label: Text(
-                  'SAVE QR IMAGE',
+                  'Save QR image',
                   style: AppTypography.button.copyWith(color: AppColors.black),
                 ),
               ),
@@ -567,11 +536,7 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
             Text(
               'Estimated Ship Date: ${DateHelper.formatIso(widget.order.estimatedShipDate)}',
               textAlign: TextAlign.center,
-              style: AppTypography.bodySmall.copyWith(
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
-                color: AppColors.textPrimary,
-              ),
+              style: AppTypography.bodySmall.copyWith(fontWeight: FontWeight.w600, color: AppColors.textPrimary,),
             ),
           ],
           if (controller.infoMessage != null) ...[
@@ -586,9 +551,7 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
               child: Text(
                 controller.infoMessage!,
                 textAlign: TextAlign.center,
-                style: AppTypography.bodySmall.copyWith(
-                  color: AppColors.textSecondary,
-                ),
+                style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
               ),
             ),
           ],
@@ -606,22 +569,20 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
               child: Text(
                 controller.errorMessage!,
                 textAlign: TextAlign.center,
-                style: AppTypography.bodySmall.copyWith(
-                  color: AppColors.alertRed,
-                ),
+                style: AppTypography.bodySmall.copyWith(color: AppColors.alertRed),
               ),
             ),
           ],
           const SizedBox(height: 20),
           if (showDeepLink) ...[
             AppButton(
-              text: 'OPEN IN BAKONG',
+              text: 'Open in Bakong',
               onPressed: () => _openDeepLink(payment.deepLink!),
             ),
             const SizedBox(height: 12),
           ],
           AppButton(
-            text: 'CHECK PAYMENT STATUS',
+            text: 'Check payment status',
             variant: showDeepLink
                 ? AppButtonVariant.outlined
                 : AppButtonVariant.primary,
@@ -634,7 +595,7 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
           ..._payInCashButton(),
           const SizedBox(height: 12),
           AppButton.outlined(
-            text: 'PAY LATER & RETURN TO STORE',
+            text: 'Pay later & return to store',
             onPressed: () {
               controller.stopPolling();
               MainNavScreen.goHome(context);
@@ -650,7 +611,7 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
           ],
           const SizedBox(height: 12),
           AppButton.outlined(
-            text: 'CANCEL ORDER',
+            text: 'Cancel order',
             isLoading: _orderController!.isCancelling,
             onPressed: _confirmCancelOrder,
           ),
@@ -675,10 +636,7 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
             Text(
               controller.qrValidationError ?? 'Invalid KHQR payload.',
               textAlign: TextAlign.center,
-              style: AppTypography.bodySmall.copyWith(
-                color: AppColors.textPrimary,
-                fontWeight: FontWeight.w600,
-              ),
+              style: AppTypography.bodySmall.copyWith(color: AppColors.textPrimary, fontWeight: FontWeight.w600,),
             ),
             const SizedBox(height: 12),
             ElevatedButton.icon(
@@ -698,12 +656,8 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
                   controller.initiate(orderId: widget.order.orderId),
               icon: const Icon(Icons.refresh, size: 16),
               label: Text(
-                'REGENERATE QR',
-                style: AppTypography.badge.copyWith(
-                  color: AppColors.white,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.6,
-                ),
+                'Regenerate QR',
+                style: AppTypography.headingSmall.copyWith(color: AppColors.white),
               ),
             ),
           ],
@@ -783,24 +737,21 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
                 child: Text(
                   checkResult,
                   textAlign: TextAlign.center,
-                  style: AppTypography.bodySmall.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: checkError != null
+                  style: AppTypography.bodySmall.copyWith(fontWeight: FontWeight.w600, color: checkError != null
                         ? AppColors.alertRed
-                        : AppColors.textPrimary,
-                  ),
+                        : AppColors.textPrimary,),
                 ),
               ),
             ],
             const SizedBox(height: 24),
             AppButton(
-              text: 'BACK TO STORE',
+              text: 'Back to store',
               onPressed: () =>
                   Navigator.popUntil(context, (route) => route.isFirst),
             ),
             const SizedBox(height: 12),
             AppButton.outlined(
-              text: 'CHECK STATUS',
+              text: 'Check status',
               isLoading: controller.isCheckingManually,
               onPressed: controller.canVerifyManually
                   ? controller.verifyNow
@@ -846,14 +797,14 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
             const SizedBox(height: 24),
             if (!isCancelled) ...[
               AppButton(
-                text: 'RETRY PAYMENT',
+                text: 'Retry payment',
                 onPressed: () =>
                     controller.initiate(orderId: widget.order.orderId),
               ),
               const SizedBox(height: 12),
             ],
             AppButton.outlined(
-              text: 'BACK TO STORE',
+              text: 'Back to store',
               onPressed: () =>
                   Navigator.popUntil(context, (route) => route.isFirst),
             ),
@@ -889,14 +840,14 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
             ),
             const SizedBox(height: 24),
             AppButton(
-              text: 'RETRY KHQR',
+              text: 'Retry KHQR',
               onPressed: () =>
                   controller.initiate(orderId: widget.order.orderId),
             ),
             ..._payInCashButton(),
             const SizedBox(height: 12),
             AppButton.outlined(
-              text: 'BACK TO STORE',
+              text: 'Back to store',
               onPressed: () =>
                   Navigator.popUntil(context, (route) => route.isFirst),
             ),
@@ -925,39 +876,36 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
               children: [
                 Text(
                   'Order ${order.orderNumber}',
-                  style: AppTypography.headingMedium.copyWith(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: AppTypography.headingMedium,
                 ),
                 const SizedBox(height: 12),
                 _infoRow(
-                  'Total Due',
+                  'Total due',
                   '${order.totalAmount.toCurrency()} ${order.currency}',
                 ),
                 if (order.estimatedShipDate != null &&
                     order.estimatedShipDate!.isNotEmpty) ...[
                   const SizedBox(height: 8),
                   _infoRow(
-                    'Estimated Ship Date',
+                    'Estimated ship date',
                     DateHelper.formatIso(order.estimatedShipDate),
                   ),
                 ],
                 if (order.refundWindowDays != null) ...[
                   const SizedBox(height: 8),
-                  _infoRow('Refund Window', '${order.refundWindowDays} days'),
+                  _infoRow('Refund window', '${order.refundWindowDays} days'),
                 ],
               ],
             ),
           ),
           const SizedBox(height: 20),
           AppButton(
-            text: 'GENERATE BAKONG KHQR',
+            text: 'Generate Bakong KHQR',
             onPressed: () => controller.initiate(orderId: order.orderId),
           ),
           const SizedBox(height: 12),
           AppButton.outlined(
-            text: 'BACK TO STORE',
+            text: 'Back to store',
             onPressed: () =>
                 Navigator.popUntil(context, (route) => route.isFirst),
           ),
@@ -973,9 +921,7 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
         Flexible(
           child: Text(
             label,
-            style: AppTypography.bodySmall.copyWith(
-              color: AppColors.textSecondary,
-            ),
+            style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
           ),
         ),
         const SizedBox(width: 12),
@@ -983,10 +929,7 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
           child: Text(
             value,
             textAlign: TextAlign.right,
-            style: AppTypography.bodySmall.copyWith(
-              fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
-            ),
+            style: AppTypography.bodySmall.copyWith(fontWeight: FontWeight.w600, color: AppColors.textPrimary,),
           ),
         ),
       ],

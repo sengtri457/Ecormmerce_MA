@@ -369,7 +369,7 @@ class FakeStorefrontRepository implements StorefrontRepository {
     CategoryItem(
       id: 'cat-$deptSlug-clothes',
       department: deptSlug,
-      name: 'CLOTHES',
+      name: 'Clothes',
       slug: 'clothes',
       image: '',
       subcategories: [
@@ -380,7 +380,7 @@ class FakeStorefrontRepository implements StorefrontRepository {
     CategoryItem(
       id: 'cat-$deptSlug-shoes',
       department: deptSlug,
-      name: 'SHOES',
+      name: 'Shoes',
       slug: 'shoes',
       image: '',
       subcategories: [Subcategory(id: 'sub-$deptSlug-boots', name: 'Boots')],
@@ -388,7 +388,7 @@ class FakeStorefrontRepository implements StorefrontRepository {
     CategoryItem(
       id: 'cat-$deptSlug-accessories',
       department: deptSlug,
-      name: 'ACCESSORIES',
+      name: 'Accessories',
       slug: 'accessories',
       image: '',
       subcategories: [Subcategory(id: 'sub-$deptSlug-bags', name: 'Bags')],

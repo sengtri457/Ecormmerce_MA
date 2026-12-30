@@ -44,7 +44,7 @@ class UserProfileScreen extends StatelessWidget {
   void _openOrderHistory(
     BuildContext context, {
     OrderFilter initialFilter = OrderFilter.all,
-    String title = 'ORDER HISTORY',
+    String title = 'Order history',
   }) {
     Navigator.push(
       context,
@@ -111,10 +111,7 @@ class UserProfileScreen extends StatelessWidget {
                   children: [
                     Text(
                       '${settings.refundWindowDays} Days Refund Window',
-                      style: AppTypography.headingSmall.copyWith(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: AppTypography.headingSmall,
                     ),
                     const SizedBox(height: 6),
                     Text(
@@ -129,7 +126,7 @@ class UserProfileScreen extends StatelessWidget {
               ),
               const SizedBox(height: 18),
               AppButton.outlined(
-                text: 'CLOSE',
+                text: 'Close',
                 onPressed: () => Navigator.pop(ctx),
               ),
             ],
@@ -152,7 +149,7 @@ class UserProfileScreen extends StatelessWidget {
           TextButton(
             onPressed: () => Navigator.pop(ctx),
             child: Text(
-              'CANCEL',
+              'Cancel',
               style: AppTypography.bodySmall.copyWith(
                 fontWeight: FontWeight.w600,
                 color: AppColors.textSecondary,
@@ -170,7 +167,7 @@ class UserProfileScreen extends StatelessWidget {
               await deps.authController.signOut();
             },
             child: Text(
-              'LOG OUT',
+              'Log out',
               style: AppTypography.bodySmall.copyWith(
                 fontWeight: FontWeight.w600,
                 color: AppColors.white,
@@ -221,10 +218,7 @@ class UserProfileScreen extends StatelessWidget {
                 onPressed: () => Navigator.maybePop(context),
               )
             : null,
-        title: Text(
-          'ACCOUNT',
-          style: AppTypography.headingSmall.copyWith(letterSpacing: 1.2),
-        ),
+        title: const Text('Account'),
       ),
       body: ListenableBuilder(
         listenable: Listenable.merge([
@@ -270,10 +264,10 @@ class UserProfileScreen extends StatelessWidget {
                   onAddressesTap: () => _openSavedAddresses(context),
                 ),
                 const SizedBox(height: 12),
-                _sectionHeader('ORDERS & PURCHASES'),
+                _sectionHeader('Orders & purchases'),
                 ProfileMenuItem(
                   icon: Icons.local_shipping_outlined,
-                  title: 'Order History',
+                  title: 'Order history',
                   subtitle: 'View orders, pay pending, or request refund',
                   onTap: () => _openOrderHistory(context),
                 ),
@@ -285,13 +279,13 @@ class UserProfileScreen extends StatelessWidget {
                   onTap: () => _openOrderHistory(
                     context,
                     initialFilter: OrderFilter.receipts,
-                    title: 'INVOICES & RECEIPTS',
+                    title: 'Invoices & receipts',
                   ),
                 ),
                 _divider(),
                 ProfileMenuItem(
                   icon: Icons.assignment_return_outlined,
-                  title: 'My Refunds',
+                  title: 'My refunds',
                   subtitle: 'Follow the refunds you asked for',
                   onTap: () => Navigator.push(
                     context,
@@ -299,17 +293,17 @@ class UserProfileScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 12),
-                _sectionHeader('ACCOUNT SETTINGS'),
+                _sectionHeader('Account settings'),
                 ProfileMenuItem(
                   icon: Icons.person_outline,
-                  title: 'Personal Information',
+                  title: 'Personal information',
                   subtitle: 'Name, email, phone number',
                   onTap: () => _openEditProfile(context),
                 ),
                 _divider(),
                 ProfileMenuItem(
                   icon: Icons.location_on_outlined,
-                  title: 'Saved Addresses',
+                  title: 'Saved addresses',
                   subtitle: '$addressesCount saved locations',
                   onTap: () => _openSavedAddresses(context),
                 ),
@@ -317,7 +311,7 @@ class UserProfileScreen extends StatelessWidget {
                   _divider(),
                   ProfileMenuItem(
                     icon: Icons.lock_outline,
-                    title: 'Change Password',
+                    title: 'Change password',
                     subtitle: 'Update your account password',
                     onTap: () => _openChangePassword(context),
                   ),
@@ -340,7 +334,7 @@ class UserProfileScreen extends StatelessWidget {
                       ),
                     ),
                     child: Text(
-                      'LOG OUT',
+                      'Log out',
                       style: AppTypography.button.copyWith(
                         color: AppColors.alertRed,
                       ),
@@ -371,24 +365,24 @@ class UserProfileScreen extends StatelessWidget {
     BuildContext context,
     PublicStoreSettings settings,
   ) => [
-    _sectionHeader('SERVICES & SUPPORT'),
+    _sectionHeader('Services & support'),
     ProfileMenuItem(
       icon: Icons.chat_bubble_outline,
-      title: 'Contact Us',
+      title: 'Contact us',
       subtitle: settings.supportEmail,
       onTap: () => showContactSheet(context, settings),
     ),
     _divider(),
     ProfileMenuItem(
       icon: Icons.policy_outlined,
-      title: 'Refund Policy',
+      title: 'Refund policy',
       subtitle: '${settings.refundWindowDays}-day refund window',
       onTap: () => _showRefundPolicySheet(context, settings),
     ),
     _divider(),
     ProfileMenuItem(
       icon: Icons.verified_user_outlined,
-      title: 'Privacy & Security',
+      title: 'Privacy & security',
       subtitle: 'Account security & store policies',
       onTap: () => showPrivacySheet(context, settings),
     ),
@@ -400,10 +394,7 @@ class UserProfileScreen extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
       child: Text(
         title,
-        style: AppTypography.formLabel.copyWith(
-          color: AppColors.textSecondary,
-          letterSpacing: 1.2,
-        ),
+        style: AppTypography.formLabel.copyWith(color: AppColors.textSecondary),
       ),
     );
   }

@@ -46,11 +46,9 @@ class ProductSizeSelector extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'SIZE',
+                  'Size',
                   style: AppTypography.formLabel.copyWith(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.6,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
@@ -58,9 +56,8 @@ class ProductSizeSelector extends StatelessWidget {
                 onPressed: onOpenSizeGuide,
                 style: TextButton.styleFrom(padding: EdgeInsets.zero),
                 child: Text(
-                  'Size Guide',
+                  'Size guide',
                   style: AppTypography.bodySmall.copyWith(
-                    fontSize: 12,
                     decoration: TextDecoration.underline,
                     fontWeight: FontWeight.w600,
                     color: AppColors.black,
@@ -86,7 +83,7 @@ class ProductSizeSelector extends StatelessWidget {
   Widget _buildChip(String size) {
     final isSelected = size.toLowerCase() == selectedSize.toLowerCase();
     final isUnavailable = unavailableSizes.contains(size);
-    final label = isOneSize ? 'ONE SIZE' : size;
+    final label = isOneSize ? 'One size' : size;
     final color = isSelected
         ? AppColors.white
         : (isUnavailable ? AppColors.textSecondary : AppColors.textPrimary);
@@ -125,9 +122,7 @@ class ProductSizeSelector extends StatelessWidget {
                   semanticsLabel: isUnavailable ? '$label, unavailable' : null,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTypography.badge.copyWith(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
+                  style: AppTypography.headingSmall.copyWith(
                     color: color,
                     decoration: isUnavailable
                         ? TextDecoration.lineThrough

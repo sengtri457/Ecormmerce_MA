@@ -32,7 +32,7 @@ class LoadMoreFooter extends StatelessWidget {
                 const SizedBox(height: 12),
                 SizedBox(
                   width: 160,
-                  child: AppButton.outlined(text: 'RETRY', onPressed: onRetry),
+                  child: AppButton.outlined(text: 'Retry', onPressed: onRetry),
                 ),
               ],
             ),

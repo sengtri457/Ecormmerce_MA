@@ -102,7 +102,7 @@ void main() {
       find.byIcon(Icons.check),
       find.byIcon(Icons.close),
       find.byIcon(Icons.keyboard_arrow_down),
-      find.text('ADD TO BAG'),
+      find.text('Add to bag'),
     ]) {
       _expectLargeEnough(tester, inner);
     }
@@ -190,10 +190,10 @@ void main() {
       ),
     );
 
-    _expectLargeEnough(tester, find.text('FILTER'));
+    _expectLargeEnough(tester, find.text('Filter'));
     _expectLargeEnough(tester, find.byIcon(Icons.view_agenda_outlined));
-    _expectLargeEnough(tester, find.text('APPLY'));
-    _expectLargeEnough(tester, find.text('REMOVE'));
+    _expectLargeEnough(tester, find.text('Apply'));
+    _expectLargeEnough(tester, find.text('Remove'));
     _expectLargeEnough(tester, find.byIcon(Icons.star_rounded).first);
     await tester.tap(find.bySemanticsLabel('4 stars'));
     expect(rated, 4);
@@ -257,7 +257,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    for (final label in ['SELECT', 'SET DEFAULT', 'EDIT', 'DELETE']) {
+    for (final label in ['Select', 'Set default', 'Edit', 'Delete']) {
       _expectLargeEnough(tester, find.text(label));
     }
   });
@@ -346,16 +346,16 @@ void main() {
     }
 
     await _pump(tester, const SignInScreen());
-    await next('EMAIL ADDRESS');
-    expect(focused('PASSWORD'), isTrue);
+    await next('Email address');
+    expect(focused('Password'), isTrue);
 
     await _pump(tester, const SignUpScreen());
-    await next('FULL NAME');
-    expect(focused('EMAIL ADDRESS'), isTrue);
-    await next('EMAIL ADDRESS');
-    expect(focused('PASSWORD'), isTrue);
-    await next('PASSWORD');
-    expect(focused('CONFIRM PASSWORD'), isTrue);
+    await next('Full name');
+    expect(focused('Email address'), isTrue);
+    await next('Email address');
+    expect(focused('Password'), isTrue);
+    await next('Password');
+    expect(focused('Confirm password'), isTrue);
   });
 
   testWidgets('SplashScreen leaves as soon as the data is ready', (
@@ -394,18 +394,18 @@ void main() {
   testWidgets('a created account offers to save the password', (tester) async {
     await _pump(tester, const SignUpScreen());
     for (final (label, text) in [
-      ('FULL NAME', 'Dara Sok'),
-      ('EMAIL ADDRESS', 'dara@example.com'),
-      ('PASSWORD', 'secret-123'),
-      ('CONFIRM PASSWORD', 'secret-123'),
+      ('Full name', 'Dara Sok'),
+      ('Email address', 'dara@example.com'),
+      ('Password', 'secret-123'),
+      ('Confirm password', 'secret-123'),
     ]) {
       await tester.enterText(find.widgetWithText(AppTextField, label), text);
     }
     await tester.ensureVisible(find.byType(Checkbox));
     await tester.tap(find.byType(Checkbox));
     await tester.pump();
-    await tester.ensureVisible(find.text('CREATE ACCOUNT'));
-    await tester.tap(find.text('CREATE ACCOUNT'));
+    await tester.ensureVisible(find.text('Create account').last);
+    await tester.tap(find.text('Create account').last);
     await tester.pump();
 
     expect(

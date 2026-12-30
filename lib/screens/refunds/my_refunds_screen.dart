@@ -71,14 +71,7 @@ class _MyRefundsScreenState extends State<MyRefundsScreen> {
           tooltip: 'Back',
           onPressed: () => Navigator.maybePop(context),
         ),
-        title: Text(
-          'MY REFUNDS',
-          style: AppTypography.headingSmall.copyWith(
-            letterSpacing: 1.4,
-            fontWeight: FontWeight.w700,
-            fontSize: 15,
-          ),
-        ),
+        title: const Text('My refunds'),
       ),
       body: ListenableBuilder(
         listenable: controller,
@@ -92,7 +85,7 @@ class _MyRefundsScreenState extends State<MyRefundsScreen> {
               title: 'Unable to load refunds',
               message: error,
               action: AppButton(
-                text: 'RETRY',
+                text: 'Retry',
                 isLoading: controller.isLoading,
                 onPressed: controller.loadRefunds,
               ),
@@ -155,7 +148,7 @@ class _MyRefundsScreenState extends State<MyRefundsScreen> {
                     refund.currency == 'USD'
                         ? refund.amount.toCurrency()
                         : '${refund.amount.toCurrency()} ${refund.currency}',
-                    style: AppTypography.price(fontSize: 15),
+                    style: AppTypography.price(fontSize: 16),
                   ),
                 ],
               ),

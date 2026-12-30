@@ -163,8 +163,7 @@ class GlassFloatingNavBar extends StatelessWidget {
                           maxLines: 1,
                           style: AppTypography.badge.copyWith(
                             color: color,
-                            letterSpacing: 0,
-                            fontWeight: isSelected ? FontWeight.w700 : null,
+                            fontWeight: isSelected ? FontWeight.w600 : null,
                           ),
                         ),
                       ],

@@ -42,8 +42,8 @@ void main() {
     await tester.pumpWidget(button(isSuccess: true));
     await tester.pumpAndSettle();
 
-    expect(find.text('ADDED ✓'), findsOneWidget);
-    expect(find.text('ADD TO BAG'), findsNothing);
+    expect(find.text('Added to bag'), findsOneWidget);
+    expect(find.text('Add to bag'), findsNothing);
     final background = tester
         .widget<ElevatedButton>(find.byType(ElevatedButton))
         .style!

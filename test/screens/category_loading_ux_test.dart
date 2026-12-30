@@ -68,8 +68,8 @@ void main() {
     expect(find.text('Unable to load categories right now.'), findsOneWidget);
 
     harness.storefrontRepo.failCategories = false;
-    await tester.ensureVisible(find.text('RETRY'));
-    await tester.tap(find.text('RETRY'));
+    await tester.ensureVisible(find.text('Retry'));
+    await tester.tap(find.text('Retry'));
     await tester.pumpAndSettle();
     expect(find.byType(CategoryPillarCard), findsWidgets);
     expect(
@@ -87,7 +87,7 @@ void main() {
 
     await pumpScreen(tester, const HomeScreen());
     await tester.pump();
-    await tester.tap(find.text('WOMEN'));
+    await tester.tap(find.text('Women'));
     await tester.pump();
 
     gate.complete();

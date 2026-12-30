@@ -22,20 +22,14 @@ class CategoryPromoBanner extends StatelessWidget {
       child: Column(
         children: [
           Text(
-            'THE MINIMAL WARDROBE EDIT',
-            style: AppTypography.headingSmall.copyWith(
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1.2,
-              color: AppColors.textPrimary,
-            ),
+            'The everyday edit',
+            style: AppTypography.headingSmall,
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 8),
           Text(
-            'Tactile natural fibers cut with architectural proportion and calm intent.',
+            'Simple pieces that go with everything.',
             style: AppTypography.bodySmall.copyWith(
-              fontSize: 11,
               color: AppColors.textSecondary,
               height: 1.4,
             ),
@@ -43,8 +37,7 @@ class CategoryPromoBanner extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           AppButton.outlined(
-            text: 'BROWSE PRODUCTS',
-            uppercase: true,
+            text: 'Browse products',
             width: 220,
             height: 42,
             onPressed: onBrowse,

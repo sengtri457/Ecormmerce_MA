@@ -101,7 +101,7 @@ class _ProductGalleryCarouselState extends State<ProductGalleryCarousel> {
                       '-${product.discountPercent}%',
                       AppColors.saleRed,
                     ),
-                  if (product.isNew) _buildBadge('NEW', AppColors.black),
+                  if (product.isNew) _buildBadge('New', AppColors.black),
                 ],
               ),
             ),
@@ -134,10 +134,7 @@ class _ProductGalleryCarouselState extends State<ProductGalleryCarousel> {
       ),
       child: Text(
         text,
-        style: AppTypography.badge.copyWith(
-          color: AppColors.white,
-          fontWeight: FontWeight.w700,
-        ),
+        style: AppTypography.badge.copyWith(color: AppColors.white),
       ),
     );
   }

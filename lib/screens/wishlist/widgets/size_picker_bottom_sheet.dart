@@ -284,16 +284,14 @@ class _SizePickerBottomSheetState extends State<SizePickerBottomSheet> {
                         ? 'Added "$title" ($selectedSize) to bag'
                         : (deps.cartController.errorMessage ??
                               'Unable to add item to bag.'),
-                    style: AppTypography.bodySmall.copyWith(
-                      color: AppColors.white,
-                    ),
+                    style: AppTypography.bodySmall.copyWith(color: AppColors.white),
                   ),
                   backgroundColor: ok ? AppColors.black : AppColors.alertRed,
                   duration: const Duration(seconds: 2),
                   persist: false,
                   action: ok && onGoToBag != null
                       ? SnackBarAction(
-                          label: 'GO TO BAG',
+                          label: 'View bag',
                           textColor: AppColors.white,
                           onPressed: onGoToBag,
                         )
@@ -343,11 +341,7 @@ class _SizePickerBottomSheetState extends State<SizePickerBottomSheet> {
                   alignment: Alignment.center,
                   child: Text(
                     _colors.length > 1 ? 'Color & Size' : 'Size',
-                    style: AppTypography.headingMedium.copyWith(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textPrimary,
-                    ),
+                    style: AppTypography.headingMedium,
                   ),
                 ),
                 Align(
@@ -384,11 +378,7 @@ class _SizePickerBottomSheetState extends State<SizePickerBottomSheet> {
                       color.name,
                       // A chip measures its label before the web font arrives.
                       overflow: TextOverflow.visible,
-                      style: AppTypography.badge.copyWith(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        color: isSel ? AppColors.white : AppColors.textPrimary,
-                      ),
+                      style: AppTypography.bodySmall.copyWith(fontWeight: FontWeight.w600, color: isSel ? AppColors.white : AppColors.textPrimary,),
                     ),
                     selected: isSel,
                     selectedColor: AppColors.black,
@@ -432,15 +422,11 @@ class _SizePickerBottomSheetState extends State<SizePickerBottomSheet> {
                   return Center(
                     child: Text(
                       size,
-                      style: AppTypography.headingMedium.copyWith(
-                        fontSize: 18,
-                        fontWeight: isSelected
-                            ? FontWeight.w700
-                            : FontWeight.w400,
-                        color: isSelected
+                      style: AppTypography.displaySmall.copyWith(fontWeight: isSelected
+                            ? FontWeight.w600
+                            : FontWeight.w400, color: isSelected
                             ? AppColors.textPrimary
-                            : AppColors.placeholder,
-                      ),
+                            : AppColors.placeholder,),
                     ),
                   );
                 }),
@@ -459,11 +445,7 @@ class _SizePickerBottomSheetState extends State<SizePickerBottomSheet> {
                   if (activeVariant.priceOverride != null)
                     Text(
                       activeVariant.priceOverride!.toCurrency(),
-                      style: AppTypography.headingSmall.copyWith(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
-                      ),
+                      style: AppTypography.headingSmall,
                     ),
                 ],
               ),
@@ -472,11 +454,11 @@ class _SizePickerBottomSheetState extends State<SizePickerBottomSheet> {
 
             AppButton(
               text: isOutOfStockDisabled
-                  ? 'OUT OF STOCK'
+                  ? 'Out of stock'
                   : (widget.confirmButtonText ??
                         (widget.addToBagOnConfirm
-                            ? 'ADD TO BAG'
-                            : 'SELECT SIZE')),
+                            ? 'Add to bag'
+                            : 'Select size')),
               variant: AppButtonVariant.primary,
               onPressed: isOutOfStockDisabled ? null : _handleConfirm,
             ),
@@ -491,24 +473,19 @@ class _SizePickerBottomSheetState extends State<SizePickerBottomSheet> {
     final String label;
     final Color color;
     if (!variant.inStock) {
-      label = 'OUT OF STOCK';
+      label = 'Out of stock';
       color = AppColors.alertRed;
     } else if (variant.stockQuantity <= 5) {
-      label = 'ONLY ${variant.stockQuantity} LEFT';
+      label = 'Only ${variant.stockQuantity} left';
       color = AppColors.terracotta;
     } else {
-      label = 'IN STOCK';
+      label = 'In stock';
       color = AppColors.success;
     }
 
     return Text(
       label,
-      style: AppTypography.badge.copyWith(
-        fontSize: 10,
-        fontWeight: FontWeight.w700,
-        letterSpacing: 0.8,
-        color: color,
-      ),
+      style: AppTypography.bodySmall.copyWith(fontWeight: FontWeight.w600, color: color,),
     );
   }
 }

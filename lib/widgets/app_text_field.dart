@@ -61,7 +61,7 @@ class _AppTextFieldState extends State<AppTextField> {
               // The field below announces the label itself.
               child: ExcludeSemantics(
                 child: Text(
-                  widget.label.toUpperCase(),
+                  widget.label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.formLabel,

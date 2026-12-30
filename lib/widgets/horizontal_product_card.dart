@@ -78,10 +78,7 @@ class HorizontalProductCard extends StatelessWidget {
                                 ),
                                 child: Text(
                                   '-${product.discountPercent}%',
-                                  style: AppTypography.badge.copyWith(
-                                    color: AppColors.white,
-                                    fontSize: 10,
-                                  ),
+                                  style: AppTypography.badge.copyWith(color: AppColors.white),
                                 ),
                               ),
                             ),
@@ -96,24 +93,15 @@ class HorizontalProductCard extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text(
-                          product.brand.toUpperCase(),
-                          style: AppTypography.bodySmall.copyWith(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: 0.8,
-                            color: AppColors.textSecondary,
-                          ),
+                          product.brand,
+                          style: AppTypography.bodySmall.copyWith(fontWeight: FontWeight.w600, color: AppColors.textSecondary,),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
                         const SizedBox(height: 3),
                         Text(
                           product.title,
-                          style: AppTypography.headingSmall.copyWith(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.textPrimary,
-                          ),
+                          style: AppTypography.headingSmall,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -131,20 +119,12 @@ class HorizontalProductCard extends StatelessWidget {
                           children: [
                             Text(
                               product.price.toCurrency(),
-                              style: AppTypography.headingSmall.copyWith(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.textPrimary,
-                              ),
+                              style: AppTypography.headingSmall,
                             ),
                             if (product.originalPrice > product.price)
                               Text(
                                 product.originalPrice.toCurrency(),
-                                style: AppTypography.bodySmall.copyWith(
-                                  fontSize: 11,
-                                  decoration: TextDecoration.lineThrough,
-                                  color: AppColors.placeholder,
-                                ),
+                                style: AppTypography.bodySmall.copyWith(decoration: TextDecoration.lineThrough, color: AppColors.placeholder,),
                               ),
                           ],
                         ),

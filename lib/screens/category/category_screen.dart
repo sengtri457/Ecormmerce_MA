@@ -36,7 +36,7 @@ class CategoryScreen extends StatefulWidget {
 class _CategoryScreenState extends State<CategoryScreen> {
   bool _isGridView = false;
   String _selectedDepartment = 'women';
-  final List<String> _fallbackDepartments = const ['WOMEN', 'MEN', 'KIDS'];
+  final List<String> _fallbackDepartments = const ['Women', 'Men', 'Kids'];
   bool _didInitStorefront = false;
 
   @override
@@ -51,6 +51,12 @@ class _CategoryScreenState extends State<CategoryScreen> {
       });
     }
   }
+
+  String get _departmentName =>
+      AppScope.of(
+        context,
+      ).storefrontController.findDepartmentBySlug(_selectedDepartment)?.name ??
+      _selectedDepartment[0].toUpperCase() + _selectedDepartment.substring(1);
 
   void _navigateToCatalog({
     required String slug,
@@ -97,7 +103,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
     );
     final categoryNames = currentDeptCategories.isNotEmpty
         ? currentDeptCategories.map((c) => c.title).toList()
-        : const ['CLOTHES', 'SHOES', 'ACCESSORIES'];
+        : const ['Clothes', 'Shoes', 'Accessories'];
 
     showModalBottomSheet(
       context: context,
@@ -131,7 +137,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
           _navigateToCatalog(
             slug: _selectedDepartment,
             title:
-                '${_selectedDepartment.toUpperCase()} ${matchedCat?.title ?? 'Filtered'}',
+                '$_departmentName ${matchedCat?.title ?? ''}'.trim(),
             pillar: normalizedPillar,
             priceRange: priceRange,
             sizes: sizes,
@@ -233,7 +239,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
                         color: AppColors.black,
                         size: 22,
                       ),
-                      tooltip: 'Shopping Bag',
+                      tooltip: 'Bag',
                       onPressed: widget.onNavigateToBag,
                     ),
                     if (bagCount > 0)
@@ -253,10 +259,8 @@ class _CategoryScreenState extends State<CategoryScreen> {
                           child: Center(
                             child: Text(
                               '$bagCount',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 10,
-                                fontWeight: FontWeight.w700,
+                              style: AppTypography.badge.copyWith(
+                                color: AppColors.white,
                               ),
                             ),
                           ),
@@ -273,7 +277,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
         listenable: storefront,
         builder: (context, _) {
           final departmentTabs = storefront.departments.isNotEmpty
-              ? storefront.departments.map((d) => d.name.toUpperCase()).toList()
+              ? storefront.departments.map((d) => d.name).toList()
               : _fallbackDepartments;
           final categories = storefront.categoriesForDepartmentSlug(
             _selectedDepartment,
@@ -315,18 +319,13 @@ class _CategoryScreenState extends State<CategoryScreen> {
                           const SizedBox(height: 2),
                           Text(
                             [
-                              _selectedDepartment.toUpperCase(),
+                              _departmentName,
                               if (categories.isNotEmpty)
-                                '${categories.length} CURATED ${categories.length == 1 ? 'PILLAR' : 'PILLARS'}',
-                            ].join(' • '),
+                                '${categories.length} ${categories.length == 1 ? 'category' : 'categories'}',
+                            ].join(' · '),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: AppTypography.bodySmall.copyWith(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 1.0,
-                              color: AppColors.textSecondary,
-                            ),
+                            style: AppTypography.bodySmall.copyWith(fontWeight: FontWeight.w600, color: AppColors.textSecondary,),
                           ),
                         ],
                       ),
@@ -363,7 +362,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
                         onTap: () => _navigateToCatalog(
                           slug: _selectedDepartment,
                           title:
-                              '${_selectedDepartment.toUpperCase()} ${cat.title}',
+                              '$_departmentName ${cat.title}',
                           pillar: cat.id,
                           categoryId: cat.id,
                           subcategories: cat.subcategories.isNotEmpty
@@ -395,14 +394,14 @@ class _CategoryScreenState extends State<CategoryScreen> {
                     onCategoryTap: (cat) => _navigateToCatalog(
                       slug: _selectedDepartment,
                       title:
-                          '${_selectedDepartment.toUpperCase()} ${cat.title}',
+                          '$_departmentName ${cat.title}',
                       pillar: cat.id,
                       categoryId: cat.id,
                     ),
                     onNewInTap: () => _navigateToCatalog(
                       slug: _selectedDepartment,
                       title:
-                          '${_selectedDepartment.toUpperCase()} New Arrivals',
+                          'New in $_departmentName',
                       isNew: true,
                     ),
                   ),
@@ -411,7 +410,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
                   onBrowse: () => _navigateToCatalog(
                     slug: _selectedDepartment,
                     title:
-                        '${_selectedDepartment.toUpperCase()} - The Minimal Wardrobe Edit',
+                        _departmentName,
                   ),
                 ),
               ],
@@ -460,15 +459,13 @@ class _CategoryScreenState extends State<CategoryScreen> {
           Text(
             storefront.errorMessage != null
                 ? 'Unable to load categories right now.'
-                : 'No categories available for ${_selectedDepartment.toUpperCase()}.',
+                : 'No categories available for $_departmentName.',
             textAlign: TextAlign.center,
-            style: AppTypography.bodySmall.copyWith(
-              color: AppColors.textSecondary,
-            ),
+            style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
           ),
           const SizedBox(height: 12),
           AppButton.outlined(
-            text: 'RETRY',
+            text: 'Retry',
             onPressed: () =>
                 storefront.ensureDepartmentLoaded(_selectedDepartment),
             height: 40,

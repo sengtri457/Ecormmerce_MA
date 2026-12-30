@@ -234,7 +234,7 @@ void main() {
       harnessWith([_order(OrderStatus.paid)]),
       const OrderDetailScreen(orderId: 'PAID'),
     );
-    expect(find.text('WRITE A REVIEW'), findsNothing);
+    expect(find.text('Write a review'), findsNothing);
 
     await tester.tap(find.text('Ordered Blazer'));
     await tester.pumpAndSettle();
@@ -250,7 +250,7 @@ void main() {
       harnessWith([_order(OrderStatus.delivered)]),
       const OrderDetailScreen(orderId: 'DELIVERED'),
     );
-    await tester.tap(find.text('WRITE A REVIEW'));
+    await tester.tap(find.text('Write a review'));
     await tester.pumpAndSettle();
 
     expect(find.byType(RateProductBottomSheet), findsOneWidget);
@@ -264,13 +264,13 @@ void main() {
     await pump(tester, harness, const OrderDetailScreen(orderId: 'DELIVERED'));
     await tester.tap(find.text('Ordered Blazer'));
     await tester.pumpAndSettle();
-    expect(find.text('UNAVAILABLE'), findsOneWidget);
-    expect(find.textContaining('ADD TO BAG'), findsNothing);
+    expect(find.text('Unavailable'), findsOneWidget);
+    expect(find.textContaining('Add to bag'), findsNothing);
 
     harness.catalogRepo.failDetail = false;
-    await tester.tap(find.text('RETRY'));
+    await tester.tap(find.text('Retry'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('ADD TO BAG'), findsOneWidget);
+    expect(find.textContaining('Add to bag'), findsOneWidget);
   });
 
   testWidgets('saving never clears a phone number that failed to load', (
@@ -281,13 +281,13 @@ void main() {
     // Leaves the stand-in profile, which has no phone number.
     await harness.dependencies.authController.restoreSession();
     await pump(tester, harness, const EditProfileScreen());
-    expect(find.text('SAVE CHANGES'), findsNothing);
+    expect(find.text('Save changes'), findsNothing);
 
     users.failProfile = false;
-    await tester.tap(find.text('RETRY'));
+    await tester.tap(find.text('Retry'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField).first, 'Chan Dara');
-    await tester.tap(find.text('SAVE CHANGES'));
+    await tester.tap(find.text('Save changes'));
     await tester.pumpAndSettle();
     expect(users.lastUpdate?['fullName'], 'Chan Dara');
     expect(users.lastUpdate?['phoneNumber'], '+85512345678');
@@ -302,12 +302,12 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    expect(find.text('PREVIEW'), findsNothing);
-    await tapText('Use Custom Avatar URL');
+    expect(find.text('Preview'), findsNothing);
+    await tapText('Use custom avatar URL');
     final field = find.byType(TextFormField).last;
 
     await tester.enterText(field, 'not a url');
-    await tapText('PREVIEW');
+    await tapText('Preview');
     expect(find.text('Enter a valid http or https URL.'), findsOneWidget);
     expect(avatar(), isNull);
 
@@ -315,7 +315,7 @@ void main() {
     await tester.enterText(field, url);
     await tester.pumpAndSettle();
     expect(avatar(), isNull);
-    await tapText('PREVIEW');
+    await tapText('Preview');
     expect(avatar(), const NetworkImage(url));
   });
 }

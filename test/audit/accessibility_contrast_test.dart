@@ -102,7 +102,7 @@ void main() {
       }
 
       final disabled = await pumpBackground(isLoading: false);
-      final label = tester.widget<Text>(find.text('OUT OF STOCK'));
+      final label = tester.widget<Text>(find.text('Out of stock'));
       expect(_contrast(label.style!.color!, disabled), _isReadable);
 
       final loading = await pumpBackground(isLoading: true);

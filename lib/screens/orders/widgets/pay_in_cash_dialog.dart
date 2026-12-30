@@ -24,7 +24,7 @@ Future<bool> confirmPayInCash(
         TextButton(
           onPressed: () => Navigator.pop(dialogContext, false),
           child: Text(
-            'KEEP QR PAYMENT',
+            'Keep QR payment',
             style: AppTypography.bodySmall.copyWith(
               fontWeight: FontWeight.w600,
               color: AppColors.textSecondary,
@@ -34,7 +34,7 @@ Future<bool> confirmPayInCash(
         TextButton(
           onPressed: () => Navigator.pop(dialogContext, true),
           child: Text(
-            'PAY IN CASH',
+            'Pay in cash',
             style: AppTypography.bodySmall.copyWith(
               fontWeight: FontWeight.w600,
               color: AppColors.black,

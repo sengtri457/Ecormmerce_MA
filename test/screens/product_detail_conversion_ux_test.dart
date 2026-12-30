@@ -158,12 +158,12 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    await tapText('DELETE REVIEW');
-    await tapText('CANCEL');
+    await tapText('Delete review');
+    await tapText('Cancel');
     expect(deletes, 0);
 
-    await tapText('DELETE REVIEW');
-    await tapText('DELETE');
+    await tapText('Delete review');
+    await tapText('Delete');
     expect(deletes, 1);
   });
 
@@ -181,10 +181,10 @@ void main() {
     );
 
     await pumpBar();
-    expect(find.text('ADD TO BAG · \$120'), findsOneWidget);
+    expect(find.text('Add to bag · \$120.00'), findsOneWidget);
     await pumpBar(isSuccess: true);
-    expect(find.text('ADDED ✓'), findsOneWidget);
+    expect(find.text('Added to bag'), findsOneWidget);
     await pumpBar(isOut: true);
-    expect(find.text('OUT OF STOCK'), findsOneWidget);
+    expect(find.text('Out of stock'), findsOneWidget);
   });
 }

@@ -95,7 +95,7 @@ void main() {
         'accessories',
       );
       expect(
-        StorefrontController.normalizeDepartmentSlug('ACCESSORIES'),
+        StorefrontController.normalizeDepartmentSlug('Accessories'),
         'accessories',
       );
     });

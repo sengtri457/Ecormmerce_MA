@@ -123,14 +123,7 @@ class _RefundRequestScreenState extends State<RefundRequestScreen> {
           tooltip: 'Back',
           onPressed: () => Navigator.maybePop(context),
         ),
-        title: Text(
-          'REFUND REQUEST',
-          style: AppTypography.headingSmall.copyWith(
-            letterSpacing: 1.4,
-            fontWeight: FontWeight.w700,
-            fontSize: 15,
-          ),
-        ),
+        title: const Text('Refund request'),
       ),
       body: ListenableBuilder(
         listenable: controller,
@@ -189,7 +182,7 @@ class _RefundRequestScreenState extends State<RefundRequestScreen> {
                 if (loadFailed) ...[
                   const SizedBox(height: 14),
                   AppButton.outlined(
-                    text: 'RETRY',
+                    text: 'Retry',
                     onPressed: () =>
                         controller.loadOrderRefund(widget.order.orderId),
                   ),
@@ -224,23 +217,20 @@ class _RefundRequestScreenState extends State<RefundRequestScreen> {
             order.orderNumber.isNotEmpty
                 ? 'Order ${order.orderNumber}'
                 : 'Order ${order.orderId}',
-            style: AppTypography.headingMedium.copyWith(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-            ),
+            style: AppTypography.headingMedium,
           ),
           const SizedBox(height: 10),
-          _row('Order Status', order.status.label),
+          _row('Order status', order.status.label),
           const SizedBox(height: 6),
           _row(
-            'Refundable Amount',
+            'Refundable amount',
             '${order.totalAmount.toCurrency()} ${order.currency}',
             bold: true,
           ),
           if (order.refundEligibleUntil != null) ...[
             const SizedBox(height: 6),
             _row(
-              'Eligible Until',
+              'Eligible until',
               DateHelper.format(order.refundEligibleUntil),
             ),
           ],
@@ -276,12 +266,9 @@ class _RefundRequestScreenState extends State<RefundRequestScreen> {
             children: [
               Expanded(
                 child: Text(
-                  'CURRENT REFUND STATUS',
-                  style: AppTypography.badge.copyWith(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
+                  'Current refund status',
+                  style: AppTypography.headingMedium.copyWith(
                     color: AppColors.textSecondary,
-                    letterSpacing: 0.9,
                   ),
                 ),
               ),
@@ -292,13 +279,8 @@ class _RefundRequestScreenState extends State<RefundRequestScreen> {
                   borderRadius: BorderRadius.circular(AppRadius.micro),
                 ),
                 child: Text(
-                  refund.status.label.toUpperCase(),
-                  style: AppTypography.badge.copyWith(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
-                    color: color,
-                    letterSpacing: 0.6,
-                  ),
+                  refund.status.label,
+                  style: AppTypography.badge.copyWith(color: color),
                 ),
               ),
             ],
@@ -314,7 +296,7 @@ class _RefundRequestScreenState extends State<RefundRequestScreen> {
           if (refund.customerRefundAccount != null &&
               refund.customerRefundAccount!.trim().isNotEmpty) ...[
             const SizedBox(height: 8),
-            _row('Refund Account', refund.customerRefundAccount!),
+            _row('Refund account', refund.customerRefundAccount!),
           ],
           if (refund.createdAt != null) ...[
             const SizedBox(height: 8),
@@ -331,7 +313,7 @@ class _RefundRequestScreenState extends State<RefundRequestScreen> {
           if (refund.payoutReference != null &&
               refund.payoutReference!.trim().isNotEmpty) ...[
             const SizedBox(height: 8),
-            _row('Payout Reference', refund.payoutReference!),
+            _row('Payout reference', refund.payoutReference!),
           ],
           if (refund.reviewNote != null &&
               refund.reviewNote!.trim().isNotEmpty) ...[
@@ -347,13 +329,8 @@ class _RefundRequestScreenState extends State<RefundRequestScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'REVIEW NOTE',
-                    style: AppTypography.badge.copyWith(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
-                      color: color,
-                      letterSpacing: 0.7,
-                    ),
+                    'Review note',
+                    style: AppTypography.headingMedium.copyWith(color: color),
                   ),
                   const SizedBox(height: 4),
                   Text(
@@ -368,7 +345,7 @@ class _RefundRequestScreenState extends State<RefundRequestScreen> {
           ],
           const SizedBox(height: 14),
           AppButton.outlined(
-            text: 'REFRESH STATUS',
+            text: 'Refresh status',
             onPressed: () => controller.loadOrderRefund(widget.order.orderId),
           ),
         ],
@@ -393,11 +370,8 @@ class _RefundRequestScreenState extends State<RefundRequestScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              isResubmit ? 'SUBMIT NEW REQUEST' : 'REQUEST DETAILS',
-              style: AppTypography.badge.copyWith(
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 1.0,
+              isResubmit ? 'Submit new request' : 'Request details',
+              style: AppTypography.headingMedium.copyWith(
                 color: AppColors.textSecondary,
               ),
             ),
@@ -430,7 +404,7 @@ class _RefundRequestScreenState extends State<RefundRequestScreen> {
             ),
             const SizedBox(height: 18),
             AppButton(
-              text: 'SUBMIT REFUND REQUEST',
+              text: 'Submit refund request',
               isLoading: controller.isSubmitting,
               onPressed: _submit,
             ),
@@ -475,7 +449,7 @@ class _RefundRequestScreenState extends State<RefundRequestScreen> {
             value,
             textAlign: TextAlign.right,
             style: AppTypography.bodySmall.copyWith(
-              fontWeight: bold ? FontWeight.w700 : FontWeight.w600,
+              fontWeight: bold ? FontWeight.w600 : FontWeight.w600,
               color: AppColors.textPrimary,
             ),
           ),

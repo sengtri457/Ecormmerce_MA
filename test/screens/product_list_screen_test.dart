@@ -100,23 +100,23 @@ void main() {
     expect(find.text('Unable to load products'), findsOneWidget);
     expect(find.text('Catalog offline'), findsOneWidget);
 
-    await tester.tap(find.text('RETRY'));
+    await tester.tap(find.text('Retry'));
     await tester.pumpAndSettle();
 
     expect(find.text('Silk Bias Slip Dress'), findsOneWidget);
-    expect(find.text('1 ITEMS'), findsOneWidget);
+    expect(find.text('1 items'), findsOneWidget);
 
-    await tester.tap(find.text('FILTER'));
+    await tester.tap(find.text('Filter'));
     await tester.pumpAndSettle();
 
-    expect(find.text('SORT BY'), findsOneWidget);
+    expect(find.text('Sort by'), findsOneWidget);
     await tester.tap(find.text('Price: Low to High'));
     await tester.tap(find.text('Dresses').last);
     await tester.tap(find.text('XL'));
     await tester.pump();
 
-    await tester.ensureVisible(find.text('APPLY FILTERS'));
-    await tester.tap(find.text('APPLY FILTERS'));
+    await tester.ensureVisible(find.text('Apply filters'));
+    await tester.tap(find.text('Apply filters'));
     await tester.pumpAndSettle();
 
     final lastQuery = repo.queries.last;

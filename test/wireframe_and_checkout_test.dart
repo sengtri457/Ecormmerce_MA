@@ -37,9 +37,9 @@ void main() {
       );
 
       expect(find.text('Sign in required'), findsOneWidget);
-      expect(find.text('SIGN IN'), findsOneWidget);
-      expect(find.text('Sign Up'), findsOneWidget);
-      expect(find.text('PERSONAL INFORMATION'), findsNothing);
+      expect(find.text('Sign in'), findsOneWidget);
+      expect(find.text('Sign up'), findsOneWidget);
+      expect(find.text('Personal information'), findsNothing);
     });
 
     testWidgets('shows full profile when user is logged in', (tester) async {
@@ -55,7 +55,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Sign in required'), findsNothing);
-      expect(find.text('LOG OUT'), findsOneWidget);
+      expect(find.text('Log out'), findsOneWidget);
       expect(find.text('Payment Methods'), findsNothing);
       expect(find.text('Notifications'), findsNothing);
     });

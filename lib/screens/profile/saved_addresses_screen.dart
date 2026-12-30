@@ -137,7 +137,7 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
             child: Text(
-              'CANCEL',
+              'Cancel',
               style: AppTypography.bodySmall.copyWith(
                 fontWeight: FontWeight.w600,
                 color: AppColors.textSecondary,
@@ -151,7 +151,7 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
             ),
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(
-              'DELETE',
+              'Delete',
               style: AppTypography.bodySmall.copyWith(
                 fontWeight: FontWeight.w600,
                 color: AppColors.white,
@@ -224,12 +224,7 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          widget.selectionMode ? 'SELECT ADDRESS' : 'SAVED ADDRESSES',
-          style: AppTypography.headingSmall.copyWith(
-            letterSpacing: 1.4,
-            fontWeight: FontWeight.w700,
-            fontSize: 15,
-          ),
+          widget.selectionMode ? 'Select address' : 'Saved addresses',
         ),
         actions: [
           ListenableBuilder(
@@ -240,7 +235,7 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
               }
               return IconButton(
                 icon: const Icon(Icons.add, color: AppColors.black),
-                tooltip: 'Add Address',
+                tooltip: 'Add address',
                 onPressed: () => _openAddressForm(controller: controller),
               );
             },
@@ -291,7 +286,7 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
               StickyBottomBar(
                 children: [
                   AppButton(
-                    text: 'ADD NEW ADDRESS',
+                    text: 'Add new address',
                     onPressed: () => _openAddressForm(controller: controller),
                   ),
                 ],
@@ -335,14 +330,7 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
                       runSpacing: 4,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        Text(
-                          address.label.toUpperCase(),
-                          style: AppTypography.headingSmall.copyWith(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 0.8,
-                          ),
-                        ),
+                        Text(address.label, style: AppTypography.headingSmall),
                         if (address.isDefault)
                           Container(
                             padding: const EdgeInsets.symmetric(
@@ -356,12 +344,9 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
                               ),
                             ),
                             child: Text(
-                              'DEFAULT',
+                              'Default',
                               style: AppTypography.badge.copyWith(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w700,
                                 color: AppColors.white,
-                                letterSpacing: 0.6,
                               ),
                             ),
                           ),
@@ -408,18 +393,18 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
                 children: [
                   if (widget.selectionMode)
                     _actionLink(
-                      label: 'SELECT',
+                      label: 'Select',
                       color: AppColors.black,
                       onTap: () => Navigator.pop(context, address),
                     ),
                   if (!address.isDefault)
                     _actionLink(
-                      label: 'SET DEFAULT',
+                      label: 'Set default',
                       color: AppColors.textPrimary,
                       onTap: () => _setDefault(controller, address),
                     ),
                   _actionLink(
-                    label: 'EDIT',
+                    label: 'Edit',
                     color: AppColors.textPrimary,
                     onTap: () => _openAddressForm(
                       controller: controller,
@@ -427,7 +412,7 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
                     ),
                   ),
                   _actionLink(
-                    label: 'DELETE',
+                    label: 'Delete',
                     color: AppColors.alertRed,
                     onTap: () => _confirmDelete(controller, address),
                   ),
@@ -454,10 +439,8 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
           padding: const EdgeInsetsDirectional.only(end: 16),
           child: Text(
             label,
-            style: AppTypography.badge.copyWith(
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.6,
+            style: AppTypography.bodySmall.copyWith(
+              fontWeight: FontWeight.w600,
               color: color,
             ),
           ),
@@ -491,7 +474,7 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
               style: AppTypography.bodySmall,
             ),
             const SizedBox(height: 24),
-            AppButton(text: 'SIGN IN', onPressed: _signInToAddresses),
+            AppButton(text: 'Sign in', onPressed: _signInToAddresses),
           ],
         ),
       ),
@@ -523,7 +506,7 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
               style: AppTypography.bodySmall,
             ),
             const SizedBox(height: 24),
-            AppButton(text: 'RETRY', onPressed: onRetry),
+            AppButton(text: 'Retry', onPressed: onRetry),
           ],
         ),
       ),
@@ -564,7 +547,7 @@ class _SavedAddressesScreenState extends State<SavedAddressesScreen> {
             ),
             const SizedBox(height: 28),
             AppButton(
-              text: 'ADD NEW ADDRESS',
+              text: 'Add new address',
               onPressed: () => _openAddressForm(controller: controller),
             ),
           ],
