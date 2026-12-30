@@ -69,7 +69,84 @@ Widget _card({
   ),
 );
 
+Product _variantOf({
+  int id = 101,
+  List<String> colors = const [],
+  bool isNew = false,
+  int discount = 0,
+}) => Product.fromApiJson({
+  'id': id,
+  'title': 'Wool Blazer $id',
+  'brand': 'MA Atelier',
+  'price': 80,
+  'originalPrice': discount > 0 ? 100 : 80,
+  'discountPercent': discount,
+  'isNew': isNew,
+  'reviewCount': 12,
+  'rating': 4.5,
+  'colors': [
+    for (final name in colors) {'name': name},
+  ],
+});
+
 void main() {
+  testWidgets('neighbours line up with and without color dots', (tester) async {
+    await _pump(
+      tester,
+      Row(
+        children: [
+          for (final (id, colors) in [
+            (1, const <String>[]),
+            (2, const ['Black', 'Ivory']),
+          ])
+            Builder(
+              builder: (context) => SizedBox(
+                width: 170,
+                height: ProductCard.heightFor(context, 170),
+                child: ProductCard(
+                  product: _variantOf(id: id, colors: colors),
+                  onQuickAdd: () async {},
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+    double top(Finder finder, int index) =>
+        tester.getTopLeft(finder.at(index)).dy;
+    expect(
+      tester.getTopLeft(find.text('Wool Blazer 1')).dy,
+      tester.getTopLeft(find.text('Wool Blazer 2')).dy,
+    );
+    for (final finder in [find.text('MA Atelier'), find.text(r'$80.00')]) {
+      expect(top(finder, 0), top(finder, 1));
+    }
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a card shows one tag, no stars, and + beside the price', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      SizedBox(
+        width: 170,
+        height: 360,
+        child: ProductCard(
+          product: _variantOf(isNew: true, discount: 20),
+          onQuickAdd: () async {},
+        ),
+      ),
+    );
+    expect(find.text('-20%'), findsOneWidget);
+    expect(find.text('New'), findsNothing);
+    expect(find.byIcon(Icons.star_rounded), findsNothing);
+    expect(
+      tester.getCenter(find.byIcon(Icons.add)).dy,
+      moreOrLessEquals(tester.getCenter(find.text(r'$80.00')).dy, epsilon: 1),
+    );
+  });
+
   testWidgets('one product in two lists opens from either photo', (
     tester,
   ) async {
@@ -123,12 +200,12 @@ void main() {
     expect(decoration.borderRadius, BorderRadius.circular(AppRadius.micro));
   });
 
-  testWidgets('the card has glass buttons but never blurs while scrolling', (
+  testWidgets('the card has a glass heart but never blurs while scrolling', (
     tester,
   ) async {
     await _pump(tester, _card(onQuickAdd: () async {}));
 
-    expect(find.byType(AtelierGlassSurface), findsNWidgets(2));
+    expect(find.byType(AtelierGlassSurface), findsOneWidget);
     expect(find.byType(BackdropFilter), findsNothing);
     expect(
       tester.widget<ClipRRect>(find.byType(ClipRRect).first).borderRadius,

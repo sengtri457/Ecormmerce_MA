@@ -8,24 +8,53 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('the real file for every font weight ships with the app', () async {
+  final styles = <String, TextStyle>{
+    'displayLarge': AppTypography.displayLarge,
+    'displayMedium': AppTypography.displayMedium,
+    'displaySmall': AppTypography.displaySmall,
+    'headingMedium': AppTypography.headingMedium,
+    'headingSmall': AppTypography.headingSmall,
+    'bodyLarge': AppTypography.bodyLarge,
+    'bodyMedium': AppTypography.bodyMedium,
+    'bodySmall': AppTypography.bodySmall,
+    'price': AppTypography.price(),
+    'formLabel': AppTypography.formLabel,
+    'button': AppTypography.button,
+    'badge': AppTypography.badge,
+  };
+
+  test('one font family ships, with a real file for every weight', () async {
     final manifest =
         jsonDecode(await rootBundle.loadString('FontManifest.json')) as List;
-    Set<int> weightsOf(String family) => {
-      for (final entry in manifest)
-        if (entry['family'] == family)
-          for (final font in entry['fonts'] as List)
-            (font['weight'] as int?) ?? 400,
+    final entries = manifest.where(
+      (entry) => entry['family'] == AppTypography.fontFamily,
+    );
+    final weights = {
+      for (final entry in entries)
+        for (final font in entry['fonts'] as List)
+          (font['weight'] as int?) ?? 400,
     };
-
-    expect(weightsOf(AppTypography.inter), {400, 500, 600, 700});
-    expect(weightsOf(AppTypography.playfair), {700});
+    expect(weights, {400, 500, 600});
+    expect(
+      manifest.map((entry) => entry['family']),
+      isNot(anyOf(contains('Inter'), contains('PlayfairDisplay'))),
+    );
   });
 
-  test('body text stays in one family when it is made bold', () {
-    final bold = AppTypography.bodyMedium.copyWith(fontWeight: FontWeight.w600);
-    expect(bold.fontFamily, AppTypography.inter);
-    expect(AppTypography.displayMedium.fontFamily, AppTypography.playfair);
+  test('every style uses a shipped weight and a size on the scale', () {
+    for (final MapEntry(key: name, value: style) in styles.entries) {
+      expect(style.fontFamily, AppTypography.fontFamily, reason: name);
+      expect(
+        const [FontWeight.w400, FontWeight.w500, FontWeight.w600],
+        contains(style.fontWeight),
+        reason: name,
+      );
+      expect(
+        const [28.0, 22.0, 18.0, 16.0, 14.0, 12.0, 11.0],
+        contains(style.fontSize),
+        reason: name,
+      );
+    }
   });
 
   test('prices line up', () {

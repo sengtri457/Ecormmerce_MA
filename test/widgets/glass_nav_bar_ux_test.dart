@@ -1,5 +1,6 @@
 import 'package:ecormmerce_ma/core/di/app_scope.dart';
 import 'package:ecormmerce_ma/helpers/app_colors.dart';
+import 'package:ecormmerce_ma/helpers/app_dimensions.dart';
 import 'package:ecormmerce_ma/models/cart_item.dart';
 import 'package:ecormmerce_ma/models/wishlist_item.dart';
 import 'package:ecormmerce_ma/screens/bag/shopping_bag_screen.dart';
@@ -110,7 +111,7 @@ void main() {
     });
 
     testWidgets(
-      'uses a floating Liquid Glass capsule with sliding obsidian active pill',
+      'uses a floating Liquid Glass capsule with a sliding brown active capsule',
       (tester) async {
         await pumpBar(tester, currentIndex: 3);
 
@@ -142,6 +143,19 @@ void main() {
           inNav(find.byType(AnimatedPositioned)),
         );
         expect(pill.left, greaterThan(0));
+        final shape =
+            tester
+                    .widget<DecoratedBox>(
+                      find.descendant(
+                        of: inNav(find.byType(AnimatedPositioned)),
+                        matching: find.byType(DecoratedBox),
+                      ),
+                    )
+                    .decoration
+                as BoxDecoration;
+        expect(shape.color, AppColors.activeNav);
+        // Round ends, like the bar around it.
+        expect(shape.borderRadius, BorderRadius.circular(AppRadius.capsule));
       },
     );
 
@@ -221,15 +235,15 @@ void main() {
       await pumpApp(tester);
 
       const titles = {
-        'Wishlist': 'WISH LIST',
-        'Bag': 'SHOPPING BAG',
-        'Account': 'ACCOUNT',
+        'Wishlist': 'Wishlist',
+        'Bag': 'Bag',
+        'Account': 'Account',
       };
       for (final label in labels) {
         await tester.tap(inNav(find.text(label)));
         await tester.pumpAndSettle();
         if (titles[label] case final title?) {
-          expect(find.text(title), findsOneWidget);
+          expect(find.widgetWithText(AppBar, title), findsOneWidget);
         }
         expect(
           find.byIcon(Icons.arrow_back_ios_new),
@@ -330,10 +344,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        tester.getRect(find.text('LOG OUT')).bottom,
-        lessThanOrEqualTo(
-          tester.getRect(find.byType(GlassFloatingNavBar)).top,
-        ),
+        tester.getRect(find.text('Log out')).bottom,
+        lessThanOrEqualTo(tester.getRect(find.byType(GlassFloatingNavBar)).top),
       );
     });
 
@@ -344,9 +356,9 @@ void main() {
       await tester.tap(find.byTooltip('Account'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('WISHLIST'));
+      await tester.tap(find.text('Wishlist').first);
       await tester.pumpAndSettle();
-      expect(find.text('WISH LIST'), findsOneWidget);
+      expect(find.widgetWithText(AppBar, 'Wishlist'), findsOneWidget);
       expect(find.byType(GlassFloatingNavBar), findsOneWidget);
     });
   });
@@ -356,7 +368,7 @@ void main() {
       tester,
     ) async {
       await pumpApp(tester, home: const UserProfileScreen());
-      await tester.tap(find.text('WISHLIST'));
+      await tester.tap(find.text('Wishlist'));
       await tester.pumpAndSettle();
       expect(find.byType(WishlistScreen), findsOneWidget);
     });
@@ -374,20 +386,20 @@ void main() {
       await pumpApp(tester, home: const ShoppingBagScreen());
       await tester.tap(inAppBar(Icons.favorite_border));
       await tester.pumpAndSettle();
-      expect(find.text('WISH LIST'), findsOneWidget);
+      expect(find.text('Wishlist'), findsOneWidget);
       await tester.tap(inAppBar(Icons.shopping_bag_outlined));
       await tester.pumpAndSettle();
-      expect(find.text('SHOPPING BAG'), findsOneWidget);
+      expect(find.text('Bag'), findsOneWidget);
       expect(openScreens(), 1);
 
       await tester.pumpWidget(const SizedBox());
       await pumpApp(tester, home: const WishlistScreen());
       await tester.tap(inAppBar(Icons.shopping_bag_outlined));
       await tester.pumpAndSettle();
-      expect(find.text('SHOPPING BAG'), findsOneWidget);
+      expect(find.text('Bag'), findsOneWidget);
       await tester.tap(inAppBar(Icons.favorite_border));
       await tester.pumpAndSettle();
-      expect(find.text('WISH LIST'), findsOneWidget);
+      expect(find.text('Wishlist'), findsOneWidget);
       expect(openScreens(), 1);
     });
 
@@ -415,9 +427,9 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('ADD TO BAG'));
+      await tester.tap(find.text('Add to bag'));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(AppButton, 'ADD TO BAG'));
+      await tester.tap(find.widgetWithText(AppButton, 'Add to bag'));
       await tester.pumpAndSettle();
       final goToBag = tester.widget<SnackBarAction>(
         find.byType(SnackBarAction),

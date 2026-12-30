@@ -19,8 +19,8 @@ void main() {
     );
 
     expect(find.text('ClothesDev'), findsOneWidget);
-    expect(find.text('CURATED FASHION & LIFESTYLE'), findsOneWidget);
-    expect(find.text('LOADING COLLECTION'), findsOneWidget);
+    expect(find.text('Fashion & lifestyle'), findsOneWidget);
+    expect(find.text('Loading'), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.byType(FractionallySizedBox), findsWidgets);

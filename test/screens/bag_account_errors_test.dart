@@ -121,12 +121,12 @@ void main() {
     final fields = find.byType(TextFormField);
     await tester.enterText(fields.at(0), 'newpass123');
     await tester.enterText(fields.at(1), 'different1');
-    await tester.tap(find.text('SAVE PASSWORD'));
+    await tester.tap(find.text('Save password'));
     await tester.pumpAndSettle();
     expect(harness.authRepo.newPassword, isNull);
 
     await tester.enterText(fields.at(1), 'newpass123');
-    await tester.tap(find.text('SAVE PASSWORD'));
+    await tester.tap(find.text('Save password'));
     await tester.pumpAndSettle();
     expect(harness.authRepo.newPassword, 'newpass123');
     expect(find.byType(NewPasswordScreen), findsNothing);
@@ -167,10 +167,10 @@ void main() {
     harness.catalogRepo
       ..failProducts = false
       ..hasNextPage = false;
-    await tester.tap(find.text('RETRY'));
+    await tester.tap(find.text('Retry'));
     await tester.pumpAndSettle();
     expect(harness.catalogRepo.productRequests, before + 2);
-    expect(find.text('RETRY'), findsNothing);
+    expect(find.text('Retry'), findsNothing);
   });
 
   testWidgets('an order that fails to refresh says it may be old', (
@@ -202,7 +202,7 @@ void main() {
     expect(find.textContaining('may be out of date'), findsOneWidget);
 
     harness.orderRepo.failDetail = false;
-    await tester.tap(find.text('RETRY'));
+    await tester.tap(find.text('Retry'));
     await tester.pumpAndSettle();
     expect(find.textContaining('may be out of date'), findsNothing);
   });
@@ -218,9 +218,9 @@ void main() {
     await _pump(tester, harness, const MainNavScreen());
     await tester.tap(find.byTooltip('Wishlist'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('SELECT ALL'));
+    await tester.tap(find.text('Select all'));
     await tester.pump();
-    await tester.tap(find.text('ADD (1) TO BAG'));
+    await tester.tap(find.text('Add (1) to bag'));
     await tester.pumpAndSettle();
     expect(find.text(ApiException.connectionMessage), findsOneWidget);
     expect(find.textContaining('out of stock'), findsNothing);

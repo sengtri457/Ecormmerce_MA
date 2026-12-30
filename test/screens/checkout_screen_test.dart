@@ -247,15 +247,15 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(checkoutRepo.previewCalls, 1);
-    expect(find.text('ORDER SUMMARY'), findsOneWidget);
+    expect(find.text('Order summary'), findsOneWidget);
     expect(find.text('Dec 22, 2026'), findsOneWidget);
     expect(find.textContaining('Refund window: 7 days'), findsOneWidget);
     expect(find.text('Promo (VIP10)'), findsOneWidget);
-    expect(find.text('PLACE ORDER • \$108'), findsOneWidget);
+    expect(find.text('Place order · \$108.00'), findsOneWidget);
 
     // First attempt returns 409 Conflict
-    await tester.ensureVisible(find.text('PLACE ORDER • \$108'));
-    await tester.tap(find.text('PLACE ORDER • \$108'));
+    await tester.ensureVisible(find.text('Place order · \$108.00'));
+    await tester.tap(find.text('Place order · \$108.00'));
     await tester.pumpAndSettle();
 
     expect(
@@ -270,8 +270,8 @@ void main() {
     ).hideCurrentSnackBar();
     await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.text('PLACE ORDER • \$108'));
-    await tester.tap(find.text('PLACE ORDER • \$108'));
+    await tester.ensureVisible(find.text('Place order · \$108.00'));
+    await tester.tap(find.text('Place order · \$108.00'));
     await tester.pumpAndSettle();
 
     expect(checkoutRepo.placedKeys, hasLength(2));

@@ -66,6 +66,10 @@ class RecommendedProductItem {
     required this.strategy,
   });
 
+  /// Empty when the reason only repeats the [heading] above the products.
+  String reasonUnder(String heading) =>
+      reason.toLowerCase() == heading.toLowerCase() ? '' : reason;
+
   factory RecommendedProductItem.fromJson(Map<String, dynamic> json) {
     final rawProduct = json['product'];
     if (rawProduct is! Map) {

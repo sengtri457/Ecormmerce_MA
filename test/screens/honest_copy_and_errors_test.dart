@@ -63,10 +63,10 @@ Future<void> _pumpAccordion(WidgetTester tester, Product product) async {
     ),
   );
   for (final title in [
-    'THE DETAIL',
-    'SIZE & FIT',
-    'DELIVERY & RETURNS',
-    'CUSTOMER CARE',
+    'Details',
+    'Size & fit',
+    'Delivery & returns',
+    'Customer care',
   ]) {
     if (find.text(title).evaluate().isEmpty) continue;
     await tester.tap(find.text(title));
@@ -99,7 +99,7 @@ void main() {
   ) async {
     await _pumpAccordion(tester, _product());
 
-    expect(find.text('THE DETAIL'), findsNothing);
+    expect(find.text('Details'), findsNothing);
     for (final claim in [
       'Virgin Wool',
       'dry clean',
@@ -111,14 +111,14 @@ void main() {
     ]) {
       expect(find.textContaining(claim), findsNothing, reason: claim);
     }
-    expect(find.text('CUSTOMER CARE'), findsOneWidget);
+    expect(find.text('Customer care'), findsOneWidget);
   });
 
   testWidgets('the material and care from the product are shown', (
     tester,
   ) async {
     await _pumpAccordion(tester, _product(material: 'Calfskin'));
-    expect(find.text('• Material: Calfskin'), findsOneWidget);
+    expect(find.text('Material: Calfskin'), findsOneWidget);
     expect(find.textContaining('Care:'), findsNothing);
   });
 
@@ -128,7 +128,7 @@ void main() {
       expect(slides, isNotEmpty, reason: department.name);
       for (final s in slides) {
         expect(
-          '${s.tag} ${s.title} ${s.subtitle} ${s.cta} ${s.category}',
+          '${s.title} ${s.subtitle} ${s.cta} ${s.category}',
           isNot(matches(RegExp(r'%|\bsale\b|\boff\b', caseSensitive: false))),
         );
       }
@@ -143,14 +143,14 @@ void main() {
     await _pumpScreen(tester, harness, RefundRequestScreen(order: _paidOrder));
 
     expect(find.text('Server error'), findsOneWidget);
-    expect(find.text('SUBMIT REFUND REQUEST'), findsNothing);
+    expect(find.text('Submit refund request'), findsNothing);
 
     harness.refundRepo.failLoad = false;
-    await tester.tap(find.text('RETRY'));
+    await tester.tap(find.text('Retry'));
     await tester.pumpAndSettle();
 
     expect(find.text('Server error'), findsNothing);
-    expect(find.text('SUBMIT REFUND REQUEST'), findsOneWidget);
+    expect(find.text('Submit refund request'), findsOneWidget);
   });
 
   testWidgets('reviews that fail to load are not called missing', (
@@ -164,15 +164,17 @@ void main() {
       ProductDetailScreen(product: _product()),
     );
 
-    expect(find.textContaining('No client reviews yet'), findsNothing);
+    expect(find.textContaining('No reviews yet'), findsNothing);
     expect(find.text('Unable to load reviews.'), findsOneWidget);
 
     harness.reviewRepo.failLoad = false;
-    await tester.ensureVisible(find.text('RETRY'));
-    await tester.tap(find.text('RETRY'));
+    await tester.ensureVisible(find.text('Retry'));
+    await tester.tap(find.text('Retry'));
     await tester.pumpAndSettle();
 
     expect(find.text('Unable to load reviews.'), findsNothing);
-    expect(find.textContaining('No client reviews yet'), findsOneWidget);
+    expect(find.textContaining('No reviews yet'), findsOneWidget);
+    // A score with nobody behind it.
+    expect(find.byIcon(Icons.star_rounded), findsNothing);
   });
 }

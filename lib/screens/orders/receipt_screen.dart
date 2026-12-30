@@ -82,14 +82,7 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
           tooltip: 'Back',
           onPressed: () => Navigator.maybePop(context),
         ),
-        title: Text(
-          'RECEIPT',
-          style: AppTypography.headingSmall.copyWith(
-            letterSpacing: 1.6,
-            fontWeight: FontWeight.w700,
-            fontSize: 15,
-          ),
-        ),
+        title: const Text('Receipt'),
       ),
       body: OrderPageBody(
         children: [
@@ -101,7 +94,7 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(settings.storeName, style: AppTypography.titleLarge),
+                  Text(settings.storeName, style: AppTypography.displayMedium),
                   const SizedBox(height: 4),
                   Text(settings.supportEmail, style: AppTypography.bodySmall),
                   Text(settings.supportPhone, style: AppTypography.bodySmall),
@@ -147,7 +140,7 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
       bottomNavigationBar: StickyBottomBar(
         children: [
           AppButton(
-            text: 'SAVE AS IMAGE',
+            text: 'Save as image',
             isLoading: _isSaving,
             onPressed: _save,
           ),

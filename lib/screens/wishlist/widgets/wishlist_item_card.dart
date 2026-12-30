@@ -48,7 +48,7 @@ class WishlistItemCard extends StatelessWidget {
       onGoToBag: onGoToBag,
       addToBagOnConfirm: false,
       requireInStock: addToBag,
-      confirmButtonText: addToBag ? 'ADD TO BAG' : 'SELECT SIZE',
+      confirmButtonText: addToBag ? 'Add to bag' : 'Select size',
     );
     if (result != null) {
       onVariantSelected?.call(result);
@@ -66,7 +66,7 @@ class WishlistItemCard extends StatelessWidget {
     final hasMultipleColors = item.availableColors.length > 1;
     final needsChoice = item.hasOptions && selectedVariant == null;
     final pickerLabel = needsChoice
-        ? (hasMultipleColors ? 'CHOOSE COLOR & SIZE' : 'CHOOSE SIZE')
+        ? (hasMultipleColors ? 'Choose color & size' : 'Choose size')
         : _buildVariantLabel(effectiveVariant, hasMultipleColors);
 
     return Dismissible(
@@ -160,13 +160,8 @@ class WishlistItemCard extends StatelessWidget {
                           children: [
                             Expanded(
                               child: Text(
-                                item.brand.toUpperCase(),
-                                style: AppTypography.badge.copyWith(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 1.0,
-                                  color: AppColors.textSecondary,
-                                ),
+                                item.title,
+                                style: AppTypography.headingSmall,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -176,15 +171,9 @@ class WishlistItemCard extends StatelessWidget {
                               const SizedBox(width: 24, height: 24),
                           ],
                         ),
-                        const SizedBox(height: 3),
-
                         Text(
-                          item.title,
-                          style: AppTypography.headingSmall.copyWith(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.textPrimary,
-                          ),
+                          item.brand,
+                          style: AppTypography.bodySmall,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -197,17 +186,12 @@ class WishlistItemCard extends StatelessWidget {
                           children: [
                             Text(
                               effectivePrice.toCurrency(),
-                              style: AppTypography.headingSmall.copyWith(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.textPrimary,
-                              ),
+                              style: AppTypography.price(fontSize: 16),
                             ),
                             if (item.originalPrice > effectivePrice) ...[
                               Text(
                                 item.originalPrice.toCurrency(),
                                 style: AppTypography.bodySmall.copyWith(
-                                  fontSize: 12,
                                   decoration: TextDecoration.lineThrough,
                                   color: AppColors.placeholder,
                                 ),
@@ -225,8 +209,6 @@ class WishlistItemCard extends StatelessWidget {
                                   child: Text(
                                     '-${item.discountPercent}%',
                                     style: AppTypography.badge.copyWith(
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w700,
                                       color: AppColors.saleRed,
                                     ),
                                   ),
@@ -258,12 +240,10 @@ class WishlistItemCard extends StatelessWidget {
                             ),
                             child: Text(
                               isVariantOutOfStock
-                                  ? 'OUT OF STOCK'
-                                  : 'ONLY ${effectiveVariant!.stockQuantity} LEFT',
-                              style: AppTypography.badge.copyWith(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 0.6,
+                                  ? 'Out of stock'
+                                  : 'Only ${effectiveVariant!.stockQuantity} left',
+                              style: AppTypography.bodySmall.copyWith(
+                                fontWeight: FontWeight.w600,
                                 color: isVariantOutOfStock
                                     ? AppColors.alertRed
                                     : AppColors.terracotta,
@@ -315,13 +295,11 @@ class WishlistItemCard extends StatelessWidget {
                                               pickerLabel,
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
-                                              style: AppTypography.badge
+                                              style: AppTypography.bodySmall
                                                   .copyWith(
-                                                    fontSize: 11,
-                                                    fontWeight: FontWeight.w700,
+                                                    fontWeight: FontWeight.w600,
                                                     color:
                                                         AppColors.textPrimary,
-                                                    letterSpacing: 0.5,
                                                   ),
                                             ),
                                           ),
@@ -380,17 +358,16 @@ class WishlistItemCard extends StatelessWidget {
                                         const SizedBox(width: 5),
                                         Flexible(
                                           child: Text(
-                                            'ADD TO BAG',
+                                            'Add to bag',
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
-                                            style: AppTypography.badge.copyWith(
-                                              fontSize: 10,
-                                              fontWeight: FontWeight.w700,
-                                              color: isVariantOutOfStock
-                                                  ? AppColors.placeholder
-                                                  : AppColors.white,
-                                              letterSpacing: 0.8,
-                                            ),
+                                            style: AppTypography.bodySmall
+                                                .copyWith(
+                                                  fontWeight: FontWeight.w600,
+                                                  color: isVariantOutOfStock
+                                                      ? AppColors.placeholder
+                                                      : AppColors.white,
+                                                ),
                                           ),
                                         ),
                                       ],
@@ -437,15 +414,15 @@ class WishlistItemCard extends StatelessWidget {
   ) {
     if (effectiveVariant != null) {
       if (hasMultipleColors && effectiveVariant.colorName.isNotEmpty) {
-        return '${effectiveVariant.colorName.toUpperCase()} · ${effectiveVariant.size}';
+        return '${effectiveVariant.colorName}, size ${effectiveVariant.size}';
       }
       if (effectiveVariant.size.isNotEmpty) {
-        return 'SIZE: ${effectiveVariant.size}';
+        return 'Size ${effectiveVariant.size}';
       }
     }
     if (item.availableSizes.isNotEmpty) {
-      return 'SIZE: ${item.availableSizes.first}';
+      return 'Size ${item.availableSizes.first}';
     }
-    return 'SIZE';
+    return 'Size';
   }
 }

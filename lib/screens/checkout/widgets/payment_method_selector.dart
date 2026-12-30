@@ -100,7 +100,7 @@ class PaymentMethodSelector extends StatelessWidget {
 
   Widget _title(PaymentMethod method, Color color) => Text(
     method.label,
-    style: AppTypography.headingSmall.copyWith(fontSize: 13, color: color),
+    style: AppTypography.headingSmall.copyWith(color: color),
   );
 
   Widget _description(String text) => Text(

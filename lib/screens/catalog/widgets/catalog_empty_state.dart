@@ -47,7 +47,7 @@ class CatalogEmptyState extends StatelessWidget {
                 if (canReset) ...[
                   const SizedBox(height: 20),
                   AppButton.outlined(
-                    text: 'RESET FILTERS',
+                    text: 'Reset filters',
                     width: 200,
                     onPressed: onResetFilters,
                   ),

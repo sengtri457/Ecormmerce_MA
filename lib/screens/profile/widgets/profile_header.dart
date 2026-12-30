@@ -53,16 +53,19 @@ class ProfileHeader extends StatelessWidget {
     );
   }
 
+  /// The backend sends tiers in capitals, like GOLD.
+  static String _sentenceCase(String text) =>
+      text[0].toUpperCase() + text.substring(1).toLowerCase();
+
   @override
   Widget build(BuildContext context) {
-    final displayName =
-        (profile != null && profile!.fullName.trim().isNotEmpty)
+    final displayName = (profile != null && profile!.fullName.trim().isNotEmpty)
         ? profile!.fullName.trim()
         : 'Member';
     final displayEmail = profile?.email.trim() ?? '';
     final displayTier = (profile != null && profile!.tier.trim().isNotEmpty)
-        ? profile!.tier.trim().toUpperCase()
-        : 'MEMBER';
+        ? _sentenceCase(profile!.tier.trim())
+        : 'Member';
 
     final resolvedOrders = ordersCount ?? profile?.ordersCount ?? 0;
     final resolvedWishlist = wishlistCount ?? profile?.wishlistCount ?? 0;
@@ -80,7 +83,7 @@ class ProfileHeader extends StatelessWidget {
           Center(
             child: Semantics(
               button: onEditTap != null,
-              label: 'Edit Profile',
+              label: 'Edit profile',
               child: GestureDetector(
                 onTap: onEditTap,
                 child: Stack(
@@ -131,9 +134,9 @@ class ProfileHeader extends StatelessWidget {
             ),
             child: Text(
               displayTier,
-              style: AppTypography.badge.copyWith(
-                letterSpacing: 1.0,
+              style: AppTypography.bodySmall.copyWith(
                 color: AppColors.textPrimary,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),
@@ -141,12 +144,12 @@ class ProfileHeader extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              _statItem('ORDERS', '$resolvedOrders', onTap: onOrdersTap),
+              _statItem('Orders', '$resolvedOrders', onTap: onOrdersTap),
               Container(height: 30, width: 1, color: AppColors.border),
-              _statItem('WISHLIST', '$resolvedWishlist', onTap: onWishlistTap),
+              _statItem('Wishlist', '$resolvedWishlist', onTap: onWishlistTap),
               Container(height: 30, width: 1, color: AppColors.border),
               _statItem(
-                'ADDRESSES',
+                'Addresses',
                 '$resolvedAddresses',
                 onTap: onAddressesTap,
               ),
@@ -162,20 +165,16 @@ class ProfileHeader extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Column(
         children: [
-          Text(
-            value,
-            style: AppTypography.headingMedium.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-          ),
+          Text(value, style: AppTypography.headingMedium),
           const SizedBox(height: 2),
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
               label,
               maxLines: 1,
-              style: AppTypography.badge.copyWith(
+              style: AppTypography.bodySmall.copyWith(
                 color: AppColors.textSecondary,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),

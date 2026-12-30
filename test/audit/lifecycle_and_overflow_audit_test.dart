@@ -356,11 +356,11 @@ void main() {
             await tester.pump(const Duration(milliseconds: 50));
 
             for (final tab in const [
-              'WOMEN',
-              'MEN',
-              'KIDS',
-              'ACCESSORY',
-              'HOME',
+              'Women',
+              'Men',
+              'Kids',
+              'Accessories',
+              'Home',
             ]) {
               final label = find.descendant(
                 of: find.byType(DepartmentTabBar),
@@ -512,7 +512,7 @@ void main() {
             size: size,
             textScale: scale,
           );
-          expect(find.text('RESET FILTERS'), findsOneWidget);
+          expect(find.text('Reset filters'), findsOneWidget);
           await tester.pumpWidget(const SizedBox.shrink());
           await tester.pump();
           expect(emptyErrors, isEmpty, reason: emptyErrors.join('\n'));

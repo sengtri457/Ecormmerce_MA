@@ -15,8 +15,6 @@ class AppButton extends StatelessWidget {
   final double height;
   final double borderRadius;
   final Color? borderColor;
-  final bool uppercase;
-  final double? fontSize;
 
   /// Shows [successText] in green for as long as it is true.
   final bool isSuccess;
@@ -33,10 +31,8 @@ class AppButton extends StatelessWidget {
     this.height = 52.0,
     this.borderRadius = AppRadius.capsule,
     this.borderColor,
-    this.uppercase = true,
-    this.fontSize,
     this.isSuccess = false,
-    this.successText = 'ADDED ✓',
+    this.successText = 'Added to bag',
   });
 
   factory AppButton.outlined({
@@ -47,7 +43,6 @@ class AppButton extends StatelessWidget {
     double height = 46.0,
     double borderRadius = AppRadius.control,
     Color? borderColor,
-    bool uppercase = true,
     Widget? icon,
     bool isLoading = false,
   }) {
@@ -60,7 +55,6 @@ class AppButton extends StatelessWidget {
       height: height,
       borderRadius: borderRadius,
       borderColor: borderColor,
-      uppercase: uppercase,
       icon: icon,
       isLoading: isLoading,
     );
@@ -110,7 +104,6 @@ class AppButton extends StatelessWidget {
     }
 
     final label = isSuccess ? successText : text;
-    final displayText = uppercase ? label.toUpperCase() : label;
 
     return SizedBox(
       width: width ?? double.infinity,
@@ -158,13 +151,12 @@ class AppButton extends StatelessWidget {
                           const SizedBox(width: AppSpacing.sm),
                         ],
                         Text(
-                          displayText,
-                          style: AppTypography.button.copyWith(
-                            color: textColor,
-                            fontSize: fontSize ?? (uppercase ? 13 : 14),
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: uppercase ? 1.2 : 0.4,
-                          ),
+                          label,
+                          style:
+                              (height < 48
+                                      ? AppTypography.headingSmall
+                                      : AppTypography.button)
+                                  .copyWith(color: textColor),
                         ),
                       ],
                     ),

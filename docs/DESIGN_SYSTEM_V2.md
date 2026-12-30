@@ -8,7 +8,7 @@
 
 ---
 
-> **Brand update:** the shop is **ClothesDev**, and the colours follow its logo (reddish-brown and black). The neutral colours are back to white, grey and black, and the open tab in the nav bar is `activeNav` `#864433`. Where text below still says "alabaster" or "obsidian", the values in `lib/helpers/app_colors.dart` win.
+> **Brand update:** the shop is **ClothesDev**, and the colours follow its logo (reddish-brown and black). The neutral colours are back to white, grey and black, and the open tab in the nav bar is `activeNav` `#864433`. Sections 3 and 6 describe the current type, cards and bars. Where other text still says "alabaster", "obsidian" or "serif", the code in `lib/helpers/` wins.
 
 ## 1. Overview & Brand Positioning
 
@@ -28,11 +28,11 @@ Design System v2 elevates that functional baseline into a cohesive **Quiet Luxur
 
 | Reference App | Aesthetic / Domain | Patterns Adopted in `ecormmerce_ma` |
 | --- | --- | --- |
-| **COS / Massimo Dutti** | Quiet Luxury Minimalist Editorial | Warm alabaster canvas (`#FFFFFF`), full-bleed `4:5` Home hero with collapsing translucent top bar, serif Title Case headings, sleek docked frosted bottom navigation, generous vertical rhythm |
+| **COS / Massimo Dutti** | Quiet Luxury Minimalist Editorial | Warm alabaster canvas (`#FFFFFF`), full-bleed `4:5` Home hero with collapsing translucent top bar, sentence case headings, sleek docked frosted bottom navigation, generous vertical rhythm |
 | **FARFETCH / SSENSE** | Multi-Brand Luxury Boutique | Borderless `3:4` studio-tinted product cards (`#F5F5F5`) with color swatch preview dots, brand-first eyebrow hierarchy, full-bleed PDP gallery with Hero zoom |
 | **ZARA / H&M Studio** | Lookbook & Fast Visual Discovery | Asymmetric 2-column editorial bento category grid, 2-tap Quick-Add (`+`) directly from product grids opening `SizePickerBottomSheet`, recent + trending search discovery overlay |
 | **Apple Store / Shop (Shopify)** | Frictionless Checkout & Fulfillment | 3-step checkout progress indicator, collapsible Order Items thumbnail strip, accordion Promo/Notes disclosures, smooth animated free-shipping progress bar, tactile KHQR/COD status cards |
-| **Nike / Lululemon** | Tactile Mobile Micro-Interactions | Surface-scoped `Hero` transitions (Grid → PDP), spring heart-bounce on Wishlist toggle, `"ADD TO BAG"` → `"ADDED ✓"` button confirmation state, tap-active-tab scroll-to-top |
+| **Nike / Lululemon** | Tactile Mobile Micro-Interactions | Surface-scoped `Hero` transitions (Grid → PDP), spring heart-bounce on Wishlist toggle, `"Add to bag"` → `"Added to bag"` button confirmation state, tap-active-tab scroll-to-top |
 
 ---
 
@@ -77,7 +77,7 @@ All tokens target `lib/helpers/app_colors.dart` and the new semantic theme exten
 | `terracotta` / `activeNav` | `#864433` | Signature accent (low-stock urgent tag, active nav indicator dot, splash progress bar); never heavy full-width blocks |
 | `saleRed` | `#B43B2A` | Standardized across **all** discount pills (`ProductCard`, `ProductGalleryCarousel`, `WishlistItemCard`), active discount rows, and inactive nav badges |
 | `alertRed` | `#C62828` | Strictly destructive actions and error messages (validation errors, out-of-stock, cancel/log-out) |
-| `success` | `#1F6F4A` | Confirmed payment, free-shipping unlocked, `"ADDED ✓"` accent |
+| `success` | `#1F6F4A` | Confirmed payment, free-shipping unlocked, `"Added to bag"` accent |
 | `starGold` | `#E5A93C` | Filled rating stars |
 | `starUnrated` | `#D1D5DB` | Unfilled rating stars |
 | `googleBlue` | `#4285F4` | Reserved for Google branding if social auth is reintroduced |
@@ -86,7 +86,7 @@ All tokens target `lib/helpers/app_colors.dart` and the new semantic theme exten
 
 | Token | Value | Role |
 | --- | --- | --- |
-| `photoScrim` | `LinearGradient(topCenter → bottomCenter, [0x26000000, 0x8C000000, 0xCC000000], stops: [0, 0.4, 1])` | Ensures white editorial copy remains legible over photography |
+| `photoScrim` | `LinearGradient(topCenter → bottomCenter, [0x26000000, 0x8C000000, 0x99000000], stops: [0, 0.4, 1])` | Keeps white text readable on photos. The text sits below the second stop |
 
 ### 2.2 Editorial Department Promo Banner Palette
 
@@ -142,47 +142,33 @@ Active nav pill (`activeNav` `#864433`, solid):
 | Active count badge (`AppColors.black` on `AppColors.white`) | `21.00:1` | PASS AAA |
 
 > **Opacity floor invariant:** Never drop text-bearing glass opacity below `0.80`. At `alpha = 0.72` over dark photography (`#B8B8B8`), `textSecondary` (`#52525B`) drops to `3.90:1` (FAIL AA), `textMuted` (`#595959`) drops to `3.53:1`, and `terracotta` (`#864433`) drops to `3.67:1`. Even at `alpha = 0.78`, `textMuted` (`4.14:1`) and `terracotta` (`4.30:1`) fail AA over `#000000`. Lock frosted text-bearing chrome to **`alpha = 0.82`**.
+>
+> Glass that holds only a black icon over a photo (the product page's round buttons) uses `AtelierGlassSurface.iconOpacity` (`0.60`), which keeps the icon above `3:1` over black. The filled heart is black there too, because red is too faint.
 
 ---
 
-## 3. 2-Font Typography System (`Playfair Display` + `Inter`)
+## 3. Typography (`Instrument Sans`)
 
-### 3.1 Font Pairing & Asset Rules
+One family carries the whole app: titles, labels, body text and prices. It is declared in `pubspec.yaml` from `assets/google_fonts/` with the three weights the app uses, `w400`, `w500` and `w600`. A weight without its file is drawn as a thickened regular, and `test/core/app_fonts_test.dart` fails if a style asks for one.
 
-Consolidate from 3 families (`Playfair Display`, `Poppins`, `Inter`) to **2 families**:
-- **`Playfair Display`** — editorial display headlines, section titles, lookbook titles, and PDP product titles.
-- **`Inter`** — all UI labels, navigation, body copy, metadata, buttons, badges, and numeric prices.
-- **Remove `Poppins`** from `AppTypography` (and delete `assets/google_fonts/Poppins-SemiBold.ttf` + `OFL-Poppins.txt` during implementation).
+| Style | Size | Weight | Usage |
+| --- | --- | --- | --- |
+| `displayLarge` | 28 | `w600` | Hero title, Sign in title |
+| `displayMedium` | 22 | `w600` | Home sections, product name on its page |
+| `displaySmall` | 18 | `w600` | Empty states, tiles on photos |
+| `headingMedium` | 16 | `w600` | Screen titles (set once in the app theme), section headings |
+| `headingSmall` | 14 | `w600` | Product names on cards, row titles, small buttons |
+| `bodyLarge` / `bodyMedium` / `bodySmall` | 16 / 14 / 12 | `w400` | Text, form values, captions |
+| `price()` | 14 (16 in lists, 18 for totals) | `w600` | Every amount, with tabular figures |
+| `formLabel` | 14 | `w500` | Labels above fields |
+| `button` | 16 | `w600` | Main buttons |
+| `badge` | 11 | `w600` | Tags, count badges and nav labels only |
 
-> **Bundled font constraint (`test/core/app_fonts_test.dart`):** Fonts are declared under `fonts:` in `pubspec.yaml`, one entry per weight, from `assets/google_fonts/`. A weight without its file is drawn as a thickened regular. Currently bundled weights:
-> - `PlayfairDisplay-Bold.ttf` (`w700`)
-> - `Inter-Regular.ttf` (`w400`), `Inter-Medium.ttf` (`w500`), `Inter-SemiBold.ttf` (`w600`), `Inter-Bold.ttf` (`w700`)
->
-> Keep all `Playfair Display` styles at `w700` to reuse the bundled asset directly. If a `w600` or `w500` serif weight is ever desired, bundle the matching `.ttf` file and update `OFL-PlayfairDisplay.txt` in the same change.
-
-### 3.2 Type Scale & Casing Rules
-
-| Style Token | Family | Size | Weight | Line Height | Tracking | Casing | Usage |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| `displayLarge` | Playfair Display | `30` | `w700` | `1.15` | `-0.4` | Title Case | Hero banner title, Sign In / Sign Up title, Order Placed headline |
-| `displayMedium` | Playfair Display | `24` | `w700` | `1.20` | `-0.2` | Title Case | Editorial section titles, PDP product title, Lookbook titles |
-| `displaySmall` | Playfair Display | `20` | `w700` | `1.25` | `-0.1` | Title Case | Empty states, sub-screen editorial titles |
-| `headingLarge` | Inter | `18` | `w600` | `1.25` | `-0.2` | Title / Sentence | Screen headers, checkout totals |
-| `headingMedium` | Inter | `15` | `w600` | `1.30` | `0.0` | Title / Sentence | Card headers, modal sheet titles |
-| `headingSmall` | Inter | `13` | `w600` | `1.35` | `0.0` | Title / Sentence | Product card names, list row titles |
-| `bodyLarge` | Inter | `15` | `w400` | `1.50` | `0.0` | Sentence | Long-form descriptions, policy text |
-| `bodyMedium` | Inter | `14` | `w400` | `1.45` | `0.0` | Sentence | Form inputs, order details, secondary copy |
-| `bodySmall` | Inter | `12` | `w400` | `1.35` | `0.0` | Sentence | Captions, metadata, SKUs, timestamps |
-| `price` | Inter | `14` (`18` on PDP) | `w700` | `1.20` | `0.0` | Numeric | All prices, totals, discounts — **must** include `fontFeatures: [FontFeature.tabularFigures()]` |
-| `formLabel` | Inter | `11` | `w700` | `1.20` | `+1.0` | **UPPERCASE** | Input headers, eyebrow section tags, brand labels |
-| `button` | Inter | `13` | `w600` | `1.20` | `+1.2` | **UPPERCASE** | Primary/secondary CTA buttons |
-| `badge` | Inter | `10` | `w600` | `1.15` | `+0.5` | **UPPERCASE** | Status pills, discount tags, bottom-nav labels |
-
-### 3.3 Casing Discipline
-
-- **Never** use `w800`/`w900` ALL-CAPS for product names or long section headings — this creates visual shouting and reduces scannability.
-- Reserve **UPPERCASE + wide tracking** strictly for micro-labels (`10–11px` eyebrows, brand names, form labels) and CTA buttons.
-- **Never** render legible UI copy smaller than `10px`.
+- Pick a style by its role. Change its color or weight with `copyWith`, not its size or letter spacing.
+- Write in sentence case ("Add to bag"). No capitals for emphasis, and no small label above a heading.
+- Use an icon, not a text symbol such as an arrow or a tick.
+- One word for one thing: Wishlist, Bag, Accessories, Subtotal, Shipping, Total.
+- Prices always show cents (`$120.00`), through `CurrencyHelper`.
 
 ---
 
@@ -211,7 +197,7 @@ Harmonizes sharp v2 editorial geometry into a tactile **Soft Luxury × Liquid Gl
 | `micro` | `6.0` | Discount/`NEW` micro-pills, checkboxes, progress tracks |
 | `control` (`sm`) | `12.0` | Text inputs, filter/size chips, outlined/secondary buttons |
 | `card` (`md`) | `16.0` | `3:4` product photo frames, bento tiles, summary cards, promo banners |
-| `sheet` (`xl`) | `24.0` | Bottom sheets, dialogs, floating Bag/Wishlist glass dock |
+| `sheet` (`xl`) | `24.0` | Bottom sheets, dialogs |
 | `capsule` | `32.0` | Floating Liquid Glass Navbar, primary pill CTAs, search pill |
 | `circular` | `999.0` | Color swatches, floating circular glass buttons, Quick-Add `+`, indicator dots |
 
@@ -223,10 +209,9 @@ Harmonizes sharp v2 editorial geometry into a tactile **Soft Luxury × Liquid Gl
 - **Strict `BackdropFilter` GPU budget (max 3 live blur layers per viewport):**
   1. **Real `BackdropFilter` (`AtelierGlassSurface`):** Reserved exclusively for static floating chrome:
      - Floating Liquid Glass Bottom Navbar (`sigmaX: 24, sigmaY: 24`, `opacity: 0.82`)
-     - Floating Bag/Wishlist CTA dock (`sigmaX: 20, sigmaY: 20`, `opacity: 0.82`)
-     - Collapsing Home/PDP AppBar (`sigmaX: 16, sigmaY: 16`)
-     - PDP floating circular Back / Share / Heart buttons (`sigmaX: 16, sigmaY: 16`)
-  2. **Lightweight Glass Simulation (`AtelierGlassSurface.lightweight`, NO `BackdropFilter`):** Mandatory for repeating/scrolling grid elements (`ProductCard` heart & Quick-Add `+` discs, horizontal carousel overlay badges). Uses translucent `#FFFFFF` (`alpha: 0.86`) + `1px` specular white border + soft shadow to sustain 60/120fps scrolling on mid-range Android devices.
+     - Notices above the floating Bag button
+     - Product page Back / Share / Heart buttons while they are over the photo (`sigmaX: 16, sigmaY: 16`, `opacity: 0.60`)
+  2. **Lightweight Glass Simulation (`AtelierGlassSurface.lightweight`, NO `BackdropFilter`):** Mandatory for repeating/scrolling grid elements (the `ProductCard` heart disc, carousel overlay badges). Uses translucent `#FFFFFF` (`alpha: 0.86`) + `1px` specular white border + soft shadow to sustain 60/120fps scrolling on mid-range Android devices.
 
 ---
 
@@ -241,7 +226,7 @@ All animations **must** check `MediaQuery.disableAnimationsOf(context)` and coll
 | Tab cross-fade & tap feedback | `150ms` | `Curves.easeOut` | `AnimatedOpacity` / `AnimatedContainer` keeping `IndexedStack` state alive |
 | Chip, underline, indicator dot | `200ms` | `Curves.easeOutCubic` | `AnimatedContainer` |
 | Wishlist heart toggle bounce | `250ms` | `Curves.easeOutBack` | `ScaleTransition` (`1.0 → 1.22 → 1.0`) |
-| Add to Bag confirmation morph | `300ms` (hold `1400ms`) | `Curves.easeOutCubic` | `AnimatedSwitcher` (`"ADD TO BAG"` → `"ADDED ✓"` then reset) |
+| Add to Bag confirmation morph | `300ms` (hold `1400ms`) | `Curves.easeOutCubic` | `AnimatedSwitcher` (`"Add to bag"` → `"Added to bag"` then reset) |
 | Free-shipping progress bar fill | `350ms` | `Curves.easeOutCubic` | `TweenAnimationBuilder<double>` |
 | Shimmer skeleton sweep | `1400ms` repeat | `Curves.linear` | Directional `LinearGradient` transform inside `AppWireframe` (static `0.65` opacity when reduced motion is on) |
 | Grid → PDP `Hero` transition | Platform route default | Platform default | Surface-scoped unique tag: `'hero_${heroScope}_${product.id}'` |
@@ -267,7 +252,7 @@ All animations **must** check `MediaQuery.disableAnimationsOf(context)` and coll
 ### 6.1 `AtelierWordmark` (`lib/widgets/atelier_wordmark.dart`)
 
 - Replaces all `assets/images/logoDevs.png` usages (Splash, Home, Category, Sign In, Sign Up).
-- Displays the hanger mark, brown and black on light headers and white over photos, beside `storeName` (defaulting to `'ClothesDev'`) as written, in `Inter` `w700`, with size presets (`compact` for AppBars, `display` for Splash).
+- Displays the hanger mark, brown and black on light headers and white over photos, beside `storeName` (defaulting to `'ClothesDev'`) as written, in `displayMedium`, with size presets (`compact` for AppBars, `display` for Splash).
 - Accepts an optional `color` so it works cleanly on both translucent dark hero overlays and opaque alabaster headers.
 
 ### 6.2 Floating Liquid Glass Capsule Bottom Navbar (`lib/widgets/glass_nav_bar.dart`)
@@ -281,30 +266,23 @@ Upgrades the v2 docked flat bar back to a true multi-layer **Floating Liquid Gla
   - Vertical sheen gradient (`#FFFFFF` at `0.86` top → `0.78` bottom)
   - `1px` specular white rim (`Colors.white.withValues(alpha: 0.80)`)
   - Soft ambient elevation shadow (`Colors.black.withValues(alpha: 0.08)`, `blurRadius: 24`, `offset: Offset(0, 8)`)
-- **Sliding Active Pill:** `AppColors.activeNav` pill (`borderRadius: 24`) glides smoothly behind the 5 equal slots (`260ms Curves.easeOutCubic`; `Duration.zero` when `disableAnimations`).
+- **Sliding Active Pill:** `AppColors.activeNav` (brown) capsule (`borderRadius: AppRadius.capsule`, like the bar) glides smoothly behind the 5 equal slots (`260ms Curves.easeOutCubic`; `Duration.zero` when `disableAnimations`).
 - **Active / Inactive States:**
-  - Active tab: `AppColors.white` filled icon + `10px` label (`14.55:1`) + `AppColors.white` count badge with `AppColors.black` text (`18.88:1`).
-  - Inactive tabs: `AppColors.textSecondary` (`#52525B`, `>= 5.06:1` even over `#000000` photos) outlined icons + `10px` label + `AppColors.saleRed` (`#B43B2A`) count badge with `AppColors.white` text.
+  - Active tab: `AppColors.white` filled icon + `11px` label (`7.27:1`) + `AppColors.white` count badge with `AppColors.black` text (`21.00:1`).
+  - Inactive tabs: `AppColors.textSecondary` (`#52525B`, `>= 5.06:1` even over `#000000` photos) outlined icons + `11px` label + `AppColors.saleRed` (`#B43B2A`) count badge with `AppColors.white` text.
 - **Behavior:** Unchanged tab order (`Home`, `Category`, `Wishlist`, `Bag`, `Account`), `onReselect(index)` tap-active-tab scroll-to-top, `HapticFeedback.selectionClick()`, explicit `Semantics`, and `>= 44×44` tap targets.
 
 ### 6.3 Editorial `ProductCard` (`lib/widgets/product_card.dart`)
 
-- **Image Frame:** `AspectRatio(3 / 4)` on `AppColors.surfaceSubtle` (`#F5F5F5`) with `AppRadius.md` (`8px`), no border stroke, wrapped in `Hero(tag: heroTag)` when `heroTag != null`.
-- **Overlays:**
-  - Top-left: compact `NEW` (`#000000`) and `-XX%` (`AppColors.saleRed`) pills (`AppRadius.sm`).
-  - Top-right: circular heart button (`44×44` hit target, `32×32` soft frosted disc) with `250ms` spring bounce.
-  - Bottom-right (optional `onQuickAdd`): compact circular `+` button (`44×44` hit target, `30×30` white disc with subtle hairline) opening `SizePickerBottomSheet` directly.
-- **Metadata Stack (below image):**
-  1. **Color swatch dots** (when `product.colors.length > 1`): up to 4 `10px` circles with `1px` `AppColors.borderDark` ring + `"+N"` overflow label.
-  2. **Brand** (`formLabel`, uppercase, `AppColors.textMuted`, 1 line).
-  3. **Title** (`headingSmall`, Title Case, `AppColors.textPrimary`, 1–2 lines).
-  4. **Price row** (`price`, tabular figures; original price struck through in `AppColors.placeholder`).
-  5. Compact star rating (omitted when `reviewCount == 0` so new drops feel uncluttered).
+- **Photo:** `3:4` on `AppColors.surfaceSubtle` with `AppRadius.card`, wrapped in a `Hero` when `heroScope` is set. It carries one tag at most (the discount, else `New`) and the heart.
+- **Below the photo:** name (`headingSmall`), brand (`bodySmall`), then the price with the round `+` beside it (`44×44` hit target), then color dots. The dots come last, so neighbouring names and prices line up whether or not a product has colors.
+- Stars appear only on the product page, and only when there is at least one review.
+- `ProductCard.heightFor` is the height a list must give the card.
 
 ### 6.4 Collapsing `SliverAppBar` (Home & PDP)
 
-- **Home:** Starts translucent over the full-bleed `4:5` hero (white wordmark + search trigger + optional photo scrim), transitioning smoothly on scroll to solid `#FFFFFF` with Obsidian ink and a `1px` `AppColors.border` bottom hairline.
-- **PDP:** Full-bleed `4:5` swipeable gallery inside `SliverAppBar.flexibleSpace` with floating frosted circular Back, Share, and Wishlist Heart buttons, collapsing to a crisp `#FFFFFF` bar showing the short product title.
+- **Home:** Starts translucent over the full-bleed `4:5` hero (white wordmark + photo scrim), transitioning smoothly on scroll to solid `#FFFFFF` with black ink, a search icon and a `1px` `AppColors.border` hairline. The icon waits until then because the search field is on screen before.
+- **PDP:** Full-bleed `4:5` swipeable gallery inside `SliverAppBar.flexibleSpace` with floating frosted circular Back, Share, and Wishlist Heart buttons, collapsing to a white bar with the product name and plain icons without circles.
 
 ### 6.5 Swipeable Multi-Image Lightbox (`_GalleryZoomScreen`)
 
@@ -313,7 +291,7 @@ Upgrades the v2 docked flat bar back to a true multi-layer **Floating Liquid Gla
 
 ### 6.6 Pinned-CTA `FilterBottomSheet`
 
-- Uses `Column` with `Expanded(SingleChildScrollView(...))` for Sort, Price Range, Category, and Size sections, plus a **sticky non-scrolling bottom action bar** (`RESET` outlined + `APPLY FILTERS` primary) resting cleanly inside `SafeArea(top: false)`.
+- Uses `Column` with `Expanded(SingleChildScrollView(...))` for Sort, Price Range, Category, and Size sections, plus a **sticky non-scrolling bottom action bar** (`Reset` outlined + `Apply filters` primary) resting cleanly inside `SafeArea(top: false)`.
 
 ### 6.7 Checkout Progress Header & Collapsible Item Strip
 
@@ -323,5 +301,5 @@ Upgrades the v2 docked flat bar back to a true multi-layer **Floating Liquid Gla
 ### 6.8 `AtelierGlassSurface` & Floating Frosted `StickyBottomBar`
 
 - **`AtelierGlassSurface` (`lib/widgets/atelier_glass_surface.dart`):** Reusable glass container supporting real blur (`blurEnabled: true`, default `blurSigma: 24, opacity: 0.82`) and list-safe simulated glass (`AtelierGlassSurface.lightweight(...)`, `blurEnabled: false, opacity: 0.86`) with vertical sheen gradient, `1px` specular white rim, and ambient shadow.
-- **`StickyBottomBar(floating: true)` (`lib/widgets/sticky_bottom_bar.dart`):** Used on root-tab `ShoppingBagScreen` and `WishlistScreen` inside `MainNavScreen`. Places `SafeArea(top: false)` **outside** `AtelierGlassSurface(borderRadius: AppRadius.sheet, blurSigma: 20, padding: EdgeInsets.fromLTRB(12, 10, 12, 10))` with outer margin `EdgeInsets.fromLTRB(16, 0, 16, 8)` so the bottom inset occupied by the floating navbar stays **100% transparent** (eliminating the solid white skirt behind the glass capsule while keeping `footerRect.bottom <= navRect.top`).
+- **`StickyBottomBar(floating: true)` (`lib/widgets/sticky_bottom_bar.dart`):** The button floats above the nav bar with nothing painted behind it. The Bag tab always shows it; the Wishlist shows it only while items are selected. Notices above the button bring their own `AtelierGlassSurface`, because the items scroll behind them.
 - **`StickyBottomBar(floating: false)` (default):** Used on pushed screens (`CheckoutScreen`, standalone `ShoppingBagScreen(showBackButton: true)`), rendering a docked sheet (`BorderRadius.vertical(top: Radius.circular(AppRadius.sheet))`) cleanly clearing the system gesture bar.

@@ -42,16 +42,6 @@ class EditorialLookbookCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  lookbook.tag,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.badge.copyWith(
-                    color: AppColors.white,
-                    letterSpacing: 2.0,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
                   lookbook.title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
@@ -61,7 +51,7 @@ class EditorialLookbookCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 AppButton(
-                  text: 'VIEW LOOKBOOK',
+                  text: 'View lookbook',
                   variant: AppButtonVariant.secondary,
                   height: 46,
                   onPressed: onViewLookbook,

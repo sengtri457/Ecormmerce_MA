@@ -179,13 +179,13 @@ class _SignInScreenState extends State<SignInScreen> {
                         child: Column(
                           children: [
                             Text(
-                              'Sign In',
+                              'Sign in',
                               style: AppTypography.displayLarge,
                               textAlign: TextAlign.center,
                             ),
                             const SizedBox(height: 8),
                             Text(
-                              'Enter your credentials to continue',
+                              'Welcome back',
                               style: AppTypography.bodyMedium,
                               textAlign: TextAlign.center,
                             ),
@@ -194,7 +194,7 @@ class _SignInScreenState extends State<SignInScreen> {
                         ),
                       ),
                       AppTextField(
-                        label: 'Email Address',
+                        label: 'Email address',
                         hint: 'name@example.com',
                         controller: _emailController,
                         keyboardType: TextInputType.emailAddress,
@@ -236,7 +236,7 @@ class _SignInScreenState extends State<SignInScreen> {
                       ),
                       const SizedBox(height: 32),
                       AppButton(
-                        text: 'SIGN IN',
+                        text: 'Sign in',
                         isLoading: auth.isLoading && !_isGoogleSigningIn,
                         onPressed: auth.isLoading ? null : _handleSignIn,
                       ),
@@ -263,9 +263,9 @@ class _SignInScreenState extends State<SignInScreen> {
                               onTap: _openSignUp,
                               child: MinTapArea(
                                 child: Text(
-                                  'Sign Up',
+                                  'Sign up',
                                   style: AppTypography.bodyMedium.copyWith(
-                                    fontWeight: FontWeight.w700,
+                                    fontWeight: FontWeight.w600,
                                     color: AppColors.black,
                                     decoration: TextDecoration.underline,
                                   ),
@@ -322,7 +322,7 @@ class _ResetPasswordDialogState extends State<_ResetPasswordDialog> {
       content: Form(
         key: _formKey,
         child: AppTextField(
-          label: 'Email Address',
+          label: 'Email address',
           hint: 'name@example.com',
           controller: _emailController,
           keyboardType: TextInputType.emailAddress,
@@ -336,7 +336,7 @@ class _ResetPasswordDialogState extends State<_ResetPasswordDialog> {
         TextButton(
           onPressed: () => Navigator.pop(context),
           child: Text(
-            'CANCEL',
+            'Cancel',
             style: AppTypography.bodySmall.copyWith(
               fontWeight: FontWeight.w600,
               color: AppColors.textSecondary,
@@ -346,7 +346,7 @@ class _ResetPasswordDialogState extends State<_ResetPasswordDialog> {
         TextButton(
           onPressed: _submit,
           child: Text(
-            'SEND LINK',
+            'Send link',
             style: AppTypography.bodySmall.copyWith(
               fontWeight: FontWeight.w600,
               color: AppColors.black,

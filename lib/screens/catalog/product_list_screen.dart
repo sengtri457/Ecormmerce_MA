@@ -36,7 +36,7 @@ class ProductListScreen extends StatefulWidget {
   const ProductListScreen({
     super.key,
     this.categorySlug = 'women',
-    this.categoryTitle = 'Women Collection',
+    this.categoryTitle = 'Women collection',
     this.initialSubcategory,
     this.initialPillar,
     this.initialPriceRange,
@@ -239,10 +239,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
           () => _priceRange = FilterBottomSheet.fullPriceRange,
         ),
       for (final size in _sizeFilters)
-        (
-          'Size $size',
-          () => _sizeFilters = [..._sizeFilters]..remove(size),
-        ),
+        ('Size $size', () => _sizeFilters = [..._sizeFilters]..remove(size)),
       for (final color in _colorFilters)
         (color, () => _colorFilters = [..._colorFilters]..remove(color)),
       if (_inStock) ('In stock', () => _inStock = false),
@@ -278,26 +275,30 @@ class _ProductListScreenState extends State<ProductListScreen> {
         availableCategories: _subcategories.map((s) => s.name).toSet().toList(),
         availableSizes: controller.availableSizes,
         availableColors: controller.availableColors,
-        onApplyWithSort: (
-          price,
-          cat,
-          sizes,
-          sort, {
-          required colors,
-          required inStock,
-        }) => _updateFilters(() {
-          // Names can repeat, so only look the id up when the name changed.
-          if (cat != currentCategory) {
-            _selectedSubcategoryId =
-                _subcategories.where((s) => s.name == cat).firstOrNull?.id ??
-                'all';
-          }
-          _priceRange = price;
-          _sizeFilters = sizes;
-          _colorFilters = colors;
-          _inStock = inStock;
-          _sort = sort;
-        }),
+        onApplyWithSort:
+            (
+              price,
+              cat,
+              sizes,
+              sort, {
+              required colors,
+              required inStock,
+            }) => _updateFilters(() {
+              // Names can repeat, so only look the id up when the name changed.
+              if (cat != currentCategory) {
+                _selectedSubcategoryId =
+                    _subcategories
+                        .where((s) => s.name == cat)
+                        .firstOrNull
+                        ?.id ??
+                    'all';
+              }
+              _priceRange = price;
+              _sizeFilters = sizes;
+              _colorFilters = colors;
+              _inStock = inStock;
+              _sort = sort;
+            }),
       ),
     );
   }
@@ -325,10 +326,9 @@ class _ProductListScreenState extends State<ProductListScreen> {
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          widget.categoryTitle.toUpperCase(),
+          widget.categoryTitle,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: AppTypography.headingSmall.copyWith(letterSpacing: 1.2),
         ),
         centerTitle: true,
       ),
@@ -385,7 +385,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
                             controller.onSearchChanged(value);
                           },
                           decoration: const InputDecoration(
-                            hintText: 'Search collection, designer...',
+                            hintText: 'Search clothes or brands',
                             hintStyle: TextStyle(color: AppColors.placeholder),
                             border: InputBorder.none,
                             isDense: true,
@@ -663,7 +663,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
               const SizedBox(height: 20),
               SizedBox(
                 width: 160,
-                child: AppButton(text: 'RETRY', onPressed: controller.retry),
+                child: AppButton(text: 'Retry', onPressed: controller.retry),
               ),
             ],
           ),

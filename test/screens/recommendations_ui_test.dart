@@ -3,6 +3,7 @@ import 'package:ecormmerce_ma/models/recommendation_models.dart';
 import 'package:ecormmerce_ma/screens/bag/shopping_bag_screen.dart';
 import 'package:ecormmerce_ma/screens/home/home_screen.dart';
 import 'package:ecormmerce_ma/screens/product/product_detail_screen.dart';
+import 'package:ecormmerce_ma/widgets/app_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -35,7 +36,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('For You'), findsOneWidget);
+      expect(find.text('For you'), findsOneWidget);
       expect(harness.recommendationRepo.forYouCalls, 1);
 
       final impressions = harness.recommendationRepo.recordedEvents
@@ -90,8 +91,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('For You'), findsNothing);
-      expect(find.text('Exclusive Offers'), findsOneWidget);
+      expect(find.text('For you'), findsNothing);
+      expect(find.text('Exclusive offers'), findsOneWidget);
     });
   });
 
@@ -121,13 +122,13 @@ void main() {
       expect(deps.recentViewsStore.recentProductIds, contains(product.id));
       expect(harness.recommendationRepo.recordedViews, contains(product.id));
       expect(harness.recommendationRepo.similarCalls, 1);
-      expect(find.text('Style With'), findsOneWidget);
+      expect(find.text('Style with'), findsOneWidget);
       expect(find.text('Cashmere Knit Sweater'), findsOneWidget);
 
       // Add a size to the bag for ADD_TO_BAG attribution
-      await tester.tap(find.textContaining('ADD TO BAG'));
+      await tester.tap(find.textContaining('Add to bag'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('ADD TO BAG'));
+      await tester.tap(find.text('Add to bag'));
       await tester.pumpAndSettle();
 
       expect(
@@ -183,7 +184,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Style With'), findsNothing);
+      expect(find.text('Style with'), findsNothing);
     });
   });
 
@@ -204,7 +205,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('COMPLETE YOUR LOOK'), findsOneWidget);
+      expect(find.text('Complete your look'), findsOneWidget);
       final crossSellCard = find.text('Cashmere Knit Sweater');
       expect(crossSellCard, findsOneWidget);
 
@@ -224,6 +225,40 @@ void main() {
       );
     });
 
+    testWidgets('photos keep one height when only some items have a reason', (
+      tester,
+    ) async {
+      configureViewport(tester);
+      final harness = buildFakeAppHarness(signedIn: true);
+      final deps = harness.dependencies;
+      final products = harness.catalogRepo.products;
+      harness.recommendationRepo.crossSellOverride = [
+        for (final (i, reason) in ['Complete your look', 'Popular'].indexed)
+          RecommendedProductItem(
+            product: products[i],
+            reason: reason,
+            score: 1,
+            strategy: RecommendationStrategy.complementary,
+          ),
+      ];
+      await deps.cartController.addItem(variantId: 'var-101-m', quantity: 1);
+      await tester.pumpWidget(
+        AppScope(
+          dependencies: deps,
+          child: const MaterialApp(home: ShoppingBagScreen()),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Popular'), findsOneWidget);
+      final rail = find.ancestor(
+        of: find.text('Popular'),
+        matching: find.byType(ListView),
+      );
+      final photos = find.descendant(of: rail, matching: find.byType(AppImage));
+      expect(photos, findsNWidgets(2));
+      expect(tester.getSize(photos.at(0)), tester.getSize(photos.at(1)));
+    });
+
     testWidgets('hides COMPLETE YOUR LOOK silently when cross-sell API fails', (
       tester,
     ) async {
@@ -241,7 +276,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('COMPLETE YOUR LOOK'), findsNothing);
+      expect(find.text('Complete your look'), findsNothing);
       expect(find.text('Structured Wool Blazer'), findsWidgets);
     });
   });

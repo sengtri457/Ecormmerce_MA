@@ -224,14 +224,17 @@ class _SizePickerBottomSheetState extends State<SizePickerBottomSheet> {
         return v;
       }
     }
-    return variants.where((v) => v.size.toLowerCase() == currentSize.toLowerCase()).firstOrNull;
+    return variants
+        .where((v) => v.size.toLowerCase() == currentSize.toLowerCase())
+        .firstOrNull;
   }
 
   void _onColorSelected(String colorName) {
     if (colorName.toLowerCase() == _selectedColor.toLowerCase()) return;
     HapticFeedback.selectionClick();
-    final previousSize =
-        _sizes.isNotEmpty ? _sizes[_selectedIndex.clamp(0, _sizes.length - 1)] : null;
+    final previousSize = _sizes.isNotEmpty
+        ? _sizes[_selectedIndex.clamp(0, _sizes.length - 1)]
+        : null;
     final nextSizes = _computeSizesForColor(colorName);
     var nextIndex = 0;
     if (previousSize != null && nextSizes.contains(previousSize)) {
@@ -293,7 +296,7 @@ class _SizePickerBottomSheetState extends State<SizePickerBottomSheet> {
                   persist: false,
                   action: ok && onGoToBag != null
                       ? SnackBarAction(
-                          label: 'GO TO BAG',
+                          label: 'View bag',
                           textColor: AppColors.white,
                           onPressed: onGoToBag,
                         )
@@ -306,10 +309,7 @@ class _SizePickerBottomSheetState extends State<SizePickerBottomSheet> {
     }
 
     widget.onSizeSelected?.call(selectedSize);
-    Navigator.pop(
-      context,
-      widget.returnVariantResult ? result : selectedSize,
-    );
+    Navigator.pop(context, widget.returnVariantResult ? result : selectedSize);
   }
 
   @override
@@ -335,151 +335,144 @@ class _SizePickerBottomSheetState extends State<SizePickerBottomSheet> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-            const SheetHandle(),
-            Stack(
-              alignment: Alignment.center,
-              children: [
-                Align(
-                  alignment: Alignment.center,
-                  child: Text(
-                    _colors.length > 1 ? 'Color & Size' : 'Size',
-                    style: AppTypography.headingMedium.copyWith(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                ),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: IconButton(
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(
-                      minWidth: 44,
-                      minHeight: 44,
-                    ),
-                    alignment: Alignment.centerRight,
-                    tooltip: 'Close',
-                    icon: const Icon(
-                      Icons.close,
-                      size: 22,
-                      color: AppColors.black,
-                    ),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                ),
-              ],
-            ),
-            if (_colors.length > 1) ...[
-              const SizedBox(height: 14),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                alignment: WrapAlignment.center,
-                children: _colors.map((color) {
-                  final isSel =
-                      color.name.toLowerCase() == _selectedColor.toLowerCase();
-                  return ChoiceChip(
-                    label: Text(
-                      color.name,
-                      // A chip measures its label before the web font arrives.
-                      overflow: TextOverflow.visible,
-                      style: AppTypography.badge.copyWith(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        color: isSel ? AppColors.white : AppColors.textPrimary,
-                      ),
-                    ),
-                    selected: isSel,
-                    selectedColor: AppColors.black,
-                    backgroundColor: AppColors.surfaceLight,
-                    side: BorderSide(
-                      color: isSel ? AppColors.black : AppColors.border,
-                    ),
-                    showCheckmark: false,
-                    onSelected: (_) => _onColorSelected(color.name),
-                  );
-                }).toList(),
-              ),
-            ],
-            const SizedBox(height: 20),
-
-            SizedBox(
-              height: 140,
-              child: CupertinoPicker(
-                itemExtent: 44,
-                scrollController: _scrollController,
-                selectionOverlay: Container(
-                  decoration: const BoxDecoration(
-                    border: Border(
-                      top: BorderSide(color: AppColors.border, width: 1.2),
-                      bottom: BorderSide(color: AppColors.border, width: 1.2),
-                    ),
-                  ),
-                ),
-                onSelectedItemChanged: (index) {
-                  // The wheel already does this itself on iOS.
-                  if (defaultTargetPlatform != TargetPlatform.iOS) {
-                    HapticFeedback.selectionClick();
-                  }
-                  setState(() {
-                    _selectedIndex = index;
-                  });
-                },
-                children: List<Widget>.generate(_sizes.length, (idx) {
-                  final size = _sizes[idx];
-                  final isSelected = idx == _selectedIndex;
-                  return Center(
-                    child: Text(
-                      size,
-                      style: AppTypography.headingMedium.copyWith(
-                        fontSize: 18,
-                        fontWeight: isSelected
-                            ? FontWeight.w700
-                            : FontWeight.w400,
-                        color: isSelected
-                            ? AppColors.textPrimary
-                            : AppColors.placeholder,
-                      ),
-                    ),
-                  );
-                }),
-              ),
-            ),
-
-            if (activeVariant != null) ...[
-              const SizedBox(height: 12),
-              Wrap(
-                alignment: WrapAlignment.center,
-                spacing: 10,
-                runSpacing: 4,
-                crossAxisAlignment: WrapCrossAlignment.center,
+              const SheetHandle(),
+              Stack(
+                alignment: Alignment.center,
                 children: [
-                  _buildStockLabel(activeVariant),
-                  if (activeVariant.priceOverride != null)
-                    Text(
-                      activeVariant.priceOverride!.toCurrency(),
-                      style: AppTypography.headingSmall.copyWith(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
-                      ),
+                  Align(
+                    alignment: Alignment.center,
+                    child: Text(
+                      _colors.length > 1 ? 'Color & size' : 'Size',
+                      style: AppTypography.headingMedium,
                     ),
+                  ),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: IconButton(
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(
+                        minWidth: 44,
+                        minHeight: 44,
+                      ),
+                      alignment: Alignment.centerRight,
+                      tooltip: 'Close',
+                      icon: const Icon(
+                        Icons.close,
+                        size: 22,
+                        color: AppColors.black,
+                      ),
+                      onPressed: () => Navigator.pop(context),
+                    ),
+                  ),
                 ],
               ),
-            ],
-            const SizedBox(height: 20),
+              if (_colors.length > 1) ...[
+                const SizedBox(height: 14),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  alignment: WrapAlignment.center,
+                  children: _colors.map((color) {
+                    final isSel =
+                        color.name.toLowerCase() ==
+                        _selectedColor.toLowerCase();
+                    return ChoiceChip(
+                      label: Text(
+                        color.name,
+                        // A chip measures its label before the web font arrives.
+                        overflow: TextOverflow.visible,
+                        style: AppTypography.bodySmall.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: isSel
+                              ? AppColors.white
+                              : AppColors.textPrimary,
+                        ),
+                      ),
+                      selected: isSel,
+                      selectedColor: AppColors.black,
+                      backgroundColor: AppColors.surfaceLight,
+                      side: BorderSide(
+                        color: isSel ? AppColors.black : AppColors.border,
+                      ),
+                      showCheckmark: false,
+                      onSelected: (_) => _onColorSelected(color.name),
+                    );
+                  }).toList(),
+                ),
+              ],
+              const SizedBox(height: 20),
 
-            AppButton(
-              text: isOutOfStockDisabled
-                  ? 'OUT OF STOCK'
-                  : (widget.confirmButtonText ??
-                        (widget.addToBagOnConfirm
-                            ? 'ADD TO BAG'
-                            : 'SELECT SIZE')),
-              variant: AppButtonVariant.primary,
-              onPressed: isOutOfStockDisabled ? null : _handleConfirm,
-            ),
+              SizedBox(
+                height: 140,
+                child: CupertinoPicker(
+                  itemExtent: 44,
+                  scrollController: _scrollController,
+                  selectionOverlay: Container(
+                    decoration: const BoxDecoration(
+                      border: Border(
+                        top: BorderSide(color: AppColors.border, width: 1.2),
+                        bottom: BorderSide(color: AppColors.border, width: 1.2),
+                      ),
+                    ),
+                  ),
+                  onSelectedItemChanged: (index) {
+                    // The wheel already does this itself on iOS.
+                    if (defaultTargetPlatform != TargetPlatform.iOS) {
+                      HapticFeedback.selectionClick();
+                    }
+                    setState(() {
+                      _selectedIndex = index;
+                    });
+                  },
+                  children: List<Widget>.generate(_sizes.length, (idx) {
+                    final size = _sizes[idx];
+                    final isSelected = idx == _selectedIndex;
+                    return Center(
+                      child: Text(
+                        size,
+                        style: AppTypography.displaySmall.copyWith(
+                          fontWeight: isSelected
+                              ? FontWeight.w600
+                              : FontWeight.w400,
+                          color: isSelected
+                              ? AppColors.textPrimary
+                              : AppColors.placeholder,
+                        ),
+                      ),
+                    );
+                  }),
+                ),
+              ),
+
+              if (activeVariant != null) ...[
+                const SizedBox(height: 12),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 10,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    _buildStockLabel(activeVariant),
+                    if (activeVariant.priceOverride != null)
+                      Text(
+                        activeVariant.priceOverride!.toCurrency(),
+                        style: AppTypography.headingSmall,
+                      ),
+                  ],
+                ),
+              ],
+              const SizedBox(height: 20),
+
+              AppButton(
+                text: isOutOfStockDisabled
+                    ? 'Out of stock'
+                    : (widget.confirmButtonText ??
+                          (widget.addToBagOnConfirm
+                              ? 'Add to bag'
+                              : 'Select size')),
+                variant: AppButtonVariant.primary,
+                onPressed: isOutOfStockDisabled ? null : _handleConfirm,
+              ),
             ],
           ),
         ),
@@ -491,22 +484,20 @@ class _SizePickerBottomSheetState extends State<SizePickerBottomSheet> {
     final String label;
     final Color color;
     if (!variant.inStock) {
-      label = 'OUT OF STOCK';
+      label = 'Out of stock';
       color = AppColors.alertRed;
     } else if (variant.stockQuantity <= 5) {
-      label = 'ONLY ${variant.stockQuantity} LEFT';
+      label = 'Only ${variant.stockQuantity} left';
       color = AppColors.terracotta;
     } else {
-      label = 'IN STOCK';
+      label = 'In stock';
       color = AppColors.success;
     }
 
     return Text(
       label,
-      style: AppTypography.badge.copyWith(
-        fontSize: 10,
-        fontWeight: FontWeight.w700,
-        letterSpacing: 0.8,
+      style: AppTypography.bodySmall.copyWith(
+        fontWeight: FontWeight.w600,
         color: color,
       ),
     );

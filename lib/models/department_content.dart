@@ -1,5 +1,4 @@
 class HeroBannerSlide {
-  final String tag;
   final String title;
   final String subtitle;
   final String image;
@@ -14,7 +13,6 @@ class HeroBannerSlide {
   final String? departmentSlug;
 
   const HeroBannerSlide({
-    required this.tag,
     required this.title,
     required this.subtitle,
     required this.image,
@@ -28,13 +26,11 @@ class HeroBannerSlide {
 
 /// Lookbook banner configuration.
 class LookbookConfig {
-  final String tag;
   final String title;
   final String image;
   final String categoryTitle;
 
   const LookbookConfig({
-    required this.tag,
     required this.title,
     required this.image,
     required this.categoryTitle,

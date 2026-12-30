@@ -73,8 +73,8 @@ void main() {
     expect(tab(), 2);
 
     await _openOrder(tester);
-    await tester.ensureVisible(find.text('CONTINUE SHOPPING'));
-    await tester.tap(find.text('CONTINUE SHOPPING'));
+    await tester.ensureVisible(find.text('Continue shopping'));
+    await tester.tap(find.text('Continue shopping'));
     await tester.pumpAndSettle();
     expect(find.byType(OrderDetailScreen), findsNothing);
     expect(tab(), 0);
@@ -99,7 +99,7 @@ void main() {
       find.text('Pay before 2:05 PM, or it will be cancelled.'),
       findsOneWidget,
     );
-    expect(find.text('PAY NOW'), findsOneWidget);
+    expect(find.text('Pay now'), findsOneWidget);
   });
 
   testWidgets('an unpaid order past its time offers no payment', (
@@ -108,16 +108,16 @@ void main() {
     await _pump(tester, withOrder(), const MainNavScreen());
     await _openOrder(tester, now: _now.add(const Duration(minutes: 6)));
     expect(find.textContaining('The time to pay has passed'), findsOneWidget);
-    expect(find.text('PAY NOW'), findsNothing);
+    expect(find.text('Pay now'), findsNothing);
   });
 
   testWidgets('guests can open help and policies', (tester) async {
     await _pump(tester, buildFakeAppHarness(), const UserProfileScreen());
-    expect(find.text('SIGN IN'), findsOneWidget);
-    await tester.ensureVisible(find.text('Refund Policy'));
-    await tester.tap(find.text('Refund Policy'));
+    expect(find.text('Sign in'), findsOneWidget);
+    await tester.ensureVisible(find.text('Refund policy'));
+    await tester.tap(find.text('Refund policy'));
     await tester.pumpAndSettle();
-    expect(find.text('Refund policy'), findsOneWidget);
+    expect(find.text('Refund policy'), findsWidgets);
   });
 
   testWidgets('a new address starts with the name and phone on file', (
@@ -126,7 +126,7 @@ void main() {
     final harness = buildFakeAppHarness(signedIn: true);
     await harness.dependencies.authController.restoreSession();
     await _pump(tester, harness, const SavedAddressesScreen());
-    await tester.tap(find.text('ADD NEW ADDRESS'));
+    await tester.tap(find.text('Add new address'));
     await tester.pumpAndSettle();
     expect(find.widgetWithText(TextFormField, 'Chan Lina'), findsOneWidget);
     expect(find.widgetWithText(TextFormField, '+85512345678'), findsOneWidget);
@@ -140,13 +140,13 @@ void main() {
       StoreBanner(id: 'b-1', title: 'WINTER SALE', imageUrl: ''),
     ];
     await _pump(tester, harness, const MainNavScreen());
-    expect(find.text('EXPLORE'), findsNothing);
+    expect(find.text('Shop now'), findsNothing);
     await tester.tap(find.text('WINTER SALE'));
     await tester.pumpAndSettle();
     expect(find.byType(ProductListScreen), findsNothing);
     expect(
       find.descendant(
-        of: find.widgetWithText(HomeSectionHeader, 'Best Selling'),
+        of: find.widgetWithText(HomeSectionHeader, 'Best selling'),
         matching: find.text('View all'),
       ),
       findsNothing,
@@ -162,12 +162,12 @@ void main() {
       ],
     );
     await _pump(tester, harness, const WishlistScreen());
-    expect(find.text('CHOOSE SIZE'), findsOneWidget);
+    expect(find.text('Choose size'), findsOneWidget);
 
     // The sweater has one size, the blazer has two.
-    await tester.tap(find.text('SELECT ALL'));
+    await tester.tap(find.text('Select all'));
     await tester.pump();
-    await tester.tap(find.text('ADD (2) TO BAG'));
+    await tester.tap(find.text('Add (2) to bag'));
     await tester.pumpAndSettle();
     expect(harness.cartRepo.items.single.variantId, 'var-102-m');
     expect(
@@ -177,9 +177,9 @@ void main() {
       findsOneWidget,
     );
 
-    await tester.tap(find.text('ADD TO BAG').first);
+    await tester.tap(find.text('Add to bag').first);
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(AppButton, 'ADD TO BAG'));
+    await tester.tap(find.widgetWithText(AppButton, 'Add to bag'));
     await tester.pumpAndSettle();
     expect(harness.cartRepo.items.last.variantId, 'var-101-m');
   });

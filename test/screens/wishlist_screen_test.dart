@@ -274,7 +274,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Sign in to view your wishlist'), findsOneWidget);
-    await tester.tap(find.text('SIGN IN'));
+    await tester.tap(find.text('Sign in').last);
     await tester.pumpAndSettle();
     expect(find.byType(SignInScreen), findsOneWidget);
   });
@@ -303,38 +303,38 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Atelier Cashmere Overcoat'), findsOneWidget);
-    expect(find.text('ONLY 2 LEFT'), findsNothing);
+    expect(find.text('Only 2 left'), findsNothing);
 
     // Open SizePickerBottomSheet and scroll to 'M' (index 1, priceOverride 310)
-    await tester.tap(find.text('CHOOSE SIZE'));
+    await tester.tap(find.text('Choose size'));
     await tester.pumpAndSettle();
 
     await tester.drag(find.byType(CupertinoPicker), const Offset(0, -44));
     await tester.pumpAndSettle();
-    expect(find.text('ONLY 4 LEFT'), findsOneWidget);
-    await tester.tap(find.text('SELECT SIZE'));
+    expect(find.text('Only 4 left'), findsOneWidget);
+    await tester.tap(find.text('Select size'));
     await tester.pumpAndSettle();
 
-    expect(find.text('SIZE: M'), findsOneWidget);
-    expect(find.text('\$310'), findsOneWidget);
+    expect(find.text('Size M'), findsOneWidget);
+    expect(find.text('\$310.00'), findsOneWidget);
 
     // Move to bag with real variant UUID
-    await tester.tap(find.text('ADD TO BAG'));
+    await tester.tap(find.text('Add to bag'));
     await tester.pumpAndSettle();
 
     expect(addedVariantIds, ['var-m-uuid']);
     expect(deps.cartController.totalQuantity, 1);
 
     // Switch to out-of-stock 'L' variant and verify move-to-bag blocks addition
-    await tester.tap(find.text('SIZE: M'));
+    await tester.tap(find.text('Size M'));
     await tester.pumpAndSettle();
     await tester.drag(find.byType(CupertinoPicker), const Offset(0, -44));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('SELECT SIZE'));
+    await tester.tap(find.text('Select size'));
     await tester.pumpAndSettle();
 
-    expect(find.text('OUT OF STOCK'), findsOneWidget);
-    await tester.tap(find.text('ADD TO BAG'));
+    expect(find.text('Out of stock'), findsOneWidget);
+    await tester.tap(find.text('Add to bag'));
     await tester.pumpAndSettle();
 
     expect(

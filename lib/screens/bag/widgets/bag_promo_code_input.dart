@@ -59,11 +59,9 @@ class BagPromoCodeInput extends StatelessWidget {
                       color: AppColors.textPrimary,
                     ),
                     decoration: InputDecoration(
-                      hintText: 'PROMO CODE',
+                      hintText: 'Promo code',
                       hintStyle: AppTypography.formLabel.copyWith(
                         color: AppColors.placeholder,
-                        fontSize: 12,
-                        letterSpacing: 1.0,
                       ),
                       border: InputBorder.none,
                       isDense: true,
@@ -94,12 +92,9 @@ class BagPromoCodeInput extends StatelessWidget {
                           ),
                         )
                       : Text(
-                          'APPLY',
-                          style: AppTypography.badge.copyWith(
+                          'Apply',
+                          style: AppTypography.headingSmall.copyWith(
                             color: AppColors.white,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 1.2,
-                            fontSize: 11,
                           ),
                         ),
                 ),
@@ -131,9 +126,8 @@ class BagPromoCodeInput extends StatelessWidget {
                     appliedCode!,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTypography.badge.copyWith(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
+                    style: AppTypography.bodySmall.copyWith(
+                      fontWeight: FontWeight.w600,
                       color: AppColors.textPrimary,
                     ),
                   ),
@@ -145,10 +139,9 @@ class BagPromoCodeInput extends StatelessWidget {
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 10),
                         child: Text(
-                          'REMOVE',
-                          style: AppTypography.badge.copyWith(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w700,
+                          'Remove',
+                          style: AppTypography.bodySmall.copyWith(
+                            fontWeight: FontWeight.w600,
                             color: AppColors.saleRed,
                           ),
                         ),
@@ -165,7 +158,6 @@ class BagPromoCodeInput extends StatelessWidget {
           Text(
             feedbackMessage!,
             style: AppTypography.bodySmall.copyWith(
-              fontSize: 12,
               color: isError ? AppColors.saleRed : AppColors.success,
               fontWeight: FontWeight.w500,
             ),

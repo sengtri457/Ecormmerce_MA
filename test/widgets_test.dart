@@ -32,13 +32,13 @@ void main() {
         ),
       );
 
-      expect(find.text('WOMEN'), findsOneWidget);
-      expect(find.text('MEN'), findsOneWidget);
-      expect(find.text('KIDS'), findsOneWidget);
-      expect(find.text('HOME'), findsOneWidget);
-      expect(find.text('ACCESSORY'), findsOneWidget);
+      expect(find.text('Women'), findsOneWidget);
+      expect(find.text('Men'), findsOneWidget);
+      expect(find.text('Kids'), findsOneWidget);
+      expect(find.text('Home'), findsOneWidget);
+      expect(find.text('Accessories'), findsOneWidget);
 
-      await tester.tap(find.text('MEN'));
+      await tester.tap(find.text('Men'));
       await tester.pump();
       expect(selected, 'men');
     });
@@ -116,7 +116,7 @@ void main() {
                 banners: const [
                   CategoryBannerItem(
                     id: 'accessories',
-                    title: 'ACCESSORIES',
+                    title: 'Accessories',
                     imagePath: 'assets/images/category/banner1.jpg',
                     slug: 'accessories',
                   ),
@@ -128,7 +128,7 @@ void main() {
                   ),
                   CategoryBannerItem(
                     id: 'shoes',
-                    title: 'SHOES',
+                    title: 'Shoes',
                     imagePath: 'assets/images/category/banner2.jpg',
                     slug: 'shoes',
                   ),
@@ -140,11 +140,11 @@ void main() {
         ),
       );
 
-      expect(find.text('ACCESSORIES'), findsOneWidget);
+      expect(find.text('Accessories'), findsOneWidget);
       expect(find.text('CLOTHING'), findsOneWidget);
-      expect(find.text('SHOES'), findsOneWidget);
+      expect(find.text('Shoes'), findsOneWidget);
 
-      await tester.tap(find.text('ACCESSORIES'));
+      await tester.tap(find.text('Accessories'));
       await tester.pump();
       expect(tapped?.id, 'accessories');
     });
@@ -156,8 +156,8 @@ void main() {
         ),
       );
 
-      expect(find.text('DELIVERY'), findsOneWidget);
-      expect(find.text('7-DAY REFUNDS'), findsOneWidget);
+      expect(find.text('Delivery'), findsOneWidget);
+      expect(find.text('7-day refunds'), findsOneWidget);
     });
 
     testWidgets('CategoryScreen renders category cards, accordions and switches grid/list', (
@@ -175,34 +175,34 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Category'), findsOneWidget);
-      expect(find.text('WOMEN'), findsOneWidget);
-      expect(find.text('MEN'), findsOneWidget);
-      expect(find.text('KIDS'), findsOneWidget);
-      expect(find.text('CLOTHES'), findsOneWidget);
-      expect(find.text('SHOES'), findsOneWidget);
-      expect(find.text('ACCESSORIES'), findsWidgets);
-      expect(find.text('THE MINIMAL WARDROBE EDIT'), findsOneWidget);
-      expect(find.text('BROWSE PRODUCTS'), findsOneWidget);
+      expect(find.text('Women'), findsOneWidget);
+      expect(find.text('Men'), findsOneWidget);
+      expect(find.text('Kids'), findsOneWidget);
+      expect(find.text('Clothes'), findsOneWidget);
+      expect(find.text('Shoes'), findsOneWidget);
+      expect(find.text('Accessories'), findsWidgets);
+      expect(find.text('The everyday edit'), findsOneWidget);
+      expect(find.text('Browse products'), findsOneWidget);
 
       await tester.tap(find.byIcon(Icons.grid_view_sharp));
       await tester.pump();
       await tester.tap(find.byIcon(Icons.crop_16_9_outlined));
       await tester.pump();
 
-      await tester.tap(find.text('MEN'));
+      await tester.tap(find.text('Men'));
       await tester.pumpAndSettle();
-      expect(find.text('CLOTHES'), findsOneWidget);
-      expect(find.text('SHOES'), findsOneWidget);
-      expect(find.text('ACCESSORIES'), findsWidgets);
+      expect(find.text('Clothes'), findsOneWidget);
+      expect(find.text('Shoes'), findsOneWidget);
+      expect(find.text('Accessories'), findsWidgets);
 
-      await tester.tap(find.text('KIDS'));
+      await tester.tap(find.text('Kids'));
       await tester.pumpAndSettle();
-      expect(find.text('CLOTHES'), findsOneWidget);
-      expect(find.text('SHOES'), findsOneWidget);
-      expect(find.text('ACCESSORIES'), findsWidgets);
+      expect(find.text('Clothes'), findsOneWidget);
+      expect(find.text('Shoes'), findsOneWidget);
+      expect(find.text('Accessories'), findsWidgets);
     });
 
-    testWidgets('WishlistScreen renders Wishlist header, back button, and Go to Bag actions', (
+    testWidgets('WishlistScreen renders Wishlist header, back button, and View bag actions', (
       tester,
     ) async {
       bool bagTapped = false;
@@ -223,7 +223,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('WISH LIST'), findsOneWidget);
+      expect(find.text('Wishlist'), findsOneWidget);
       expect(find.byIcon(Icons.arrow_back_ios_new), findsOneWidget);
       expect(find.byIcon(Icons.shopping_bag_outlined), findsWidgets);
 
@@ -259,7 +259,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('SHOPPING BAG'), findsOneWidget);
+      expect(find.text('Bag'), findsOneWidget);
       expect(find.byIcon(Icons.arrow_back_ios_new), findsOneWidget);
       expect(find.byIcon(Icons.favorite_border), findsOneWidget);
 
@@ -319,13 +319,13 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('MA STUDIO'), findsWidgets);
-      expect(find.textContaining('ADD TO BAG'), findsOneWidget);
-      expect(find.text('THE DETAIL'), findsOneWidget);
-      expect(find.text('SIZE & FIT'), findsOneWidget);
+      expect(find.textContaining('Add to bag'), findsOneWidget);
+      expect(find.text('Details'), findsOneWidget);
+      expect(find.text('Size & fit'), findsOneWidget);
 
-      await tester.tap(find.textContaining('ADD TO BAG'));
+      await tester.tap(find.textContaining('Add to bag'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('ADD TO BAG'));
+      await tester.tap(find.text('Add to bag'));
       await tester.pumpAndSettle();
       expect(deps.cartController.totalQuantity, 1);
     });

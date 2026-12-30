@@ -73,7 +73,6 @@ class CategoryHorizontalList extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.center,
                       style: AppTypography.bodySmall.copyWith(
-                        fontSize: 12,
                         fontWeight: FontWeight.w500,
                         color: AppColors.textPrimary,
                       ),

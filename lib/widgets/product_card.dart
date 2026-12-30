@@ -7,8 +7,6 @@ import '../helpers/color_extensions.dart';
 import '../helpers/currency_helper.dart';
 import '../models/product.dart';
 import 'app_image.dart';
-import 'app_rating_stars.dart';
-import 'atelier_glass_surface.dart';
 import 'horizontal_product_card.dart';
 import 'wishlist_heart_button.dart';
 
@@ -36,10 +34,10 @@ class ProductCard extends StatelessWidget {
   static String heroTagFor(String scope, Product product) =>
       'hero_${scope}_${product.id}';
 
-  /// The height that fits a 3:4 photo and every line of text below it.
+  /// The height that fits a 3:4 photo, the text, the + button and the dots.
   static double heightFor(BuildContext context, double width) {
     final textScale = MediaQuery.textScalerOf(context).scale(10) / 10;
-    return width * 4 / 3 + 42 + 68 * textScale;
+    return width * 4 / 3 + 72 + 36 * textScale;
   }
 
   @override
@@ -86,95 +84,81 @@ class ProductCard extends StatelessWidget {
                       Positioned(
                         top: AppSpacing.sm,
                         left: AppSpacing.sm,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          spacing: AppSpacing.xs,
-                          children: [
-                            if (product.isNew) _tag('NEW', AppColors.black),
-                            if (product.discountPercent > 0)
-                              _tag(
+                        child: product.discountPercent > 0
+                            ? _tag(
                                 '-${product.discountPercent}%',
                                 AppColors.saleRed,
-                              ),
-                          ],
-                        ),
+                              )
+                            : product.isNew
+                            ? _tag('New', AppColors.black)
+                            : const SizedBox.shrink(),
                       ),
                       Positioned(
                         top: 0,
                         right: 0,
                         child: WishlistHeartButton(product: product),
                       ),
-                      if (onQuickAdd != null)
-                        Positioned(
-                          bottom: 0,
-                          right: 0,
-                          child: _QuickAddButton(
-                            label: 'Quick add ${product.title}',
-                            onPressed: onQuickAdd,
-                          ),
-                        ),
                     ],
                   ),
                 ),
               ),
             ),
             const SizedBox(height: 10),
-            if (product.colors.length > 1) ...[
-              _buildSwatches(),
-              const SizedBox(height: 6),
-            ],
-            Text(
-              product.brand.toUpperCase(),
-              style: AppTypography.formLabel.copyWith(
-                color: AppColors.textMuted,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            const SizedBox(height: 3),
             Text(
               product.title,
               style: AppTypography.headingSmall,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
-            const SizedBox(height: AppSpacing.xs),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
+            const SizedBox(height: 2),
+            Text(
+              product.brand,
+              style: AppTypography.bodySmall,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            SizedBox(
+              height: 44,
               child: Row(
                 children: [
-                  Text(
-                    product.price.toCurrency(),
-                    style: AppTypography.price(),
-                  ),
-                  if (product.originalPrice > product.price) ...[
-                    const SizedBox(width: 6),
-                    Text(
-                      product.originalPrice.toCurrency(),
-                      style: AppTypography.price(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w400,
-                        color: AppColors.placeholder,
-                      ).copyWith(decoration: TextDecoration.lineThrough),
+                  Expanded(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: _buildPrice(),
                     ),
-                  ],
+                  ),
+                  if (onQuickAdd != null)
+                    _QuickAddButton(
+                      label: 'Quick add ${product.title}',
+                      onPressed: onQuickAdd,
+                    ),
                 ],
               ),
             ),
-            if (product.reviewCount > 0) ...[
-              const SizedBox(height: AppSpacing.xs),
-              AppRatingStars.compact(
-                rating: product.userRating ?? product.rating,
-                reviewCount: product.reviewCount,
-                starSize: 12,
-              ),
-            ],
+            if (product.colors.length > 1) _buildSwatches(),
           ],
         ),
       ),
     );
   }
+
+  Widget _buildPrice() => Row(
+    children: [
+      Text(product.price.toCurrency(), style: AppTypography.price()),
+      if (product.originalPrice > product.price) ...[
+        const SizedBox(width: 6),
+        Text(
+          product.originalPrice.toCurrency(),
+          style: AppTypography.price(
+            fontSize: 12,
+            fontWeight: FontWeight.w400,
+            color: AppColors.placeholder,
+          ).copyWith(decoration: TextDecoration.lineThrough),
+        ),
+      ],
+    ],
+  );
 
   Widget _tag(String text, Color color) => Container(
     padding: const EdgeInsets.symmetric(
@@ -215,10 +199,7 @@ class ProductCard extends StatelessWidget {
               Text(
                 '+$hidden',
                 textScaler: TextScaler.noScaling,
-                style: AppTypography.badge.copyWith(
-                  color: AppColors.textMuted,
-                  letterSpacing: 0,
-                ),
+                style: AppTypography.badge.copyWith(color: AppColors.textMuted),
               ),
           ],
         ),
@@ -264,20 +245,31 @@ class _QuickAddButtonState extends State<_QuickAddButton> {
           customBorder: const CircleBorder(),
           child: SizedBox.square(
             dimension: 44,
-            child: Center(
-              child: AtelierGlassSurface.lightweight(
-                width: 32,
-                height: 32,
-                child: Center(
-                  child: _isBusy
-                      ? const SizedBox.square(
-                          dimension: 14,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 1.5,
+            child: Align(
+              // Lines up with the edge of the photo.
+              alignment: Alignment.centerRight,
+              child: DecoratedBox(
+                decoration: const BoxDecoration(
+                  color: AppColors.surfaceSubtle,
+                  shape: BoxShape.circle,
+                ),
+                child: SizedBox.square(
+                  dimension: 32,
+                  child: Center(
+                    child: _isBusy
+                        ? const SizedBox.square(
+                            dimension: 14,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 1.5,
+                              color: AppColors.black,
+                            ),
+                          )
+                        : const Icon(
+                            Icons.add,
+                            size: 18,
                             color: AppColors.black,
                           ),
-                        )
-                      : const Icon(Icons.add, size: 18, color: AppColors.black),
+                  ),
                 ),
               ),
             ),

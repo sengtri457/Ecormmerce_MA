@@ -136,7 +136,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
       child: Text(
         text,
         style: AppTypography.bodySmall.copyWith(
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w600,
           color: AppColors.black,
           decoration: TextDecoration.underline,
         ),
@@ -194,13 +194,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         child: Column(
                           children: [
                             Text(
-                              'Create Account',
+                              'Create account',
                               style: AppTypography.displayLarge,
                               textAlign: TextAlign.center,
                             ),
                             const SizedBox(height: 8),
                             Text(
-                              'Join ${AppScope.of(context).storefrontController.settings.storeName} for exclusive privileges and curated edits',
+                              'Save your wishlist, addresses and orders',
                               style: AppTypography.bodyMedium,
                               textAlign: TextAlign.center,
                             ),
@@ -209,17 +209,17 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         ),
                       ),
                       AppTextField(
-                        label: 'Full Name',
+                        label: 'Full name',
                         hint: 'Dara Sok',
                         controller: _nameController,
                         autofillHints: const [AutofillHints.name],
                         textInputAction: TextInputAction.next,
                         validator: (v) =>
-                            Validators.required(v, fieldName: 'Full Name'),
+                            Validators.required(v, fieldName: 'Full name'),
                       ),
                       const SizedBox(height: 20),
                       AppTextField(
-                        label: 'Email Address',
+                        label: 'Email address',
                         hint: 'name@example.com',
                         controller: _emailController,
                         keyboardType: TextInputType.emailAddress,
@@ -246,7 +246,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       ),
                       const SizedBox(height: 20),
                       AppTextField(
-                        label: 'Confirm Password',
+                        label: 'Confirm password',
                         hint: '••••••••',
                         controller: _confirmPasswordController,
                         focusNode: _confirmPasswordFocus,
@@ -271,7 +271,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                             child: Checkbox(
                               value: _agreeTerms,
                               semanticLabel:
-                                  'I agree to the Terms of Service and Privacy Policy',
+                                  'I agree to the terms of service and privacy policy',
                               activeColor: AppColors.black,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(
@@ -289,7 +289,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                               children: [
                                 Text('I agree to the ', style: termsStyle),
                                 _policyLink(
-                                  'Terms of Service',
+                                  'terms of service',
                                   auth.isLoading
                                       ? null
                                       : () => showTermsSheet(
@@ -299,7 +299,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                                 ),
                                 Text(' and ', style: termsStyle),
                                 _policyLink(
-                                  'Privacy Policy',
+                                  'privacy policy',
                                   auth.isLoading
                                       ? null
                                       : () => showPrivacySheet(
@@ -315,7 +315,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       ),
                       const SizedBox(height: 32),
                       AppButton(
-                        text: 'CREATE ACCOUNT',
+                        text: 'Create account',
                         isLoading: auth.isLoading && !_isGoogleSigningIn,
                         onPressed: auth.isLoading ? null : _handleSignUp,
                       ),
@@ -342,9 +342,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
                               onTap: () => Navigator.pop(context),
                               child: MinTapArea(
                                 child: Text(
-                                  'Sign In',
+                                  'Sign in',
                                   style: AppTypography.bodyMedium.copyWith(
-                                    fontWeight: FontWeight.w700,
+                                    fontWeight: FontWeight.w600,
                                     color: AppColors.black,
                                     decoration: TextDecoration.underline,
                                   ),

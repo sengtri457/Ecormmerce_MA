@@ -172,14 +172,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           tooltip: 'Back',
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text(
-          'EDIT PROFILE',
-          style: AppTypography.headingSmall.copyWith(
-            letterSpacing: 1.4,
-            fontWeight: FontWeight.w700,
-            fontSize: 15,
-          ),
-        ),
+        title: const Text('Edit profile'),
       ),
       body: ListenableBuilder(
         listenable: authController,
@@ -233,7 +226,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           _infoRow('Email', profile.email),
                           const SizedBox(height: 8),
                           _infoRow(
-                            'Membership Tier',
+                            'Membership tier',
                             profile.tier.isNotEmpty ? profile.tier : 'Member',
                           ),
                           const SizedBox(height: 8),
@@ -256,7 +249,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     child: Column(
                       children: [
                         AppTextField(
-                          label: 'Full Name *',
+                          label: 'Full name *',
                           hint: 'Your full name',
                           controller: _nameController,
                           maxLength: 100,
@@ -274,7 +267,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         ),
                         const SizedBox(height: 16),
                         AppTextField(
-                          label: 'Phone Number',
+                          label: 'Phone number',
                           hint: '+855 12 345 678',
                           controller: _phoneController,
                           maxLength: 30,
@@ -286,7 +279,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             onPressed: () =>
                                 setState(() => _showAvatarField = true),
                             child: Text(
-                              'Use Custom Avatar URL',
+                              'Use custom avatar URL',
                               style: AppTypography.bodySmall.copyWith(
                                 fontWeight: FontWeight.w600,
                                 color: AppColors.black,
@@ -306,7 +299,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           ),
                           const SizedBox(height: 8),
                           AppButton.outlined(
-                            text: 'PREVIEW',
+                            text: 'Preview',
                             height: 44,
                             onPressed: _previewAvatar,
                           ),
@@ -335,7 +328,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   ],
                   const SizedBox(height: 22),
                   AppButton(
-                    text: 'SAVE CHANGES',
+                    text: 'Save changes',
                     isLoading: authController.isLoading,
                     onPressed: _save,
                   ),
@@ -372,7 +365,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               style: AppTypography.bodySmall,
             ),
             const SizedBox(height: 24),
-            AppButton(text: 'RETRY', onPressed: _load),
+            AppButton(text: 'Retry', onPressed: _load),
           ],
         ),
       ),

@@ -40,11 +40,11 @@ class AppColors {
   // Social Brands
   static const Color googleBlue = Color(0xFF4285F4);
 
-  // Darkens photos behind white text
+  // Darkens photos behind white text. The text sits below the second stop.
   static const LinearGradient photoScrim = LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
-    colors: [Color(0x26000000), Color(0x8C000000), Color(0xCC000000)],
+    colors: [Color(0x26000000), Color(0x8C000000), Color(0x99000000)],
     stops: [0, 0.4, 1],
   );
 }

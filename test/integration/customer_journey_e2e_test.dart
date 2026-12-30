@@ -69,10 +69,10 @@ void main() {
       expect(find.byType(ProductDetailScreen), findsOneWidget);
 
       // 2. The size sheet starts on in-stock 'M'; guest signs in
-      await tester.tap(find.textContaining('ADD TO BAG'));
+      await tester.tap(find.textContaining('Add to bag'));
       await tester.pumpAndSettle();
-      expect(find.text('ONLY 5 LEFT'), findsOneWidget);
-      await tester.tap(find.text('ADD TO BAG'));
+      expect(find.text('Only 5 left'), findsOneWidget);
+      await tester.tap(find.text('Add to bag'));
       await tester.pumpAndSettle();
       expect(find.byType(SignInScreen), findsOneWidget);
 
@@ -112,45 +112,45 @@ void main() {
       await tester.ensureVisible(find.byType(TextField).first);
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField).first, 'FIRST20');
-      await tester.tap(find.text('APPLY'));
+      await tester.tap(find.text('Apply'));
       await tester.pumpAndSettle();
-      expect(find.text('PROCEED TO CHECKOUT • \$100'), findsOneWidget);
+      expect(find.text('Proceed to checkout · \$100.00'), findsOneWidget);
 
       // 5. Navigate to CheckoutScreen and verify authoritative preview + ship date
-      await tester.ensureVisible(find.text('PROCEED TO CHECKOUT • \$100'));
-      await tester.tap(find.text('PROCEED TO CHECKOUT • \$100'));
+      await tester.ensureVisible(find.text('Proceed to checkout · \$100.00'));
+      await tester.tap(find.text('Proceed to checkout · \$100.00'));
       await tester.pumpAndSettle();
       expect(find.byType(CheckoutScreen), findsOneWidget);
-      expect(find.text('Estimated Ship Date'), findsOneWidget);
+      expect(find.text('Estimated ship date'), findsOneWidget);
       expect(find.text('Dec 23, 2026'), findsOneWidget);
 
       // 6. Place idempotent order -> KhqrPaymentScreen
-      await tester.ensureVisible(find.text('PLACE ORDER • \$100'));
-      await tester.tap(find.text('PLACE ORDER • \$100'));
+      await tester.ensureVisible(find.text('Place order · \$100.00'));
+      await tester.tap(find.text('Place order · \$100.00'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.byType(KhqrPaymentScreen), findsOneWidget);
       expect(find.byType(KhqrCardWidget), findsOneWidget);
 
       // 7. Verify KHQR payment -> PaymentSuccessScreen (no GPS/courier tracking)
-      await tester.ensureVisible(find.text('CHECK PAYMENT STATUS'));
-      await tester.tap(find.text('CHECK PAYMENT STATUS'));
+      await tester.ensureVisible(find.text('Check payment status'));
+      await tester.tap(find.text('Check payment status'));
       await tester.pumpAndSettle();
       expect(find.byType(PaymentSuccessScreen), findsOneWidget);
       expect(find.text('Payment successful'), findsOneWidget);
-      expect(find.text('Estimated Ship Date: Dec 23, 2026'), findsOneWidget);
+      expect(find.text('Estimated ship date: Dec 23, 2026'), findsOneWidget);
       expect(find.textContaining('GPS'), findsNothing);
       expect(find.textContaining('courier'), findsNothing);
 
       // 8. Open OrderDetailScreen -> Request Refund
-      await tester.ensureVisible(find.text('VIEW ORDER DETAILS'));
-      await tester.tap(find.text('VIEW ORDER DETAILS'));
+      await tester.ensureVisible(find.text('View order details'));
+      await tester.tap(find.text('View order details'));
       await tester.pumpAndSettle();
       expect(find.byType(OrderDetailScreen), findsOneWidget);
-      expect(find.text('REQUEST REFUND'), findsOneWidget);
+      expect(find.text('Request refund'), findsOneWidget);
 
-      await tester.ensureVisible(find.text('REQUEST REFUND'));
-      await tester.tap(find.text('REQUEST REFUND'));
+      await tester.ensureVisible(find.text('Request refund'));
+      await tester.tap(find.text('Request refund'));
       await tester.pumpAndSettle();
       expect(find.byType(RefundRequestScreen), findsOneWidget);
 
@@ -159,9 +159,9 @@ void main() {
         'Need a different size',
       );
       await tester.enterText(find.byType(TextFormField).last, 'dara@bkrt');
-      await tester.tap(find.text('SUBMIT REFUND REQUEST'));
+      await tester.tap(find.text('Submit refund request'));
       await tester.pumpAndSettle();
-      expect(find.text('REQUESTED'), findsOneWidget);
+      expect(find.text('Requested'), findsOneWidget);
 
       // 9. UserProfileScreen -> EditProfileScreen and verify v1 exclusions
       await tester.pumpWidget(
@@ -178,14 +178,14 @@ void main() {
       expect(find.text('Payment Methods'), findsNothing);
       expect(find.text('Notifications'), findsNothing);
 
-      await tester.ensureVisible(find.text('Personal Information'));
-      await tester.tap(find.text('Personal Information'));
+      await tester.ensureVisible(find.text('Personal information'));
+      await tester.tap(find.text('Personal information'));
       await tester.pumpAndSettle();
       expect(find.byType(EditProfileScreen), findsOneWidget);
 
       await tester.enterText(find.byType(TextFormField).first, 'Chan Dara');
-      await tester.ensureVisible(find.text('SAVE CHANGES'));
-      await tester.tap(find.text('SAVE CHANGES'));
+      await tester.ensureVisible(find.text('Save changes'));
+      await tester.tap(find.text('Save changes'));
       await tester.pumpAndSettle();
       expect(find.text('Chan Dara'), findsOneWidget);
     },
@@ -232,7 +232,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Sign in required'), findsOneWidget);
 
-      await tester.tap(find.text('SIGN IN'));
+      await tester.tap(find.text('Sign in').last);
       await tester.pumpAndSettle();
       expect(find.byType(SignInScreen), findsOneWidget);
 
@@ -241,7 +241,7 @@ void main() {
         'customer@ma-atelier.test',
       );
       await tester.enterText(find.byType(TextFormField).at(1), 'password123');
-      await tester.tap(find.text('SIGN IN'));
+      await tester.tap(find.text('Sign in').last);
       await tester.pumpAndSettle();
 
       expect(deps.authController.isLoggedIn, isTrue);
@@ -267,27 +267,27 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Structured Wool Blazer'), findsWidgets);
 
-      await tester.ensureVisible(find.textContaining('PROCEED TO CHECKOUT'));
-      await tester.tap(find.textContaining('PROCEED TO CHECKOUT'));
+      await tester.ensureVisible(find.textContaining('Proceed to checkout'));
+      await tester.tap(find.textContaining('Proceed to checkout'));
       await tester.pumpAndSettle();
       expect(find.byType(CheckoutScreen), findsOneWidget);
 
-      await tester.ensureVisible(find.textContaining('PLACE ORDER •'));
-      await tester.tap(find.textContaining('PLACE ORDER •'));
+      await tester.ensureVisible(find.textContaining('Place order ·'));
+      await tester.tap(find.textContaining('Place order ·'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.byType(KhqrPaymentScreen), findsOneWidget);
 
-      await tester.ensureVisible(find.text('PAY LATER & RETURN TO STORE'));
-      await tester.tap(find.text('PAY LATER & RETURN TO STORE'));
+      await tester.ensureVisible(find.text('Pay later & return to store'));
+      await tester.tap(find.text('Pay later & return to store'));
       await tester.pumpAndSettle();
       expect(find.byType(MainNavScreen), findsOneWidget);
 
       // 4. Open Order History -> Pending Order -> Cancel with reason
       await tester.tap(find.byTooltip('Account'));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Order History'));
-      await tester.tap(find.text('Order History'));
+      await tester.ensureVisible(find.text('Order history'));
+      await tester.tap(find.text('Order history'));
       await tester.pumpAndSettle();
       expect(find.byType(OrderHistoryScreen), findsOneWidget);
 
@@ -297,20 +297,20 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(OrderDetailScreen), findsOneWidget);
-      expect(find.text('PAY NOW'), findsOneWidget);
-      expect(find.text('CANCEL ORDER'), findsOneWidget);
+      expect(find.text('Pay now'), findsOneWidget);
+      expect(find.text('Cancel order'), findsOneWidget);
 
-      await tester.ensureVisible(find.text('CANCEL ORDER'));
-      await tester.tap(find.text('CANCEL ORDER'));
+      await tester.ensureVisible(find.text('Cancel order').last);
+      await tester.tap(find.text('Cancel order').last);
       await tester.pumpAndSettle();
 
       await tester.enterText(find.byType(TextField).last, 'Changed my mind');
-      await tester.tap(find.text('CONFIRM CANCEL'));
+      await tester.tap(find.text('Cancel order').last);
       await tester.pumpAndSettle();
 
       expect(find.text('Order cancelled'), findsOneWidget);
-      expect(find.text('PAY NOW'), findsNothing);
-      expect(find.text('CANCEL ORDER'), findsNothing);
+      expect(find.text('Pay now'), findsNothing);
+      expect(find.text('Cancel order'), findsNothing);
 
       // 5. Return to Account -> Log Out -> verify all user-scoped state wiped
       await tester.tap(find.byIcon(Icons.arrow_back_ios_new).first);
@@ -318,10 +318,10 @@ void main() {
       await tester.tap(find.byIcon(Icons.arrow_back_ios_new).first);
       await tester.pumpAndSettle();
 
-      await tester.ensureVisible(find.text('LOG OUT'));
-      await tester.tap(find.text('LOG OUT'));
+      await tester.ensureVisible(find.text('Log out'));
+      await tester.tap(find.text('Log out'));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(ElevatedButton, 'LOG OUT'));
+      await tester.tap(find.widgetWithText(ElevatedButton, 'Log out'));
       await tester.pumpAndSettle();
 
       expect(deps.authController.isLoggedIn, isFalse);
@@ -380,36 +380,36 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.ensureVisible(find.textContaining('PROCEED TO CHECKOUT'));
-      await tester.tap(find.textContaining('PROCEED TO CHECKOUT'));
+      await tester.ensureVisible(find.textContaining('Proceed to checkout'));
+      await tester.tap(find.textContaining('Proceed to checkout'));
       await tester.pumpAndSettle();
       expect(find.byType(CheckoutScreen), findsOneWidget);
 
-      await tester.ensureVisible(find.textContaining('PLACE ORDER •'));
-      await tester.tap(find.textContaining('PLACE ORDER •'));
+      await tester.ensureVisible(find.textContaining('Place order ·'));
+      await tester.tap(find.textContaining('Place order ·'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.byType(KhqrPaymentScreen), findsOneWidget);
 
       // Corrupted payload shows REGENERATE QR, hides deep link, disables verify
-      expect(find.text('REGENERATE QR'), findsOneWidget);
-      expect(find.text('OPEN IN BAKONG'), findsNothing);
+      expect(find.text('Regenerate QR'), findsOneWidget);
+      expect(find.text('Open in Bakong'), findsNothing);
       final disabledCheck = tester.widget<AppButton>(
-        find.widgetWithText(AppButton, 'CHECK PAYMENT STATUS'),
+        find.widgetWithText(AppButton, 'Check payment status'),
       );
       expect(disabledCheck.onPressed, isNull);
 
       // Regenerate valid KHQR -> verify -> PaymentSuccessScreen
-      await tester.ensureVisible(find.text('REGENERATE QR'));
-      await tester.tap(find.text('REGENERATE QR'));
+      await tester.ensureVisible(find.text('Regenerate QR'));
+      await tester.tap(find.text('Regenerate QR'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
 
-      expect(find.text('REGENERATE QR'), findsNothing);
-      expect(find.text('OPEN IN BAKONG'), findsOneWidget);
+      expect(find.text('Regenerate QR'), findsNothing);
+      expect(find.text('Open in Bakong'), findsOneWidget);
 
-      await tester.ensureVisible(find.text('CHECK PAYMENT STATUS'));
-      await tester.tap(find.text('CHECK PAYMENT STATUS'));
+      await tester.ensureVisible(find.text('Check payment status'));
+      await tester.tap(find.text('Check payment status'));
       await tester.pumpAndSettle();
 
       expect(find.byType(PaymentSuccessScreen), findsOneWidget);

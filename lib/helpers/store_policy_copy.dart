@@ -19,5 +19,5 @@ extension StorePolicyCopy on PublicStoreSettings {
       : refundPolicySummary;
 
   String get refundWindowTitle =>
-      refundWindowDays > 0 ? '$refundWindowDays-DAY REFUNDS' : 'REFUND POLICY';
+      refundWindowDays > 0 ? '$refundWindowDays-day refunds' : 'Refund policy';
 }

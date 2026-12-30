@@ -10,6 +10,7 @@ import 'package:ecormmerce_ma/screens/bag/widgets/bag_item_card.dart';
 import 'package:ecormmerce_ma/screens/bag/widgets/bag_order_summary.dart';
 import 'package:ecormmerce_ma/screens/bag/widgets/bag_promo_code_input.dart';
 import 'package:ecormmerce_ma/screens/checkout/checkout_screen.dart';
+import 'package:ecormmerce_ma/screens/checkout/widgets/checkout_step_header.dart';
 import 'package:ecormmerce_ma/screens/main_nav_screen.dart';
 import 'package:ecormmerce_ma/screens/payment/khqr_payment_screen.dart';
 import 'package:ecormmerce_ma/screens/product/product_detail_screen.dart';
@@ -165,7 +166,7 @@ void main() {
       expect(quantity(), 3);
       expect(harness.cartRepo.items.single.quantity, 3);
       expect(harness.cartRepo.updateItemCalls, 2);
-      expect(buttonStartingWith('PROCEED TO CHECKOUT'), findsOneWidget);
+      expect(buttonStartingWith('Proceed to checkout'), findsOneWidget);
     });
 
     testWidgets('too many in the bag can drop to what is in stock', (
@@ -200,7 +201,7 @@ void main() {
       await tester.tap(minus);
       await tester.pumpAndSettle();
       expect(find.text('Insufficient stock'), findsOneWidget);
-      expect(find.text('ONLY 1 IN STOCK'), findsOneWidget);
+      expect(find.text('Only 1 in stock'), findsOneWidget);
 
       harness.cartRepo.updateItemError = null;
       await tester.tap(minus);
@@ -258,6 +259,11 @@ void main() {
 
       await pump(tester, const ShoppingBagScreen(showBackButton: false));
       expect(floats(), isTrue);
+      final slab = find.descendant(
+        of: find.byType(StickyBottomBar),
+        matching: find.byType(AtelierGlassSurface),
+      );
+      expect(slab, findsNothing);
       await pump(tester, const ShoppingBagScreen());
       expect(floats(), isFalse);
       await pump(tester, const CheckoutScreen());
@@ -285,9 +291,9 @@ void main() {
         of: find.byType(BagPromoCodeInput),
         matching: find.byType(TextField),
       );
-      final glass = find.descendant(
+      final button = find.descendant(
         of: find.byType(StickyBottomBar),
-        matching: find.byType(AtelierGlassSurface),
+        matching: find.byType(AppButton),
       );
       await tester.ensureVisible(field);
       await tester.pumpAndSettle();
@@ -295,7 +301,7 @@ void main() {
       final position = Scrollable.of(tester.element(field)).position;
       position.jumpTo(
         position.pixels -
-            (tester.getRect(glass).top - tester.getRect(field).bottom - 8),
+            (tester.getRect(button).top - tester.getRect(field).bottom - 8),
       );
       await tester.pumpAndSettle();
       await tester.showKeyboard(field);
@@ -304,7 +310,7 @@ void main() {
 
       expect(
         tester.getRect(field).bottom,
-        lessThanOrEqualTo(tester.getRect(glass).top),
+        lessThanOrEqualTo(tester.getRect(button).top),
       );
     });
 
@@ -319,7 +325,7 @@ void main() {
       await tester.tap(find.byTooltip('Bag'));
       await tester.pumpAndSettle();
 
-      final button = buttonStartingWith('PROCEED TO CHECKOUT').hitTestable();
+      final button = buttonStartingWith('Proceed to checkout').hitTestable();
       expect(button, findsOneWidget);
       expect(
         tester.getRect(button).bottom,
@@ -339,7 +345,7 @@ void main() {
         ],
       );
       AppButton button() =>
-          tester.widget<AppButton>(buttonStartingWith('PROCEED TO CHECKOUT'));
+          tester.widget<AppButton>(buttonStartingWith('Proceed to checkout'));
       expect(button().onPressed, isNull);
       expect(find.textContaining('selected items are unavailable'), findsOne);
 
@@ -356,9 +362,7 @@ void main() {
       expect(find.byType(BagItemCard), findsNWidgets(2));
     });
 
-    testWidgets('checks the promo again when the cart changes', (
-      tester,
-    ) async {
+    testWidgets('checks the promo again when the cart changes', (tester) async {
       await pump(
         tester,
         const ShoppingBagScreen(),
@@ -451,13 +455,13 @@ void main() {
       expect(find.byType(TextField), findsNothing);
       expect(find.text('STRUCTURED WOOL BLAZER'), findsNothing);
 
-      final items = find.textContaining('ORDER ITEMS (');
+      final items = find.textContaining('Order items (');
       await tester.ensureVisible(items);
       await tester.tap(items);
       await tester.pumpAndSettle();
       expect(find.text('STRUCTURED WOOL BLAZER'), findsOneWidget);
 
-      final notes = find.text('ORDER NOTES (OPTIONAL)');
+      final notes = find.text('Order notes (optional)');
       await tester.ensureVisible(notes);
       await tester.tap(notes);
       await tester.pumpAndSettle();
@@ -476,9 +480,9 @@ void main() {
         const ShoppingBagScreen(),
         configure: (h) => h.checkoutRepo.placeOrderGate = gate,
       );
-      await tester.tap(buttonStartingWith('PROCEED TO CHECKOUT'));
+      await tester.tap(buttonStartingWith('Proceed to checkout'));
       await tester.pumpAndSettle();
-      await tester.tap(buttonStartingWith('PLACE ORDER'));
+      await tester.tap(buttonStartingWith('Place order'));
       await tester.pump();
 
       await tester.tap(find.byTooltip('Back'));
@@ -522,12 +526,12 @@ void main() {
         const CheckoutScreen(),
         items: [for (var i = 0; i < 6; i++) _item(id: 'ci-$i')],
       );
-      final button = buttonStartingWith('PLACE ORDER •').hitTestable();
+      final button = buttonStartingWith('Place order ·').hitTestable();
       expect(button, findsOneWidget);
       expect(tester.getRect(button).bottom, lessThanOrEqualTo(844 - 34));
       // The bar is painted down to the screen edge.
       expect(tester.getRect(find.byType(StickyBottomBar)).bottom, 844);
-      expect(find.text('PAYMENT METHOD'), findsOneWidget);
+      expect(find.text('Payment method'), findsOneWidget);
       expect(find.text('Bakong KHQR'), findsOneWidget);
       expect(find.text('BACK TO SHOPPING BAG'), findsNothing);
     });
@@ -558,7 +562,7 @@ void main() {
       );
       expect(find.text('Cash on delivery'), findsOneWidget);
       expect(
-        find.text('Pay \$240 in cash when your order arrives.'),
+        find.text('Pay \$240.00 in cash when your order arrives.'),
         findsOneWidget,
       );
       expect(find.text('Bakong is temporarily unavailable.'), findsOneWidget);
@@ -608,7 +612,7 @@ void main() {
         ],
       );
       expect(find.text('Not available right now.'), findsOneWidget);
-      final button = buttonStartingWith('CHOOSE A PAYMENT METHOD');
+      final button = buttonStartingWith('Choose a payment method');
       expect(tester.widget<AppButton>(button).onPressed, isNull);
     });
 
@@ -634,10 +638,10 @@ void main() {
       tester,
     ) async {
       final top = await errorTop(tester, 400, 'Promotion code has expired.');
-      expect(top, greaterThan(tester.getTopLeft(find.text('PROMO CODE')).dy));
+      expect(top, greaterThan(tester.getTopLeft(find.text('Promo code')).dy));
       expect(
         top,
-        lessThan(tester.getTopLeft(find.text('ORDER NOTES (OPTIONAL)')).dy),
+        lessThan(tester.getTopLeft(find.text('Order notes (optional)')).dy),
       );
     });
 
@@ -645,7 +649,7 @@ void main() {
       final top = await errorTop(tester, 409, 'Insufficient stock');
       expect(
         top,
-        greaterThan(tester.getTopLeft(find.text('ORDER NOTES (OPTIONAL)')).dy),
+        greaterThan(tester.getTopLeft(find.text('Order notes (optional)')).dy),
       );
     });
 
@@ -663,19 +667,19 @@ void main() {
       expect(find.text('Unable to load your addresses.'), findsOneWidget);
 
       harness.addressRepo.loadError = null;
-      await tester.tap(find.text('RETRY'));
+      await tester.tap(find.text('Retry'));
       await tester.pumpAndSettle();
       expect(find.text('Unable to load your addresses.'), findsNothing);
-      expect(find.text('CHANGE'), findsOneWidget);
+      expect(find.text('Change'), findsOneWidget);
     });
 
     testWidgets('a server error is not blamed on the promo', (tester) async {
       final top = await errorTop(tester, 503, 'Service unavailable');
       expect(
         top,
-        greaterThan(tester.getTopLeft(find.text('ORDER NOTES (OPTIONAL)')).dy),
+        greaterThan(tester.getTopLeft(find.text('Order notes (optional)')).dy),
       );
-      expect(find.text('RETRY PREVIEW').hitTestable(), findsOneWidget);
+      expect(find.text('Retry preview').hitTestable(), findsOneWidget);
     });
 
     testWidgets('a failed order explains itself above the button', (
@@ -684,7 +688,7 @@ void main() {
       await pump(tester, const CheckoutScreen());
       harness.checkoutRepo.previewError = _conflict;
       harness.cartRepo.items[0] = _item(stock: 1, available: false);
-      final button = buttonStartingWith('PLACE ORDER •');
+      final button = buttonStartingWith('Place order ·');
       await tester.tap(button);
       await tester.pumpAndSettle();
 
@@ -697,7 +701,7 @@ void main() {
       );
 
       harness.checkoutRepo.previewError = null;
-      await tester.tap(find.text('REFRESH PREVIEW'));
+      await tester.tap(find.text('Refresh preview'));
       await tester.pumpAndSettle();
       expect(find.text('Insufficient stock'), findsNothing);
     });
@@ -707,7 +711,7 @@ void main() {
     ) async {
       await pump(tester, const CheckoutScreen(initialPromoCode: 'VIP10'));
       AppButton button() =>
-          tester.widget<AppButton>(buttonStartingWith('PLACE ORDER •'));
+          tester.widget<AppButton>(buttonStartingWith('Place order ·'));
       expect(button().onPressed, isNotNull);
 
       harness.checkoutRepo.previewError = const ApiException(
@@ -715,14 +719,48 @@ void main() {
         errorCode: 'ERROR',
         message: 'Service unavailable',
       );
-      await tester.tap(find.byTooltip('Remove Promo'));
+      await tester.tap(find.byTooltip('Remove promo'));
       await tester.pumpAndSettle();
       expect(button().onPressed, isNull);
 
       harness.checkoutRepo.previewError = null;
-      await tester.tap(find.text('RETRY PREVIEW').hitTestable());
+      await tester.tap(find.text('Retry preview').hitTestable());
       await tester.pumpAndSettle();
       expect(button().onPressed, isNotNull);
     });
+  });
+
+  testWidgets('the summary lists a discount only when there is one', (
+    tester,
+  ) async {
+    Future<void> pumpSummary(double discount) => tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: BagOrderSummary(
+            subtotal: 120,
+            shippingFee: 0,
+            discountAmount: discount,
+            total: 120 - discount,
+            freeShippingThreshold: 0,
+          ),
+        ),
+      ),
+    );
+    await pumpSummary(0);
+    expect(find.text('Discount'), findsNothing);
+    await pumpSummary(20);
+    expect(find.text(r'-$20.00'), findsOneWidget);
+  });
+
+  testWidgets('the step line runs through the middle of its icons', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: Scaffold(body: CheckoutStepHeader())),
+    );
+    expect(
+      tester.getCenter(find.byType(Divider).first).dy,
+      tester.getCenter(find.byIcon(Icons.check_circle)).dy,
+    );
   });
 }

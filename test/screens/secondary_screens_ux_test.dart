@@ -59,7 +59,7 @@ void main() {
     final main = tester
         .widgetList<AppButton>(find.byType(AppButton))
         .where((button) => button.variant == AppButtonVariant.primary);
-    expect(main.map((button) => button.text), ['PAY NOW']);
+    expect(main.map((button) => button.text), ['Pay now']);
   });
 
   testWidgets('an order has the same status words in the list and inside', (

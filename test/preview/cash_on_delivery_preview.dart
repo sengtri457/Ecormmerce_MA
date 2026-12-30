@@ -241,7 +241,7 @@ class _PreviewState extends State<_Preview> {
         navigatorKey: _navigator,
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
-          fontFamily: AppTypography.inter,
+          fontFamily: AppTypography.fontFamily,
           appBarTheme: const AppBarTheme(scrolledUnderElevation: 0),
           scaffoldBackgroundColor: AppColors.background,
           colorScheme: const ColorScheme.light(

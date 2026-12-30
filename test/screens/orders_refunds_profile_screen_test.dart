@@ -284,336 +284,341 @@ Future<AppDependencies> _buildDeps({
 }
 
 void main() {
-  testWidgets('OrderHistoryScreen filters, paginates, and hides ship date on cancelled orders', (
-    tester,
-  ) async {
-    final orderRepo = _FakeOrderRepo(
-      detailToReturn: const OrderDetail(
-        orderId: 'ord-1',
-        orderNumber: 'MA-PAID',
-        status: OrderStatus.paid,
-        subtotal: 120,
-        shippingFee: 0,
-        discountAmount: 0,
-        totalAmount: 120,
-      ),
-      page0: const [
-        OrderSummary(
+  testWidgets(
+    'OrderHistoryScreen filters, paginates, and hides ship date on cancelled orders',
+    (tester) async {
+      final orderRepo = _FakeOrderRepo(
+        detailToReturn: const OrderDetail(
           orderId: 'ord-1',
           orderNumber: 'MA-PAID',
           status: OrderStatus.paid,
-          itemCount: 1,
+          subtotal: 120,
+          shippingFee: 0,
+          discountAmount: 0,
           totalAmount: 120,
-          estimatedShipDate: '2026-12-25',
         ),
-        OrderSummary(
-          orderId: 'ord-2',
-          orderNumber: 'MA-CANCELLED',
-          status: OrderStatus.cancelled,
-          itemCount: 1,
-          totalAmount: 55,
-          estimatedShipDate: '2026-12-26',
+        page0: const [
+          OrderSummary(
+            orderId: 'ord-1',
+            orderNumber: 'MA-PAID',
+            status: OrderStatus.paid,
+            itemCount: 1,
+            totalAmount: 120,
+            estimatedShipDate: '2026-12-25',
+          ),
+          OrderSummary(
+            orderId: 'ord-2',
+            orderNumber: 'MA-CANCELLED',
+            status: OrderStatus.cancelled,
+            itemCount: 1,
+            totalAmount: 55,
+            estimatedShipDate: '2026-12-26',
+          ),
+        ],
+        page1: const [
+          OrderSummary(
+            orderId: 'ord-3',
+            orderNumber: 'MA-PAGE2',
+            status: OrderStatus.delivered,
+            itemCount: 2,
+            totalAmount: 210,
+          ),
+        ],
+      );
+      final deps = await _buildDeps(orderRepo: orderRepo);
+
+      await tester.pumpWidget(
+        AppScope(
+          dependencies: deps,
+          child: const MaterialApp(home: OrderHistoryScreen()),
         ),
-      ],
-      page1: const [
-        OrderSummary(
-          orderId: 'ord-3',
-          orderNumber: 'MA-PAGE2',
-          status: OrderStatus.delivered,
-          itemCount: 2,
-          totalAmount: 210,
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('MA-PAID'), findsOneWidget);
+      expect(find.text('MA-CANCELLED'), findsOneWidget);
+      expect(find.text('Estimated ship date: Dec 25, 2026'), findsOneWidget);
+      expect(find.text('Estimated ship date: Dec 26, 2026'), findsNothing);
+
+      await tester.tap(find.text('Load more'));
+      await tester.pumpAndSettle();
+      expect(find.text('MA-PAGE2'), findsOneWidget);
+
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Active'));
+      await tester.pumpAndSettle();
+      expect(find.text('MA-PAID'), findsOneWidget);
+      expect(find.text('MA-CANCELLED'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'OrderDetailScreen allows cancelling PAYMENT_PENDING and hides ship date afterwards',
+    (tester) async {
+      final fixedNow = DateTime.utc(2026, 12, 21, 10, 0);
+      final orderRepo = _FakeOrderRepo(
+        detailToReturn: OrderDetail(
+          orderId: 'ord-p1',
+          orderNumber: 'MA-PENDING',
+          status: OrderStatus.paymentPending,
+          subtotal: 80,
+          shippingFee: 0,
+          discountAmount: 0,
+          totalAmount: 80,
+          paymentExpiresAt: DateTime.utc(2026, 12, 21, 10, 15),
+          estimatedShipDate: '2026-12-24',
         ),
-      ],
-    );
-    final deps = await _buildDeps(orderRepo: orderRepo);
+      );
+      final deps = await _buildDeps(orderRepo: orderRepo);
 
-    await tester.pumpWidget(
-      AppScope(
-        dependencies: deps,
-        child: const MaterialApp(home: OrderHistoryScreen()),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.text('MA-PAID'), findsOneWidget);
-    expect(find.text('MA-CANCELLED'), findsOneWidget);
-    expect(find.text('Estimated ship date: Dec 25, 2026'), findsOneWidget);
-    expect(find.text('Estimated ship date: Dec 26, 2026'), findsNothing);
-
-    await tester.tap(find.text('LOAD MORE'));
-    await tester.pumpAndSettle();
-    expect(find.text('MA-PAGE2'), findsOneWidget);
-
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Active'));
-    await tester.pumpAndSettle();
-    expect(find.text('MA-PAID'), findsOneWidget);
-    expect(find.text('MA-CANCELLED'), findsNothing);
-  });
-
-  testWidgets('OrderDetailScreen allows cancelling PAYMENT_PENDING and hides ship date afterwards', (
-    tester,
-  ) async {
-    final fixedNow = DateTime.utc(2026, 12, 21, 10, 0);
-    final orderRepo = _FakeOrderRepo(
-      detailToReturn: OrderDetail(
-        orderId: 'ord-p1',
-        orderNumber: 'MA-PENDING',
-        status: OrderStatus.paymentPending,
-        subtotal: 80,
-        shippingFee: 0,
-        discountAmount: 0,
-        totalAmount: 80,
-        paymentExpiresAt: DateTime.utc(2026, 12, 21, 10, 15),
-        estimatedShipDate: '2026-12-24',
-      ),
-    );
-    final deps = await _buildDeps(orderRepo: orderRepo);
-
-    await tester.pumpWidget(
-      AppScope(
-        dependencies: deps,
-        child: MaterialApp(
-          home: OrderDetailScreen(orderId: 'ord-p1', clock: () => fixedNow),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.text('PAY NOW'), findsOneWidget);
-    expect(find.text('CANCEL ORDER'), findsOneWidget);
-    // The time left to pay matters more than the ship date.
-    expect(find.textContaining('Pay before'), findsOneWidget);
-
-    await tester.ensureVisible(find.text('CANCEL ORDER'));
-    await tester.tap(find.text('CANCEL ORDER'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('CONFIRM CANCEL'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Order cancelled'), findsOneWidget);
-    expect(find.text('PAY NOW'), findsNothing);
-    expect(find.text('Estimated ship date: Dec 24, 2026'), findsNothing);
-  });
-
-  testWidgets('OrderDetailScreen enforces refund window and opens RefundRequestScreen', (
-    tester,
-  ) async {
-    final paidOrder = OrderDetail(
-      orderId: 'ord-paid',
-      orderNumber: 'MA-PAID',
-      status: OrderStatus.paid,
-      subtotal: 120,
-      shippingFee: 0,
-      discountAmount: 0,
-      totalAmount: 120,
-      refundEligibleUntil: DateTime.utc(2026, 12, 28, 10, 0),
-    );
-    final orderRepo = _FakeOrderRepo(detailToReturn: paidOrder);
-    final deps = await _buildDeps(orderRepo: orderRepo);
-
-    // Expired window hides REQUEST REFUND
-    await tester.pumpWidget(
-      AppScope(
-        dependencies: deps,
-        child: MaterialApp(
-          home: OrderDetailScreen(
-            orderId: 'ord-paid',
-            clock: () => DateTime.utc(2026, 12, 30),
+      await tester.pumpWidget(
+        AppScope(
+          dependencies: deps,
+          child: MaterialApp(
+            home: OrderDetailScreen(orderId: 'ord-p1', clock: () => fixedNow),
           ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('REQUEST REFUND'), findsNothing);
-    expect(find.textContaining('Refund window expired on'), findsOneWidget);
+      );
+      await tester.pumpAndSettle();
 
-    // Eligible window shows REQUEST REFUND and navigates cleanly
-    await tester.pumpWidget(
-      AppScope(
-        dependencies: deps,
-        child: MaterialApp(
-          home: OrderDetailScreen(
-            orderId: 'ord-paid',
-            key: UniqueKey(),
-            clock: () => DateTime.utc(2026, 12, 22),
-          ),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('REQUEST REFUND'), findsOneWidget);
-    await tester.ensureVisible(find.text('REQUEST REFUND'));
-    await tester.tap(find.text('REQUEST REFUND'));
-    await tester.pumpAndSettle();
-    expect(find.byType(RefundRequestScreen), findsOneWidget);
+      expect(find.text('Pay now'), findsOneWidget);
+      expect(find.text('Cancel order'), findsOneWidget);
+      // The time left to pay matters more than the ship date.
+      expect(find.textContaining('Pay before'), findsOneWidget);
 
-    // Submit validation and success flow
-    await tester.tap(find.text('SUBMIT REFUND REQUEST'));
-    await tester.pump();
-    expect(
-      find.text('Please describe the reason for your refund request.'),
-      findsOneWidget,
-    );
+      await tester.ensureVisible(find.text('Cancel order').last);
+      await tester.tap(find.text('Cancel order').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cancel order').last);
+      await tester.pumpAndSettle();
 
-    await tester.enterText(
-      find.byType(TextFormField).first,
-      'Zipper arrived broken',
-    );
-    await tester.tap(find.text('SUBMIT REFUND REQUEST'));
-    await tester.pump();
-    expect(
-      find.text('Please enter where to send your refund.'),
-      findsOneWidget,
-    );
-    await tester.enterText(find.byType(TextFormField).last, 'dara@bkrt');
-    await tester.ensureVisible(find.text('SUBMIT REFUND REQUEST'));
-    await tester.tap(find.text('SUBMIT REFUND REQUEST'));
-    await tester.pumpAndSettle();
+      expect(find.text('Order cancelled'), findsOneWidget);
+      expect(find.text('Pay now'), findsNothing);
+      expect(find.text('Estimated ship date: Dec 24, 2026'), findsNothing);
+    },
+  );
 
-    expect(find.text('CURRENT REFUND STATUS'), findsOneWidget);
-    expect(find.text('REQUESTED'), findsOneWidget);
-    expect(find.text('Zipper arrived broken'), findsOneWidget);
-  });
-
-  testWidgets('RefundRequestScreen displays existing REJECTED note and allows resubmit', (
-    tester,
-  ) async {
-    final order = OrderDetail(
-      orderId: 'ord-paid',
-      orderNumber: 'MA-PAID',
-      status: OrderStatus.paid,
-      subtotal: 120,
-      shippingFee: 0,
-      discountAmount: 0,
-      totalAmount: 120,
-      refundEligibleUntil: DateTime.utc(2026, 12, 28),
-    );
-    final refundRepo = _FakeRefundRepo(
-      current: const RefundModel(
-        refundId: 'ref-old',
+  testWidgets(
+    'OrderDetailScreen enforces refund window and opens RefundRequestScreen',
+    (tester) async {
+      final paidOrder = OrderDetail(
         orderId: 'ord-paid',
         orderNumber: 'MA-PAID',
-        status: RefundStatus.rejected,
-        amount: 120,
-        reason: 'Missing details',
-        reviewNote: 'Please include photo reference',
-      ),
-    );
-    final deps = await _buildDeps(refundRepo: refundRepo);
-
-    await tester.pumpWidget(
-      AppScope(
-        dependencies: deps,
-        child: MaterialApp(
-          home: RefundRequestScreen(
-            order: order,
-            clock: () => DateTime.utc(2026, 12, 22),
-          ),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.text('REJECTED'), findsOneWidget);
-    expect(find.text('Please include photo reference'), findsOneWidget);
-    expect(find.text('SUBMIT NEW REQUEST'), findsOneWidget);
-  });
-
-  testWidgets('UserProfileScreen shows live counts, hides Payment Methods & Notifications, and wires rows', (
-    tester,
-  ) async {
-    final userRepo = _FakeUserRepo(
-      UserProfile(
-        id: 'user-1',
-        fullName: 'Chan Lina',
-        email: 'chan@example.com',
-        phoneNumber: '+85512000111',
-        avatarUrl: '',
-        tier: 'GOLD',
-        ordersCount: 4,
-        wishlistCount: 3,
-        addressesCount: 2,
-      ),
-    );
-    final orderRepo = _FakeOrderRepo(
-      detailToReturn: const OrderDetail(
-        orderId: 'ord-1',
-        orderNumber: 'MA-001',
         status: OrderStatus.paid,
         subtotal: 120,
         shippingFee: 0,
         discountAmount: 0,
         totalAmount: 120,
-      ),
-      page0: const [
-        OrderSummary(
+        refundEligibleUntil: DateTime.utc(2026, 12, 28, 10, 0),
+      );
+      final orderRepo = _FakeOrderRepo(detailToReturn: paidOrder);
+      final deps = await _buildDeps(orderRepo: orderRepo);
+
+      // Expired window hides REQUEST REFUND
+      await tester.pumpWidget(
+        AppScope(
+          dependencies: deps,
+          child: MaterialApp(
+            home: OrderDetailScreen(
+              orderId: 'ord-paid',
+              clock: () => DateTime.utc(2026, 12, 30),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Request refund'), findsNothing);
+      expect(find.textContaining('Refund window expired on'), findsOneWidget);
+
+      // Eligible window shows REQUEST REFUND and navigates cleanly
+      await tester.pumpWidget(
+        AppScope(
+          dependencies: deps,
+          child: MaterialApp(
+            home: OrderDetailScreen(
+              orderId: 'ord-paid',
+              key: UniqueKey(),
+              clock: () => DateTime.utc(2026, 12, 22),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Request refund'), findsOneWidget);
+      await tester.ensureVisible(find.text('Request refund'));
+      await tester.tap(find.text('Request refund'));
+      await tester.pumpAndSettle();
+      expect(find.byType(RefundRequestScreen), findsOneWidget);
+
+      // Submit validation and success flow
+      await tester.tap(find.text('Submit refund request'));
+      await tester.pump();
+      expect(
+        find.text('Please describe the reason for your refund request.'),
+        findsOneWidget,
+      );
+
+      await tester.enterText(
+        find.byType(TextFormField).first,
+        'Zipper arrived broken',
+      );
+      await tester.tap(find.text('Submit refund request'));
+      await tester.pump();
+      expect(
+        find.text('Please enter where to send your refund.'),
+        findsOneWidget,
+      );
+      await tester.enterText(find.byType(TextFormField).last, 'dara@bkrt');
+      await tester.ensureVisible(find.text('Submit refund request'));
+      await tester.tap(find.text('Submit refund request'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Current refund status'), findsOneWidget);
+      expect(find.text('Requested'), findsOneWidget);
+      expect(find.text('Zipper arrived broken'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'RefundRequestScreen displays existing REJECTED note and allows resubmit',
+    (tester) async {
+      final order = OrderDetail(
+        orderId: 'ord-paid',
+        orderNumber: 'MA-PAID',
+        status: OrderStatus.paid,
+        subtotal: 120,
+        shippingFee: 0,
+        discountAmount: 0,
+        totalAmount: 120,
+        refundEligibleUntil: DateTime.utc(2026, 12, 28),
+      );
+      final refundRepo = _FakeRefundRepo(
+        current: const RefundModel(
+          refundId: 'ref-old',
+          orderId: 'ord-paid',
+          orderNumber: 'MA-PAID',
+          status: RefundStatus.rejected,
+          amount: 120,
+          reason: 'Missing details',
+          reviewNote: 'Please include photo reference',
+        ),
+      );
+      final deps = await _buildDeps(refundRepo: refundRepo);
+
+      await tester.pumpWidget(
+        AppScope(
+          dependencies: deps,
+          child: MaterialApp(
+            home: RefundRequestScreen(
+              order: order,
+              clock: () => DateTime.utc(2026, 12, 22),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Rejected'), findsOneWidget);
+      expect(find.text('Please include photo reference'), findsOneWidget);
+      expect(find.text('Submit new request'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'UserProfileScreen shows live counts, hides Payment Methods & Notifications, and wires rows',
+    (tester) async {
+      final userRepo = _FakeUserRepo(
+        UserProfile(
+          id: 'user-1',
+          fullName: 'Chan Lina',
+          email: 'chan@example.com',
+          phoneNumber: '+85512000111',
+          avatarUrl: '',
+          tier: 'GOLD',
+          ordersCount: 4,
+          wishlistCount: 3,
+          addressesCount: 2,
+        ),
+      );
+      final orderRepo = _FakeOrderRepo(
+        detailToReturn: const OrderDetail(
           orderId: 'ord-1',
           orderNumber: 'MA-001',
           status: OrderStatus.paid,
-          itemCount: 1,
+          subtotal: 120,
+          shippingFee: 0,
+          discountAmount: 0,
           totalAmount: 120,
         ),
-      ],
-    );
-    final deps = await _buildDeps(userRepo: userRepo, orderRepo: orderRepo);
+        page0: const [
+          OrderSummary(
+            orderId: 'ord-1',
+            orderNumber: 'MA-001',
+            status: OrderStatus.paid,
+            itemCount: 1,
+            totalAmount: 120,
+          ),
+        ],
+      );
+      final deps = await _buildDeps(userRepo: userRepo, orderRepo: orderRepo);
 
-    await tester.pumpWidget(
-      AppScope(
-        dependencies: deps,
-        child: const MaterialApp(home: UserProfileScreen()),
-      ),
-    );
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(
+        AppScope(
+          dependencies: deps,
+          child: const MaterialApp(home: UserProfileScreen()),
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.text('Chan Lina'), findsOneWidget);
-    expect(find.text('4'), findsOneWidget);
-    expect(find.text('3'), findsOneWidget);
-    expect(find.text('2'), findsOneWidget);
-    expect(find.text('Payment Methods'), findsNothing);
-    expect(find.text('Notifications'), findsNothing);
+      expect(find.text('Chan Lina'), findsOneWidget);
+      expect(find.text('4'), findsOneWidget);
+      expect(find.text('3'), findsOneWidget);
+      expect(find.text('2'), findsOneWidget);
+      expect(find.text('Payment Methods'), findsNothing);
+      expect(find.text('Notifications'), findsNothing);
 
-    // Contact Us sheet
-    await tester.ensureVisible(find.text('Contact Us'));
-    await tester.tap(find.text('Contact Us'));
-    await tester.pumpAndSettle();
-    expect(find.text('help@ma-atelier.test'), findsWidgets);
-    expect(find.text('+855 23 888 999'), findsOneWidget);
-    await tester.tap(find.text('CLOSE'));
-    await tester.pumpAndSettle();
+      // Contact Us sheet
+      await tester.ensureVisible(find.text('Contact us'));
+      await tester.tap(find.text('Contact us'));
+      await tester.pumpAndSettle();
+      expect(find.text('help@ma-atelier.test'), findsWidgets);
+      expect(find.text('+855 23 888 999'), findsOneWidget);
+      await tester.tap(find.text('Close'));
+      await tester.pumpAndSettle();
 
-    // Refund Policy sheet
-    await tester.ensureVisible(find.text('Refund Policy'));
-    await tester.tap(find.text('Refund Policy'));
-    await tester.pumpAndSettle();
-    expect(
-      find.text('Refunds accepted within 14 days of payment.'),
-      findsOneWidget,
-    );
-    await tester.tap(find.text('CLOSE'));
-    await tester.pumpAndSettle();
+      // Refund Policy sheet
+      await tester.ensureVisible(find.text('Refund policy'));
+      await tester.tap(find.text('Refund policy'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Refunds accepted within 14 days of payment.'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Close'));
+      await tester.pumpAndSettle();
 
-    // Invoices & Receipts
-    await tester.ensureVisible(find.text('Invoices & Receipts'));
-    await tester.tap(find.text('Invoices & Receipts'));
-    await tester.pumpAndSettle();
-    expect(find.byType(OrderHistoryScreen), findsOneWidget);
-    expect(find.text('INVOICES & RECEIPTS'), findsOneWidget);
-    expect(find.text('MA-001'), findsOneWidget);
-    await tester.tap(find.byIcon(Icons.arrow_back_ios_new));
-    await tester.pumpAndSettle();
+      // Invoices & receipts
+      await tester.ensureVisible(find.text('Invoices & receipts'));
+      await tester.tap(find.text('Invoices & receipts'));
+      await tester.pumpAndSettle();
+      expect(find.byType(OrderHistoryScreen), findsOneWidget);
+      expect(find.text('Invoices & receipts'), findsOneWidget);
+      expect(find.text('MA-001'), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.arrow_back_ios_new));
+      await tester.pumpAndSettle();
 
-    // Personal Information -> EditProfileScreen updates ProfileHeader
-    await tester.ensureVisible(find.text('Personal Information'));
-    await tester.tap(find.text('Personal Information'));
-    await tester.pumpAndSettle();
-    expect(find.byType(EditProfileScreen), findsOneWidget);
+      // Personal Information -> EditProfileScreen updates ProfileHeader
+      await tester.ensureVisible(find.text('Personal information'));
+      await tester.tap(find.text('Personal information'));
+      await tester.pumpAndSettle();
+      expect(find.byType(EditProfileScreen), findsOneWidget);
 
-    await tester.enterText(find.byType(TextFormField).first, 'Chan Dara');
-    await tester.ensureVisible(find.text('SAVE CHANGES'));
-    await tester.tap(find.text('SAVE CHANGES'));
-    await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField).first, 'Chan Dara');
+      await tester.ensureVisible(find.text('Save changes'));
+      await tester.tap(find.text('Save changes'));
+      await tester.pumpAndSettle();
 
-    expect(userRepo.lastUpdate?['fullName'], 'Chan Dara');
-    expect(find.text('Chan Dara'), findsOneWidget);
-  });
+      expect(userRepo.lastUpdate?['fullName'], 'Chan Dara');
+      expect(find.text('Chan Dara'), findsOneWidget);
+    },
+  );
 }

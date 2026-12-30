@@ -7,10 +7,13 @@ import '../../../helpers/app_typography.dart';
 class CheckoutStepHeader extends StatelessWidget {
   const CheckoutStepHeader({super.key});
 
+  static const _iconSize = 18.0;
+
   @override
   Widget build(BuildContext context) {
     const line = Expanded(
       child: Divider(
+        height: _iconSize,
         color: AppColors.borderDark,
         indent: AppSpacing.sm,
         endIndent: AppSpacing.sm,
@@ -22,6 +25,7 @@ class CheckoutStepHeader extends StatelessWidget {
       label: 'Step 2 of 3: Checkout. Bag is done, Confirmed is next.',
       excludeSemantics: true,
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _step('Bag', Icons.check_circle, AppColors.textSecondary),
           line,
@@ -39,7 +43,7 @@ class CheckoutStepHeader extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       spacing: AppSpacing.xs,
       children: [
-        Icon(icon, size: 18, color: color),
+        Icon(icon, size: _iconSize, color: color),
         Text(
           label,
           style: AppTypography.bodySmall.copyWith(

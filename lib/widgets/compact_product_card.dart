@@ -28,7 +28,9 @@ class CompactProductCard extends StatelessWidget {
     // Strictly preserve original image! Never overwrite with another product's media!
     final firstImage = product.images.isNotEmpty ? product.images.first : '';
     final fallbackUrl = product.images.length > 1 ? product.images[1] : null;
-    final subtitle = product.brand.isNotEmpty ? product.brand : product.subcategory;
+    final subtitle = product.brand.isNotEmpty
+        ? product.brand
+        : product.subcategory;
     final displayRating = product.userRating ?? product.rating;
     final reviewCount = product.reviewCount;
 
@@ -77,9 +79,7 @@ class CompactProductCard extends StatelessWidget {
                 product.title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTypography.headingSmall.copyWith(
-                  color: AppColors.textPrimary,
-                ),
+                style: AppTypography.headingSmall,
               ),
 
               // Brand / Subcategory
@@ -113,10 +113,7 @@ class CompactProductCard extends StatelessWidget {
                       CurrencyHelper.format(product.price),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.headingMedium.copyWith(
-                        color: AppColors.textPrimary,
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: AppTypography.headingMedium,
                     ),
                   ),
                   InkWell(

@@ -51,17 +51,13 @@ class ProductReviewsSection extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'CLIENT REVIEWS',
+                  'Reviews',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTypography.headingSmall.copyWith(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.0,
-                  ),
+                  style: AppTypography.headingSmall,
                 ),
               ),
-              if (summary != null) ...[
+              if (summary != null && summary!.reviewCount > 0) ...[
                 const SizedBox(width: 8),
                 AppRatingStars.compact(
                   rating: summary!.averageRating,
@@ -95,7 +91,7 @@ class ProductReviewsSection extends StatelessWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.sm),
-            AppButton.outlined(text: 'RETRY', height: 44, onPressed: onRetry),
+            AppButton.outlined(text: 'Retry', height: 44, onPressed: onRetry),
           ] else if (reviews.isEmpty)
             Container(
               width: double.infinity,
@@ -106,7 +102,7 @@ class ProductReviewsSection extends StatelessWidget {
                 border: Border.all(color: AppColors.border),
               ),
               child: Text(
-                'No client reviews yet. Be the first verified client to share your thoughts.',
+                'No reviews yet. Be the first to share your thoughts.',
                 style: AppTypography.bodySmall.copyWith(
                   color: AppColors.textSecondary,
                 ),
@@ -118,7 +114,7 @@ class ProductReviewsSection extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(top: AppSpacing.sm),
                 child: AppButton.outlined(
-                  text: 'LOAD MORE REVIEWS',
+                  text: 'Load more reviews',
                   height: 40,
                   onPressed: onLoadMore,
                 ),
@@ -132,7 +128,7 @@ class ProductReviewsSection extends StatelessWidget {
   Widget _buildEligibilityBanner() {
     if (!isLoggedIn) {
       return AppButton.outlined(
-        text: 'SIGN IN TO WRITE A REVIEW',
+        text: 'Sign in to write a review',
         height: 42,
         onPressed: onSignInToReview,
       );
@@ -145,7 +141,7 @@ class ProductReviewsSection extends StatelessWidget {
 
     if (status.hasReviewed) {
       return AppButton.outlined(
-        text: 'EDIT MY REVIEW',
+        text: 'Edit my review',
         height: 42,
         onPressed: onWriteOrEditReview,
       );
@@ -153,7 +149,7 @@ class ProductReviewsSection extends StatelessWidget {
 
     if (status.eligibleToReview) {
       return AppButton.outlined(
-        text: 'WRITE A REVIEW',
+        text: 'Write a review',
         height: 42,
         onPressed: onWriteOrEditReview,
       );
@@ -190,7 +186,6 @@ class ProductReviewsSection extends StatelessWidget {
                   '$star★',
                   style: AppTypography.bodySmall.copyWith(
                     color: AppColors.textSecondary,
-                    fontSize: 11,
                   ),
                 ),
               ),
@@ -215,7 +210,6 @@ class ProductReviewsSection extends StatelessWidget {
                   textAlign: TextAlign.end,
                   style: AppTypography.bodySmall.copyWith(
                     color: AppColors.textMuted,
-                    fontSize: 11,
                   ),
                 ),
               ),
@@ -247,9 +241,7 @@ class ProductReviewsSection extends StatelessWidget {
                     Flexible(
                       child: Text(
                         review.reviewerName,
-                        style: AppTypography.headingSmall.copyWith(
-                          fontSize: 12,
-                        ),
+                        style: AppTypography.headingSmall,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -267,9 +259,9 @@ class ProductReviewsSection extends StatelessWidget {
                         ),
                         child: Text(
                           'Verified',
-                          style: AppTypography.badge.copyWith(
-                            fontSize: 10,
+                          style: AppTypography.bodySmall.copyWith(
                             color: AppColors.textSecondary,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
@@ -288,16 +280,12 @@ class ProductReviewsSection extends StatelessWidget {
               ).formatShortDate(review.createdAt!.toLocal()),
               style: AppTypography.bodySmall.copyWith(
                 color: AppColors.textSecondary,
-                fontSize: 11,
               ),
             ),
           ],
           if (review.title != null && review.title!.trim().isNotEmpty) ...[
             const SizedBox(height: 6),
-            Text(
-              review.title!,
-              style: AppTypography.headingSmall.copyWith(fontSize: 13),
-            ),
+            Text(review.title!, style: AppTypography.headingSmall),
           ],
           if (review.comment != null && review.comment!.trim().isNotEmpty) ...[
             const SizedBox(height: 4),

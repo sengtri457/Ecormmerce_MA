@@ -65,7 +65,6 @@ class HomeSectionHeader extends StatelessWidget {
             Text(
               subtitle!,
               style: AppTypography.bodySmall.copyWith(
-                fontSize: 12,
                 color: AppColors.textSecondary,
                 height: 1.3,
               ),

@@ -76,7 +76,7 @@ class GlassFloatingNavBar extends StatelessWidget {
                             decoration: BoxDecoration(
                               color: AppColors.activeNav,
                               borderRadius: BorderRadius.circular(
-                                AppRadius.sheet,
+                                AppRadius.capsule,
                               ),
                             ),
                           ),
@@ -126,7 +126,7 @@ class GlassFloatingNavBar extends StatelessWidget {
         message: label,
         excludeFromSemantics: true,
         child: InkWell(
-          borderRadius: BorderRadius.circular(AppRadius.sheet),
+          borderRadius: BorderRadius.circular(AppRadius.capsule),
           onTap: () {
             HapticFeedback.selectionClick();
             if (isSelected && onReselect != null) {
@@ -161,11 +161,7 @@ class GlassFloatingNavBar extends StatelessWidget {
                         Text(
                           label,
                           maxLines: 1,
-                          style: AppTypography.badge.copyWith(
-                            color: color,
-                            letterSpacing: 0,
-                            fontWeight: isSelected ? FontWeight.w700 : null,
-                          ),
+                          style: AppTypography.badge.copyWith(color: color),
                         ),
                       ],
                     ),

@@ -133,7 +133,7 @@ void main() {
 
       await tester.tap(
         find.byWidgetPredicate(
-          (w) => w is AppButton && w.text.startsWith('PLACE ORDER'),
+          (w) => w is AppButton && w.text.startsWith('Place order'),
         ),
       );
       await tester.pumpAndSettle();
@@ -172,8 +172,8 @@ void main() {
 
     testWidgets('VIEW ORDER DETAILS opens the order', (tester) async {
       await pump(tester, CashOrderPlacedScreen(order: _placed()));
-      await tester.scrollUntilVisible(find.text('VIEW ORDER DETAILS'), 200);
-      await tester.tap(find.text('VIEW ORDER DETAILS'));
+      await tester.scrollUntilVisible(find.text('View order details'), 200);
+      await tester.tap(find.text('View order details'));
       await tester.pumpAndSettle();
       expect(find.byType(OrderDetailScreen), findsOneWidget);
       // The order can be cancelled there, so Back must not ask for cash again.
@@ -212,13 +212,13 @@ void main() {
         tester.getTopRight(find.text(r'$84.50')).dx,
         tester.getTopRight(find.text('About 346,500 riel')).dx,
       );
-      expect(find.text('CANCEL ORDER'), findsOneWidget);
-      expect(find.text('PAY NOW'), findsNothing);
-      expect(find.text('REQUEST REFUND'), findsNothing);
+      expect(find.text('Cancel order'), findsOneWidget);
+      expect(find.text('Pay now'), findsNothing);
+      expect(find.text('Request refund'), findsNothing);
       // Cancelling is the last thing on the page, below what was ordered.
       expect(
-        tester.getTopLeft(find.text('CANCEL ORDER')).dy,
-        greaterThan(tester.getTopLeft(find.text('CONTINUE SHOPPING')).dy),
+        tester.getTopLeft(find.text('Cancel order')).dy,
+        greaterThan(tester.getTopLeft(find.text('Continue shopping')).dy),
       );
     });
 
@@ -240,12 +240,12 @@ void main() {
       expect(find.text('Arrived on Dec 28, 2026'), findsOneWidget);
       expect(find.textContaining('riel'), findsNothing);
       expect(find.text('Transaction ID'), findsNothing);
-      expect(find.text('REQUEST REFUND'), findsOneWidget);
+      expect(find.text('Request refund'), findsOneWidget);
       expect(find.textContaining('7 days of delivery'), findsOneWidget);
       expect(find.textContaining('payment confirmation'), findsNothing);
 
-      await tester.ensureVisible(find.text('REQUEST REFUND'));
-      await tester.tap(find.text('REQUEST REFUND'));
+      await tester.ensureVisible(find.text('Request refund'));
+      await tester.tap(find.text('Request refund'));
       await tester.pumpAndSettle();
       expect(find.textContaining('7 days of delivery'), findsOneWidget);
       expect(find.textContaining('payment confirmation'), findsNothing);
@@ -255,8 +255,8 @@ void main() {
       tester,
     ) async {
       await openOrder(tester, OrderStatus.processing);
-      await tester.ensureVisible(find.text('CANCEL ORDER'));
-      await tester.tap(find.text('CANCEL ORDER'));
+      await tester.ensureVisible(find.text('Cancel order').last);
+      await tester.tap(find.text('Cancel order').last);
       await tester.pumpAndSettle();
       expect(
         find.text(

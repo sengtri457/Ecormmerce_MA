@@ -10,6 +10,7 @@ import '../../models/cart_item.dart';
 import '../../models/recommendation_models.dart';
 import '../../repositories/cart_repository.dart';
 import '../../widgets/app_wireframe.dart';
+import '../../widgets/atelier_glass_surface.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_image.dart';
 import '../../widgets/min_tap_area.dart';
@@ -42,6 +43,8 @@ class ShoppingBagScreen extends StatefulWidget {
 }
 
 class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
+  static const _crossSellHeading = 'Complete your look';
+
   final _promoController = TextEditingController();
   bool _didInit = false;
   String? _requestedCrossSellSig;
@@ -137,7 +140,7 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
           TextButton(
             onPressed: () => Navigator.pop(ctx),
             child: Text(
-              'CANCEL',
+              'Cancel',
               style: AppTypography.bodySmall.copyWith(
                 fontWeight: FontWeight.w600,
                 color: AppColors.textSecondary,
@@ -175,7 +178,7 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
                 );
             },
             child: Text(
-              'REMOVE',
+              'Remove',
               style: AppTypography.bodySmall.copyWith(
                 fontWeight: FontWeight.w600,
                 color: AppColors.white,
@@ -207,7 +210,7 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
           persist: false,
           action: ok
               ? SnackBarAction(
-                  label: 'VIEW WISHLIST',
+                  label: 'View wishlist',
                   textColor: AppColors.white,
                   onPressed: _navigateToWishlist,
                 )
@@ -262,15 +265,7 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
                 onPressed: _handleBack,
               )
             : null,
-        title: Text(
-          'SHOPPING BAG',
-          style: AppTypography.headingSmall.copyWith(
-            letterSpacing: 2.0,
-            fontWeight: FontWeight.w700,
-            fontSize: 15,
-            color: AppColors.textPrimary,
-          ),
-        ),
+        title: const Text('Bag'),
         actions: [
           if (widget.showBackButton)
             IconButton(
@@ -339,7 +334,7 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
 
           return Scaffold(
             backgroundColor: Colors.transparent,
-            // On the tab, the items scroll behind the floating glass.
+            // On the tab, the items scroll behind the floating button.
             extendBody: !widget.showBackButton,
             bottomNavigationBar: _buildCheckoutBar(cart),
             body: Builder(
@@ -492,8 +487,8 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
         ],
         AppButton(
           text: hasSelection
-              ? 'PROCEED TO CHECKOUT • ${cart.estimatedTotal.toCurrency()}'
-              : 'SELECT ITEMS TO CHECKOUT',
+              ? 'Proceed to checkout · ${cart.estimatedTotal.toCurrency()}'
+              : 'Select items to checkout',
           // The total is only right once the server has answered.
           isLoading: cart.isMutating || cart.isValidatingPromo,
           onPressed: hasSelection && !isBlocked
@@ -504,23 +499,32 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
     );
   }
 
-  /// Dark text, because red is too faint on glass over a dark photo.
-  Widget _barNotice(String message) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    spacing: AppSpacing.sm,
-    children: [
-      const Icon(Icons.error_outline, size: 18, color: AppColors.saleRed),
-      Expanded(
-        child: Text(
-          message,
-          style: AppTypography.bodySmall.copyWith(
-            color: AppColors.textPrimary,
-            fontWeight: FontWeight.w500,
+  Widget _barNotice(String message) {
+    final notice = Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: AppSpacing.sm,
+      children: [
+        const Icon(Icons.error_outline, size: 18, color: AppColors.saleRed),
+        Expanded(
+          // Dark text, because red is too faint on glass over a dark photo.
+          child: Text(
+            message,
+            style: AppTypography.bodySmall.copyWith(
+              color: AppColors.textPrimary,
+              fontWeight: FontWeight.w500,
+            ),
           ),
         ),
-      ),
-    ],
-  );
+      ],
+    );
+    if (widget.showBackButton) return notice;
+    // The items scroll behind the floating bar, so the text needs glass.
+    return AtelierGlassSurface(
+      borderRadius: AppRadius.card,
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: notice,
+    );
+  }
 
   Widget _buildSelectAllHeader({
     required bool isAllSelected,
@@ -566,15 +570,7 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
                           : null,
                     ),
                     const SizedBox(width: 10),
-                    Text(
-                      'SELECT ALL',
-                      style: AppTypography.badge.copyWith(
-                        fontSize: 11,
-                        letterSpacing: 1.0,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
+                    Text('Select all', style: AppTypography.headingSmall),
                   ],
                 ),
               ),
@@ -583,14 +579,12 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              '$selectedCount OF $totalCount SELECTED',
+              '$selectedCount of $totalCount selected',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.right,
               style: AppTypography.bodySmall.copyWith(
-                fontSize: 11,
                 fontWeight: FontWeight.w600,
-                letterSpacing: 0.5,
                 color: AppColors.textSecondary,
               ),
             ),
@@ -634,15 +628,12 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
             ),
             const SizedBox(height: 28),
             AppButton(
-              text: 'SIGN IN',
+              text: 'Sign in',
               variant: AppButtonVariant.primary,
               onPressed: _signInToBag,
             ),
             const SizedBox(height: 12),
-            AppButton.outlined(
-              text: 'EXPLORE COLLECTIONS',
-              onPressed: _handleBack,
-            ),
+            AppButton.outlined(text: 'Start shopping', onPressed: _handleBack),
           ],
         ),
       ),
@@ -675,7 +666,7 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
             ),
             const SizedBox(height: 24),
             AppButton(
-              text: 'RETRY',
+              text: 'Retry',
               variant: AppButtonVariant.primary,
               onPressed: onRetry,
             ),
@@ -701,20 +692,16 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
       });
     }
 
+    final hasReasons = feed.items.any(
+      (i) => i.reasonUnder(_crossSellHeading).isNotEmpty,
+    );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Text(
-            'COMPLETE YOUR LOOK',
-            style: AppTypography.headingSmall.copyWith(
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1.0,
-              color: AppColors.textPrimary,
-            ),
-          ),
+          child: Text(_crossSellHeading, style: AppTypography.headingMedium),
         ),
         const SizedBox(height: 12),
         SizedBox(
@@ -772,41 +759,33 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
                         ),
                       ),
                       const SizedBox(height: 6),
-                      if (item.reason.isNotEmpty)
+                      // Every card keeps the line, so the photos match.
+                      if (hasReasons)
                         Text(
-                          item.reason,
+                          item.reasonUnder(_crossSellHeading),
                           style: AppTypography.bodySmall.copyWith(
-                            fontSize: 10,
                             color: AppColors.textSecondary,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
                       Text(
-                        product.brand.toUpperCase(),
-                        style: AppTypography.badge.copyWith(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.black,
-                        ),
+                        product.title,
+                        style: AppTypography.headingSmall,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                       Text(
-                        product.title,
-                        style: AppTypography.bodySmall.copyWith(
-                          fontSize: 11,
-                          color: AppColors.textSecondary,
-                        ),
+                        product.brand,
+                        style: AppTypography.bodySmall,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 2),
                       Text(
                         product.price.toCurrency(),
-                        style: AppTypography.badge.copyWith(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
+                        style: AppTypography.bodySmall.copyWith(
+                          fontWeight: FontWeight.w600,
                           color: AppColors.black,
                         ),
                       ),

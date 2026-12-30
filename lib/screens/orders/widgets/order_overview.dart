@@ -61,7 +61,7 @@ class OrderConfirmationHeader extends StatelessWidget {
           Text(
             title,
             textAlign: TextAlign.center,
-            style: AppTypography.titleLarge,
+            style: AppTypography.displayMedium,
           ),
           const SizedBox(height: 6),
           Text(
@@ -344,10 +344,9 @@ class OrderItemsSection extends StatelessWidget {
                       minimumSize: const Size(48, 44),
                     ),
                     child: Text(
-                      'WRITE A REVIEW',
+                      'Write a review',
                       style: AppTypography.button.copyWith(
                         color: AppColors.black,
-                        fontSize: 12,
                       ),
                     ),
                   ),

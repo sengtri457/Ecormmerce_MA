@@ -224,7 +224,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Sign in to manage addresses'), findsOneWidget);
-    await tester.tap(find.text('SIGN IN'));
+    await tester.tap(find.text('Sign in').last);
     await tester.pumpAndSettle();
     expect(find.byType(SignInScreen), findsOneWidget);
   });
@@ -248,12 +248,12 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('HOME'), findsOneWidget);
-    expect(find.text('DEFAULT'), findsOneWidget);
-    expect(find.text('OFFICE'), findsOneWidget);
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Default'), findsOneWidget);
+    expect(find.text('Office'), findsOneWidget);
 
     // The backend refuses to delete the default address, so nothing is sent.
-    await tester.tap(find.text('DELETE').first);
+    await tester.tap(find.text('Delete').first);
     await tester.pumpAndSettle();
     expect(
       find.text(
@@ -261,7 +261,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.text('HOME'), findsOneWidget);
+    expect(find.text('Home'), findsOneWidget);
 
     // Clear the error snackbar before tapping the bottom Add New Address button
     ScaffoldMessenger.of(
@@ -270,10 +270,10 @@ void main() {
     await tester.pumpAndSettle();
 
     // Open Add New Address form and trigger validation errors
-    await tester.tap(find.text('ADD NEW ADDRESS'));
+    await tester.tap(find.text('Add new address'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('SAVE ADDRESS'));
-    await tester.tap(find.text('SAVE ADDRESS'));
+    await tester.ensureVisible(find.text('Save address'));
+    await tester.tap(find.text('Save address'));
     await tester.pumpAndSettle();
 
     expect(find.text('Label is required'), findsOneWidget);
@@ -290,11 +290,11 @@ void main() {
     await tester.enterText(find.byType(TextFormField).at(3), 'Street 308');
     await tester.enterText(find.byType(TextFormField).at(4), 'Phnom Penh');
     await tester.enterText(find.byType(TextFormField).at(5), 'Cambodia');
-    await tester.ensureVisible(find.text('SAVE ADDRESS'));
-    await tester.tap(find.text('SAVE ADDRESS'));
+    await tester.ensureVisible(find.text('Save address'));
+    await tester.tap(find.text('Save address'));
     await tester.pumpAndSettle();
 
-    expect(find.text('STUDIO'), findsOneWidget);
+    expect(find.text('Studio'), findsOneWidget);
   });
 
   testWidgets('CheckoutScreen displays default address and picks another via SavedAddressesScreen', (
@@ -316,17 +316,17 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('HOME'), findsOneWidget);
+    expect(find.text('Home'), findsOneWidget);
     expect(find.text('Street 271, Phnom Penh, 12000, Cambodia'), findsOneWidget);
 
-    await tester.tap(find.text('CHANGE'));
+    await tester.tap(find.text('Change'));
     await tester.pumpAndSettle();
-    expect(find.text('SELECT ADDRESS'), findsOneWidget);
+    expect(find.text('Select address'), findsOneWidget);
 
-    await tester.tap(find.text('OFFICE'));
+    await tester.tap(find.text('Office'));
     await tester.pumpAndSettle();
 
-    expect(find.text('OFFICE'), findsOneWidget);
+    expect(find.text('Office'), findsOneWidget);
     expect(find.text('Monivong Blvd, Phnom Penh, Cambodia'), findsOneWidget);
   });
 }

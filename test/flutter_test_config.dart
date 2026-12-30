@@ -23,7 +23,7 @@ class _OfflineCacheManager extends Fake implements BaseCacheManager {
 /// would report overflows no shopper sees. The files are read directly, because
 /// starting the test binding here would block real HTTP.
 Future<void> _loadFonts() async {
-  for (final family in [AppTypography.inter, AppTypography.playfair]) {
+  for (final family in [AppTypography.fontFamily]) {
     final loader = FontLoader(family);
     for (final file in Directory('assets/google_fonts').listSync()) {
       final name = file.uri.pathSegments.last;

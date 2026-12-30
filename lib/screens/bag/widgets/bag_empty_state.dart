@@ -43,7 +43,7 @@ class BagEmptyState extends StatelessWidget {
             ),
             const SizedBox(height: 28),
             AppButton(
-              text: 'START SHOPPING',
+              text: 'Start shopping',
               variant: AppButtonVariant.primary,
               onPressed: onStartShopping,
             ),

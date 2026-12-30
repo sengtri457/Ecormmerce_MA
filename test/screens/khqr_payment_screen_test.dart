@@ -155,28 +155,28 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
 
     expect(find.byType(KhqrCardWidget), findsOneWidget);
-    expect(find.text('CHECK PAYMENT STATUS'), findsOneWidget);
+    expect(find.text('Check payment status'), findsOneWidget);
     // Amount is drawn inside KhqrCardWidget; the caption proves the payload
     // was decoded by khqr_sdk (city + bill number from the EMVCo tags).
     expect(find.text('Phnom Penh · Bill #MA-20261221-001'), findsOneWidget);
     expect(find.textContaining('Expires in '), findsOneWidget);
-    expect(find.text('Estimated Ship Date: Dec 22, 2026'), findsOneWidget);
+    expect(find.text('Estimated ship date: Dec 22, 2026'), findsOneWidget);
 
-    await tester.ensureVisible(find.text('OPEN IN BAKONG'));
-    await tester.tap(find.text('OPEN IN BAKONG'));
+    await tester.ensureVisible(find.text('Open in Bakong'));
+    await tester.tap(find.text('Open in Bakong'));
     await tester.pump();
     expect(launchedUri?.toString(), 'bakong://pay?qr=test');
 
     // Manual verify transitions to PaymentSuccessScreen with ship date & refund policy
-    await tester.ensureVisible(find.text('CHECK PAYMENT STATUS'));
-    await tester.tap(find.text('CHECK PAYMENT STATUS'));
+    await tester.ensureVisible(find.text('Check payment status'));
+    await tester.tap(find.text('Check payment status'));
     await tester.pumpAndSettle();
 
     expect(find.byType(PaymentSuccessScreen), findsOneWidget);
     expect(find.text('Payment successful'), findsOneWidget);
     expect(find.text('MA-20261221-001'), findsOneWidget);
-    expect(find.text('\$108 USD'), findsOneWidget);
-    expect(find.text('Estimated Ship Date: Dec 22, 2026'), findsOneWidget);
+    expect(find.text('\$108.00 USD'), findsOneWidget);
+    expect(find.text('Estimated ship date: Dec 22, 2026'), findsOneWidget);
     expect(
       find.text('Eligible for refund within 7 days of payment.'),
       findsOneWidget,
@@ -184,8 +184,8 @@ void main() {
     expect(find.textContaining('GPS'), findsNothing);
     expect(find.textContaining('courier'), findsNothing);
 
-    await tester.ensureVisible(find.text('VIEW ORDER DETAILS'));
-    await tester.tap(find.text('VIEW ORDER DETAILS'));
+    await tester.ensureVisible(find.text('View order details'));
+    await tester.tap(find.text('View order details'));
     await tester.pumpAndSettle();
     expect(find.byType(OrderDetailScreen), findsOneWidget);
   });
@@ -207,7 +207,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
 
     expect(find.text('Payment expired'), findsOneWidget);
-    expect(find.text('CHECK STATUS'), findsOneWidget);
+    expect(find.text('Check status'), findsOneWidget);
   });
 
   testWidgets('KhqrPaymentScreen handles corrupted QR overlay and recovers via REGENERATE QR', (
@@ -230,20 +230,20 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
-    expect(find.text('REGENERATE QR'), findsOneWidget);
-    expect(find.text('OPEN IN BAKONG'), findsNothing);
+    expect(find.text('Regenerate QR'), findsOneWidget);
+    expect(find.text('Open in Bakong'), findsNothing);
     final checkBtn = tester.widget<AppButton>(
-      find.widgetWithText(AppButton, 'CHECK PAYMENT STATUS'),
+      find.widgetWithText(AppButton, 'Check payment status'),
     );
     expect(checkBtn.onPressed, isNull);
 
-    await tester.ensureVisible(find.text('REGENERATE QR'));
-    await tester.tap(find.text('REGENERATE QR'));
+    await tester.ensureVisible(find.text('Regenerate QR'));
+    await tester.tap(find.text('Regenerate QR'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
-    expect(find.text('REGENERATE QR'), findsNothing);
-    expect(find.text('OPEN IN BAKONG'), findsOneWidget);
+    expect(find.text('Regenerate QR'), findsNothing);
+    expect(find.text('Open in Bakong'), findsOneWidget);
     expect(find.text('Phnom Penh · Bill #MA-20261221-001'), findsOneWidget);
   });
 
@@ -267,13 +267,13 @@ void main() {
 
     expect(find.text('Unable to start payment'), findsOneWidget);
     expect(find.text('Bakong gateway temporarily unavailable.'), findsOneWidget);
-    expect(find.text('RETRY KHQR'), findsOneWidget);
+    expect(find.text('Retry KHQR'), findsOneWidget);
 
-    await tester.tap(find.text('RETRY KHQR'));
+    await tester.tap(find.text('Retry KHQR'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
     expect(find.byType(KhqrCardWidget), findsOneWidget);
-    expect(find.text('OPEN IN BAKONG'), findsOneWidget);
+    expect(find.text('Open in Bakong'), findsOneWidget);
   });
 }

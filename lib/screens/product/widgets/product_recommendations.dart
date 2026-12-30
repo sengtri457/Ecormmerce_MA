@@ -23,6 +23,8 @@ class ProductRecommendations extends StatelessWidget {
     this.onItemTap,
   });
 
+  static const _heading = 'Style with';
+
   /// Includes the open product, because each product page has such a list.
   static String heroScopeFor(Product current) => 'pdp_${current.id}_similar';
 
@@ -49,7 +51,10 @@ class ProductRecommendations extends StatelessWidget {
     if (items.isEmpty) return const SizedBox.shrink();
     final heroScope = heroScopeFor(currentProduct);
     const cardWidth = 162.0;
-    final captionHeight = MediaQuery.textScalerOf(context).scale(20);
+    final hasCaptions = items.any((i) => i.reasonUnder(_heading).isNotEmpty);
+    final captionHeight = hasCaptions
+        ? MediaQuery.textScalerOf(context).scale(20)
+        : 0.0;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -61,10 +66,10 @@ class ProductRecommendations extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Style With', style: AppTypography.displayMedium),
+          Text(_heading, style: AppTypography.displayMedium),
           const SizedBox(height: AppSpacing.sm),
           Text(
-            'Curated pieces selected to pair naturally with this look.',
+            'Pieces that go well with this one.',
             style: AppTypography.bodySmall,
           ),
           const SizedBox(height: AppSpacing.lg),
@@ -86,7 +91,7 @@ class ProductRecommendations extends StatelessWidget {
                       SizedBox(
                         height: captionHeight,
                         child: Text(
-                          item.reason,
+                          item.reasonUnder(_heading),
                           style: AppTypography.bodySmall,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -130,8 +135,7 @@ class ProductRecommendations extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.lg),
           AppButton.outlined(
-            text: 'EXPLORE CURATED EDIT',
-            uppercase: true,
+            text: 'View all',
             onPressed: () {
               Navigator.push(
                 context,
@@ -140,7 +144,7 @@ class ProductRecommendations extends StatelessWidget {
                     categorySlug: currentProduct.category.isNotEmpty
                         ? currentProduct.category
                         : 'all',
-                    categoryTitle: 'Recommended Collection',
+                    categoryTitle: 'Recommended collection',
                   ),
                 ),
               );

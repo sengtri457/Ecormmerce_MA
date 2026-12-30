@@ -131,9 +131,9 @@ Future<void> _tapButton(WidgetTester tester, String text) async {
 
 /// Confirms the cancel dialog and stops while the request is still in flight.
 Future<void> _startCancel(WidgetTester tester) async {
-  await _tapButton(tester, 'CANCEL ORDER');
+  await _tapButton(tester, 'Cancel order');
   await tester.pumpAndSettle();
-  await tester.tap(find.text('CONFIRM CANCEL'));
+  await tester.tap(find.text('Cancel order').last);
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 400));
 }
@@ -161,14 +161,14 @@ void main() {
       findsOneWidget,
     );
 
-    await tester.tap(find.text('STAY'));
+    await tester.tap(find.text('Stay'));
     await tester.pumpAndSettle();
     expect(find.text('Leave payment?'), findsNothing);
     expect(find.byType(KhqrPaymentScreen), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.arrow_back_ios_new));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('LEAVE'));
+    await tester.tap(find.text('Leave'));
     await tester.pumpAndSettle();
     _expectOnHost();
   });
@@ -182,7 +182,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Leave payment?'), findsOneWidget);
 
-    await tester.tap(find.text('LEAVE'));
+    await tester.tap(find.text('Leave'));
     await tester.pumpAndSettle();
     _expectOnHost();
   });
@@ -192,7 +192,7 @@ void main() {
   ) async {
     final harness = await _openKhqr(tester);
 
-    await _tapButton(tester, 'PAY LATER & RETURN TO STORE');
+    await _tapButton(tester, 'Pay later & return to store');
     await tester.pumpAndSettle();
 
     _expectOnHost();
@@ -207,13 +207,13 @@ void main() {
   ) async {
     final harness = await _openKhqr(tester);
 
-    await _tapButton(tester, 'CANCEL ORDER');
+    await _tapButton(tester, 'Cancel order');
     await tester.pumpAndSettle();
     expect(
       find.textContaining('If you have already paid, keep the order'),
       findsOneWidget,
     );
-    await tester.tap(find.text('CONFIRM CANCEL'));
+    await tester.tap(find.text('Cancel order').last);
     await tester.pumpAndSettle();
 
     _expectOnHost();
@@ -226,9 +226,9 @@ void main() {
   ) async {
     await _openKhqr(tester, configure: (h) => h.orderRepo.failCancel = true);
 
-    await _tapButton(tester, 'CANCEL ORDER');
+    await _tapButton(tester, 'Cancel order');
     await tester.pumpAndSettle();
-    await tester.tap(find.text('CONFIRM CANCEL'));
+    await tester.tap(find.text('Cancel order').last);
     await tester.pumpAndSettle();
     expect(find.byType(KhqrCardWidget), findsOneWidget);
     expect(find.textContaining('while payment is pending'), findsOneWidget);
@@ -259,7 +259,7 @@ void main() {
     // The QR must not survive underneath the success screen.
     expect(find.byType(KhqrPaymentScreen, skipOffstage: false), findsNothing);
 
-    await _tapButton(tester, 'CONTINUE SHOPPING');
+    await _tapButton(tester, 'Continue shopping');
     await tester.pumpAndSettle();
     _expectOnHost();
   });
@@ -269,7 +269,7 @@ void main() {
   ) async {
     final harness = await _openKhqr(tester);
 
-    await _tapButton(tester, 'CANCEL ORDER');
+    await _tapButton(tester, 'Cancel order');
     await tester.pumpAndSettle();
     expect(find.byType(CancelOrderDialog), findsOneWidget);
     await tester.pump(const Duration(seconds: 4));
@@ -314,7 +314,7 @@ void main() {
     'AppBar back': (tester) =>
         tester.tap(find.byIcon(Icons.arrow_back_ios_new)),
     'system back': (tester) => tester.binding.handlePopRoute(),
-    'PAY LATER': (tester) => _tapButton(tester, 'PAY LATER & RETURN TO STORE'),
+    'Pay later': (tester) => _tapButton(tester, 'Pay later & return to store'),
   };
   for (final MapEntry(key: name, value: leave) in exits.entries) {
     for (final failCancel in [false, true]) {
@@ -363,7 +363,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 3500));
     expect(gate.isCompleted, isFalse);
 
-    await _tapButton(tester, 'PAY LATER & RETURN TO STORE');
+    await _tapButton(tester, 'Pay later & return to store');
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
     expect(find.byType(KhqrPaymentScreen), findsOneWidget);
@@ -377,15 +377,15 @@ void main() {
   testWidgets('double tapping CANCEL ORDER opens one dialog', (tester) async {
     await _openKhqr(tester);
 
-    await _tapButton(tester, 'CANCEL ORDER');
+    await _tapButton(tester, 'Cancel order');
     await tester.tap(
-      find.widgetWithText(AppButton, 'CANCEL ORDER'),
+      find.widgetWithText(AppButton, 'Cancel order'),
       warnIfMissed: false,
     );
     await tester.pumpAndSettle();
     expect(find.byType(CancelOrderDialog), findsOneWidget);
 
-    await tester.tap(find.text('KEEP ORDER'));
+    await tester.tap(find.text('Keep order'));
     await tester.pumpAndSettle();
     expect(find.byType(CancelOrderDialog), findsNothing);
     expect(find.byType(KhqrCardWidget), findsOneWidget);
@@ -401,7 +401,7 @@ void main() {
 
     expect(find.text('Payment expired'), findsOneWidget);
     expect(find.textContaining('concierge@ma-atelier.test'), findsOneWidget);
-    expect(find.text('REGENERATE QR'), findsNothing);
+    expect(find.text('Regenerate QR'), findsNothing);
 
     await tester.tap(find.byIcon(Icons.arrow_back_ios_new));
     await tester.pumpAndSettle();
@@ -423,7 +423,7 @@ void main() {
         ),
     );
 
-    await _tapButton(tester, 'CHECK STATUS');
+    await _tapButton(tester, 'Check status');
     await tester.pumpAndSettle();
     expect(find.text('Bakong is not answering.'), findsOneWidget);
     expect(find.text('Payment expired'), findsOneWidget);
@@ -464,7 +464,7 @@ void main() {
       ),
     );
 
-    await _tapButton(tester, 'OPEN IN BAKONG');
+    await _tapButton(tester, 'Open in Bakong');
     await tester.pump();
     expect(tester.takeException(), isNull);
     expect(
@@ -476,9 +476,9 @@ void main() {
   final screens = <String, (Widget, String)>{
     'KHQR': (
       KhqrPaymentScreen(order: _order.toCheckoutOrder()),
-      'CANCEL ORDER',
+      'Cancel order',
     ),
-    'Checkout': (const CheckoutScreen(), 'PLACE ORDER • \$120'),
+    'Checkout': (const CheckoutScreen(), 'Place order · \$120.00'),
     'PaymentSuccess': (
       PaymentSuccessScreen(
         order: _order.toCheckoutOrder(),
@@ -492,11 +492,11 @@ void main() {
           qrPayload: '',
         ),
       ),
-      'CONTINUE SHOPPING',
+      'Continue shopping',
     ),
     'OrderDetail': (
       const OrderDetailScreen(orderId: 'ord-1'),
-      'CONTINUE SHOPPING',
+      'Continue shopping',
     ),
   };
   for (final MapEntry(key: name, value: (screen, lastButton))

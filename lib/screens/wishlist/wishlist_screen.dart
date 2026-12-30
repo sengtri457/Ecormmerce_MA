@@ -231,7 +231,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
           backgroundColor: AppColors.black,
           persist: false,
           action: SnackBarAction(
-            label: 'GO TO BAG',
+            label: 'View bag',
             textColor: AppColors.white,
             onPressed: _navigateToBag,
           ),
@@ -295,7 +295,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
           persist: false,
           action: addedCount > 0
               ? SnackBarAction(
-                  label: 'GO TO BAG',
+                  label: 'View bag',
                   textColor: AppColors.white,
                   onPressed: _navigateToBag,
                 )
@@ -363,15 +363,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
                 onPressed: _handleBack,
               )
             : null,
-        title: Text(
-          'WISH LIST',
-          style: AppTypography.headingSmall.copyWith(
-            letterSpacing: 2.0,
-            fontWeight: FontWeight.w700,
-            fontSize: 15,
-            color: AppColors.textPrimary,
-          ),
-        ),
+        title: const Text('Wishlist'),
         actions: [
           if (widget.showBackButton)
             ListenableBuilder(
@@ -392,7 +384,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
                         color: AppColors.black,
                         size: 24,
                       ),
-                      tooltip: 'Shopping Bag',
+                      tooltip: 'Bag',
                       onPressed: _navigateToBag,
                     ),
                     if (bagCount > 0)
@@ -413,8 +405,6 @@ class _WishlistScreenState extends State<WishlistScreen> {
                             child: Text(
                               '$bagCount',
                               style: AppTypography.badge.copyWith(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w700,
                                 color: AppColors.white,
                                 height: 1,
                               ),
@@ -436,9 +426,6 @@ class _WishlistScreenState extends State<WishlistScreen> {
           deps.cartController,
         ]),
         builder: (context, _) {
-          final bagCount = deps.authController.isLoggedIn
-              ? deps.cartController.totalQuantity
-              : 0;
           if (!deps.authController.isLoggedIn) {
             return SafeArea(top: false, child: _buildGuestPrompt());
           }
@@ -470,47 +457,20 @@ class _WishlistScreenState extends State<WishlistScreen> {
 
           return Scaffold(
             backgroundColor: Colors.transparent,
-            // On the tab, the list scrolls behind the floating glass.
+            // On the tab, the list scrolls behind the floating button.
             extendBody: !widget.showBackButton,
-            bottomNavigationBar: StickyBottomBar(
-              floating: !widget.showBackButton,
-              children: [
-                Row(
-                  children: [
-                    if (selectedIds.isNotEmpty) ...[
-                      Expanded(
-                        child: AppButton(
-                          text: 'ADD (${selectedIds.length}) TO BAG',
-                          variant: AppButtonVariant.primary,
-                          isLoading: _isBulkAdding,
-                          onPressed: () => _addSelectedToBag(items),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: AppButton(
-                          text: bagCount > 0
-                              ? 'GO TO BAG ($bagCount)'
-                              : 'GO TO BAG',
-                          variant: AppButtonVariant.outlined,
-                          onPressed: _navigateToBag,
-                        ),
-                      ),
-                    ] else ...[
-                      Expanded(
-                        child: AppButton(
-                          text: bagCount > 0
-                              ? 'GO TO BAG ($bagCount)'
-                              : 'GO TO BAG',
-                          variant: AppButtonVariant.primary,
-                          onPressed: _navigateToBag,
-                        ),
+            bottomNavigationBar: selectedIds.isEmpty
+                ? null
+                : StickyBottomBar(
+                    floating: !widget.showBackButton,
+                    children: [
+                      AppButton(
+                        text: 'Add (${selectedIds.length}) to bag',
+                        isLoading: _isBulkAdding,
+                        onPressed: () => _addSelectedToBag(items),
                       ),
                     ],
-                  ],
-                ),
-              ],
-            ),
+                  ),
             body: Builder(
               builder: (context) => Column(
                 children: [
@@ -555,13 +515,8 @@ class _WishlistScreenState extends State<WishlistScreen> {
                                   ),
                                   const SizedBox(width: 10),
                                   Text(
-                                    'SELECT ALL',
-                                    style: AppTypography.badge.copyWith(
-                                      fontSize: 11,
-                                      letterSpacing: 1.0,
-                                      fontWeight: FontWeight.w700,
-                                      color: AppColors.textPrimary,
-                                    ),
+                                    'Select all',
+                                    style: AppTypography.headingSmall,
                                   ),
                                 ],
                               ),
@@ -571,14 +526,12 @@ class _WishlistScreenState extends State<WishlistScreen> {
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            '${selectedIds.length} OF ${items.length} SELECTED',
+                            '${selectedIds.length} of ${items.length} selected',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             textAlign: TextAlign.right,
                             style: AppTypography.bodySmall.copyWith(
-                              fontSize: 11,
                               fontWeight: FontWeight.w600,
-                              letterSpacing: 0.5,
                               color: AppColors.textSecondary,
                             ),
                           ),
@@ -689,7 +642,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
                                     backgroundColor: AppColors.black,
                                     persist: false,
                                     action: SnackBarAction(
-                                      label: 'UNDO',
+                                      label: 'Undo',
                                       textColor: AppColors.white,
                                       onPressed: () => _restoreItem(
                                         messenger,
@@ -749,15 +702,12 @@ class _WishlistScreenState extends State<WishlistScreen> {
             ),
             const SizedBox(height: 28),
             AppButton(
-              text: 'SIGN IN',
+              text: 'Sign in',
               variant: AppButtonVariant.primary,
               onPressed: _signInToWishlist,
             ),
             const SizedBox(height: 12),
-            AppButton.outlined(
-              text: 'EXPLORE COLLECTIONS',
-              onPressed: _handleBack,
-            ),
+            AppButton.outlined(text: 'Start shopping', onPressed: _handleBack),
           ],
         ),
       ),
@@ -790,7 +740,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
             ),
             const SizedBox(height: 24),
             AppButton(
-              text: 'RETRY',
+              text: 'Retry',
               variant: AppButtonVariant.primary,
               onPressed: onRetry,
             ),
@@ -834,7 +784,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
             ),
             const SizedBox(height: 28),
             AppButton(
-              text: 'EXPLORE COLLECTIONS',
+              text: 'Start shopping',
               variant: AppButtonVariant.primary,
               onPressed: _handleBack,
             ),

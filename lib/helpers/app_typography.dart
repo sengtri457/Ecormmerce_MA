@@ -1,147 +1,92 @@
 import 'package:flutter/material.dart';
 import 'app_colors.dart';
 
+/// The only text styles in the app: 28, 22, 18, 16, 14 and 12, plus 11 for
+/// tags and nav labels. Pick a style by role and change its color or weight,
+/// not its size.
 class AppTypography {
-  /// Both fonts are declared in pubspec.yaml with every weight the app uses, so
-  /// copyWith(fontWeight: ...) picks the real bold file, not a thickened one.
-  static const inter = 'Inter';
-  static const playfair = 'PlayfairDisplay';
+  /// Declared in pubspec.yaml with every weight the app uses (400, 500, 600),
+  /// so copyWith(fontWeight: ...) picks the real file, not a thickened one.
+  static const fontFamily = 'InstrumentSans';
 
-  // Editorial titles
-  static TextStyle displayLarge = TextStyle(
-    fontFamily: playfair,
-    fontSize: 30,
-    fontWeight: FontWeight.w700,
-    color: AppColors.textPrimary,
-    height: 1.15,
-    letterSpacing: -0.4,
+  static TextStyle _style(
+    double size,
+    FontWeight weight,
+    double height, {
+    Color? color = AppColors.textPrimary,
+    // Set on every style, because Material otherwise adds its own and the text
+    // looks loose.
+    double letterSpacing = 0,
+  }) => TextStyle(
+    fontFamily: fontFamily,
+    fontSize: size,
+    fontWeight: weight,
+    height: height,
+    color: color,
+    letterSpacing: letterSpacing,
   );
 
-  static TextStyle displayMedium = TextStyle(
-    fontFamily: playfair,
-    fontSize: 24,
-    fontWeight: FontWeight.w700,
-    color: AppColors.textPrimary,
-    height: 1.2,
+  // Titles
+  static final TextStyle displayLarge = _style(
+    28,
+    FontWeight.w600,
+    1.15,
+    letterSpacing: -0.6,
+  );
+  static final TextStyle displayMedium = _style(
+    22,
+    FontWeight.w600,
+    1.2,
+    letterSpacing: -0.4,
+  );
+  static final TextStyle displaySmall = _style(
+    18,
+    FontWeight.w600,
+    1.25,
     letterSpacing: -0.2,
   );
 
-  static TextStyle displaySmall = TextStyle(
-    fontFamily: playfair,
-    fontSize: 20,
-    fontWeight: FontWeight.w700,
-    color: AppColors.textPrimary,
-    height: 1.25,
-    letterSpacing: -0.1,
-  );
+  // Screen titles, section headings and row titles
+  static final TextStyle headingMedium = _style(16, FontWeight.w600, 1.3);
+  static final TextStyle headingSmall = _style(14, FontWeight.w600, 1.35);
 
-  // Interface headings. Each style sets its letter spacing, because Material
-  // otherwise adds its own and the text looks loose.
-  static TextStyle titleLarge = TextStyle(
-    fontFamily: inter,
-    fontSize: 22,
-    fontWeight: FontWeight.w600,
-    color: AppColors.textPrimary,
-    height: 1.25,
-    letterSpacing: -0.4,
-  );
-
-  static TextStyle headingLarge = TextStyle(
-    fontFamily: inter,
-    fontSize: 18,
-    fontWeight: FontWeight.w600,
-    color: AppColors.textPrimary,
-    height: 1.25,
-    letterSpacing: -0.2,
-  );
-
-  static TextStyle headingMedium = TextStyle(
-    fontFamily: inter,
-    fontSize: 15,
-    fontWeight: FontWeight.w600,
-    color: AppColors.textPrimary,
-    height: 1.3,
-    letterSpacing: 0,
-  );
-
-  static TextStyle headingSmall = TextStyle(
-    fontFamily: inter,
-    fontSize: 13,
-    fontWeight: FontWeight.w600,
-    color: AppColors.textPrimary,
-    height: 1.35,
-    letterSpacing: 0,
-  );
-
-  // Body & Details
-  static TextStyle bodyLarge = TextStyle(
-    fontFamily: inter,
-    fontSize: 15,
-    fontWeight: FontWeight.w400,
-    color: AppColors.textPrimary,
-    height: 1.5,
-    letterSpacing: 0,
-  );
-
-  static TextStyle bodyMedium = TextStyle(
-    fontFamily: inter,
-    fontSize: 14,
-    fontWeight: FontWeight.w400,
+  // Body & details
+  static final TextStyle bodyLarge = _style(16, FontWeight.w400, 1.5);
+  static final TextStyle bodyMedium = _style(
+    14,
+    FontWeight.w400,
+    1.45,
     color: AppColors.textSecondary,
-    height: 1.45,
-    letterSpacing: 0,
   );
-
-  static TextStyle bodySmall = TextStyle(
-    fontFamily: inter,
-    fontSize: 12,
-    fontWeight: FontWeight.w400,
+  static final TextStyle bodySmall = _style(
+    12,
+    FontWeight.w400,
+    1.35,
     color: AppColors.textMuted,
-    height: 1.35,
-    letterSpacing: 0,
   );
 
   /// Prices and totals. The digits share one width, so amounts line up.
   static TextStyle price({
     double fontSize = 14,
-    FontWeight fontWeight = FontWeight.w700,
+    FontWeight fontWeight = FontWeight.w600,
     Color color = AppColors.textPrimary,
-  }) => TextStyle(
-    fontFamily: inter,
-    fontSize: fontSize,
-    fontWeight: fontWeight,
+  }) => _style(
+    fontSize,
+    fontWeight,
+    1.2,
     color: color,
-    height: 1.2,
-    letterSpacing: 0,
-    fontFeatures: const [FontFeature.tabularFigures()],
-  );
+  ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
 
-  // Uppercase Form Labels
-  static TextStyle formLabel = TextStyle(
-    fontFamily: inter,
-    fontSize: 11,
-    fontWeight: FontWeight.w700,
-    color: AppColors.textPrimary,
-    height: 1.2,
-    letterSpacing: 1.0,
-  );
+  // Labels above inputs and option groups
+  static final TextStyle formLabel = _style(14, FontWeight.w500, 1.2);
 
-  // Buttons & CTAs
-  static TextStyle button = TextStyle(
-    fontFamily: inter,
-    fontSize: 13,
-    fontWeight: FontWeight.w600,
+  static final TextStyle button = _style(
+    16,
+    FontWeight.w600,
+    1.2,
     color: AppColors.white,
-    height: 1.2,
-    letterSpacing: 1.2,
   );
 
-  // Small Badges / Micro Text
-  static TextStyle badge = TextStyle(
-    fontFamily: inter,
-    fontSize: 10,
-    fontWeight: FontWeight.w600,
-    height: 1.15,
-    letterSpacing: 0.5,
-  );
+  // Tags, count badges and nav labels
+  static final TextStyle badge = _style(11, FontWeight.w600, 1.15, color: null);
 }

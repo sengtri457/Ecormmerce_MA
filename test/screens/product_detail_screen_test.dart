@@ -254,33 +254,33 @@ void main() {
     await tester.pumpAndSettle();
 
     // No size is picked for the shopper
-    expect(find.text('ONLY 3 LEFT'), findsNothing);
+    expect(find.text('Only 3 left'), findsNothing);
 
     // One tap on the sold-out 'S' chip
     await tester.ensureVisible(find.text('S'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('S'));
     await tester.pumpAndSettle();
-    expect(find.text('OUT OF STOCK'), findsNWidgets(2));
+    expect(find.text('Out of stock'), findsNWidgets(2));
 
     // Back to 'M'
     await tester.tap(find.text('M'));
     await tester.pumpAndSettle();
 
-    expect(find.text('ONLY 3 LEFT'), findsOneWidget);
-    expect(find.text('\$310'), findsOneWidget);
-    expect(find.textContaining('ADD TO BAG'), findsOneWidget);
+    expect(find.text('Only 3 left'), findsOneWidget);
+    expect(find.text('\$310.00'), findsOneWidget);
+    expect(find.textContaining('Add to bag'), findsOneWidget);
 
     // Public review renders and verified buyer can write a review
     expect(find.text('Tailored perfection'), findsOneWidget);
-    await tester.ensureVisible(find.text('WRITE A REVIEW'));
+    await tester.ensureVisible(find.text('Write a review'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('WRITE A REVIEW'));
+    await tester.tap(find.text('Write a review'));
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField).at(0), 'Worth it');
     await tester.enterText(find.byType(TextField).at(1), 'Amazing fabric');
-    await tester.tap(find.text('SUBMIT RATING'));
+    await tester.tap(find.text('Submit review'));
     await tester.pumpAndSettle();
 
     expect(reviewRepo.createdReview?.title, 'Worth it');

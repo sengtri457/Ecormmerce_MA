@@ -30,9 +30,9 @@ class GoogleSignInSection extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
               child: Text(
                 'OR',
-                style: AppTypography.badge.copyWith(
+                style: AppTypography.bodySmall.copyWith(
                   color: AppColors.textMuted,
-                  letterSpacing: 1.4,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
@@ -46,7 +46,6 @@ class GoogleSignInSection extends StatelessWidget {
           text: 'Continue with Google',
           height: 52.0,
           borderRadius: AppRadius.capsule,
-          uppercase: false,
           isLoading: isLoading,
           onPressed: onPressed,
           icon: const _GoogleLogoMark(size: 18),

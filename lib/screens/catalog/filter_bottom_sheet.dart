@@ -136,7 +136,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
           const SheetHandle(),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
-            child: Text('Filter & Sort', style: AppTypography.displaySmall),
+            child: Text('Filter & sort', style: AppTypography.displaySmall),
           ),
           const Divider(),
           Flexible(
@@ -155,7 +155,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _choices('SORT BY', [
+                      _choices('Sort by', [
                         for (final option in CatalogSortOption.values)
                           _choice(
                             option.label,
@@ -166,7 +166,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                           ),
                       ]),
                       const SizedBox(height: AppSpacing.xxl),
-                      Text('PRICE RANGE', style: AppTypography.formLabel),
+                      Text('Price range', style: AppTypography.formLabel),
                       const SizedBox(height: AppSpacing.sm),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -194,7 +194,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                         },
                       ),
                       const SizedBox(height: AppSpacing.lg),
-                      _choices('CATEGORY', [
+                      _choices('Category', [
                         for (final category in _categories)
                           _choice(
                             category,
@@ -204,7 +204,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                           ),
                       ]),
                       const SizedBox(height: AppSpacing.xxl),
-                      _choices('SIZE', [
+                      _choices('Size', [
                         for (final size in _sizes)
                           _choice(
                             size,
@@ -216,7 +216,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                       ]),
                       if (widget.availableColors.isNotEmpty) ...[
                         const SizedBox(height: AppSpacing.xxl),
-                        _choices('COLOR', [
+                        _choices('Color', [
                           for (final color in widget.availableColors)
                             _choice(
                               color,
@@ -228,7 +228,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                         ]),
                       ],
                       const SizedBox(height: AppSpacing.xxl),
-                      _choices('AVAILABILITY', [
+                      _choices('Availability', [
                         _choice(
                           'In stock only',
                           isSelected: _inStock,
@@ -259,8 +259,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                           children: [
                             Expanded(
                               child: AppButton.outlined(
-                                text: 'RESET',
-                                uppercase: true,
+                                text: 'Reset',
                                 height: 52,
                                 onPressed: _reset,
                               ),
@@ -268,7 +267,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                             Expanded(
                               flex: 2,
                               child: AppButton(
-                                text: 'APPLY FILTERS',
+                                text: 'Apply filters',
                                 onPressed: _apply,
                               ),
                             ),

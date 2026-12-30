@@ -51,27 +51,28 @@ class ProductHeaderInfo extends StatelessWidget {
               runSpacing: 4,
               children: [
                 Text(
-                  product.brand.toUpperCase(),
+                  product.brand,
                   style: AppTypography.formLabel.copyWith(
                     color: AppColors.textMuted,
                   ),
                 ),
-                InkWell(
-                  onTap: onRateTap,
-                  borderRadius: BorderRadius.circular(AppRadius.xs),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 4,
-                      vertical: 2,
-                    ),
-                    child: AppRatingStars(
-                      rating: displayRating,
-                      reviewCount: reviewCount,
-                      starSize: 14,
-                      starSpacing: 2,
+                if (reviewCount > 0)
+                  InkWell(
+                    onTap: onRateTap,
+                    borderRadius: BorderRadius.circular(AppRadius.xs),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 4,
+                        vertical: 2,
+                      ),
+                      child: AppRatingStars(
+                        rating: displayRating,
+                        reviewCount: reviewCount,
+                        starSize: 14,
+                        starSpacing: 2,
+                      ),
                     ),
                   ),
-                ),
               ],
             ),
           ),
@@ -105,11 +106,8 @@ class ProductHeaderInfo extends StatelessWidget {
                     borderRadius: BorderRadius.circular(AppRadius.micro),
                   ),
                   child: Text(
-                    '-${product.discountPercent}% OFF',
-                    style: AppTypography.badge.copyWith(
-                      color: AppColors.white,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    '-${product.discountPercent}%',
+                    style: AppTypography.badge.copyWith(color: AppColors.white),
                   ),
                 ),
               ],
@@ -120,24 +118,7 @@ class ProductHeaderInfo extends StatelessWidget {
             _buildStockBadge(selectedVariant!),
           ],
           const SizedBox(height: AppSpacing.lg),
-          Text(
-            'DETAILS & COMPOSITION',
-            style: AppTypography.badge.copyWith(
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              color: AppColors.textSecondary,
-              letterSpacing: 0.6,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            product.description,
-            style: AppTypography.bodySmall.copyWith(
-              fontSize: 12,
-              color: AppColors.textSecondary,
-              height: 1.35,
-            ),
-          ),
+          Text(product.description, style: AppTypography.bodyMedium),
         ],
       ),
     );
@@ -152,15 +133,15 @@ class ProductHeaderInfo extends StatelessWidget {
     if (stock <= 0) {
       bg = AppColors.tagBg;
       fg = AppColors.alertRed;
-      label = 'OUT OF STOCK';
+      label = 'Out of stock';
     } else if (stock <= 5) {
       bg = AppColors.tagBg;
       fg = AppColors.terracotta;
-      label = 'ONLY $stock LEFT';
+      label = 'Only $stock left';
     } else {
       bg = AppColors.surfaceSubtle;
       fg = AppColors.textSecondary;
-      label = 'IN STOCK';
+      label = 'In stock';
     }
 
     return Row(
@@ -173,9 +154,9 @@ class ProductHeaderInfo extends StatelessWidget {
           ),
           child: Text(
             label,
-            style: AppTypography.badge.copyWith(
+            style: AppTypography.bodySmall.copyWith(
               color: fg,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ),
@@ -187,7 +168,6 @@ class ProductHeaderInfo extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: AppTypography.bodySmall.copyWith(
-                fontSize: 11,
                 color: AppColors.textMuted,
               ),
             ),

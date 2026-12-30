@@ -217,15 +217,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           tooltip: 'Back',
           onPressed: () => Navigator.maybePop(context),
         ),
-        title: Text(
-          'CHECKOUT',
-          style: AppTypography.headingSmall.copyWith(
-            letterSpacing: 2.0,
-            fontWeight: FontWeight.w700,
-            fontSize: 15,
-            color: AppColors.textPrimary,
-          ),
-        ),
+        title: const Text('Checkout'),
       ),
       body: SafeArea(
         top: false,
@@ -317,7 +309,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 (previewError?.toLowerCase().contains('promotion') ?? false);
             Widget previewErrorBanner() => _errorBanner(
               previewError!,
-              actionLabel: 'RETRY PREVIEW',
+              actionLabel: 'Retry preview',
               onAction: () =>
                   _maybeRequestPreview(deps, activeAddress, force: true),
             );
@@ -335,11 +327,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         children: [
                           const CheckoutStepHeader(),
                           const SizedBox(height: 20),
-                          _sectionTitle('SHIPPING ADDRESS'),
+                          _sectionTitle('Shipping address'),
                           const SizedBox(height: 10),
                           _buildShippingAddressCard(activeAddress),
                           const SizedBox(height: 20),
-                          _sectionTitle('PAYMENT METHOD'),
+                          _sectionTitle('Payment method'),
                           const SizedBox(height: 10),
                           PaymentMethodSelector(
                             options: checkoutController.paymentMethods,
@@ -351,7 +343,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                           ),
                           const SizedBox(height: 20),
                           _disclosure(
-                            title: 'PROMO CODE',
+                            title: 'Promo code',
                             summary: _appliedPromoCode,
                             isExpanded: _promoExpanded,
                             onTap: () => setState(
@@ -365,7 +357,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                             const SizedBox(height: 10),
                           ],
                           _disclosure(
-                            title: 'ORDER NOTES (OPTIONAL)',
+                            title: 'Order notes (optional)',
                             summary: _notesController.text.trim().isEmpty
                                 ? null
                                 : 'Added',
@@ -436,7 +428,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                             )
                           else
                             _disclosure(
-                              title: 'ORDER ITEMS (${itemTiles.length})',
+                              title: 'Order items (${itemTiles.length})',
                               isExpanded: _itemsExpanded,
                               onTap: () => setState(
                                 () => _itemsExpanded = !_itemsExpanded,
@@ -467,15 +459,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                   children: [
                                     Expanded(
                                       child: Text(
-                                        'ORDER SUMMARY',
+                                        'Order summary',
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: AppTypography.badge.copyWith(
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w700,
-                                          letterSpacing: 1.0,
-                                          color: AppColors.textPrimary,
-                                        ),
+                                        style: AppTypography.headingMedium,
                                       ),
                                     ),
                                     const SizedBox(width: 8),
@@ -494,9 +481,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                 _summaryRow('Subtotal', subtotal.toCurrency()),
                                 const SizedBox(height: 8),
                                 _summaryRow(
-                                  'Estimated Shipping',
+                                  'Shipping',
                                   subtotal > 0 && shipping == 0
-                                      ? 'FREE'
+                                      ? 'Free'
                                       : shipping.toCurrency(),
                                 ),
                                 if (discount > 0) ...[
@@ -517,9 +504,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                   ),
                                 ),
                                 _summaryRow(
-                                  preview != null
-                                      ? 'Total Amount'
-                                      : 'Estimated Total',
+                                  preview != null ? 'Total' : 'Estimated total',
                                   total.toCurrency(),
                                   isTotal: true,
                                 ),
@@ -530,7 +515,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                           .isNotEmpty) ...[
                                     const SizedBox(height: 8),
                                     _summaryRow(
-                                      'Estimated Ship Date',
+                                      'Estimated ship date',
                                       DateHelper.formatIso(
                                         preview.estimatedShipDate,
                                       ),
@@ -543,7 +528,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                       '${paymentMethod == PaymentMethod.cashOnDelivery ? 'delivery' : 'payment'}.'
                                       '${paymentMethod != PaymentMethod.cashOnDelivery && refundSummary.isNotEmpty ? ' $refundSummary' : ''}',
                                       style: AppTypography.bodySmall.copyWith(
-                                        fontSize: 11,
                                         color: AppColors.textSecondary,
                                         height: 1.35,
                                       ),
@@ -554,7 +538,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                   Text(
                                     pricingNote,
                                     style: AppTypography.bodySmall.copyWith(
-                                      fontSize: 11,
                                       color: AppColors.textMuted,
                                     ),
                                   ),
@@ -577,7 +560,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                           _errorBanner(
                             checkoutController.placeOrderError!,
                             actionLabel: checkoutController.isConflictError
-                                ? 'REFRESH PREVIEW'
+                                ? 'Refresh preview'
                                 : null,
                             onAction: checkoutController.isConflictError
                                 ? () => _maybeRequestPreview(
@@ -591,10 +574,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         ],
                         AppButton(
                           text: activeAddress == null
-                              ? 'SELECT SHIPPING ADDRESS'
+                              ? 'Select shipping address'
                               : paymentMethod == null
-                              ? 'CHOOSE A PAYMENT METHOD'
-                              : 'PLACE ORDER • ${total.toCurrency()}',
+                              ? 'Choose a payment method'
+                              : 'Place order · ${total.toCurrency()}',
                           isLoading: checkoutController.isPlacingOrder,
                           onPressed: (activeAddress == null || canPlaceOrder)
                               ? () => _handlePlaceOrder(deps, activeAddress)
@@ -614,15 +597,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   }
 
   Widget _sectionTitle(String title) {
-    return Text(
-      title,
-      style: AppTypography.badge.copyWith(
-        fontSize: 11,
-        fontWeight: FontWeight.w700,
-        letterSpacing: 1.0,
-        color: AppColors.textSecondary,
-      ),
-    );
+    return Text(title, style: AppTypography.headingMedium);
   }
 
   /// A section that opens when its title is tapped.
@@ -746,10 +721,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             ),
             onPressed: () => _applyPromo(deps, activeAddress),
             child: Text(
-              'APPLY',
-              style: AppTypography.badge.copyWith(
+              'Apply',
+              style: AppTypography.headingSmall.copyWith(
                 color: AppColors.white,
-                fontWeight: FontWeight.w700,
               ),
             ),
           ),
@@ -758,7 +732,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           const SizedBox(width: 6),
           IconButton(
             icon: const Icon(Icons.close, size: 18, color: AppColors.alertRed),
-            tooltip: 'Remove Promo',
+            tooltip: 'Remove promo',
             onPressed: () => _clearPromo(deps, activeAddress),
           ),
         ],
@@ -792,10 +766,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               children: [
                 Text(
                   item.title,
-                  style: AppTypography.headingSmall.copyWith(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: AppTypography.headingSmall,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -803,7 +774,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 Text(
                   item.subtitle,
                   style: AppTypography.bodySmall.copyWith(
-                    fontSize: 11,
                     color: AppColors.textSecondary,
                   ),
                 ),
@@ -846,9 +816,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               onTap: onAction,
               child: Text(
                 actionLabel,
-                style: AppTypography.badge.copyWith(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
+                style: AppTypography.bodySmall.copyWith(
+                  fontWeight: FontWeight.w600,
                   color: AppColors.alertRed,
                   decoration: TextDecoration.underline,
                 ),
@@ -882,13 +851,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   : failedToLoad
                   ? 'Unable to load your addresses.'
                   : 'No shipping address selected',
-              style: AppTypography.bodyMedium.copyWith(
-                color: AppColors.textSecondary,
-              ),
+              style: AppTypography.bodyMedium,
             ),
             const SizedBox(height: 12),
             AppButton.outlined(
-              text: failedToLoad ? 'RETRY' : 'SELECT OR ADD ADDRESS',
+              text: failedToLoad ? 'Retry' : 'Select or add address',
               isLoading: addresses.isLoading,
               onPressed: failedToLoad
                   ? () => addresses.loadAddresses(refresh: true)
@@ -927,13 +894,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   spacing: 8,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Text(
-                      address.label.toUpperCase(),
-                      style: AppTypography.headingSmall.copyWith(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
+                    Text(address.label, style: AppTypography.headingSmall),
                     if (address.isDefault)
                       Container(
                         padding: const EdgeInsets.symmetric(
@@ -945,9 +906,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                           borderRadius: BorderRadius.circular(AppRadius.micro),
                         ),
                         child: Text(
-                          'DEFAULT',
+                          'Default',
                           style: AppTypography.badge.copyWith(
-                            fontSize: 10,
                             color: AppColors.white,
                           ),
                         ),
@@ -974,14 +934,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           ),
           TextButton(
             onPressed: () => _pickAddress(address),
-            child: Text(
-              'CHANGE',
-              style: AppTypography.badge.copyWith(
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                color: AppColors.black,
-              ),
-            ),
+            child: Text('Change', style: AppTypography.headingSmall),
           ),
         ],
       ),
@@ -1003,7 +956,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: isTotal
-                ? AppTypography.headingSmall.copyWith(fontSize: 14)
+                ? AppTypography.headingSmall
                 : AppTypography.bodySmall.copyWith(
                     color: AppColors.textSecondary,
                   ),
@@ -1016,7 +969,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             value,
             textAlign: TextAlign.right,
             style: AppTypography.price(
-              fontSize: isTotal ? 18 : 13,
+              fontSize: isTotal ? 18 : 14,
               color: highlightColor ?? AppColors.textPrimary,
             ),
           ),

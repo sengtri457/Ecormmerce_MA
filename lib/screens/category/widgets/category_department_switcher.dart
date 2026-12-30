@@ -46,9 +46,7 @@ class CategoryDepartmentSwitcher extends StatelessWidget {
                 maxLines: 1,
                 softWrap: false,
                 style: AppTypography.headingSmall.copyWith(
-                  fontSize: 13,
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                  letterSpacing: 2.0,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
                   color: isSelected
                       ? AppColors.textPrimary
                       : AppColors.textSecondary,

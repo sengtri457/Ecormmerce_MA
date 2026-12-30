@@ -24,7 +24,7 @@ class CategoryItem {
     required this.subcategories,
   });
 
-  String get title => name.toUpperCase();
+  String get title => name;
 
   String get imageUrl => image;
 
