@@ -7,7 +7,9 @@ import 'package:ecormmerce_ma/screens/product/widgets/product_bottom_bar.dart';
 import 'package:ecormmerce_ma/screens/product/widgets/product_color_selector.dart';
 import 'package:ecormmerce_ma/screens/product/widgets/product_size_selector.dart';
 import 'package:ecormmerce_ma/screens/wishlist/widgets/size_picker_bottom_sheet.dart';
+import 'package:ecormmerce_ma/helpers/app_colors.dart';
 import 'package:ecormmerce_ma/widgets/app_button.dart';
+import 'package:ecormmerce_ma/widgets/atelier_glass_surface.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -89,6 +91,42 @@ void main() {
 
   FakeAppHarness harnessFor([Product? product]) =>
       buildFakeAppHarness(signedIn: true, products: [product ?? _product()]);
+
+  testWidgets('the top buttons are glass on the photo and plain after it', (
+    tester,
+  ) async {
+    final harness = harnessFor();
+    final product = harness.catalogRepo.products.first;
+    await _pumpScreen(tester, harness);
+    // Short enough that the page scrolls well past the photo.
+    tester.view.physicalSize = const Size(780, 1300);
+    await tester.pumpAndSettle();
+    await harness.dependencies.wishlistController.toggleFavorite(product);
+    await tester.pumpAndSettle();
+    Finder inBar(Finder matching) =>
+        find.descendant(of: find.byType(NavigationToolbar), matching: matching);
+    Color heart() =>
+        tester.widget<Icon>(inBar(find.byIcon(Icons.favorite))).color!;
+
+    final glass = tester
+        .widgetList<AtelierGlassSurface>(
+          inBar(find.byType(AtelierGlassSurface)),
+        )
+        .toList();
+    expect(glass, hasLength(3));
+    expect(glass.map((g) => g.opacity), everyElement(0.6));
+    // Red is too faint on clear glass over a dark photo.
+    expect(heart(), AppColors.black);
+
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -900));
+    await tester.pumpAndSettle();
+    expect(inBar(find.byType(AtelierGlassSurface)), findsNothing);
+    expect(heart(), AppColors.saleRed);
+    for (final tooltip in ['Back', 'Share']) {
+      final size = tester.getSize(find.byTooltip(tooltip));
+      expect(size.shortestSide, greaterThanOrEqualTo(44), reason: tooltip);
+    }
+  });
 
   testWidgets('asks for a size before adding to the bag', (tester) async {
     final harness = harnessFor();

@@ -1,5 +1,6 @@
 import 'package:ecormmerce_ma/core/di/app_scope.dart';
 import 'package:ecormmerce_ma/helpers/app_colors.dart';
+import 'package:ecormmerce_ma/helpers/app_dimensions.dart';
 import 'package:ecormmerce_ma/models/cart_item.dart';
 import 'package:ecormmerce_ma/models/wishlist_item.dart';
 import 'package:ecormmerce_ma/screens/bag/shopping_bag_screen.dart';
@@ -110,7 +111,7 @@ void main() {
     });
 
     testWidgets(
-      'uses a floating Liquid Glass capsule with sliding obsidian active pill',
+      'uses a floating Liquid Glass capsule with a sliding brown active capsule',
       (tester) async {
         await pumpBar(tester, currentIndex: 3);
 
@@ -142,6 +143,19 @@ void main() {
           inNav(find.byType(AnimatedPositioned)),
         );
         expect(pill.left, greaterThan(0));
+        final shape =
+            tester
+                    .widget<DecoratedBox>(
+                      find.descendant(
+                        of: inNav(find.byType(AnimatedPositioned)),
+                        matching: find.byType(DecoratedBox),
+                      ),
+                    )
+                    .decoration
+                as BoxDecoration;
+        expect(shape.color, AppColors.activeNav);
+        // Round ends, like the bar around it.
+        expect(shape.borderRadius, BorderRadius.circular(AppRadius.capsule));
       },
     );
 
@@ -331,9 +345,7 @@ void main() {
 
       expect(
         tester.getRect(find.text('Log out')).bottom,
-        lessThanOrEqualTo(
-          tester.getRect(find.byType(GlassFloatingNavBar)).top,
-        ),
+        lessThanOrEqualTo(tester.getRect(find.byType(GlassFloatingNavBar)).top),
       );
     });
 

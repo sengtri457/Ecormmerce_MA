@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 import '../helpers/app_colors.dart';
 import '../helpers/app_dimensions.dart';
-import 'atelier_glass_surface.dart';
 
 /// Keeps the main action of a screen in view, clear of the system inset.
 class StickyBottomBar extends StatelessWidget {
   final List<Widget> children;
 
-  /// Floats as glass above the main nav bar. Use it as the bottomNavigationBar
+  /// Floats above the main nav bar with nothing behind it. Use it as the bottomNavigationBar
   /// of a Scaffold with extendBody, so the page scrolls behind it.
   final bool floating;
 
@@ -26,8 +25,6 @@ class StickyBottomBar extends StatelessWidget {
     );
 
     if (floating) {
-      // The inset stays outside the glass, so nothing is painted behind the
-      // nav bar.
       return SafeArea(
         top: false,
         child: Padding(
@@ -37,12 +34,7 @@ class StickyBottomBar extends StatelessWidget {
             AppSpacing.lg,
             AppSpacing.sm,
           ),
-          child: AtelierGlassSurface(
-            borderRadius: AppRadius.sheet,
-            blurSigma: 20,
-            padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-            child: content,
-          ),
+          child: content,
         ),
       );
     }

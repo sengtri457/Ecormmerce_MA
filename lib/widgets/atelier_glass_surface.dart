@@ -8,6 +8,9 @@ import '../helpers/app_dimensions.dart';
 /// Use [AtelierGlassSurface.lightweight] inside scrolling lists/grids to avoid
 /// per-card [BackdropFilter] GPU overhead.
 class AtelierGlassSurface extends StatelessWidget {
+  /// For dark icons over a photo. Text needs the default [opacity].
+  static const double iconOpacity = 0.6;
+
   final Widget child;
   final double borderRadius;
   final BorderRadius? customBorderRadius;

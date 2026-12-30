@@ -623,20 +623,26 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   Widget _roundButton({
     required IconData icon,
     required String tooltip,
+    required bool onPhoto,
     required VoidCallback onPressed,
-  }) => AtelierGlassSurface(
-    // The glass rim takes 2, which leaves a 44 button.
-    width: 46,
-    height: 46,
-    borderRadius: AppRadius.circular,
-    blurSigma: 16,
-    child: IconButton(
+  }) {
+    final button = IconButton(
       tooltip: tooltip,
       padding: EdgeInsets.zero,
       icon: Icon(icon, size: 20, color: AppColors.black),
       onPressed: onPressed,
-    ),
-  );
+    );
+    if (!onPhoto) return SizedBox.square(dimension: 46, child: button);
+    return AtelierGlassSurface(
+      // The glass rim takes 2, which leaves a 44 button.
+      width: 46,
+      height: 46,
+      borderRadius: AppRadius.circular,
+      blurSigma: 16,
+      opacity: AtelierGlassSurface.iconOpacity,
+      child: button,
+    );
+  }
 
   /// The photos sit behind the bar until the page scrolls past them. Then the
   /// bar shows the title.
@@ -665,6 +671,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             child: _roundButton(
               icon: Icons.arrow_back_ios_new,
               tooltip: 'Back',
+              onPhoto: !isCollapsed,
               onPressed: () => Navigator.pop(context),
             ),
           ),
@@ -680,6 +687,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             _roundButton(
               icon: Icons.ios_share,
               tooltip: 'Share',
+              onPhoto: !isCollapsed,
               onPressed: () => _shareProduct(price),
             ),
             const SizedBox(width: AppSpacing.sm),
@@ -688,6 +696,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
               discSize: 46,
               iconSize: 20,
               useBlur: true,
+              showDisc: !isCollapsed,
             ),
             const SizedBox(width: AppSpacing.md),
           ],

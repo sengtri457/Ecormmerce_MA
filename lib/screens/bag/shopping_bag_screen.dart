@@ -10,6 +10,7 @@ import '../../models/cart_item.dart';
 import '../../models/recommendation_models.dart';
 import '../../repositories/cart_repository.dart';
 import '../../widgets/app_wireframe.dart';
+import '../../widgets/atelier_glass_surface.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_image.dart';
 import '../../widgets/min_tap_area.dart';
@@ -333,7 +334,7 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
 
           return Scaffold(
             backgroundColor: Colors.transparent,
-            // On the tab, the items scroll behind the floating glass.
+            // On the tab, the items scroll behind the floating button.
             extendBody: !widget.showBackButton,
             bottomNavigationBar: _buildCheckoutBar(cart),
             body: Builder(
@@ -498,23 +499,32 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
     );
   }
 
-  /// Dark text, because red is too faint on glass over a dark photo.
-  Widget _barNotice(String message) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    spacing: AppSpacing.sm,
-    children: [
-      const Icon(Icons.error_outline, size: 18, color: AppColors.saleRed),
-      Expanded(
-        child: Text(
-          message,
-          style: AppTypography.bodySmall.copyWith(
-            color: AppColors.textPrimary,
-            fontWeight: FontWeight.w500,
+  Widget _barNotice(String message) {
+    final notice = Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: AppSpacing.sm,
+      children: [
+        const Icon(Icons.error_outline, size: 18, color: AppColors.saleRed),
+        Expanded(
+          // Dark text, because red is too faint on glass over a dark photo.
+          child: Text(
+            message,
+            style: AppTypography.bodySmall.copyWith(
+              color: AppColors.textPrimary,
+              fontWeight: FontWeight.w500,
+            ),
           ),
         ),
-      ),
-    ],
-  );
+      ],
+    );
+    if (widget.showBackButton) return notice;
+    // The items scroll behind the floating bar, so the text needs glass.
+    return AtelierGlassSurface(
+      borderRadius: AppRadius.card,
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: notice,
+    );
+  }
 
   Widget _buildSelectAllHeader({
     required bool isAllSelected,

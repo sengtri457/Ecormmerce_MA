@@ -14,8 +14,12 @@ class WishlistHeartButton extends StatefulWidget {
   final double discSize;
   final double iconSize;
 
-  /// Blurs what is behind the disc. Leave it off in lists, where it is slow.
+  /// Clear, blurred glass for one large photo. Leave it off in lists, where
+  /// it is slow.
   final bool useBlur;
+
+  /// Turn it off on a plain bar.
+  final bool showDisc;
 
   const WishlistHeartButton({
     super.key,
@@ -23,6 +27,7 @@ class WishlistHeartButton extends StatefulWidget {
     this.discSize = 32,
     this.iconSize = 17,
     this.useBlur = false,
+    this.showDisc = true,
   });
 
   @override
@@ -86,7 +91,10 @@ class _WishlistHeartButtonState extends State<WishlistHeartButton>
             child: Icon(
               isFavorite ? Icons.favorite : Icons.favorite_border,
               size: widget.iconSize,
-              color: isFavorite ? AppColors.saleRed : AppColors.black,
+              // Red is too faint on clear glass over a dark photo.
+              color: isFavorite && !(widget.useBlur && widget.showDisc)
+                  ? AppColors.saleRed
+                  : AppColors.black,
             ),
           ),
         );
@@ -102,12 +110,15 @@ class _WishlistHeartButtonState extends State<WishlistHeartButton>
               child: SizedBox.square(
                 dimension: math.max(44, widget.discSize),
                 child: Center(
-                  child: widget.useBlur
+                  child: !widget.showDisc
+                      ? icon
+                      : widget.useBlur
                       ? AtelierGlassSurface(
                           width: widget.discSize,
                           height: widget.discSize,
                           borderRadius: AppRadius.circular,
                           blurSigma: 16,
+                          opacity: AtelierGlassSurface.iconOpacity,
                           child: icon,
                         )
                       : AtelierGlassSurface.lightweight(

@@ -426,9 +426,6 @@ class _WishlistScreenState extends State<WishlistScreen> {
           deps.cartController,
         ]),
         builder: (context, _) {
-          final bagCount = deps.authController.isLoggedIn
-              ? deps.cartController.totalQuantity
-              : 0;
           if (!deps.authController.isLoggedIn) {
             return SafeArea(top: false, child: _buildGuestPrompt());
           }
@@ -460,47 +457,20 @@ class _WishlistScreenState extends State<WishlistScreen> {
 
           return Scaffold(
             backgroundColor: Colors.transparent,
-            // On the tab, the list scrolls behind the floating glass.
+            // On the tab, the list scrolls behind the floating button.
             extendBody: !widget.showBackButton,
-            bottomNavigationBar: StickyBottomBar(
-              floating: !widget.showBackButton,
-              children: [
-                Row(
-                  children: [
-                    if (selectedIds.isNotEmpty) ...[
-                      Expanded(
-                        child: AppButton(
-                          text: 'Add (${selectedIds.length}) to bag',
-                          variant: AppButtonVariant.primary,
-                          isLoading: _isBulkAdding,
-                          onPressed: () => _addSelectedToBag(items),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: AppButton(
-                          text: bagCount > 0
-                              ? 'View bag ($bagCount)'
-                              : 'View bag',
-                          variant: AppButtonVariant.outlined,
-                          onPressed: _navigateToBag,
-                        ),
-                      ),
-                    ] else ...[
-                      Expanded(
-                        child: AppButton(
-                          text: bagCount > 0
-                              ? 'View bag ($bagCount)'
-                              : 'View bag',
-                          variant: AppButtonVariant.primary,
-                          onPressed: _navigateToBag,
-                        ),
+            bottomNavigationBar: selectedIds.isEmpty
+                ? null
+                : StickyBottomBar(
+                    floating: !widget.showBackButton,
+                    children: [
+                      AppButton(
+                        text: 'Add (${selectedIds.length}) to bag',
+                        isLoading: _isBulkAdding,
+                        onPressed: () => _addSelectedToBag(items),
                       ),
                     ],
-                  ],
-                ),
-              ],
-            ),
+                  ),
             body: Builder(
               builder: (context) => Column(
                 children: [

@@ -40,16 +40,26 @@ Future<FakeAppHarness> _pumpWishlistTab(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('the glass dock floats above the nav bar with no white skirt', (
+  testWidgets('the bag button floats alone once an item is selected', (
     tester,
   ) async {
     await _pumpWishlistTab(tester);
+    expect(find.byType(StickyBottomBar), findsNothing);
 
-    final glass = find.descendant(
+    await tester.tap(find.text('Select all'));
+    await tester.pumpAndSettle();
+    final button = find.descendant(
       of: find.byType(StickyBottomBar),
-      matching: find.byType(AtelierGlassSurface),
+      matching: find.byType(AppButton),
     );
-    final dock = tester.getRect(glass);
+    expect(
+      find.descendant(
+        of: find.byType(StickyBottomBar),
+        matching: find.byType(AtelierGlassSurface),
+      ),
+      findsNothing,
+    );
+    final dock = tester.getRect(button);
     final nav = tester.getRect(find.byType(GlassFloatingNavBar));
     expect(dock.bottom, nav.top - 8);
     // The list runs behind both, so there is something to see through them.
@@ -77,20 +87,22 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Wishlist'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Select all'));
+    await tester.pumpAndSettle();
     await tester.drag(find.byType(ListView), const Offset(0, -3000));
     await tester.pumpAndSettle();
 
-    final glass = find.descendant(
+    final button = find.descendant(
       of: find.byType(StickyBottomBar),
-      matching: find.byType(AtelierGlassSurface),
+      matching: find.byType(AppButton),
     );
     expect(
       tester.getRect(find.byType(WishlistItemCard).last).bottom,
-      lessThanOrEqualTo(tester.getRect(glass).top),
+      lessThanOrEqualTo(tester.getRect(button).top),
     );
   });
 
-  testWidgets('add-to-bag SnackBar goes away and frees the footer', (
+  testWidgets('add-to-bag SnackBar goes away and frees the nav bar', (
     tester,
   ) async {
     await _pumpWishlistTab(tester);
@@ -103,7 +115,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(SnackBar), findsNothing);
     expect(
-      find.widgetWithText(AppButton, 'View bag (1)').hitTestable(),
+      find
+          .descendant(
+            of: find.byType(GlassFloatingNavBar),
+            matching: find.text('Bag'),
+          )
+          .hitTestable(),
       findsOneWidget,
     );
   });
