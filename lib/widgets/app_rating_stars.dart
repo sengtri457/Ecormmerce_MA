@@ -161,7 +161,7 @@ class AppRatingStars extends StatelessWidget {
             if (reviewCount != null) ...[
               const SizedBox(width: 4),
               Text(
-                '($reviewCount reviews)',
+                '($reviewCount ${reviewCount == 1 ? 'review' : 'reviews'})',
                 style: effectiveTextStyle.copyWith(
                   fontWeight: FontWeight.w400,
                   color: AppColors.textSecondary,

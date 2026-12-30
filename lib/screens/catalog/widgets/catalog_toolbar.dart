@@ -29,7 +29,7 @@ class CatalogToolbar extends StatelessWidget {
         children: [
           Expanded(
             child: Text(
-              '$itemCount items',
+              '$itemCount ${itemCount == 1 ? 'item' : 'items'}',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: AppTypography.formLabel.copyWith(
