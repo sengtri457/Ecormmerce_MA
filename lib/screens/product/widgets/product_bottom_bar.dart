@@ -66,10 +66,10 @@ class ProductBottomBar extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 92),
+                      constraints: const BoxConstraints(maxWidth: 88),
                       child: Text(
                         size == null
-                            ? 'Choose size'
+                            ? 'Size'
                             : isOneSize || size.isEmpty
                             ? 'One size'
                             : 'Size $size',

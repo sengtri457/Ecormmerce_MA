@@ -239,10 +239,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
           () => _priceRange = FilterBottomSheet.fullPriceRange,
         ),
       for (final size in _sizeFilters)
-        (
-          'Size $size',
-          () => _sizeFilters = [..._sizeFilters]..remove(size),
-        ),
+        ('Size $size', () => _sizeFilters = [..._sizeFilters]..remove(size)),
       for (final color in _colorFilters)
         (color, () => _colorFilters = [..._colorFilters]..remove(color)),
       if (_inStock) ('In stock', () => _inStock = false),
@@ -278,26 +275,30 @@ class _ProductListScreenState extends State<ProductListScreen> {
         availableCategories: _subcategories.map((s) => s.name).toSet().toList(),
         availableSizes: controller.availableSizes,
         availableColors: controller.availableColors,
-        onApplyWithSort: (
-          price,
-          cat,
-          sizes,
-          sort, {
-          required colors,
-          required inStock,
-        }) => _updateFilters(() {
-          // Names can repeat, so only look the id up when the name changed.
-          if (cat != currentCategory) {
-            _selectedSubcategoryId =
-                _subcategories.where((s) => s.name == cat).firstOrNull?.id ??
-                'all';
-          }
-          _priceRange = price;
-          _sizeFilters = sizes;
-          _colorFilters = colors;
-          _inStock = inStock;
-          _sort = sort;
-        }),
+        onApplyWithSort:
+            (
+              price,
+              cat,
+              sizes,
+              sort, {
+              required colors,
+              required inStock,
+            }) => _updateFilters(() {
+              // Names can repeat, so only look the id up when the name changed.
+              if (cat != currentCategory) {
+                _selectedSubcategoryId =
+                    _subcategories
+                        .where((s) => s.name == cat)
+                        .firstOrNull
+                        ?.id ??
+                    'all';
+              }
+              _priceRange = price;
+              _sizeFilters = sizes;
+              _colorFilters = colors;
+              _inStock = inStock;
+              _sort = sort;
+            }),
       ),
     );
   }
@@ -430,11 +431,14 @@ class _ProductListScreenState extends State<ProductListScreen> {
                             sub.name,
                             // A chip measures its label before the web font arrives.
                             overflow: TextOverflow.visible,
-                            style: AppTypography.bodySmall.copyWith(color: isSel
+                            style: AppTypography.bodySmall.copyWith(
+                              color: isSel
                                   ? AppColors.white
-                                  : AppColors.textPrimary, fontWeight: isSel
+                                  : AppColors.textPrimary,
+                              fontWeight: isSel
                                   ? FontWeight.w600
-                                  : FontWeight.w400,),
+                                  : FontWeight.w400,
+                            ),
                           ),
                           selected: isSel,
                           selectedColor: AppColors.black,
@@ -597,7 +601,9 @@ class _ProductListScreenState extends State<ProductListScreen> {
                       ActionChip(
                         label: Text(
                           term,
-                          style: AppTypography.bodySmall.copyWith(color: AppColors.textPrimary),
+                          style: AppTypography.bodySmall.copyWith(
+                            color: AppColors.textPrimary,
+                          ),
                         ),
                         backgroundColor: AppColors.white,
                         shape: RoundedRectangleBorder(

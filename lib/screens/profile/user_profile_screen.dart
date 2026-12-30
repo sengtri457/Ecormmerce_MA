@@ -3,6 +3,7 @@ import '../../core/di/app_scope.dart';
 import '../../helpers/app_colors.dart';
 import '../../helpers/app_dimensions.dart';
 import '../../helpers/app_typography.dart';
+import '../../helpers/store_policy_copy.dart';
 import '../../models/order_models.dart';
 import '../../models/storefront_models.dart';
 import '../../widgets/app_button.dart';
@@ -110,7 +111,7 @@ class UserProfileScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${settings.refundWindowDays} Days Refund Window',
+                      settings.refundWindowTitle,
                       style: AppTypography.headingSmall,
                     ),
                     const SizedBox(height: 6),

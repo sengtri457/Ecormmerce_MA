@@ -114,38 +114,39 @@ class _CategoryScreenState extends State<CategoryScreen> {
         initialCategory: 'All',
         availableCategories: categoryNames,
         // No colors here: this page does not load them, the list it opens does.
-        onApplyWithSort: (
-          priceRange,
-          category,
-          sizes,
-          sort, {
-          required colors,
-          required inStock,
-        }) {
-          final matchedCat =
-              (category == null || category.toLowerCase() == 'all')
-              ? null
-              : currentDeptCategories
-                    .where(
-                      (c) => c.title.toLowerCase() == category.toLowerCase(),
-                    )
-                    .firstOrNull;
-          final normalizedPillar =
-              (category == null || category.toLowerCase() == 'all')
-              ? null
-              : category.toLowerCase();
-          _navigateToCatalog(
-            slug: _selectedDepartment,
-            title:
-                '$_departmentName ${matchedCat?.title ?? ''}'.trim(),
-            pillar: normalizedPillar,
-            priceRange: priceRange,
-            sizes: sizes,
-            inStock: inStock,
-            sort: sort,
-            categoryId: matchedCat?.id,
-          );
-        },
+        onApplyWithSort:
+            (
+              priceRange,
+              category,
+              sizes,
+              sort, {
+              required colors,
+              required inStock,
+            }) {
+              final matchedCat =
+                  (category == null || category.toLowerCase() == 'all')
+                  ? null
+                  : currentDeptCategories
+                        .where(
+                          (c) =>
+                              c.title.toLowerCase() == category.toLowerCase(),
+                        )
+                        .firstOrNull;
+              final normalizedPillar =
+                  (category == null || category.toLowerCase() == 'all')
+                  ? null
+                  : category.toLowerCase();
+              _navigateToCatalog(
+                slug: _selectedDepartment,
+                title: '$_departmentName ${matchedCat?.title ?? ''}'.trim(),
+                pillar: normalizedPillar,
+                priceRange: priceRange,
+                sizes: sizes,
+                inStock: inStock,
+                sort: sort,
+                categoryId: matchedCat?.id,
+              );
+            },
       ),
     );
   }
@@ -325,7 +326,10 @@ class _CategoryScreenState extends State<CategoryScreen> {
                             ].join(' · '),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: AppTypography.bodySmall.copyWith(fontWeight: FontWeight.w600, color: AppColors.textSecondary,),
+                            style: AppTypography.bodySmall.copyWith(
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textSecondary,
+                            ),
                           ),
                         ],
                       ),
@@ -361,8 +365,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
                         category: cat,
                         onTap: () => _navigateToCatalog(
                           slug: _selectedDepartment,
-                          title:
-                              '$_departmentName ${cat.title}',
+                          title: '$_departmentName ${cat.title}',
                           pillar: cat.id,
                           categoryId: cat.id,
                           subcategories: cat.subcategories.isNotEmpty
@@ -393,15 +396,13 @@ class _CategoryScreenState extends State<CategoryScreen> {
                     categories: categories,
                     onCategoryTap: (cat) => _navigateToCatalog(
                       slug: _selectedDepartment,
-                      title:
-                          '$_departmentName ${cat.title}',
+                      title: '$_departmentName ${cat.title}',
                       pillar: cat.id,
                       categoryId: cat.id,
                     ),
                     onNewInTap: () => _navigateToCatalog(
                       slug: _selectedDepartment,
-                      title:
-                          'New in $_departmentName',
+                      title: 'New in $_departmentName',
                       isNew: true,
                     ),
                   ),
@@ -409,8 +410,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
                 CategoryPromoBanner(
                   onBrowse: () => _navigateToCatalog(
                     slug: _selectedDepartment,
-                    title:
-                        _departmentName,
+                    title: _departmentName,
                   ),
                 ),
               ],
@@ -461,7 +461,9 @@ class _CategoryScreenState extends State<CategoryScreen> {
                 ? 'Unable to load categories right now.'
                 : 'No categories available for $_departmentName.',
             textAlign: TextAlign.center,
-            style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
+            style: AppTypography.bodySmall.copyWith(
+              color: AppColors.textSecondary,
+            ),
           ),
           const SizedBox(height: 12),
           AppButton.outlined(

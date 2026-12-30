@@ -110,7 +110,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Sort by'), findsOneWidget);
-    await tester.tap(find.text('Price: Low to High'));
+    await tester.tap(find.text('Price: low to high'));
     await tester.tap(find.text('Dresses').last);
     await tester.tap(find.text('XL'));
     await tester.pump();

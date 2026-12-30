@@ -160,7 +160,7 @@ void main() {
     // was decoded by khqr_sdk (city + bill number from the EMVCo tags).
     expect(find.text('Phnom Penh · Bill #MA-20261221-001'), findsOneWidget);
     expect(find.textContaining('Expires in '), findsOneWidget);
-    expect(find.text('Estimated Ship Date: Dec 22, 2026'), findsOneWidget);
+    expect(find.text('Estimated ship date: Dec 22, 2026'), findsOneWidget);
 
     await tester.ensureVisible(find.text('Open in Bakong'));
     await tester.tap(find.text('Open in Bakong'));
@@ -176,7 +176,7 @@ void main() {
     expect(find.text('Payment successful'), findsOneWidget);
     expect(find.text('MA-20261221-001'), findsOneWidget);
     expect(find.text('\$108.00 USD'), findsOneWidget);
-    expect(find.text('Estimated Ship Date: Dec 22, 2026'), findsOneWidget);
+    expect(find.text('Estimated ship date: Dec 22, 2026'), findsOneWidget);
     expect(
       find.text('Eligible for refund within 7 days of payment.'),
       findsOneWidget,

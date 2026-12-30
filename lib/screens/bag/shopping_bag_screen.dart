@@ -692,6 +692,10 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
       });
     }
 
+    final hasReasons = feed.items.any(
+      (i) => i.reasonUnder(_crossSellHeading).isNotEmpty,
+    );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -755,9 +759,10 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
                         ),
                       ),
                       const SizedBox(height: 6),
-                      if (item.reasonUnder(_crossSellHeading).isNotEmpty)
+                      // Every card keeps the line, so the photos match.
+                      if (hasReasons)
                         Text(
-                          item.reason,
+                          item.reasonUnder(_crossSellHeading),
                           style: AppTypography.bodySmall.copyWith(
                             color: AppColors.textSecondary,
                           ),

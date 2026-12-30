@@ -249,7 +249,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     child: Column(
                       children: [
                         AppTextField(
-                          label: 'Full Name *',
+                          label: 'Full name *',
                           hint: 'Your full name',
                           controller: _nameController,
                           maxLength: 100,

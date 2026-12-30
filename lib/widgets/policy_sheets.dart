@@ -26,7 +26,7 @@ void showPrivacySheet(BuildContext context, PublicStoreSettings settings) {
 void showTermsSheet(BuildContext context, PublicStoreSettings settings) {
   _showPolicySheet(context, 'Terms of service', [
     (
-      'Orders & Payment',
+      'Orders & payment',
       settings.offersCash
           ? 'Pay with Bakong KHQR when you order, or in cash when it arrives. Unpaid KHQR orders are cancelled automatically when the payment window closes.'
           : 'Orders are paid with Bakong KHQR and reserved until the payment window shown at checkout closes. Unpaid orders are cancelled automatically.',

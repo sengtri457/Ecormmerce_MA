@@ -3,6 +3,7 @@ import 'package:ecormmerce_ma/models/recommendation_models.dart';
 import 'package:ecormmerce_ma/screens/bag/shopping_bag_screen.dart';
 import 'package:ecormmerce_ma/screens/home/home_screen.dart';
 import 'package:ecormmerce_ma/screens/product/product_detail_screen.dart';
+import 'package:ecormmerce_ma/widgets/app_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -222,6 +223,40 @@ void main() {
         ),
         isTrue,
       );
+    });
+
+    testWidgets('photos keep one height when only some items have a reason', (
+      tester,
+    ) async {
+      configureViewport(tester);
+      final harness = buildFakeAppHarness(signedIn: true);
+      final deps = harness.dependencies;
+      final products = harness.catalogRepo.products;
+      harness.recommendationRepo.crossSellOverride = [
+        for (final (i, reason) in ['Complete your look', 'Popular'].indexed)
+          RecommendedProductItem(
+            product: products[i],
+            reason: reason,
+            score: 1,
+            strategy: RecommendationStrategy.complementary,
+          ),
+      ];
+      await deps.cartController.addItem(variantId: 'var-101-m', quantity: 1);
+      await tester.pumpWidget(
+        AppScope(
+          dependencies: deps,
+          child: const MaterialApp(home: ShoppingBagScreen()),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Popular'), findsOneWidget);
+      final rail = find.ancestor(
+        of: find.text('Popular'),
+        matching: find.byType(ListView),
+      );
+      final photos = find.descendant(of: rail, matching: find.byType(AppImage));
+      expect(photos, findsNWidgets(2));
+      expect(tester.getSize(photos.at(0)), tester.getSize(photos.at(1)));
     });
 
     testWidgets('hides COMPLETE YOUR LOOK silently when cross-sell API fails', (

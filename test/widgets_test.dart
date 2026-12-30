@@ -202,7 +202,7 @@ void main() {
       expect(find.text('Accessories'), findsWidgets);
     });
 
-    testWidgets('WishlistScreen renders Wishlist header, back button, and Go to Bag actions', (
+    testWidgets('WishlistScreen renders Wishlist header, back button, and View bag actions', (
       tester,
     ) async {
       bool bagTapped = false;

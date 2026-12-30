@@ -112,7 +112,7 @@ void main() {
     await tester.ensureVisible(find.text('Create account').last);
     await tester.tap(find.text('Create account').last);
     await tester.pump();
-    await tester.tap(find.text('Terms of Service'));
+    await tester.tap(find.text('terms of service'));
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('Terms of service'), findsNothing);
 
@@ -169,11 +169,11 @@ void main() {
     await _pump(tester, buildFakeAppHarness(), const SignUpScreen());
     expect(find.text('At least 8 characters, no spaces'), findsOneWidget);
 
-    await _tapText(tester, 'Terms of Service');
+    await _tapText(tester, 'terms of service');
     expect(find.text('Terms of service'), findsOneWidget);
     await _tapText(tester, 'Close');
 
-    await _tapText(tester, 'Privacy policy');
+    await _tapText(tester, 'privacy policy');
     expect(find.text('Privacy & security'), findsOneWidget);
   });
 

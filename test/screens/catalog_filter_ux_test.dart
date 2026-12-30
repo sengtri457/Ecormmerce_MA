@@ -206,7 +206,7 @@ void main() {
       await tester.tap(find.widgetWithText(ChoiceChip, 'Dresses'));
       await tester.pumpAndSettle();
 
-      await applySort(tester, 'Price: Low to High');
+      await applySort(tester, 'Price: low to high');
       final query = harness.catalogRepo.lastQuery!;
       expect(query.sort, CatalogSortOption.priceLowToHigh);
       expect(query.subcategoryId, 'sub-dresses');
@@ -222,7 +222,7 @@ void main() {
           subcategoryId: 'sub-boots-2',
         ),
       );
-      await applySort(tester, 'Price: Low to High');
+      await applySort(tester, 'Price: low to high');
       expect(harness.catalogRepo.lastQuery!.subcategoryId, 'sub-boots-2');
     });
 
@@ -249,7 +249,7 @@ void main() {
 
       await removeFilter(tester, 'Remove Dresses');
       await removeFilter(tester, r'Remove $50 – $500');
-      await removeFilter(tester, 'Remove Price: Low to High');
+      await removeFilter(tester, 'Remove Price: low to high');
       expect(find.text('Filter'), findsOneWidget);
       query = harness.catalogRepo.lastQuery!;
       expect(query.subcategoryId, isNull);

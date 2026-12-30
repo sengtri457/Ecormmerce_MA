@@ -12,6 +12,7 @@ import 'package:ecormmerce_ma/widgets/app_button.dart';
 import 'package:ecormmerce_ma/widgets/atelier_glass_surface.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/fake_app_dependencies.dart';
@@ -128,10 +129,54 @@ void main() {
     }
   });
 
+  testWidgets('the size button stays whole on a small phone with large text', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    for (final scale in [1.0, 1.3, 2.0]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          builder: (context, app) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: TextScaler.linear(scale)),
+            child: app!,
+          ),
+          home: Scaffold(
+            bottomNavigationBar: ProductBottomBar(
+              selectedSize: null,
+              unitPrice: 129,
+              onAddToBag: () {},
+              onOpenSizePicker: () {},
+            ),
+          ),
+        ),
+      );
+      final label = tester.renderObject<RenderParagraph>(
+        find.textContaining('ize'),
+      );
+      expect(label.didExceedMaxLines, isFalse, reason: 'scale $scale');
+      // The main action keeps more than half of the bar.
+      expect(
+        tester.getSize(find.byType(AppButton)).width,
+        greaterThan(160),
+        reason: 'scale $scale',
+      );
+    }
+  });
+
   testWidgets('asks for a size before adding to the bag', (tester) async {
     final harness = harnessFor();
     await _pumpScreen(tester, harness);
-    expect(find.text('Choose size'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(ProductBottomBar),
+        matching: find.text('Size'),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Only 5 left'), findsNothing);
 
     await tester.tap(find.textContaining('Add to bag'));

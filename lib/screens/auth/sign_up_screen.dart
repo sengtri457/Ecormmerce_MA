@@ -271,7 +271,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                             child: Checkbox(
                               value: _agreeTerms,
                               semanticLabel:
-                                  'I agree to the Terms of Service and Privacy Policy',
+                                  'I agree to the terms of service and privacy policy',
                               activeColor: AppColors.black,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(
@@ -289,7 +289,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                               children: [
                                 Text('I agree to the ', style: termsStyle),
                                 _policyLink(
-                                  'Terms of Service',
+                                  'terms of service',
                                   auth.isLoading
                                       ? null
                                       : () => showTermsSheet(
@@ -299,7 +299,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                                 ),
                                 Text(' and ', style: termsStyle),
                                 _policyLink(
-                                  'Privacy policy',
+                                  'privacy policy',
                                   auth.isLoading
                                       ? null
                                       : () => showPrivacySheet(

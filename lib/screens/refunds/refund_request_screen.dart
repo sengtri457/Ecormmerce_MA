@@ -377,7 +377,7 @@ class _RefundRequestScreenState extends State<RefundRequestScreen> {
             ),
             const SizedBox(height: 12),
             AppTextField(
-              label: 'Refund Reason *',
+              label: 'Refund reason *',
               hint: 'Explain the issue with your order',
               controller: _reasonController,
               maxLength: 1000,
@@ -391,7 +391,7 @@ class _RefundRequestScreenState extends State<RefundRequestScreen> {
             ),
             const SizedBox(height: 16),
             AppTextField(
-              label: 'Refund Account *',
+              label: 'Refund account *',
               hint: 'Bakong ID or bank account number',
               controller: _accountController,
               maxLength: 120,
@@ -423,7 +423,7 @@ class _RefundRequestScreenState extends State<RefundRequestScreen> {
         border: Border.all(color: AppColors.border),
       ),
       child: Text(
-        'This order is not currently eligible for a refund request. Refunds are available for Paid, Processing, Ready for Pickup, or Delivered orders within the allowed refund window.',
+        'This order is not currently eligible for a refund request. Refunds are available for paid, processing, ready for pickup and delivered orders within the allowed refund window.',
         style: AppTypography.bodySmall.copyWith(
           color: AppColors.textSecondary,
           height: 1.4,
@@ -449,7 +449,7 @@ class _RefundRequestScreenState extends State<RefundRequestScreen> {
             value,
             textAlign: TextAlign.right,
             style: AppTypography.bodySmall.copyWith(
-              fontWeight: bold ? FontWeight.w600 : FontWeight.w600,
+              fontWeight: bold ? FontWeight.w600 : null,
               color: AppColors.textPrimary,
             ),
           ),

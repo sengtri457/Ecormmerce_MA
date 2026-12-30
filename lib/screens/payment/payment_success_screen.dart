@@ -97,7 +97,7 @@ class PaymentSuccessScreen extends StatelessWidget {
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              'Estimated Ship Date: ${DateHelper.formatIso(shipDate)}',
+                              'Estimated ship date: ${DateHelper.formatIso(shipDate)}',
                               style: AppTypography.bodyMedium.copyWith(
                                 fontWeight: FontWeight.w600,
                                 color: AppColors.textPrimary,

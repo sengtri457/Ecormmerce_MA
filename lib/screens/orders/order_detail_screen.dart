@@ -547,7 +547,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
               refund.payoutReference!.trim().isNotEmpty) ...[
             const SizedBox(height: 4),
             Text(
-              'Payout Ref: ${refund.payoutReference}',
+              'Payout reference: ${refund.payoutReference}',
               style: AppTypography.bodySmall.copyWith(
                 color: AppColors.textSecondary,
               ),

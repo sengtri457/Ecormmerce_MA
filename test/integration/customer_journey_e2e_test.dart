@@ -138,7 +138,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(PaymentSuccessScreen), findsOneWidget);
       expect(find.text('Payment successful'), findsOneWidget);
-      expect(find.text('Estimated Ship Date: Dec 23, 2026'), findsOneWidget);
+      expect(find.text('Estimated ship date: Dec 23, 2026'), findsOneWidget);
       expect(find.textContaining('GPS'), findsNothing);
       expect(find.textContaining('courier'), findsNothing);
 

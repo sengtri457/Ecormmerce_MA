@@ -17,9 +17,9 @@ class CatalogSortOption {
 
   static const List<CatalogSortOption> values = [
     CatalogSortOption(newest, 'Newest'),
-    CatalogSortOption(priceLowToHigh, 'Price: Low to High'),
-    CatalogSortOption(priceHighToLow, 'Price: High to Low'),
-    CatalogSortOption(topRated, 'Top Rated'),
+    CatalogSortOption(priceLowToHigh, 'Price: low to high'),
+    CatalogSortOption(priceHighToLow, 'Price: high to low'),
+    CatalogSortOption(topRated, 'Top rated'),
   ];
 }
 
@@ -69,11 +69,7 @@ class CatalogController extends ChangeNotifier {
     if (initialQuery != null) {
       _query = initialQuery.copyWith(page: 0);
     }
-    await Future.wait([
-      loadInitial(),
-      _loadSizesSafely(),
-      _loadColorsSafely(),
-    ]);
+    await Future.wait([loadInitial(), _loadSizesSafely(), _loadColorsSafely()]);
   }
 
   Future<void> _loadSizesSafely() async {

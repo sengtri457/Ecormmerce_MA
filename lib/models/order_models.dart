@@ -2,12 +2,12 @@ import 'checkout_models.dart';
 import 'payment_method.dart';
 
 enum OrderStatus {
-  paymentPending('PAYMENT_PENDING', 'Pending Payment'),
+  paymentPending('PAYMENT_PENDING', 'Pending payment'),
   paid('PAID', 'Paid'),
   processing('PROCESSING', 'Processing'),
-  readyForPickup('READY_FOR_PICKUP', 'Ready for Pickup'),
+  readyForPickup('READY_FOR_PICKUP', 'Ready for pickup'),
   dispatched('DISPATCHED', 'Dispatched'),
-  outForDelivery('OUT_FOR_DELIVERY', 'Out for Delivery'),
+  outForDelivery('OUT_FOR_DELIVERY', 'Out for delivery'),
   delivered('DELIVERED', 'Delivered'),
   cancelled('CANCELLED', 'Cancelled'),
   refunded('REFUNDED', 'Refunded');

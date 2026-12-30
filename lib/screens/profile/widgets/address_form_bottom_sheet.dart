@@ -290,7 +290,7 @@ class _AddressFormBottomSheetState extends State<AddressFormBottomSheet> {
                   ),
                   const SizedBox(height: 14),
                   AppTextField(
-                    label: 'Postal Code (Optional)',
+                    label: 'Postal code (optional)',
                     hint: 'e.g. 12000',
                     controller: _postalCodeCtrl,
                     autofillHints: const [AutofillHints.postalCode],
