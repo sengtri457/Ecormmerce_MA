@@ -160,11 +160,8 @@ class WishlistItemCard extends StatelessWidget {
                           children: [
                             Expanded(
                               child: Text(
-                                item.brand,
-                                style: AppTypography.bodySmall.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.textSecondary,
-                                ),
+                                item.title,
+                                style: AppTypography.headingSmall,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -174,11 +171,9 @@ class WishlistItemCard extends StatelessWidget {
                               const SizedBox(width: 24, height: 24),
                           ],
                         ),
-                        const SizedBox(height: 3),
-
                         Text(
-                          item.title,
-                          style: AppTypography.headingSmall,
+                          item.brand,
+                          style: AppTypography.bodySmall,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -191,7 +186,7 @@ class WishlistItemCard extends StatelessWidget {
                           children: [
                             Text(
                               effectivePrice.toCurrency(),
-                              style: AppTypography.headingMedium,
+                              style: AppTypography.price(fontSize: 16),
                             ),
                             if (item.originalPrice > effectivePrice) ...[
                               Text(

@@ -96,11 +96,6 @@ class _ProductGalleryCarouselState extends State<ProductGalleryCarousel> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (product.discountPercent > 0)
-                    _buildBadge(
-                      '-${product.discountPercent}%',
-                      AppColors.saleRed,
-                    ),
                   if (product.isNew) _buildBadge('New', AppColors.black),
                 ],
               ),

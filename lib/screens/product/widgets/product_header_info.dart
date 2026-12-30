@@ -56,22 +56,23 @@ class ProductHeaderInfo extends StatelessWidget {
                     color: AppColors.textMuted,
                   ),
                 ),
-                InkWell(
-                  onTap: onRateTap,
-                  borderRadius: BorderRadius.circular(AppRadius.xs),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 4,
-                      vertical: 2,
-                    ),
-                    child: AppRatingStars(
-                      rating: displayRating,
-                      reviewCount: reviewCount,
-                      starSize: 14,
-                      starSpacing: 2,
+                if (reviewCount > 0)
+                  InkWell(
+                    onTap: onRateTap,
+                    borderRadius: BorderRadius.circular(AppRadius.xs),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 4,
+                        vertical: 2,
+                      ),
+                      child: AppRatingStars(
+                        rating: displayRating,
+                        reviewCount: reviewCount,
+                        starSize: 14,
+                        starSpacing: 2,
+                      ),
                     ),
                   ),
-                ),
               ],
             ),
           ),
@@ -105,7 +106,7 @@ class ProductHeaderInfo extends StatelessWidget {
                     borderRadius: BorderRadius.circular(AppRadius.micro),
                   ),
                   child: Text(
-                    '-${product.discountPercent}% off',
+                    '-${product.discountPercent}%',
                     style: AppTypography.badge.copyWith(color: AppColors.white),
                   ),
                 ),

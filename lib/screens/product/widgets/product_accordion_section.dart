@@ -24,8 +24,8 @@ class ProductAccordionSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final details = [
-      if (product.material.isNotEmpty) '• Material: ${product.material}',
-      if (product.care.isNotEmpty) '• Care: ${product.care}',
+      if (product.material.isNotEmpty) 'Material: ${product.material}',
+      if (product.care.isNotEmpty) 'Care: ${product.care}',
     ];
 
     return Column(

@@ -462,10 +462,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                         'Order summary',
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: AppTypography.bodySmall.copyWith(
-                                          fontWeight: FontWeight.w600,
-                                          color: AppColors.textPrimary,
-                                        ),
+                                        style: AppTypography.headingMedium,
                                       ),
                                     ),
                                     const SizedBox(width: 8),
@@ -600,12 +597,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   }
 
   Widget _sectionTitle(String title) {
-    return Text(
-      title,
-      style: AppTypography.headingMedium.copyWith(
-        color: AppColors.textSecondary,
-      ),
-    );
+    return Text(title, style: AppTypography.headingMedium);
   }
 
   /// A section that opens when its title is tapped.

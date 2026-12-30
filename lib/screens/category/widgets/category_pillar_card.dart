@@ -78,9 +78,7 @@ class CategoryPillarCard extends StatelessWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: AppTypography.bodySmall.copyWith(
-                                  color: AppColors.white.withValues(
-                                    alpha: 0.85,
-                                  ),
+                                  color: AppColors.white,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
@@ -103,51 +101,52 @@ class CategoryPillarCard extends StatelessWidget {
               ),
             ),
           ),
-          Padding(
-            // The touch areas already leave space above and below the buttons.
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 4,
-              children: category.subcategories.map((sub) {
-                final subName = sub.name;
-                final isAll = subName.startsWith('All');
-                return Semantics(
-                  button: true,
-                  child: InkWell(
-                    onTap: () => onSubcategoryTap(subName),
-                    borderRadius: BorderRadius.circular(AppRadius.sm),
-                    child: MinTapArea(
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 9,
-                        ),
-                        decoration: BoxDecoration(
-                          color: isAll ? AppColors.black : AppColors.white,
-                          borderRadius: BorderRadius.circular(AppRadius.sm),
-                          border: Border.all(
-                            color: isAll ? AppColors.black : AppColors.border,
+          if (category.subcategories.isNotEmpty)
+            Padding(
+              // The touch areas already leave space above and below the buttons.
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                children: category.subcategories.map((sub) {
+                  final subName = sub.name;
+                  final isAll = subName.startsWith('All');
+                  return Semantics(
+                    button: true,
+                    child: InkWell(
+                      onTap: () => onSubcategoryTap(subName),
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
+                      child: MinTapArea(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 9,
                           ),
-                        ),
-                        child: Text(
-                          subName,
-                          style: AppTypography.bodySmall.copyWith(
-                            fontWeight: isAll
-                                ? FontWeight.w600
-                                : FontWeight.w500,
-                            color: isAll
-                                ? AppColors.white
-                                : AppColors.textPrimary,
+                          decoration: BoxDecoration(
+                            color: isAll ? AppColors.black : AppColors.white,
+                            borderRadius: BorderRadius.circular(AppRadius.sm),
+                            border: Border.all(
+                              color: isAll ? AppColors.black : AppColors.border,
+                            ),
+                          ),
+                          child: Text(
+                            subName,
+                            style: AppTypography.bodySmall.copyWith(
+                              fontWeight: isAll
+                                  ? FontWeight.w600
+                                  : FontWeight.w500,
+                              color: isAll
+                                  ? AppColors.white
+                                  : AppColors.textPrimary,
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                );
-              }).toList(),
+                  );
+                }).toList(),
+              ),
             ),
-          ),
         ],
       ),
     );

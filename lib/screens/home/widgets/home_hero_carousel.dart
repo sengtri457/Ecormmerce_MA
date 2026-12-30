@@ -139,7 +139,7 @@ class HomeHeroCarousel extends StatelessWidget {
             slide.subtitle,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: AppTypography.bodySmall.copyWith(color: AppColors.white),
+            style: AppTypography.bodyMedium.copyWith(color: AppColors.white),
           ),
           // The whole slide is the button. This names where it leads.
           if (slide.cta.isNotEmpty) ...[

@@ -118,7 +118,7 @@ void main() {
     tester,
   ) async {
     await _pumpAccordion(tester, _product(material: 'Calfskin'));
-    expect(find.text('• Material: Calfskin'), findsOneWidget);
+    expect(find.text('Material: Calfskin'), findsOneWidget);
     expect(find.textContaining('Care:'), findsNothing);
   });
 
@@ -128,7 +128,7 @@ void main() {
       expect(slides, isNotEmpty, reason: department.name);
       for (final s in slides) {
         expect(
-          '${s.tag} ${s.title} ${s.subtitle} ${s.cta} ${s.category}',
+          '${s.title} ${s.subtitle} ${s.cta} ${s.category}',
           isNot(matches(RegExp(r'%|\bsale\b|\boff\b', caseSensitive: false))),
         );
       }
@@ -174,5 +174,7 @@ void main() {
 
     expect(find.text('Unable to load reviews.'), findsNothing);
     expect(find.textContaining('No reviews yet'), findsOneWidget);
+    // A score with nobody behind it.
+    expect(find.byIcon(Icons.star_rounded), findsNothing);
   });
 }

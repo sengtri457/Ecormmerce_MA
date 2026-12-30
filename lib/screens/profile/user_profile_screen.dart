@@ -274,7 +274,7 @@ class UserProfileScreen extends StatelessWidget {
                 _divider(),
                 ProfileMenuItem(
                   icon: Icons.receipt_long_outlined,
-                  title: 'Invoices & Receipts',
+                  title: 'Invoices & receipts',
                   subtitle: 'Paid orders and payment references',
                   onTap: () => _openOrderHistory(
                     context,
@@ -304,7 +304,9 @@ class UserProfileScreen extends StatelessWidget {
                 ProfileMenuItem(
                   icon: Icons.location_on_outlined,
                   title: 'Saved addresses',
-                  subtitle: '$addressesCount saved locations',
+                  subtitle: addressesCount == 1
+                      ? '1 address'
+                      : '$addressesCount addresses',
                   onTap: () => _openSavedAddresses(context),
                 ),
                 if (profile != null && profile.hasPasswordLogin) ...[

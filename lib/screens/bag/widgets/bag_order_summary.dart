@@ -100,12 +100,14 @@ class BagOrderSummary extends StatelessWidget {
           isFreeShipping ? 'Free' : shippingFee.toCurrency(),
           valueColor: isFreeShipping ? AppColors.success : null,
         ),
-        const SizedBox(height: 10),
-        _priceRow(
-          'Discount',
-          discountAmount.toDiscountCurrency(),
-          isDiscount: true,
-        ),
+        if (discountAmount > 0) ...[
+          const SizedBox(height: 10),
+          _priceRow(
+            'Discount',
+            discountAmount.toDiscountCurrency(),
+            isDiscount: true,
+          ),
+        ],
         const Padding(
           padding: EdgeInsets.symmetric(vertical: 14),
           child: Divider(color: AppColors.border, height: 1),

@@ -79,6 +79,24 @@ void main() {
     expect(_contrast(AppColors.white, AppColors.activeNav), _isReadable);
   });
 
+  test('white text is readable on a shaded white photo', () {
+    const scrim = AppColors.photoScrim;
+    // Text sits below the second stop.
+    for (final shade in scrim.colors.skip(1)) {
+      expect(_contrast(AppColors.white, shade), _isReadable);
+    }
+    expect(scrim.colors.last.a, lessThanOrEqualTo(0.65));
+  });
+
+  test('icons on the clear glass show over a black photo', () {
+    // The lower edge of 0.60 glass, which is its faintest part.
+    final glass = Color.alphaBlend(
+      AppColors.white.withValues(alpha: 0.56),
+      AppColors.black,
+    );
+    expect(_contrast(AppColors.black, glass), greaterThanOrEqualTo(3));
+  });
+
   for (final variant in AppButtonVariant.values) {
     testWidgets('a ${variant.name} button stays readable when it is off', (
       tester,

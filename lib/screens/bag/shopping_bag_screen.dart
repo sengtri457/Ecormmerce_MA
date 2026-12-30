@@ -765,19 +765,14 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
                           overflow: TextOverflow.ellipsis,
                         ),
                       Text(
-                        product.brand,
-                        style: AppTypography.bodySmall.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.black,
-                        ),
+                        product.title,
+                        style: AppTypography.headingSmall,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                       Text(
-                        product.title,
-                        style: AppTypography.bodySmall.copyWith(
-                          color: AppColors.textSecondary,
-                        ),
+                        product.brand,
+                        style: AppTypography.bodySmall,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),

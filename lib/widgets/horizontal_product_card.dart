@@ -7,25 +7,18 @@ import '../helpers/currency_helper.dart';
 import '../helpers/wishlist_action_helper.dart';
 import '../models/product.dart';
 import 'app_image.dart';
-import 'app_rating_stars.dart';
 
 class HorizontalProductCard extends StatelessWidget {
   final Product product;
   final VoidCallback? onTap;
 
-  const HorizontalProductCard({
-    super.key,
-    required this.product,
-    this.onTap,
-  });
+  const HorizontalProductCard({super.key, required this.product, this.onTap});
 
   @override
   Widget build(BuildContext context) {
     final deps = AppScope.of(context);
     final firstImage = product.images.isNotEmpty ? product.images.first : '';
     final fallbackUrl = product.images.length > 1 ? product.images[1] : null;
-    final displayRating = product.userRating ?? product.rating;
-    final reviewCount = product.reviewCount;
 
     return ListenableBuilder(
       listenable: Listenable.merge([
@@ -74,11 +67,15 @@ class HorizontalProductCard extends StatelessWidget {
                                 ),
                                 decoration: BoxDecoration(
                                   color: AppColors.saleRed,
-                                  borderRadius: BorderRadius.circular(AppRadius.xs),
+                                  borderRadius: BorderRadius.circular(
+                                    AppRadius.xs,
+                                  ),
                                 ),
                                 child: Text(
                                   '-${product.discountPercent}%',
-                                  style: AppTypography.badge.copyWith(color: AppColors.white),
+                                  style: AppTypography.badge.copyWith(
+                                    color: AppColors.white,
+                                  ),
                                 ),
                               ),
                             ),
@@ -93,23 +90,17 @@ class HorizontalProductCard extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text(
-                          product.brand,
-                          style: AppTypography.bodySmall.copyWith(fontWeight: FontWeight.w600, color: AppColors.textSecondary,),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
                           product.title,
                           style: AppTypography.headingSmall,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
-                        const SizedBox(height: 4),
-                        AppRatingStars.compact(
-                          rating: displayRating,
-                          reviewCount: reviewCount,
-                          starSize: 11,
+                        const SizedBox(height: 2),
+                        Text(
+                          product.brand,
+                          style: AppTypography.bodySmall,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                         const SizedBox(height: 4),
                         Wrap(
@@ -119,12 +110,15 @@ class HorizontalProductCard extends StatelessWidget {
                           children: [
                             Text(
                               product.price.toCurrency(),
-                              style: AppTypography.headingSmall,
+                              style: AppTypography.price(),
                             ),
                             if (product.originalPrice > product.price)
                               Text(
                                 product.originalPrice.toCurrency(),
-                                style: AppTypography.bodySmall.copyWith(decoration: TextDecoration.lineThrough, color: AppColors.placeholder,),
+                                style: AppTypography.bodySmall.copyWith(
+                                  decoration: TextDecoration.lineThrough,
+                                  color: AppColors.placeholder,
+                                ),
                               ),
                           ],
                         ),

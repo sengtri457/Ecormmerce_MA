@@ -180,7 +180,7 @@ void main() {
       ]),
       const UserProfileScreen(),
     );
-    await tester.tap(find.text('Invoices & Receipts'));
+    await tester.tap(find.text('Invoices & receipts'));
     await tester.pumpAndSettle();
 
     // Nothing has been paid for it yet.

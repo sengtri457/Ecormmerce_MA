@@ -224,12 +224,15 @@ class _HomeScreenState extends State<HomeScreen> {
               : const Border(bottom: BorderSide(color: AppColors.border)),
           title: AtelierWordmark(color: ink),
           actions: [
-            IconButton(
-              icon: Icon(Icons.search, color: ink, size: 22),
-              tooltip: 'Search',
-              onPressed: _openSearch,
-            ),
-            const SizedBox(width: AppSpacing.xs),
+            // The search field is on screen until then.
+            if (!isOverPhoto) ...[
+              IconButton(
+                icon: Icon(Icons.search, color: ink, size: 22),
+                tooltip: 'Search',
+                onPressed: _openSearch,
+              ),
+              const SizedBox(width: AppSpacing.xs),
+            ],
           ],
           flexibleSpace: FlexibleSpaceBar(
             collapseMode: CollapseMode.pin,
@@ -326,7 +329,6 @@ class _HomeScreenState extends State<HomeScreen> {
                     b.linkType.toUpperCase() == 'DEPARTMENT' &&
                     storefront.findDepartmentBySlug(b.linkTarget) != null;
                 return HeroBannerSlide(
-                  tag: 'Featured',
                   title: b.title,
                   subtitle: b.subtitle,
                   image: b.imageUrl,
@@ -468,7 +470,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         const SizedBox(height: AppSpacing.xxl),
                         HomeSectionHeader(
                           title: categoriesTitle,
-                          actionText: 'Explore',
+                          actionText: 'View all',
                           onActionTap: () => _navigateToCatalog(
                             title: isHomeTab ? 'All products' : categoriesTitle,
                             slug: isHomeTab ? 'all' : _selectedGender,

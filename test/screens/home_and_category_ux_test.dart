@@ -213,6 +213,16 @@ void main() {
       );
     });
 
+    testWidgets('the bar shows search once the search field is gone', (
+      tester,
+    ) async {
+      await pumpHome(tester);
+      expect(find.byTooltip('Search'), findsNothing);
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -700));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Search'), findsOneWidget);
+    });
+
     testWidgets('the search field opens search ready to type', (tester) async {
       await pumpHome(tester);
       await tapVisible(tester, find.text('Search clothes or brands'));
@@ -300,6 +310,11 @@ void main() {
       harness.storefrontRepo.categories = categoriesOf(2);
       await pumpScreen(tester, const CategoryScreen());
       expect(find.byType(CategoryPillarCard), findsNWidgets(2));
+      // No empty strip below the photo when there are no subcategories.
+      expect(
+        tester.getSize(find.byType(CategoryPillarCard).first).height,
+        lessThanOrEqualTo(142 + 20),
+      );
       expect(find.textContaining('items'), findsNothing);
 
       await tester.tap(find.byIcon(Icons.grid_view_sharp));

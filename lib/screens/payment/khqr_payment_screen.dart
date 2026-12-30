@@ -675,7 +675,7 @@ class _KhqrPaymentScreenState extends State<KhqrPaymentScreen> {
       return null;
     }
     final khrAmount = (payment.amount * rate).round();
-    return '≈ ${_formatIntegerWithCommas(khrAmount)} KHR';
+    return 'About ${_formatIntegerWithCommas(khrAmount)} KHR';
   }
 
   String _formatIntegerWithCommas(int value) {

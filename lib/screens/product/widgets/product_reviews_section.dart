@@ -57,7 +57,7 @@ class ProductReviewsSection extends StatelessWidget {
                   style: AppTypography.headingSmall,
                 ),
               ),
-              if (summary != null) ...[
+              if (summary != null && summary!.reviewCount > 0) ...[
                 const SizedBox(width: 8),
                 AppRatingStars.compact(
                   rating: summary!.averageRating,

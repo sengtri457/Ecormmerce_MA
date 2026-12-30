@@ -10,6 +10,7 @@ import 'package:ecormmerce_ma/screens/bag/widgets/bag_item_card.dart';
 import 'package:ecormmerce_ma/screens/bag/widgets/bag_order_summary.dart';
 import 'package:ecormmerce_ma/screens/bag/widgets/bag_promo_code_input.dart';
 import 'package:ecormmerce_ma/screens/checkout/checkout_screen.dart';
+import 'package:ecormmerce_ma/screens/checkout/widgets/checkout_step_header.dart';
 import 'package:ecormmerce_ma/screens/main_nav_screen.dart';
 import 'package:ecormmerce_ma/screens/payment/khqr_payment_screen.dart';
 import 'package:ecormmerce_ma/screens/product/product_detail_screen.dart';
@@ -258,6 +259,11 @@ void main() {
 
       await pump(tester, const ShoppingBagScreen(showBackButton: false));
       expect(floats(), isTrue);
+      final slab = find.descendant(
+        of: find.byType(StickyBottomBar),
+        matching: find.byType(AtelierGlassSurface),
+      );
+      expect(slab, findsNothing);
       await pump(tester, const ShoppingBagScreen());
       expect(floats(), isFalse);
       await pump(tester, const CheckoutScreen());
@@ -285,9 +291,9 @@ void main() {
         of: find.byType(BagPromoCodeInput),
         matching: find.byType(TextField),
       );
-      final glass = find.descendant(
+      final button = find.descendant(
         of: find.byType(StickyBottomBar),
-        matching: find.byType(AtelierGlassSurface),
+        matching: find.byType(AppButton),
       );
       await tester.ensureVisible(field);
       await tester.pumpAndSettle();
@@ -295,7 +301,7 @@ void main() {
       final position = Scrollable.of(tester.element(field)).position;
       position.jumpTo(
         position.pixels -
-            (tester.getRect(glass).top - tester.getRect(field).bottom - 8),
+            (tester.getRect(button).top - tester.getRect(field).bottom - 8),
       );
       await tester.pumpAndSettle();
       await tester.showKeyboard(field);
@@ -304,7 +310,7 @@ void main() {
 
       expect(
         tester.getRect(field).bottom,
-        lessThanOrEqualTo(tester.getRect(glass).top),
+        lessThanOrEqualTo(tester.getRect(button).top),
       );
     });
 
@@ -356,9 +362,7 @@ void main() {
       expect(find.byType(BagItemCard), findsNWidgets(2));
     });
 
-    testWidgets('checks the promo again when the cart changes', (
-      tester,
-    ) async {
+    testWidgets('checks the promo again when the cart changes', (tester) async {
       await pump(
         tester,
         const ShoppingBagScreen(),
@@ -724,5 +728,39 @@ void main() {
       await tester.pumpAndSettle();
       expect(button().onPressed, isNotNull);
     });
+  });
+
+  testWidgets('the summary lists a discount only when there is one', (
+    tester,
+  ) async {
+    Future<void> pumpSummary(double discount) => tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: BagOrderSummary(
+            subtotal: 120,
+            shippingFee: 0,
+            discountAmount: discount,
+            total: 120 - discount,
+            freeShippingThreshold: 0,
+          ),
+        ),
+      ),
+    );
+    await pumpSummary(0);
+    expect(find.text('Discount'), findsNothing);
+    await pumpSummary(20);
+    expect(find.text(r'-$20.00'), findsOneWidget);
+  });
+
+  testWidgets('the step line runs through the middle of its icons', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: Scaffold(body: CheckoutStepHeader())),
+    );
+    expect(
+      tester.getCenter(find.byType(Divider).first).dy,
+      tester.getCenter(find.byIcon(Icons.check_circle)).dy,
+    );
   });
 }

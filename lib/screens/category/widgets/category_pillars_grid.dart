@@ -97,7 +97,7 @@ class CategoryPillarsGrid extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.bodySmall.copyWith(
-                        color: AppColors.white.withValues(alpha: 0.85),
+                        color: AppColors.white,
                       ),
                     ),
                   ],
