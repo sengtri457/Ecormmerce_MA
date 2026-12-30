@@ -104,7 +104,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Silk Bias Slip Dress'), findsOneWidget);
-    expect(find.text('1 items'), findsOneWidget);
+    expect(find.text('1 item'), findsOneWidget);
 
     await tester.tap(find.text('Filter'));
     await tester.pumpAndSettle();

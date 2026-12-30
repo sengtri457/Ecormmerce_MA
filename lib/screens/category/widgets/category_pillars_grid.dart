@@ -55,25 +55,32 @@ class CategoryPillarsGrid extends StatelessWidget {
     String? fallback,
     required VoidCallback onTap,
   }) {
+    final hasPhoto = image.isNotEmpty;
+    final ink = hasPhoto ? AppColors.white : AppColors.textPrimary;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(AppRadius.card),
       child: Container(
         decoration: BoxDecoration(
+          color: AppColors.surfaceLight,
           borderRadius: BorderRadius.circular(AppRadius.card),
+          border: hasPhoto ? null : Border.all(color: AppColors.border),
         ),
         clipBehavior: Clip.antiAlias,
         child: Stack(
           fit: StackFit.expand,
           children: [
-            AppImage(
-              imagePath: image,
-              fallbackUrl: fallback,
-              fit: BoxFit.cover,
-            ),
-            Container(
-              decoration: const BoxDecoration(gradient: AppColors.photoScrim),
-            ),
+            if (hasPhoto) ...[
+              AppImage(
+                imagePath: image,
+                fallbackUrl: fallback,
+                fit: BoxFit.cover,
+                errorWidget: const ColoredBox(color: AppColors.black),
+              ),
+              Container(
+                decoration: const BoxDecoration(gradient: AppColors.photoScrim),
+              ),
+            ],
             Positioned(
               left: 12,
               right: 12,
@@ -86,9 +93,7 @@ class CategoryPillarsGrid extends StatelessWidget {
                     title,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTypography.displaySmall.copyWith(
-                      color: AppColors.white,
-                    ),
+                    style: AppTypography.displaySmall.copyWith(color: ink),
                   ),
                   if (subtitle != null) ...[
                     const SizedBox(height: 2),
@@ -96,9 +101,7 @@ class CategoryPillarsGrid extends StatelessWidget {
                       subtitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.bodySmall.copyWith(
-                        color: AppColors.white,
-                      ),
+                      style: AppTypography.bodySmall.copyWith(color: ink),
                     ),
                   ],
                 ],

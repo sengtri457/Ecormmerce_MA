@@ -114,6 +114,10 @@ class HomeHeroCarousel extends StatelessWidget {
     fallbackUrl: slide.fallback,
     fit: BoxFit.cover,
     height: double.infinity,
+    errorWidget: const ColoredBox(
+      color: AppColors.black,
+      child: SizedBox.expand(),
+    ),
   );
 
   Widget _buildCopy(HeroBannerSlide slide) {

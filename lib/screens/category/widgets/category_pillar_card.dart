@@ -23,6 +23,8 @@ class CategoryPillarCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textScale = MediaQuery.textScalerOf(context).scale(10) / 10;
+    final hasPhoto = category.image.isNotEmpty;
+    final ink = hasPhoto ? AppColors.white : AppColors.textPrimary;
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
@@ -38,17 +40,23 @@ class CategoryPillarCard extends StatelessWidget {
             onTap: onTap,
             child: SizedBox(
               // Room for a two-line title at larger text sizes.
-              height: 140 + 100 * math.max(0, textScale - 1),
+              height: (hasPhoto ? 140 : 112) + 100 * math.max(0, textScale - 1),
               width: double.infinity,
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  AppImage(imagePath: category.image, fit: BoxFit.cover),
-                  Container(
-                    decoration: const BoxDecoration(
-                      gradient: AppColors.photoScrim,
+                  if (hasPhoto) ...[
+                    AppImage(
+                      imagePath: category.image,
+                      fit: BoxFit.cover,
+                      errorWidget: const ColoredBox(color: AppColors.black),
                     ),
-                  ),
+                    Container(
+                      decoration: const BoxDecoration(
+                        gradient: AppColors.photoScrim,
+                      ),
+                    ),
+                  ],
                   Positioned(
                     left: 16,
                     bottom: 14,
@@ -68,7 +76,7 @@ class CategoryPillarCard extends StatelessWidget {
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: AppTypography.displayMedium.copyWith(
-                                color: AppColors.white,
+                                color: ink,
                               ),
                             ),
                             if (category.itemCount > 0) ...[
@@ -78,7 +86,7 @@ class CategoryPillarCard extends StatelessWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: AppTypography.bodySmall.copyWith(
-                                  color: AppColors.white,
+                                  color: ink,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
@@ -88,10 +96,10 @@ class CategoryPillarCard extends StatelessWidget {
                         Text(
                           'View all',
                           style: AppTypography.bodySmall.copyWith(
-                            color: AppColors.white,
+                            color: ink,
                             fontWeight: FontWeight.w500,
                             decoration: TextDecoration.underline,
-                            decorationColor: AppColors.white,
+                            decorationColor: ink,
                           ),
                         ),
                       ],
