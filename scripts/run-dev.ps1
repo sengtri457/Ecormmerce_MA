@@ -1,8 +1,14 @@
+[CmdletBinding(PositionalBinding = $false)]
 param(
     [string]$EnvFile = ".env",
+    # Declared explicitly, or PowerShell reads -d as its built-in -Debug switch.
+    [Alias("d")]
+    [string]$DeviceId = "",
     [Parameter(ValueFromRemainingArguments = $true)]
     [string[]]$FlutterArgs
 )
+
+if ($DeviceId) { $FlutterArgs += "-d", $DeviceId }
 
 $ErrorActionPreference = "Stop"
 
